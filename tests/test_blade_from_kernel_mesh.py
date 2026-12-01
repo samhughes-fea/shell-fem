@@ -63,7 +63,7 @@ def test_kernel_nodes_quads_and_polygon_fans(ribbed):
 def test_sets_and_normals(ribbed):
     _sm, blade = ribbed
     for name in ("skin", "caps", "webs", "ribs", "tip_closure", "all", "spar_cap_suction_surface", "shear_web_1",
-                 "skin_suction_surface", "skin_pressure_surface:leading_edge", "cap_su", "web_0"):
+                 "skin_suction_surface", "skin_pressure_surface:leading_edge", "shear_web_0"):
         assert blade.elements(name), name
     assert set(blade.elements("caps")) <= set(blade.elements("skin"))
     mesh = blade.mesh

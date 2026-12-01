@@ -17,6 +17,11 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- `BladeBuilder.from_shell_mesh` is tested and documented against the partition
+  mesher's region names (`spar_cap_suction_surface`, `shear_web_0`, ...), which
+  `shell_mesh(geometry, h=...)` returns from kernel main onwards. The ruled mesher's
+  short names (`cap_su`, `web_0`, ...) are no longer assumed: look up regions by
+  their partition names (kernel consumer gap G21). (#33)
 - Follows the shared development standard 0.1.1: the bug form asks for the system
   libraries the package loads (GEOS) and where they came from. (#27)
 - CI lints with a pinned ruff (`requirements/lint.txt`, syntax errors and pyflakes);
