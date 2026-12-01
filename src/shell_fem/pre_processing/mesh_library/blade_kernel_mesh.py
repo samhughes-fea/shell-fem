@@ -29,8 +29,9 @@ element: the plies already chosen for that partition, bottom to top, and
 mesh put them. ``solve_kernel_pcomp`` (``simulation_runner.static.kernel_pcomp``)
 runs the native static solver on that model.
 
-Element sets: every region (``cap_su``, ``web_0``, ``rib_1:cell_0``, ...), partition
-and layer label, the label before ``:``, ``skin`` (skins, including the capped
+Element sets: every region the kernel names (``spar_cap_suction_surface``,
+``shear_web_0``, ``skin_pressure_surface:leading_edge``, ``rib_1:cell_0``, ...), every
+partition and layer label, the label before ``:``, ``skin`` (skins, including the capped
 parts), ``caps``, ``webs``, ``ribs``, ``tip_closure`` and ``all``. Node sets:
 ``root``, ``tip`` (the outermost station), one per web partition, and ``all``.
 """
