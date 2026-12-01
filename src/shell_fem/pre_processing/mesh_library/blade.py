@@ -28,6 +28,7 @@ call ``blade.to_mid_surface()`` after it so the mid-surface follows the new plie
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple, Union
 
@@ -115,6 +116,12 @@ class BladeMesh:
 class BladeBuilder:
     """Shell model of a blade or wing segment: skins, spar caps and shear webs.
 
+    .. deprecated:: 0.2.0
+        The blade mesh is the geometry kernel's (its decision 0005); use
+        ``BladeBuilder.from_shell_mesh``. This station mesher stays only until the
+        kernel's shell mesh offers curved higher-order elements (kernel consumer gap
+        G20), and is removed in the release after that.
+
     Parameters
     ----------
     stations:
@@ -168,6 +175,12 @@ class BladeBuilder:
         mesh_surface: str = "mid",
         mid_surface_smoothing: Optional[float] = None,
     ):
+        warnings.warn(
+            "BladeBuilder's own station mesher is deprecated: use "
+            "BladeBuilder.from_shell_mesh(implicit_geometry_kernel.mesh.shell_mesh(geometry, h=...)). "
+            "It stays until the kernel's shell mesh offers curved higher-order elements "
+            "(kernel consumer gap G20), and is removed in the release after that",
+            DeprecationWarning, stacklevel=2)
         self.material_axis = material_axis
         if mesh_surface not in ("outer", "mid"):
             raise ValueError("mesh_surface must be 'outer' or 'mid'")
@@ -216,11 +229,19 @@ class BladeBuilder:
                       material_axis=(0.0, 0.0, 1.0)) -> "GeometryBladeBuilder":  # noqa: F821
         """Mesh a ``implicit_geometry_kernel.BladeGeometry`` instead of explicit regions and webs.
 
+        .. deprecated:: 0.2.0
+            Goes in 0.3.0. The kernel's shell mesh is the blade mesh: use
+            ``BladeBuilder.from_shell_mesh(shell_mesh(geometry, h=...))``.
+
         See ``GeometryBladeBuilder``: the shells lie on the walls' mid-surfaces cut from
         the geometry along the span, with spar caps merged into their skins.
         """
         from shell_fem.pre_processing.mesh_library.blade_geometry import GeometryBladeBuilder
 
+        warnings.warn(
+            "BladeBuilder.from_geometry is deprecated and goes in 0.3.0: it remeshes the kernel's "
+            "geometry. Use BladeBuilder.from_shell_mesh(implicit_geometry_kernel.mesh.shell_mesh(geometry, h=...))",
+            DeprecationWarning, stacklevel=2)
         return GeometryBladeBuilder(geometry, n_span, element, element_size, wall_elements, material_axis)
 
     @staticmethod

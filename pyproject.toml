@@ -64,3 +64,9 @@ select = ["E9", "F"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
+# The blade station mesher and from_geometry are deprecated (docs/conventions/DEPRECATED.md);
+# tests that still use them check the warning in tests/test_blade_mesher_deprecation.py.
+filterwarnings = [
+    "ignore:BladeBuilder's own station mesher is deprecated:DeprecationWarning",
+    "ignore:BladeBuilder.from_geometry is deprecated:DeprecationWarning",
+]

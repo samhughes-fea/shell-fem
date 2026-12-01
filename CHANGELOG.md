@@ -6,6 +6,15 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Deprecated
+
+- `BladeBuilder.from_geometry` warns and goes in 0.3.0: it remeshes the kernel's
+  geometry, which the kernel's shell mesh already is (kernel decision 0005). Use
+  `BladeBuilder.from_shell_mesh(shell_mesh(geometry, h=...))`.
+- The `BladeBuilder` station mesher warns. It stays until the kernel's shell mesh
+  offers curved higher-order elements (kernel consumer gap G20), then goes in the
+  next release. See `docs/conventions/DEPRECATED.md`.
+
 ### Changed
 
 - Follows the shared development standard 0.1.1: the bug form asks for the system
