@@ -20,7 +20,8 @@ composite-laminate-model.
   tension and mass centres
 - shell meshes straight from the implicit section geometry of
   [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel)
-  (`BladeBuilder.from_geometry`): any of its 40 section layouts, lofted along the span
+  (`BladeBuilder.from_shell_mesh` on the kernel's own shell mesh): any of its 40 section
+  layouts, lofted along the span
 - ply books: laminates defined ply by ply over element sets, with ply drops and
   per-ply results
 - 3D orthotropic materials, plies and laminates, with temperature-dependent properties
@@ -200,6 +201,11 @@ for p in profile:
 
 ## Blade structures
 
+> **Deprecated.** The blade mesh is the geometry kernel's: use
+> `BladeBuilder.from_shell_mesh` (below). The station mesher in this section stays,
+> with a `DeprecationWarning`, only until the kernel offers curved higher-order
+> elements; see [docs/conventions/DEPRECATED.md](docs/conventions/DEPRECATED.md).
+
 `BladeBuilder` meshes a blade or wing segment from stations along the span. Each
 station gives a chord, an airfoil, a twist and a pitch axis; skin regions are
 chordwise bands of the surface and webs sit at chord fractions. Laminates are
@@ -279,7 +285,8 @@ See examples [20](https://github.com/samhughes-fea/shell-fem/tree/main/examples/
 (skins, spar caps, any number of webs, cap bands and boxes) between the same
 `Station`s, with wall thicknesses that may vary along the span and webs at chord
 fractions or at fixed distances from the leading edge. `section_at(z)` cuts it
-anywhere, and `BladeBuilder.from_geometry` meshes the walls along the span:
+anywhere. `BladeBuilder.from_geometry` (deprecated, goes in 0.3.0: use
+`from_shell_mesh` below) meshes the walls along the span:
 
 ```python
 from implicit_geometry_kernel import BladeGeometry
