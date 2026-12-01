@@ -4,6 +4,10 @@
 ``ShellMesh`` as it is, with no remeshing:
 
 - skin and web quads become ``quad4`` elements on the kernel's nodes;
+- from the kernel's curved second-order mesh (``QuadraticShellMesh``, from
+  ``implicit_geometry_kernel.mesh.quadratic_shell_mesh``, kernel decision 0020),
+  8-node quads become ``quad8_curved`` and 6-node triangles ``tri6`` elements,
+  on the kernel's corner and mid-side nodes;
 - rib and tip-closure triangles (kernel 0.9.3 and later) become ``tri3`` elements;
   a polygon of five or more nodes (earlier kernels) becomes a fan of ``tri3``
   elements about a node at its centroid, so its perimeter keeps the skin and web
@@ -95,7 +99,8 @@ class KernelMeshBladeBuilder:
     Parameters
     ----------
     shell_mesh:
-        An ``implicit_geometry_kernel.mesh.ShellMesh`` (``shell_mesh(geo, h=...)``).
+        An ``implicit_geometry_kernel.mesh.ShellMesh`` (``shell_mesh(geo, h=...)``), or
+        its curved second-order version ``quadratic_shell_mesh(shell_mesh(geo, h=...), geo)``.
     geometry:
         The ``BladeGeometry`` it was meshed from (optional; kept on the result).
     material_axis:
@@ -216,6 +221,15 @@ class KernelMeshBladeBuilder:
             if len(ids) == 4:
                 new = [eid]
                 mesh.add_element(eid, ids, lam, kinematics, element_type="quad4", **options)
+                eid += 1
+            elif len(ids) == 8:
+                # the kernel's curved mesh: corners then mid-sides, the S8R order
+                new = [eid]
+                mesh.add_element(eid, ids, lam, kinematics, element_type="quad8_curved", **options)
+                eid += 1
+            elif len(ids) == 6:
+                new = [eid]
+                mesh.add_element(eid, ids, lam, kinematics, element_type="tri6", **tri_options)
                 eid += 1
             elif len(ids) == 3:
                 # kernel 0.9.3 meshes rib and tip cells as triangles: take them as they are
