@@ -11,7 +11,7 @@ published data.
 
 ![EA, EI, GJ and mass along the span: shell model, PreComp and the published data](figures/iea15mw_properties.png)
 
-![Torsion: a thick tube meshed on its mid-surface and on its outer surface, and GJ of the blade](figures/iea15mw_torsion.png)
+![Torsion: a thick tube on the kernel's mid-surface mesh, and GJ of the blade](figures/iea15mw_torsion.png)
 
 ## The reference data
 
@@ -33,7 +33,7 @@ laminae per sector, web positions, as PreComp sees them at six stations) are not
 stored in this public repository. They live in the private reference-blades
 catalogue as `iea15/derived/sections/precomp/precomp_sections.json`, made there by running WISDEM's
 blade model on the yaml and re-running PreComp with zero twist so its properties
-are in the chord frame. To run examples 24 to 26, clone that catalogue to
+are in the chord frame. To run examples 24 and 25, clone that catalogue to
 `reference_blades/` at the root of this repository (git-ignored) or set
 `REFERENCE_BLADES_DIR`; without it they print a notice and skip. The figures and
 results below are committed as usual.
@@ -42,28 +42,30 @@ results below are committed as usual.
 
 | Item | Value |
 |---|---|
-| Segment | Prismatic, 8 chords long, properties measured over the middle fifth |
-| Elements | Curved Quad8 FSDT, 32 along the span, chordwise size 1.5% of the perimeter (2300–3400 elements); a Quad4 model (40 along the span, 1%) for the torsion comparison |
-| Skins | Laminates growing inward from the outer mould line, as PreComp has them, meshed on their mid-surface (the `BladeBuilder` default) |
-| Regions | Every sector boundary on either surface and every web is a region boundary (boundaries closer than 0.3% of the chord merged); each region takes its surface's sector laminate |
-| Webs | Straight, at the PreComp web positions, between the skins' mid-surfaces |
-| Trailing edge | Flatbacks closed by a web with the trailing-edge laminate; gaps under 1% of the chord are pinched closed |
+| Segment | Prismatic, 8 chords long, properties measured over the middle fifth; tip open |
+| Mesh | The geometry kernel's curved 8-node mesh of the skin and web mid-surfaces (`quadratic_shell_mesh`), FSDT, 32 along the span, chordwise size 1.5% of the perimeter (2200–3200 elements); the kernel's linear Quad4 mesh of the same partitions for the torsion comparison |
+| Skins | Each PreComp sector is a kernel sub-partition (a stepped band whose edges are mesh lines; boundaries within 0.3% of the chord of a partition end dropped); every skin element takes its sector's laminate, laid from the outer mould line inward as PreComp has it |
+| Webs | The kernel's webs at the PreComp web positions, between the skins' mid-surfaces |
+| Trailing edge | The kernel closes the skin mid-surfaces where they meet, so the flatback trailing-edge web is left out and the last 0.5–2.6% of the chord is not meshed (see Results) |
 
 ```bash
 python examples/24_iea15mw_section_properties/iea15mw_section_properties.py
 ```
 
-It takes about 15 minutes (six curved-Quad8 and six Quad4 models).
+It takes about 15 minutes on four cores (six curved-Quad8 and six Quad4 models).
 
 ## Walkthrough
 
-1. **From PreComp sections to shell regions.** `examples/_shared/iea15mw.py`
-   reads a station and builds the `BladeBuilder` inputs. PreComp places sectors
-   by chord fraction on each surface separately, so the regions are the union of
-   both surfaces' boundaries and the webs, and each region takes the laminate of
-   the sector it falls in, per side (`sector3_ss`, `sector3_ps`). PreComp lists
-   laminae from the outer surface inward; a `Laminate` runs from its bottom face
-   (inside the section), so the order is reversed:
+1. **From PreComp sections to the kernel mesh.** `examples/_shared/iea15mw.py`
+   reads a station and lofts it with the geometry kernel (`2D-F-LC-0R`, two webs,
+   skin thickness the median sector thickness). PreComp places sectors by chord
+   fraction on each surface separately, so each sector piece becomes a kernel
+   `SubPartition` of its skin partition: the partition mesher puts a mesh line on every
+   sector boundary, and `assign_sub_partitions` says which band each element is in.
+   Every element then gets its sector's laminate with `build_pcomp`, offset so its
+   outer face is on the mould line (`_shared/kernel_blade.py`). PreComp lists laminae
+   from the outer surface inward; a `Laminate` runs from its bottom face (inside the
+   section), so the order is reversed:
 
    ```python
    blade = build_segment(station, 8 * station["chord"], n_span=32, h_perimeter=0.015, element="quad8_curved")
@@ -79,45 +81,55 @@ It takes about 15 minutes (six curved-Quad8 and six Quad4 models).
    bending stiffnesses and GJ. Its axes turn out to be chord-aligned (its tension
    centre matches PreComp's at every station), so its shear centre is shown too.
 
-3. **Torsion check.** A thick steel tube with a known GJ is meshed on its
-   mid-surface (the default) and on its outer surface with the skin offset
-   inward, on flat and curved shells.
+3. **Torsion check.** A thick steel tube with a known GJ is meshed by the kernel on
+   its mid-surface, with flat Quad4 and curved Quad8 shells.
 
 ## Results
 
 | Station r [m] | EA | EI flap | EI edge | GJ | mass | tension centre x/c | shear centre x/c (shell / PreComp / published) |
 |---|---|---|---|---|---|---|---|
 | 4.0 | 0.981 | 0.981 | 0.981 | 0.981 | 0.981 | 0.500 / 0.500 | 0.500 / 0.500 / 0.500 |
-| 28.2 | 0.995 | 0.998 | 0.986 | 1.038 | 0.988 | 0.419 / 0.420 | 0.311 / 0.418 / 0.322 |
-| 44.3 | 0.987 | 0.988 | 0.986 | 1.174 | 0.985 | 0.365 / 0.366 | 0.284 / 0.362 / 0.290 |
-| 64.5 | 0.983 | 0.984 | 0.984 | 1.218 | 0.983 | 0.354 / 0.355 | 0.264 / 0.353 / 0.268 |
-| 84.7 | 0.988 | 0.988 | 0.994 | 1.410 | 0.986 | 0.319 / 0.320 | 0.237 / 0.320 / 0.255 |
-| 104.8 | 0.997 | 0.996 | 1.001 | 2.208 | 0.994 | 0.332 / 0.333 | 0.250 / 0.333 / 0.279 |
+| 28.2 | 0.989 | 0.991 | 0.961 | 1.026 | 0.984 | 0.419 / 0.420 | 0.315 / 0.418 / 0.322 |
+| 44.3 | 0.989 | 0.991 | 0.948 | 1.149 | 0.983 | 0.366 / 0.366 | 0.286 / 0.362 / 0.290 |
+| 64.5 | 0.990 | 0.993 | 0.957 | 1.197 | 0.985 | 0.354 / 0.355 | 0.265 / 0.353 / 0.268 |
+| 84.7 | 0.973 | 0.974 | 0.920 | 1.398 | 0.973 | 0.313 / 0.320 | 0.243 / 0.320 / 0.255 |
+| 104.8 | 0.981 | 0.987 | 0.945 | 2.077 | 0.981 | 0.327 / 0.333 | 0.246 / 0.333 / 0.279 |
 
 Stiffness and mass columns are shell model / PreComp.
 
-- **Axial, bending, mass, tension centre: 0–2% below PreComp, for a known
-  reason.** EA, both bending stiffnesses and the mass are 0.981–1.001 of PreComp,
-  and the tension and mass centres agree within 0.1% of the chord. PreComp takes
-  each laminate's area as its mould-line length × thickness. The shell model,
-  meshed on the mid-surface, takes the mid-wall length, which is shorter by
-  about π t around a closed section. At the root tube (t/R = 0.04) that is the
+- **Axial, flap bending, mass: 1–3% below PreComp, for known reasons.** PreComp
+  takes each laminate's area as its mould-line length × thickness. The shell model,
+  on the mid-surface, takes the mid-wall length, which is shorter by about π t
+  around a closed section. At the root tube (t/R = 0.04) that is the
   1 − t/2R = 0.981 of the table, and there the shell model matches the published
   data exactly: EA 4.605e10 against 4.605e10, mass 3127 against 3127 kg/m, GJ
-  8.756e10 against 8.749e10. With the skins left on the mould line
-  (`mesh_surface="outer"`), the shell model counts the same mould-line area as
-  PreComp and agrees with it within 0.3% at every station (example 26).
-  Either way the geometry, layup and materials are identical, so this checks the
-  section builder (airfoil, sector mapping, laminate order, webs) and the
-  stiffness extraction.
+  8.757e10 against 8.749e10. Outboard the trailing edge adds to it (next point).
+  The geometry, layup and materials are otherwise identical, so this checks the
+  kernel section, the sector mapping, the laminate order and the stiffness
+  extraction.
+- **Edge bending: 4–8% below PreComp, from the trailing edge.** The geometry kernel
+  meshes the skins on their mid-surfaces and closes them where they meet, so on a
+  sharp trailing edge the last part of the chord, where the skins are thinner apart
+  than the skin is thick, is not meshed: 0.5% of the chord at the flatback stations,
+  2.6% at r = 84.7 m and 1.9% at r = 104.8 m. There the glass trailing-edge
+  reinforcement sits at the largest distance from the tension centre, so edgewise
+  stiffness loses most (0.920 at r = 84.7 m) and EA and mass 1–2%. At the flatback
+  stations (r = 28.2 to 64.5 m) the kernel also has no trailing-edge web, so the
+  flatback is pinched shut. The station mesher this example used before meshed to
+  the mould-line trailing edge and closed flatbacks with a web, and agreed with
+  PreComp in EI edge within 1.6%. A trailing-edge closure that keeps the full chord
+  is a geometry kernel to-do.
+- **Tension centre:** within 0.1% of the chord of PreComp inboard, and 0.6–0.7% further
+  forward outboard, where the trailing edge is cut short.
 - **Shear centre: follows the published data, not PreComp.** PreComp puts the
   shear centre on top of the tension centre at every station. The shell model
-  puts it 8–10% of the chord further forward, between the webs, within 0.6% of
-  the chord of the published value inboard and 2–3% outboard.
+  puts it 7–10% of the chord further forward, between the webs, within 0.7% of
+  the chord of the published value inboard and 1–3% outboard.
 - **GJ: between PreComp and the published data, closer to the published.** At
   the root tube the shell model is within 0.1% of the published GJ and PreComp is
   2% over it. Outboard, PreComp falls below half of the published GJ while the
-  shell model stays within 1–14% of it. PreComp's torsion comes from a simplified
+  shell model stays 3–19% below it (the cut trailing edge takes some of its
+  closed-cell area outboard). PreComp's torsion comes from a simplified
   thin-wall shear-flow model, and published comparisons with finite-element
   section tools (VABS, BECAS) report its torsional stiffness and shear centre as
   its least reliable outputs, which is what this shows.
@@ -125,33 +137,20 @@ Stiffness and mass columns are shell model / PreComp.
   PreComp's on the current yaml, so it was made with another tool or an earlier
   layup. It is a second reference here, not the like-for-like one.
 
-### Offset skins on flat shells lose torsion
+### Torsion on the mid-surface mesh
 
-The torsion figure is why the skins are meshed on their mid-surface. Meshed on the
-outer surface with the skin offset inward, flat facets (Quad4 and flat Quad8)
-under-predict the torsional stiffness of a thick tube: by 2% at t/R = 0.01, 7% at
-0.02, 22% at 0.04 and 35% at 0.06, and refining the mesh does not help. Meshed on
-its mid-surface the same Quad4 mesh is exact (0.999 at every thickness), and
-curved Quad8 with the offset is within 1–3% (the rest is the offset skin's area,
-taken on the outer surface; EA is high by the same amount). Bending and axial
-stiffness are not affected.
-
-On the blade, with the mid-surface default, the Quad4 model agrees with
-curved Quad8 in GJ within 1.3% at every station (0.980 against 0.981 of PreComp at the root
-tube). On the mould line with offsets it lost 20% of GJ at the root tube and 6% at
-max chord (example 26). The likely mechanism: at a kink between two flat facets, a
-node's rotation about its own normal is a bending rotation for the neighbouring
-facets, and through the offset it moves their mid-surfaces in-plane at little cost
-(the error grows as the drilling stiffness is lowered). Curved Quad8 has a
-continuous normal and no kinks. `tests/test_blade.py` records the limitation on
-mould-line meshes as an expected failure.
+The kernel meshes skins on their mid-surface, which keeps the torsional stiffness of
+thick closed sections on flat and curved shells alike: on the thick tube the Quad4
+mesh is within 0.5% of the exact GJ at every thickness up to t/R = 0.06, and curved
+Quad8 within 0.15%. (Flat facets with the skin left on the outer surface and offset
+inward lose up to 35% of it, which is why a mould-line mesh is not offered; see the
+Limitations in the package README.) On the blade the Quad4 model agrees with curved
+Quad8 in GJ within 2.3% at every station.
 
 ## Things to try
 
 - Add stations: edit `TARGETS` in reference-blades' `iea15/derived/sections/precomp/make_precomp_sections.py`
   and rerun it (needs `pip install wisdem pyyaml`).
-- Pass `mesh_surface="outer"` to `build_segment` to put the skins back on the
-  mould line: EA and mass then match PreComp within 0.3%, and the Quad4 root-tube
-  GJ falls by 20%.
+- Pass `element="quad4"` to `build_segment` for the kernel's linear mesh.
 - Compare the flap-edge coupling `EI_flap_edge` with PreComp's `EI_flap_edge`
   in the JSON, both in the chord frame.

@@ -10,7 +10,7 @@ PreComp (NREL; here WISDEM's Python port) is a thin-wall section tool: classical
 lamination theory for each wall, a shear-flow model for torsion. It is given the
 same section as the shell model: the NACA 0024 profile, the same sectors on each
 surface (LE panel, spar cap, TE panel), the same laminae from the outer surface
-inward, and the two webs, with the 2D orthotropic constants (E1, E2, G12, nu12,
+inward (in the cap sector the skin's, then the cap's stacked inside it), and the two webs, with the 2D orthotropic constants (E1, E2, G12, nu12,
 density) of the two library materials.
 """
 
@@ -53,7 +53,8 @@ def surface(cap_angle, materials):
     outer surface inward, one lamina per ply here."""
     glass, carbon = materials.index("E-glass/epoxy") + 1, materials.index("T300/5208") + 1
     loc = [REGIONS[0].start, REGIONS[1].start, REGIONS[2].start, REGIONS[2].end]
-    sectors = [[(glass, a) for a in SKIN], [(carbon, cap_angle)] * N_CAP, [(glass, a) for a in SKIN]]
+    skin = [(glass, a) for a in SKIN]
+    sectors = [skin, skin + [(carbon, cap_angle)] * N_CAP, skin]
     n_lamina = [len(s) for s in sectors]
     plies = [1] * sum(n_lamina)
     t = [PLY_T] * sum(n_lamina)

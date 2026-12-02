@@ -16,19 +16,39 @@ no transverse shear deformation). It is exact in the thin-wall limit for a long,
 prismatic segment, which makes it the natural check on ``beam_section_properties``.
 """
 
+from dataclasses import dataclass
+
 import numpy as np
 
 from shell_fem import integrate_abd
 
 
+@dataclass(frozen=True)
+class Region:
+    """A chordwise sector of the skin, from ``start`` to ``end`` (chord fractions)."""
+
+    name: str
+    start: float
+    end: float
+
+
+@dataclass(frozen=True)
+class Web:
+    """A vertical shear web at chord fraction ``position``."""
+
+    name: str
+    position: float
+
+
 def thin_wall_stiffness(airfoil, chord, pitch_axis, regions, webs, laminates, n=600):
     """4 x 4 section stiffness [N, Mx, My, Mz] about the pitch axis.
 
-    ``regions`` and ``webs`` are the ``SkinRegion`` and ``ShearWeb`` lists given to
-    ``BladeBuilder``; ``laminates`` maps region and web names to laminates, with
+    ``regions`` are :class:`Region` sectors covering the chord and ``webs`` are
+    :class:`Web` positions; ``laminates`` maps region and web names to laminates, with
     ``_ss`` / ``_ps`` suffixes where the suction (upper) and pressure (lower) sides
-    differ. Skins sit on the outer mould line and grow inward, as in ``BladeBuilder``;
-    webs run between the mould lines. Ply angles turn about the outward normal, so
+    differ. A region's laminate is its whole wall (a spar cap stacked on the skin is
+    one laminate of both). Skins sit on the outer mould line and grow inward, as the
+    geometry kernel builds them; webs run between the mould lines. Ply angles turn about the outward normal, so
     on the skins, traversed anticlockwise, a16 changes sign.
     """
     cuts = [r.start for r in regions] + [regions[-1].end]

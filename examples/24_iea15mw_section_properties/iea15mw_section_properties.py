@@ -9,17 +9,17 @@ properties for each, and the published stiffness and mass data of the turbine mo
 Without a checkout of the catalogue (see ``_shared/reference_blades.py``) this example
 is skipped.
 
-Each station is built as a prismatic shell segment, eight chords long, with
-``BladeBuilder`` (laminates growing inward from the outer mould line, meshed on
-their mid-surface, webs node-to-node between the skins), and
+Each station is built as a prismatic shell segment, eight chords long, on the
+geometry kernel's mesh (``_shared/iea15mw.py``: the kernel lofts the section and
+meshes the skin and web mid-surfaces, with a mesh line on every PreComp sector
+boundary; each sector's laminate is laid from the outer mould line inward), and
 ``beam_section_properties`` extracts its beam properties. The comparison is like for
 like: same airfoil points, same sector boundaries, same laminae, same material
-constants.
+constants. One difference: the kernel closes a blunt trailing edge at the skin
+mid-surfaces, so the flatback trailing-edge web PreComp has inboard is left out.
 
-The sections are meshed with curved Quad8 shells, and again with Quad4. Flat shells
-(Quad4, flat Quad8) with skins left on the outer mould line and offset lose
-torsional stiffness in thick-walled closed sections, which is why the mid-surface is
-the default; the last figure measures that on a thick tube and on the blade.
+The sections are meshed with the kernel's curved 8-node shells, and again with its
+flat 4-node mesh; the last figure checks both on a thick tube and on the blade.
 
 Figures: the six sections with their centres; the properties along the span against
 PreComp and the published data; and the torsion check.
@@ -43,13 +43,14 @@ except ReferenceBladesUnavailable as exc:  # the blade lives in the private cata
     print(f"Skipped: {exc}")
     sys.exit(0)
 from _shared.plotting import GRID, REFERENCE, SERIES, TEXT_SECONDARY, plt, save
+from implicit_geometry_kernel import BladeGeometry
+from implicit_geometry_kernel.mesh import quadratic_shell_mesh, shell_mesh
 from shell_fem import (
     Airfoil,
     BladeBuilder,
     FSDTModel,
     Laminate,
     Ply,
-    SkinRegion,
     Station,
     beam_section_properties,
 )
@@ -130,18 +131,22 @@ def published_summary(st):
             "tc": (pa + b_t / c, a_t / c), "sc": (pa + b_s / c, a_s / c)}
 
 
-def thick_tube_gj(t_over_r, element, mesh_surface, radius=1.0):
+def thick_tube_gj(t_over_r, element, radius=1.0):
     """GJ of a thick isotropic tube (outer radius ``radius``) over the exact value G 2 pi R^3 t
-    (R the mid-wall radius), for a shell model meshed on the outer surface (skin offset
-    inward) or on the skin's mid-surface."""
+    (R the mid-wall radius), on the kernel's mesh of its mid-surface: ``"quad4"`` (flat) or
+    ``"quad8_curved"``."""
     steel = {"E1": 2.0e11, "E2": 2.0e11, "G12": 2.0e11 / 2.6, "nu12": 0.3, "rho": 7850.0}
     card = material_cards({"steel": steel})["steel"]
     t = t_over_r * radius
     tube = Airfoil.ellipse(1.0)
     stations = [Station(0.0, 2 * radius, tube, pitch_axis=0.5), Station(8 * radius, 2 * radius, tube, pitch_axis=0.5)]
-    n = 12 if element != "quad4" else 24
-    blade = BladeBuilder(stations, [SkinRegion("upper", 0.0, 0.5, n), SkinRegion("lower", 0.5, 1.0, n)], n_span=16,
-                         element=element, mesh_surface=mesh_surface).build(Laminate([Ply(card, t, 0.0)]), FSDTModel())
+    geo = BladeGeometry(stations, "0A-LC-0R", t, pivot_fraction=0.5)
+    n = 24 if element != "quad4" else 48  # elements round the tube
+    mesh = shell_mesh(geo, h=2 * np.pi * radius / n, zs=list(np.linspace(0.0, 8 * radius, 17)))
+    if element == "quad8_curved":
+        mesh = quadratic_shell_mesh(mesh, geo)
+    blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
+        {"skin": Laminate([Ply(card, t, 0.0)])}, FSDTModel())
     props = beam_section_properties(blade)
     r_mid = radius - 0.5 * t
     return (1.0 / np.linalg.inv(props.stiffness)[3, 3]) / (steel["G12"] * 2 * np.pi * r_mid**3 * t)
@@ -229,16 +234,14 @@ def figure_properties(rows):
 def figure_torsion(tube, rows):
     fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(12.0, 4.2))
     t = np.array(TUBE_T_OVER_R)
-    for (element, surface), colour, marker, label in (
-            (("quad4", "mid"), SERIES[2], "^", "Quad4 on the mid-surface (default)"),
-            (("quad4", "outer"), SERIES[1], "s", "Quad4 on the outer surface, skin offset"),
-            (("quad8", "outer"), SERIES[3], "D", "flat Quad8, outer, offset"),
-            (("quad8_curved", "outer"), SERIES[0], "o", "curved Quad8, outer, offset")):
-        ax0.plot(t, tube[(element, surface)], marker + "-", color=colour, label=label)
+    for element, colour, marker, label in (("quad4", SERIES[2], "^", "flat Quad4"),
+                                           ("quad8_curved", SERIES[0], "o", "curved Quad8")):
+        ax0.plot(t, tube[element], marker + "-", color=colour, label=label)
     ax0.axhline(1.0, color=REFERENCE, lw=0.8)
+    ax0.set_ylim(0.97, 1.01)
     ax0.set_xlabel("wall thickness / radius")
     ax0.set_ylabel("GJ / exact")
-    ax0.set_title("Thick steel tube: offset skins on flat shells lose torsion", loc="left")
+    ax0.set_title("Thick steel tube on the kernel's mid-surface mesh", loc="left")
     ax0.legend(fontsize=8)
 
     s = np.array([r["st"]["span_fraction"] for r in rows])
@@ -288,9 +291,9 @@ def main():
 
     print("\nThick tube, GJ / exact:")
     tube = {}
-    for key in (("quad4", "mid"), ("quad4", "outer"), ("quad8", "outer"), ("quad8_curved", "outer")):
-        tube[key] = [thick_tube_gj(t, *key) for t in TUBE_T_OVER_R]
-        print(f"  {key[0]:<13}{key[1]:<6}" + "".join(f"{v:8.3f}" for v in tube[key]))
+    for key in ("quad4", "quad8_curved"):
+        tube[key] = [thick_tube_gj(t, key) for t in TUBE_T_OVER_R]
+        print(f"  {key:<13}" + "".join(f"{v:8.4f}" for v in tube[key]))
 
     figure_sections(models)
     figure_properties(rows)
