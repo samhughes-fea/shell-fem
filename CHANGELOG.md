@@ -48,7 +48,7 @@ All notable changes to this project are listed here. The format follows
   (`implicit_geometry_kernel.mesh.quadratic_shell_mesh`, kernel decision 0021): its
   8-node quads become `quad8_curved` and its 6-node triangles `tri6` elements on the
   kernel's nodes. On a 5 m NACA 0024 box blade it gives GJ within 0.1 % of the
-  station mesher's curved quads; the kernel's 4-node mesh is 1 % softer.
+  station mesher's curved quads; the kernel's 4-node mesh is 1 % softer. (#35)
 - **Mesh convergence with the ASME GCI.**
   - `processing.diagnostics.grid_convergence_index(h, values)`: the grid convergence
     index of Celik et al. (2008) from three meshes. It returns the observed order, the
