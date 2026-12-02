@@ -13,7 +13,7 @@ All notable changes to this project are listed here. The format follows
   are a listed baseline to work down (`docs/conventions/TYPING.md`). Typing-only fixes:
   optional `element_sets` and `argv` defaults are annotated `Optional`, names in string
   annotations are imported for type checkers, accumulators are annotated. No behaviour
-  changes.
+  changes. (#34)
 
 ### Deprecated
 
