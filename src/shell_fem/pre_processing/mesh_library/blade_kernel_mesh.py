@@ -16,8 +16,8 @@
   edge on webs, along +z on ribs and the tip closure.
 
 Each element carries the partition the kernel cut it from. Its laminate is looked up
-per layer by wall label, then the label before ``:``, then kind, as in
-``BladeBuilder.from_geometry``: ``{"skin": ..., "cap": ..., "web": ..., "rib": ...}``
+per layer by wall label, then the label before ``:``, then kind:
+``{"skin": ..., "cap": ..., "web": ..., "rib": ...}``
 or ``{"skin_suction_surface:bay_0": ..., "shear_web_1": ..., "rib_2": ...}``. The
 tip closure is skin: it looks up ``"tip_closure"`` and then ``"skin"``. A value may
 be a ``Laminate`` or a function of z returning one (evaluated at the element's

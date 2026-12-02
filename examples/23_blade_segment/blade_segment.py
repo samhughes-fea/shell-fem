@@ -2,8 +2,10 @@
 
 An 8 m prismatic segment of a cambered NACA 4421 blade (1.5 m chord) has foam-cored
 sandwich panels at the leading and trailing edges, glass UD spar caps and two
-monolithic shear webs: the layout of most wind and tidal turbine blades. It is
-loaded the way a segment cut from a blade is loaded:
+monolithic shear webs: the layout of most wind and tidal turbine blades. The
+geometry kernel lofts and meshes it (its curved 8-node shell mesh on the skin and
+web mid-surfaces); each skin region's laminate is laid from the outer mould line
+inward. It is loaded the way a segment cut from a blade is loaded:
 
 * suction and pressure on the two surfaces (a flap load with its own pitching moment),
 * edgewise gravity (the blade horizontal, at 90 degrees azimuth),
@@ -30,7 +32,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
 
+from _shared.kernel_blade import mould_line_assignments, side
 from _shared.plotting import REFERENCE, SERIES, TEXT_SECONDARY, plt, save
+from implicit_geometry_kernel import BladeGeometry
+from implicit_geometry_kernel.mesh import quadratic_shell_mesh, shell_mesh
 from shell_fem import (
     Airfoil,
     BladeBuilder,
@@ -43,8 +48,6 @@ from shell_fem import (
     LoadCase,
     MaterialCard,
     Ply,
-    ShearWeb,
-    SkinRegion,
     Station,
     StrengthProperties3D,
     StructuralGlobalSolver,
@@ -57,9 +60,8 @@ from shell_fem import (
 )
 
 CHORD, LENGTH, N_SPAN, PITCH = 1.5, 8.0, 24, 0.3
-REGIONS = [SkinRegion("le_panel", 0.0, 0.15, 5), SkinRegion("spar_cap", 0.15, 0.45, 6),
-           SkinRegion("te_panel", 0.45, 1.0, 10)]
-WEBS = [ShearWeb("web_fwd", 0.15, 4), ShearWeb("web_aft", 0.45, 4)]
+H = 0.08  # element size round the section [m]
+WEBS = (0.15, 0.45)  # the spar caps span between the webs
 Q_SUCTION, Q_PRESSURE = 3.0e3, 1.5e3  # [Pa]
 TIP_FORCE = (4.0e3, 15.0e3, 0.0)  # outboard edge and flap shear [N]
 TIP_TORQUE = -3.0e3  # nose-down pitching moment of the outboard blade [N m]
@@ -76,6 +78,7 @@ FOAM = MaterialCard(
 
 
 def laminates(glass):
+    """Each region's whole wall, plies from the outside in."""
     t = 0.5e-3
     face_out = [Ply(glass, t, a) for a in (45, -45, 0)]
     face_in = [Ply(glass, t, a) for a in (0, -45, 45)]
@@ -83,7 +86,40 @@ def laminates(glass):
     cap = Laminate([Ply(glass, t, a) for a in (45, -45)] + [Ply(glass, 1.0e-3, 0)] * 16
                    + [Ply(glass, t, a) for a in (-45, 45)], name="cap")
     web = Laminate.from_angles(glass, [45, -45] * 4, 0.5e-3, name="web")
-    return {"le_panel": sandwich(10e-3), "te_panel": sandwich(15e-3), "spar_cap": cap, "web_fwd": web, "web_aft": web}
+    return {"le_panel": sandwich(10e-3), "te_panel": sandwich(15e-3), "spar_cap": cap, "web": web}
+
+
+def region_of(name):
+    """This example's region of a kernel element, from its kernel region name."""
+    if name.startswith("spar_cap"):
+        return "spar_cap"
+    if name.startswith("shear_web"):
+        return "web"
+    return "le_panel" if name.endswith(":leading_edge") else "te_panel"
+
+
+def build(lams):
+    """The kernel's curved shell mesh of the segment, each skin laminate laid from the mould line."""
+    stations = [Station(0.0, CHORD, Airfoil.naca4("4421"), pitch_axis=PITCH),
+                Station(LENGTH, CHORD, Airfoil.naca4("4421"), pitch_axis=PITCH)]
+    t_skin = lams["le_panel"].thickness  # the kernel's nominal skin: the nodes sit half of it inside the mould line
+    geo = BladeGeometry(stations, "2D-F-LC-0R", t_skin, spar_cap_thickness=lams["spar_cap"].thickness - t_skin,
+                        shear_web_thickness=lams["web"].thickness, web_positions=WEBS, pivot_fraction=PITCH)
+    sm = quadratic_shell_mesh(shell_mesh(geo, h=H, zs=list(np.linspace(0.0, LENGTH, N_SPAN + 1))), geo)
+
+    def wall(i):
+        lam = lams[region_of(sm.name[i])]
+        return Laminate(list(lam.plies)[::-1], lam.name)  # inside out, along the outward normal
+
+    blade = BladeBuilder.from_shell_mesh(sm, geo, exclude=("tip_closure",))
+    return blade.build_pcomp(mould_line_assignments(sm, wall), FSDTModel())
+
+
+def elements_of(blade, region, on=""):
+    """Element ids of one region (``le_panel``, ``spar_cap``, ``te_panel``, ``web``), on one side if given."""
+    sm = blade.shell_mesh
+    return [e for i, ids in enumerate(blade.source_elements)
+            if ids and region_of(sm.name[i]) == region and (not on or side(sm.name[i]) == on) for e in ids]
 
 
 def section_loads(mesh, blade, load_elements):
@@ -117,9 +153,7 @@ def beam_response(props, f, mz, z):
 
 def main():
     glass = create_default_library().get("E-glass/epoxy")
-    stations = [Station(0.0, CHORD, Airfoil.naca4("4421"), pitch_axis=PITCH),
-                Station(LENGTH, CHORD, Airfoil.naca4("4421"), pitch_axis=PITCH)]
-    blade = BladeBuilder(stations, REGIONS, WEBS, n_span=N_SPAN).build(laminates(glass), FSDTModel())
+    blade = build(laminates(glass))
     props = beam_section_properties(blade)
     print(f"EI flap {props.EI_x:.4g} N m2, EI edge {props.EI_y:.4g} N m2, GJ {props.GJ:.4g} N m2, "
           f"shear centre {np.round(props.shear_centre, 3)} m, {props.mass_per_length:.1f} kg/m")
@@ -135,8 +169,8 @@ def main():
         distributing_link(mesh, bcs, probes[-1], blade.section_nodes(z))
     probes.append(tip)
 
-    pressures = {e: Q_SUCTION for r in ("le_panel_ss", "spar_cap_ss", "te_panel_ss") for e in blade.elements(r)}
-    pressures.update({e: -Q_PRESSURE for r in ("le_panel_ps", "spar_cap_ps", "te_panel_ps") for e in blade.elements(r)})
+    pressures = {e: Q_SUCTION for e in blade.elements("skin_suction_surface")}
+    pressures.update({e: -Q_PRESSURE for e in blade.elements("skin_pressure_surface")})
     load = LoadCase("operating").add_body_load(GRAVITY)
     for e, p in pressures.items():
         load.add_pressure(p, [e])
@@ -155,10 +189,10 @@ def main():
           f"twist: shell {np.degrees(shell[-1, 5]):.3f} deg, beam {np.degrees(beam_twist[-1]):.3f} deg")
 
     criterion, recoverer = TsaiWuCriterion(), ExactStressRecoverer(mesh.hygrothermal_engine)
-    regions = {"LE panel": "le_panel", "spar caps": "spar_cap", "TE panel": "te_panel", "webs": "webs"}
+    regions = {"LE panel": "le_panel", "spar caps": "spar_cap", "TE panel": "te_panel", "webs": "web"}
     worst = {}
     for label, name in regions.items():
-        for eid in blade.elements(name):
+        for eid in elements_of(blade, name):
             e = mesh.element(eid)
             for point in recoverer.ply_midplane_states(e, solution.element_displacements(eid)):
                 ply = e.laminate.plies[point.ply_index]
@@ -181,10 +215,9 @@ def main():
     mid = len(probes) // 2
     z_mid, p_mid = sections[mid], solution.node_displacement(probes[mid])
     scale = 30.0
-    colours = {"le_panel": SERIES[0], "spar_cap": SERIES[1], "te_panel": SERIES[0], "web_fwd": SERIES[2],
-               "web_aft": SERIES[2]}
+    colours = {"le_panel": SERIES[0], "spar_cap": SERIES[1], "te_panel": SERIES[0], "web": SERIES[2]}
     for name, colour in colours.items():
-        for eid in blade.elements(name):
+        for eid in elements_of(blade, name):
             nodes = [n for n in mesh.element(eid).node_ids[:4] if abs(mesh.node_coordinates(n)[2] - z_mid) < 1e-9]
             if len(nodes) != 2:
                 continue
@@ -231,7 +264,7 @@ def main():
     ax2.grid(axis="x", visible=False)
     ax2.set_ylim(0.0, 1.3 * np.nanmax(faces + core))
     ax2.legend(loc="upper left", ncol=2)
-    fig.text(0.0, -0.05, f"NACA 4421, {CHORD:g} m chord, {LENGTH:g} m, curved Quad8 FSDT, {N_SPAN} elements along the span. "
+    fig.text(0.0, -0.05, f"NACA 4421, {CHORD:g} m chord, {LENGTH:g} m, the kernel's curved 8-node mesh, FSDT, {N_SPAN} elements along the span. "
              f"E-glass/epoxy faces [±45/0], PVC foam 10 mm (LE) and 15 mm (TE), caps [±45/16 x 1 mm UD/∓45], "
              f"webs [±45]4. Suction {Q_SUCTION / 1e3:g} kPa, pressure {Q_PRESSURE / 1e3:g} kPa, edgewise gravity, "
              f"tip shear ({TIP_FORCE[0] / 1e3:g}, {TIP_FORCE[1] / 1e3:g}) kN and {TIP_TORQUE / 1e3:g} kN m through RBE3.",

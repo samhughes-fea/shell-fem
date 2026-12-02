@@ -2,9 +2,10 @@
 
 The segment runs from r = 64.5 m to r = 84.7 m with the published layup of the
 r = 64.5 m station (carbon spar caps, foam-cored panels, glass trailing-edge
-reinforcement, two sandwich webs, a flatback trailing edge closed by a web),
-tapering from 4.07 m to 3.27 m chord with the published twist. The root is
-clamped. It carries an operating-type load:
+reinforcement, two sandwich webs), tapering from 4.07 m to 3.27 m chord with the
+published twist, on the geometry kernel's mesh (``_shared/iea15mw.py``; the kernel
+closes the small flatback at the skin mid-surfaces, so its web is left out). The root
+is clamped. It carries an operating-type load:
 
 * suction on the suction side and pressure on the pressure side, both rising 30%
   along the segment (a flapwise load of about 10 kN/m),
@@ -15,7 +16,7 @@ clamped. It carries an operating-type load:
 The same ``AnalysisModel`` goes through ``NativePythonKernelAdapter`` and
 ``CalculiXKernelAdapter``. CalculiX takes composite shells only as S8R, so the
 Quad4 model is promoted to S8R with straight-sided mid-side nodes; the curved
-Quad8 model is written node for node. CalculiX expands S8R into 3D bricks, so it
+Quad8 model (the kernel's curved 8-node mesh) is written node for node. CalculiX expands S8R into 3D bricks, so it
 also checks the offset skins, the thick caps and the web-to-skin joints.
 
 Figures: deflection and twist along the span; spar-cap fibre stress along the span;
@@ -64,8 +65,10 @@ WORK_DIR = Path(__file__).resolve().parent / "calculix_run"
 
 
 def build(options):
+    # CalculiX expands each shell into a brick its laminate thick; the curved slivers
+    # where the kernel folds the skins together at the trailing edge are straightened
     blade = build_segment(ROOT, LENGTH, tip_chord=TIP["chord"], twist=(ROOT["twist_deg"], TIP["twist_deg"]),
-                          **options)
+                          straighten_slivers=True, **options)
     rise = lambda q: (lambda x: q * (1.0 + 0.3 * x[2] / LENGTH))  # noqa: E731
     load = LoadCase("operating").add_body_load(GRAVITY)
     upper = [e for name, ids in blade.element_sets.items() if name.endswith("_ss") for e in ids]
