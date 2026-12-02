@@ -39,6 +39,13 @@ from implicit_geometry_kernel import Airfoil, ShearWeb, SkinRegion, Station
 from laminate_constitutive_model.laminate_kinematics import KinematicModel
 from laminate_constitutive_model.laminate_mechanics import Laminate
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from shell_fem.pre_processing.containers.mesh import FEAMesh
+    from shell_fem.pre_processing.mesh_library.blade_geometry import GeometryBladeBuilder
+    from shell_fem.pre_processing.mesh_library.blade_kernel_mesh import KernelMeshBladeBuilder
+
 
 @dataclass
 class BladeMesh:
@@ -325,7 +332,7 @@ class BladeBuilder:
         quadratic = self.element != "quad4"
         step = 2 if quadratic else 1
         etype = "quad8_curved" if self.element == "quad8_curved" else None
-        self._arc_cache = {}
+        self._arc_cache: dict = {}
         params, spans = self._chord_parameters(quadratic)
         xc = np.array([r.start + v * (r.end - r.start) for r, v in params])  # nominal, for web lookup
         sf = self.span_fractions

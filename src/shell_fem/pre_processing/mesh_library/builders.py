@@ -20,6 +20,11 @@ import numpy as np
 from laminate_constitutive_model.laminate_kinematics import KinematicModel
 from laminate_constitutive_model.laminate_mechanics import Laminate
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from shell_fem.pre_processing.containers.mesh import FEAMesh
+
 
 @dataclass
 class NamedMesh:

@@ -6,6 +6,15 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- CI typechecks the package with a pinned mypy (2.4.1, in the `lint` job): 67 of the
+  97 modules pass at level 1 (annotated functions) and are held to it; the other 30
+  are a listed baseline to work down (`docs/conventions/TYPING.md`). Typing-only fixes:
+  optional `element_sets` and `argv` defaults are annotated `Optional`, names in string
+  annotations are imported for type checkers, accumulators are annotated. No behaviour
+  changes. (#34)
+
 ### Deprecated
 
 - `BladeBuilder.from_geometry` warns and goes in 0.3.0: it remeshes the kernel's

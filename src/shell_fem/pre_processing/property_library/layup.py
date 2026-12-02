@@ -133,7 +133,7 @@ class PlyDefinition:
                 raise KeyError(f"Ply '{self.name}' refers to unknown element set '{self.elements}'") from exc
         return {int(e) for e in self.elements}
 
-    def covers(self, element, element_sets: Mapping[str, Sequence[int]] = None) -> bool:
+    def covers(self, element, element_sets: Optional[Mapping[str, Sequence[int]]] = None) -> bool:
         ids = self._element_ids(element_sets or {})
         if ids is not None and element.element_id not in ids:
             return False
@@ -186,10 +186,10 @@ class Layup:
         raise KeyError(f"No ply named '{name}'")
 
     # ---------------------------------------------------------- laminates
-    def plies_on(self, element, element_sets: Mapping[str, Sequence[int]] = None) -> List[PlyDefinition]:
+    def plies_on(self, element, element_sets: Optional[Mapping[str, Sequence[int]]] = None) -> List[PlyDefinition]:
         return [p for p in self.plies if p.covers(element, element_sets)]
 
-    def laminate_for(self, element, element_sets: Mapping[str, Sequence[int]] = None) -> Optional[Laminate]:
+    def laminate_for(self, element, element_sets: Optional[Mapping[str, Sequence[int]]] = None) -> Optional[Laminate]:
         """The element's laminate, or None when no ply covers it."""
         chosen = self.plies_on(element, element_sets)
         if not chosen:
@@ -202,7 +202,7 @@ class Layup:
     def apply(
         self,
         mesh,
-        element_sets: Mapping[str, Sequence[int]] = None,
+        element_sets: Optional[Mapping[str, Sequence[int]]] = None,
         element_ids: Optional[Iterable[int]] = None,
         uncovered: str = "error",
     ) -> None:
@@ -226,11 +226,11 @@ class Layup:
             raise ValueError(f"No ply covers elements {missing[:10]}{'...' if len(missing) > 10 else ''}")
 
     # ------------------------------------------------------------ reports
-    def coverage(self, mesh, element_sets: Mapping[str, Sequence[int]] = None) -> Dict[str, List[int]]:
+    def coverage(self, mesh, element_sets: Optional[Mapping[str, Sequence[int]]] = None) -> Dict[str, List[int]]:
         """Element ids covered by each ply."""
         return {p.name: [e.element_id for e in _shells(mesh) if p.covers(e, element_sets)] for p in self.plies}
 
-    def ply_table(self, mesh, element_sets: Mapping[str, Sequence[int]] = None) -> List[dict]:
+    def ply_table(self, mesh, element_sets: Optional[Mapping[str, Sequence[int]]] = None) -> List[dict]:
         """Area, mass and element count of each ply (a ply book summary)."""
         rows = []
         for p in self.plies:
@@ -247,10 +247,10 @@ class Layup:
             })
         return rows
 
-    def thickness_map(self, mesh, element_sets: Mapping[str, Sequence[int]] = None) -> Dict[int, float]:
+    def thickness_map(self, mesh, element_sets: Optional[Mapping[str, Sequence[int]]] = None) -> Dict[int, float]:
         return {e.element_id: sum(p.thickness for p in self.plies_on(e, element_sets)) for e in _shells(mesh)}
 
-    def drops(self, mesh, element_sets: Mapping[str, Sequence[int]] = None) -> List[PlyDrop]:
+    def drops(self, mesh, element_sets: Optional[Mapping[str, Sequence[int]]] = None) -> List[PlyDrop]:
         """Every place a ply ends between two elements that share an edge."""
         edges: Dict[frozenset, List[Tuple[int, Tuple[int, ...]]]] = {}
         for e in _shells(mesh):
@@ -270,7 +270,7 @@ class Layup:
                     out.append(PlyDrop(name, inside, outside, nodes))
         return out
 
-    def check_drops(self, mesh, max_per_step: int = 2, element_sets: Mapping[str, Sequence[int]] = None) -> List[str]:
+    def check_drops(self, mesh, max_per_step: int = 2, element_sets: Optional[Mapping[str, Sequence[int]]] = None) -> List[str]:
         """Design-rule check: edges where more than ``max_per_step`` plies stop at once."""
         count: Dict[Tuple[int, int], List[str]] = {}
         for drop in self.drops(mesh, element_sets):
