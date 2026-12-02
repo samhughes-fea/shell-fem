@@ -43,3 +43,23 @@ def test_curved_kernel_mesh_matches_the_station_mesher(aluminium, blade_geometry
     assert props.GJ == pytest.approx(station.GJ, rel=5e-3)
     assert props.EA == pytest.approx(station.EA, rel=2e-3)
     assert abs(flat.GJ - station.GJ) > abs(props.GJ - station.GJ)
+
+
+def test_exclude_leaves_the_tip_closure_out(aluminium, blade_geometry):
+    geo = blade_geometry
+    lam = Laminate.from_angles(aluminium, [0], 4e-3)
+    lams = {"skin": lam, "cap": lam, "web": lam}
+    curved = kernel_mesh.quadratic_shell_mesh(kernel_mesh.shell_mesh(geo, h=0.2, method="partition"), geo)
+    closed = BladeBuilder.from_shell_mesh(curved, geo).build(lams, FSDTModel())
+    open_ = BladeBuilder.from_shell_mesh(curved, geo, exclude=("tip_closure",)).build(lams, FSDTModel())
+    n_tip = sum(s == "tip_closure" for s in curved.surface)
+    assert n_tip > 0
+    assert len(open_.mesh.element_ids) == len(closed.mesh.element_ids) - n_tip
+    assert "tip_closure" not in open_.element_sets
+    # nodes only the tip closure used are gone; every node left belongs to an element
+    used = {n for e in open_.mesh.shell_elements for n in e.node_ids}
+    assert set(open_.mesh.node_ids) == used
+    assert set(open_.nodes("tip")) <= used and open_.nodes("tip")
+    assert len(open_.source_elements) == len(curved.elements)
+    with pytest.raises(ValueError, match="no surface 'rib'"):
+        BladeBuilder.from_shell_mesh(curved, geo, exclude=("rib",))

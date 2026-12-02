@@ -253,7 +253,8 @@ class BladeBuilder:
         return GeometryBladeBuilder(geometry, n_span, element, element_size, wall_elements, material_axis)
 
     @staticmethod
-    def from_shell_mesh(shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0)) -> "KernelMeshBladeBuilder":  # noqa: F821
+    def from_shell_mesh(shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0),
+                        exclude=()) -> "KernelMeshBladeBuilder":  # noqa: F821
         """Use the geometry kernel's own ``ShellMesh`` (``implicit_geometry_kernel.mesh.shell_mesh``).
 
         See ``KernelMeshBladeBuilder``: kernel quads become ``quad4`` elements and rib and
@@ -263,10 +264,12 @@ class BladeBuilder:
         class's own curved station mesher.
         ``build`` looks laminates up by label. ``build_pcomp`` takes one PCOMP per kernel
         element, including the cap offset ``eccentricity / thickness``.
+        ``exclude=("tip_closure",)`` leaves the kernel's tip closure out, for an
+        open-ended segment.
         """
         from shell_fem.pre_processing.mesh_library.blade_kernel_mesh import KernelMeshBladeBuilder
 
-        return KernelMeshBladeBuilder(shell_mesh, geometry, material_axis)
+        return KernelMeshBladeBuilder(shell_mesh, geometry, material_axis, exclude)
 
     # ------------------------------------------------------------ geometry
     def _station_at(self, z: float):
