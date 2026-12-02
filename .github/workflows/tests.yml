@@ -45,7 +45,7 @@ jobs:
       - name: Install the geometry kernel and the constitutive model
         # not on PyPI yet: install them from their repositories
         run: |
-          pip install "implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@9c0cccfb60761a6b476be573c3cad82c9a32d557"
+          pip install "implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.6"
           pip install "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.2.0"
       - name: Install package
         run: pip install -e ".[dev]"
@@ -74,7 +74,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y libgeos-dev
           python -m venv /tmp/wheel-env
           # the geometry kernel is not on PyPI yet: install it from its repository first
-          /tmp/wheel-env/bin/pip install "implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@9c0cccfb60761a6b476be573c3cad82c9a32d557"
+          /tmp/wheel-env/bin/pip install "implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.6"
           /tmp/wheel-env/bin/pip install "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.2.0"
           /tmp/wheel-env/bin/pip install dist/*.whl
           cd /tmp && /tmp/wheel-env/bin/python -c "import shell_fem as sf; print(sf.__version__, len(sf.__all__), 'public names')"
