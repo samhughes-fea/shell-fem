@@ -46,7 +46,7 @@ All notable changes to this project are listed here. The format follows
 
 - `BladeBuilder.from_shell_mesh(..., exclude=("tip_closure",))` leaves kernel surfaces out
   of the model, with the nodes only they use: an open-ended segment for thin-walled beam
-  benchmarks, where the kernel closes every blade's tip.
+  benchmarks, where the kernel closes every blade's tip. (#36)
 - `BladeBuilder.from_shell_mesh` takes the kernel's curved second-order mesh
   (`implicit_geometry_kernel.mesh.quadratic_shell_mesh`, kernel decision 0021): its
   8-node quads become `quad8_curved` and its 6-node triangles `tri6` elements on the
