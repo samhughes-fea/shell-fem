@@ -106,14 +106,25 @@ class KernelMeshBladeBuilder:
     material_axis:
         The 0-degree ply direction, projected onto each element (the span axis by
         default).
+    exclude:
+        Kernel surfaces to leave out of the model, e.g. ``("tip_closure",)`` for a
+        segment whose tip is open, as in thin-walled beam benchmarks. Nodes only those
+        elements use are left out too.
     """
 
-    def __init__(self, shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0)):
+    def __init__(self, shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0), exclude=()):
         if not len(shell_mesh.elements):
             raise ValueError("the shell mesh has no elements")
+        exclude = tuple(exclude)
+        unknown = set(exclude) - set(shell_mesh.surface)
+        if unknown:
+            raise ValueError(f"the shell mesh has no surface {', '.join(sorted(map(repr, unknown)))} to exclude")
+        if set(shell_mesh.surface) <= set(exclude):
+            raise ValueError("excluding every surface leaves no elements")
         self.shell_mesh = shell_mesh
         self.geometry = geometry
         self.material_axis = material_axis
+        self.exclude = exclude
 
     def build(self, laminates, kinematics: KinematicModel, thickness_tol: float = 0.01, **element_options):
         """The ``BladeMesh``. ``laminates`` maps labels, regions or kinds to laminates (or functions of z)."""
@@ -199,7 +210,12 @@ class KernelMeshBladeBuilder:
         elements: Dict[str, List[int]] = {}
         source: List[Tuple[int, ...]] = []
         eid = 1
+        used = set()
         for i, conn in enumerate(sm.elements):
+            if sm.surface[i] in self.exclude:
+                source.append(())
+                continue
+            used.update(k + 1 for k in conn)
             pts = xyz[list(conn)]
             lam = laminate_for(i, float(pts[:, 2].mean()))
             surface = sm.surface[i]
@@ -249,13 +265,16 @@ class KernelMeshBladeBuilder:
             for name in sets:
                 elements.setdefault(name, []).extend(new)
 
+        unused = [k + 1 for k in range(len(xyz)) if k + 1 not in used]
+        if unused:
+            mesh.remove_nodes(unused)
         all_nodes = mesh.node_ids
         zs = xyz[:, 2]
         z0, z1 = float(zs.min()), float(zs.max())
         tol = 1e-9 * max(1.0, abs(z0), abs(z1))
         node_sets: Dict[str, List[int]] = {
-            "root": [k + 1 for k in np.flatnonzero(np.abs(zs - z0) <= tol)],
-            "tip": [k + 1 for k in np.flatnonzero(np.abs(zs - z1) <= tol)],
+            "root": [k + 1 for k in np.flatnonzero(np.abs(zs - z0) <= tol) if k + 1 in used],
+            "tip": [k + 1 for k in np.flatnonzero(np.abs(zs - z1) <= tol) if k + 1 in used],
             "all": all_nodes,
         }
         for i, surface in enumerate(sm.surface):
