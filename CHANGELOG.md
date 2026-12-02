@@ -23,10 +23,10 @@ All notable changes to this project are listed here. The format follows
   `ShearWeb` re-exports, deprecated earlier in this release. The blade mesh is the
   geometry kernel's: use `BladeBuilder.from_shell_mesh(shell_mesh(geometry, h=...))`,
   or `quadratic_shell_mesh` of it for curved 8-node quads. `BladeBuilder(...)` now
-  raises a `TypeError` that says so. Tests that used them run on the kernel mesh.
+  raises a `TypeError` that says so. Tests that used them run on the kernel mesh. (#38)
 - Example 26 (mould-line against mid-surface meshing): the kernel always meshes skins
   on their mid-surface, so there is nothing left to choose. Its thick-tube check is in
-  example 24 and the tests.
+  example 24 and the tests. (#38)
 
 ### Changed
 
@@ -35,7 +35,7 @@ All notable changes to this project are listed here. The format follows
   `build_pcomp`, laid from the outer mould line (`examples/_shared/kernel_blade.py`);
   the IEA 15 MW sectors are the kernel's stepped sub-partitions. Example 20's thin-wall
   reference now takes the capped skin as one wall, and its PreComp reference was
-  regenerated with the cap on the skin.
+  regenerated with the cap on the skin. (#38)
 
 ### Deprecated
 
