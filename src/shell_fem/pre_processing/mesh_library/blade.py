@@ -125,9 +125,10 @@ class BladeBuilder:
 
     .. deprecated:: 0.2.0
         The blade mesh is the geometry kernel's (its decision 0005); use
-        ``BladeBuilder.from_shell_mesh``. This station mesher stays only until the
-        kernel's shell mesh offers curved higher-order elements (kernel consumer gap
-        G20), and is removed in the release after that.
+        ``BladeBuilder.from_shell_mesh``. The kernel now offers curved 8-node quads
+        (``implicit_geometry_kernel.mesh.quadratic_shell_mesh``, kernel decision 0021),
+        so pass that to ``from_shell_mesh`` for ``quad8_curved`` elements. This station
+        mesher is removed in 0.3.0.
 
     Parameters
     ----------
@@ -184,9 +185,9 @@ class BladeBuilder:
     ):
         warnings.warn(
             "BladeBuilder's own station mesher is deprecated: use "
-            "BladeBuilder.from_shell_mesh(implicit_geometry_kernel.mesh.shell_mesh(geometry, h=...)). "
-            "It stays until the kernel's shell mesh offers curved higher-order elements "
-            "(kernel consumer gap G20), and is removed in the release after that",
+            "BladeBuilder.from_shell_mesh(implicit_geometry_kernel.mesh.shell_mesh(geometry, h=...)), "
+            "or for curved 8-node quads quadratic_shell_mesh(shell_mesh(geometry, h=...), geometry). "
+            "It is removed in 0.3.0",
             DeprecationWarning, stacklevel=2)
         self.material_axis = material_axis
         if mesh_surface not in ("outer", "mid"):
@@ -256,7 +257,10 @@ class BladeBuilder:
         """Use the geometry kernel's own ``ShellMesh`` (``implicit_geometry_kernel.mesh.shell_mesh``).
 
         See ``KernelMeshBladeBuilder``: kernel quads become ``quad4`` elements and rib and
-        tip polygons ``tri3`` fans, on the kernel's nodes, with no remeshing.
+        tip polygons ``tri3`` fans, on the kernel's nodes, with no remeshing. The kernel's
+        curved mesh (``implicit_geometry_kernel.mesh.quadratic_shell_mesh(mesh, geometry)``)
+        gives ``quad8_curved`` and ``tri6`` elements instead, the replacement for this
+        class's own curved station mesher.
         ``build`` looks laminates up by label. ``build_pcomp`` takes one PCOMP per kernel
         element, including the cap offset ``eccentricity / thickness``.
         """
