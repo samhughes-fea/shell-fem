@@ -12,10 +12,10 @@ Solution        FEAMesh, BoundaryConditions, LoadCase, LoadCombination; LinearSt
                 (stages AssembleGlobalSystem, ConstrainGlobalSystem, ReduceConstrainedSystem,
                 SolveReducedSystem, ReconstructGlobalField, ComputePrimaryResults);
                 StructuralGlobalSolver (the earlier interface to the same stages)
-Meshing         BladeBuilder (airfoil skins, spar caps, shear webs, from_geometry and
-                from_shell_mesh; PcompAssignment and solve_kernel_pcomp for a kernel
-                shell mesh), the implicit_geometry_kernel types Airfoil, Station,
-                SkinRegion and ShearWeb (re-exported here), RectangularPlateBuilder,
+Meshing         BladeBuilder.from_shell_mesh (shell models on the geometry kernel's
+                shell mesh; PcompAssignment and solve_kernel_pcomp), the
+                implicit_geometry_kernel types Airfoil and Station (re-exported
+                here), RectangularPlateBuilder,
                 CylindricalPanelBuilder, GmshPlateBuilder, GmshMeshImporter (optional gmsh)
 Connections     add_reference_node, rigid_link (RBE2), distributing_link (RBE3)
 Beam properties beam_section_properties: beam stiffness extracted from a shell model
@@ -164,7 +164,7 @@ from shell_fem.pre_processing.element_library.solid import (
     solid_block,
 )
 from shell_fem.post_processing.vtk import VTKExporter, write_pvd, write_vtu
-from shell_fem.pre_processing.mesh_library.blade import Airfoil, BladeBuilder, BladeMesh, ShearWeb, SkinRegion, Station
+from shell_fem.pre_processing.mesh_library.blade import Airfoil, BladeBuilder, BladeMesh, Station
 from shell_fem.post_processing.beam_section_properties import (
     BeamSectionProperties,
     beam_section_properties,

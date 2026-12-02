@@ -25,7 +25,6 @@ OLD_PATHS = {
     "laminate_orientation": ("pre_processing.property_library.orientation",),
     "laminate_mesh_builders": ("pre_processing.mesh_library.builders",),
     "laminate_gmsh": ("pre_processing.mesh_library.gmsh",),
-    "laminate_blade_geometry": ("pre_processing.mesh_library.blade_geometry",),
     "laminate_blade_kernel_mesh": ("pre_processing.mesh_library.blade_kernel_mesh",
                                    "simulation_runner.static.kernel_pcomp"),
     "laminate_blade": ("pre_processing.mesh_library.blade", "post_processing.beam_section_properties"),
