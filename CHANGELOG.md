@@ -8,6 +8,9 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- CI and the README pin implicit-geometry-kernel at the `v0.9.6` release tag instead of
+  commit `9c0cccf`, and the dependency floor is `implicit-geometry-kernel>=0.9.6`: the
+  quadratic shell mesh and the partition region names this package uses first ship in 0.9.6.
 - CI typechecks the package with a pinned mypy (2.4.1, in the `lint` job): 67 of the
   97 modules pass at level 1 (annotated functions) and are held to it; the other 30
   are a listed baseline to work down (`docs/conventions/TYPING.md`). Typing-only fixes:
