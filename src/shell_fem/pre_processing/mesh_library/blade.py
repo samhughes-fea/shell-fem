@@ -126,7 +126,7 @@ class BladeBuilder:
     .. deprecated:: 0.2.0
         The blade mesh is the geometry kernel's (its decision 0005); use
         ``BladeBuilder.from_shell_mesh``. The kernel now offers curved 8-node quads
-        (``implicit_geometry_kernel.mesh.quadratic_shell_mesh``, kernel decision 0020),
+        (``implicit_geometry_kernel.mesh.quadratic_shell_mesh``, kernel decision 0021),
         so pass that to ``from_shell_mesh`` for ``quad8_curved`` elements. This station
         mesher is removed in 0.3.0.
 

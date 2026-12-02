@@ -5,7 +5,7 @@
 
 - skin and web quads become ``quad4`` elements on the kernel's nodes;
 - from the kernel's curved second-order mesh (``QuadraticShellMesh``, from
-  ``implicit_geometry_kernel.mesh.quadratic_shell_mesh``, kernel decision 0020),
+  ``implicit_geometry_kernel.mesh.quadratic_shell_mesh``, kernel decision 0021),
   8-node quads become ``quad8_curved`` and 6-node triangles ``tri6`` elements,
   on the kernel's corner and mid-side nodes;
 - rib and tip-closure triangles (kernel 0.9.3 and later) become ``tri3`` elements;

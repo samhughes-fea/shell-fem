@@ -8,7 +8,7 @@ import implicit_geometry_kernel.mesh as kernel_mesh
 from shell_fem import BladeBuilder, FSDTModel, Laminate, beam_section_properties
 
 pytestmark = pytest.mark.skipif(not hasattr(kernel_mesh, "quadratic_shell_mesh"),
-                                reason="needs a kernel with quadratic_shell_mesh (kernel decision 0020)")
+                                reason="needs a kernel with quadratic_shell_mesh (kernel decision 0021)")
 
 
 @pytest.fixture(scope="module")
