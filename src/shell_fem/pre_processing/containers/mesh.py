@@ -80,12 +80,12 @@ class FEAMesh:
         node_id = int(node_id)
         if node_id in self._nodes:
             raise ValueError(f"Node {node_id} already exists")
-        xyz = np.asarray(xyz, dtype=float).ravel()
-        if xyz.size == 2:
-            xyz = np.append(xyz, 0.0)
-        if xyz.size != 3:
+        xyz_arr = np.asarray(xyz, dtype=float).ravel()
+        if xyz_arr.size == 2:
+            xyz_arr = np.append(xyz_arr, 0.0)
+        if xyz_arr.size != 3:
             raise ValueError("Node coordinates need 2 or 3 components")
-        self._nodes[node_id] = xyz
+        self._nodes[node_id] = xyz_arr
         self._layout = None
 
     def remove_nodes(self, node_ids: Sequence[int]) -> None:
@@ -115,7 +115,7 @@ class FEAMesh:
     def _dof_layout(self) -> Tuple[Dict[int, int], Dict[int, int], int]:
         if self._layout is None:
             count = {n: STANDARD_DOFS for n in self._nodes}
-            signature: Dict[int, tuple] = {}
+            signature: Dict[int, Optional[tuple]] = {}
             for element in self._elements.values():
                 d = element.dofs_per_node
                 if d == STANDARD_DOFS:
@@ -180,11 +180,11 @@ class FEAMesh:
         return self.nodes_where(lambda p: abs(p[axis] - value) <= tol)
 
     def closest_node(self, point: Sequence[float]) -> int:
-        point = np.asarray(point, dtype=float)
-        if point.size == 2:
-            point = np.append(point, 0.0)
+        p_arr = np.asarray(point, dtype=float)
+        if p_arr.size == 2:
+            p_arr = np.append(p_arr, 0.0)
         ids = self.node_ids
-        distances = np.linalg.norm(self.coordinates_array() - point, axis=1)
+        distances = np.linalg.norm(self.coordinates_array() - p_arr, axis=1)
         return ids[int(np.argmin(distances))]
 
     # ------------------------------------------------------------- elements
@@ -269,7 +269,8 @@ class FEAMesh:
 
     def solid_only_nodes(self) -> List[int]:
         """Nodes used by solids and by no shell: their rotations have no stiffness."""
-        solid, shell = set(), set()
+        solid: set[int] = set()
+        shell: set[int] = set()
         for e in self._elements.values():
             (solid if getattr(e, "IS_SOLID", False) else shell).update(e.node_ids)
         return sorted(solid - shell)
@@ -321,7 +322,7 @@ class FEAMesh:
         return len(self._elements)
 
     def element_dofs(self, element: Union[int, ShellElement]) -> np.ndarray:
-        if not hasattr(element, "node_ids"):
+        if isinstance(element, (int, np.integer)):
             element = self._elements[int(element)]
         offsets, _, _ = self._dof_layout()
         d = element.dofs_per_node

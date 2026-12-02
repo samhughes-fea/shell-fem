@@ -16,7 +16,7 @@ from __future__ import annotations
 import argparse
 import time
 from pathlib import Path
-from typing import Dict, List, Sequence
+from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 
@@ -141,7 +141,7 @@ def verification_report(model: AnalysisModel, results: Dict[str, KernelResult]) 
     return "\n\n".join(blocks) if blocks else "No external kernel completed; nothing to cross-verify."
 
 
-def main(argv: Sequence[str] = None) -> Dict[str, KernelResult]:
+def main(argv: Optional[Sequence[str]] = None) -> Dict[str, KernelResult]:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--n", type=int, default=10, help="elements per side")
     parser.add_argument("--pressure", type=float, default=1.0e3, help="uniform pressure [Pa]")

@@ -13,7 +13,7 @@ bottom of the first ply and the top of the last ply.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
+from typing import Dict, Optional
 
 import numpy as np
 
@@ -64,7 +64,7 @@ def outer_ply_stress_strain(solution: SolutionResult, load_case: Optional[LoadCa
 def _outer_ply_stress_strain(solution: SolutionResult,
                              load_case: Optional[LoadCase] = None) -> OuterPlyField:
     load_case = load_case if load_case is not None else solution.load_case
-    rows = {k: [] for k in ("eid", "face", "ply", "z", "xyz", "eg", "em", "emat", "sg", "sm")}
+    rows: Dict[str, list] = {k: [] for k in ("eid", "face", "ply", "z", "xyz", "eg", "em", "emat", "sg", "sm")}
     shells = solution.mesh.shell_elements
     if not shells:
         raise ValueError("the mesh has no shell elements")

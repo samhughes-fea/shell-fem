@@ -116,7 +116,7 @@ class ResultsExtractor:
     def gauss_points(self) -> GaussPointField:
         if self._gauss is not None:
             return self._gauss
-        rows = {k: [] for k in ("eid", "idx", "nat", "xyz", "w", "e", "k", "g", "N", "M", "Q")}
+        rows: Dict[str, list] = {k: [] for k in ("eid", "idx", "nat", "xyz", "w", "e", "k", "g", "N", "M", "Q")}
         for element in self.mesh.shell_elements:
             u = self.solution.element_displacements(element.element_id)
             state = self._state(element)
@@ -141,7 +141,7 @@ class ResultsExtractor:
         """
         if self._formulation is not None:
             return self._formulation
-        rows = {k: [] for k in (
+        rows: Dict[str, list] = {k: [] for k in (
             "eid", "idx", "nat", "xyz", "w", "detJ", "J", "ndof", "N", "Bm", "Bb", "Bs", "Cee", "Css",
         )}
         for element in self.mesh.shell_elements:
@@ -181,7 +181,7 @@ class ResultsExtractor:
         return field_
 
     def _ply_points(self, plies, positions) -> PlyPointField:
-        out = {k: [] for k in ("eid", "idx", "ply", "z", "xyz", "eg", "em", "emat", "sg", "sm", "tg", "tm", "fi", "mode", "sz")}
+        out: Dict[str, list] = {k: [] for k in ("eid", "idx", "ply", "z", "xyz", "eg", "em", "emat", "sg", "sm", "tg", "tm", "fi", "mode", "sz")}
         for element in self.mesh.shell_elements:
             u = self.solution.element_displacements(element.element_id)
             state = self._state(element)
@@ -264,7 +264,7 @@ class ResultsExtractor:
         if default and self._solid is not None:
             return self._solid
         g = 1.0 / np.sqrt(3.0)
-        out = {k: [] for k in ("eid", "ply", "nat", "xyz", "sg", "sm", "fi", "mode")}
+        out: Dict[str, list] = {k: [] for k in ("eid", "ply", "nat", "xyz", "sg", "sm", "fi", "mode")}
         for element in self.mesh.solid_elements:
             u = self.solution.element_displacements(element.element_id)
             state = self._state(element)

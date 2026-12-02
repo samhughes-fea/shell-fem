@@ -100,7 +100,7 @@ class MeshConvergenceResults:
         for lv in self.levels:
             lines.append(f"{lv.h:10.4g}{lv.n_dof:9d}{lv.seconds:8.1f}" + "".join(f"{lv.values[n]:16.6g}" for n in names))
         if len(self.levels) >= 3:
-            rows = {"p": [], "extrapolated": [], "GCI fine (%)": []}
+            rows: Dict[str, list] = {"p": [], "extrapolated": [], "GCI fine (%)": []}
             for n in names:
                 g = self.gci(n)
                 rows["p"].append(f"{g.order:16.3g}")
