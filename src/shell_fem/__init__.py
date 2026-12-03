@@ -47,7 +47,7 @@ Package layout: ``pre_processing`` prepares the model (mesh, elements, propertie
 loads), ``processing`` computes (one class per solve stage, one folder per analysis
 type), ``simulation_runner`` sequences the stages and owns the results, and
 ``post_processing`` exports them. The 0.1 module paths (``shell_fem.laminate_*``,
-``shell_fem.kernels``) still import, with a DeprecationWarning, until 0.3.0.
+``shell_fem.kernels``) were removed in 0.3.0.
 
 Section theory (thin-wall sections, torsion, GBT) lives in
 ``anisotropic_section_model``; this package never imports it.
@@ -197,10 +197,6 @@ from shell_fem.simulation_runner.vibration.vibration_simulation import Vibration
 from shell_fem.pre_processing.element_library.connectors import add_reference_node, distributing_link, rigid_link
 
 __version__ = "0.2.0"
-
-from shell_fem import _legacy
-
-_legacy.install()
 
 import types as _types
 

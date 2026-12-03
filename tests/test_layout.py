@@ -75,7 +75,7 @@ def test_benchmark_stress_imports_nothing_from_shell_fem():
 
 
 def test_top_level_has_only_the_package_entry_points():
-    assert sorted(p.name for p in ROOT.glob("*.py")) == ["__init__.py", "_legacy.py"]
+    assert sorted(p.name for p in ROOT.glob("*.py")) == ["__init__.py"]
 
 
 @pytest.fixture
@@ -146,11 +146,11 @@ def test_runner_needs_execute_and_unique_names(plate):
     ("kernels", "CalculiXDeckWriter", "simulation_runner.backends"),
     ("run_solver_benchmarks", "build_model", "verification.solver_benchmarks"),
 ])
-def test_old_module_paths_still_import_with_a_warning(old, name, new):
+def test_old_module_paths_are_gone(old, name, new):
     sys.modules.pop(f"shell_fem.{old}", None)
-    with pytest.warns(DeprecationWarning, match="0.3.0"):
-        module = importlib.import_module(f"shell_fem.{old}")
-    assert getattr(module, name) is getattr(importlib.import_module(f"shell_fem.{new}"), name)
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module(f"shell_fem.{old}")
+    assert hasattr(importlib.import_module(f"shell_fem.{new}"), name)
 
 
 def test_new_paths_import_without_warnings():
