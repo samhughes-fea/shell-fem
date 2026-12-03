@@ -48,6 +48,7 @@ and how to read the results.
 | 29 | [Full-blade loading](29_full_blade_loading/) | A tapered, twisted 10 m NACA blade on the kernel's curved Quad8 shell mesh, clamped at the root under spanwise aero force and torque, gravity and rotation, and a ULS combination: root loads, deflection, twist and the ULS buckling mode | `BladeStaticRunner`, `blade_loads`, `shell_fem.verification.blade_benchmarks` |
 | 30 | [Mesh convergence](30_mesh_convergence/) | The Example 29 blade on two ladders of five refined kernel meshes, flat Quad4 (4k to 70k DOFs) and curved Quad8 (11k to 81k DOFs): observed order, Richardson extrapolation and ASME GCI of tip deflection, twist, root loads and the ULS buckling factor; a tube ladder against beam theory | `blade_convergence_study`, `MeshConvergenceStudy`, `processing.diagnostics.grid_convergence_index` |
 | 31 | [Ply failure](31_ply_failure/) | The Tsai-Wu index of every ply of the Example 29 blade under every load case and their envelope: span-chord maps of both surfaces, the section through the worst point, the worst index per region along the span and the governing ply | `BladeStaticRunner(failure_criterion=...)`, `ply_failure_field`, `failure_envelope`, `post_processing.plots` |
+| 32 | [Full blade against CalculiX](32_full_blade_calculix/) | The Example 29 blade on its curved Quad8/Tri6 mesh through the native solver and CalculiX S8R/S6 for every load case: deflection, twist, nodal displacements, spar-cap fibre stress and the ULS linear buckling factors and modes | `CalculiXKernelAdapter`, `AnalysisModel(buckling_modes=...)` |
 
 Examples 01–27 are linear static analyses. Example 28 is linear buckling. Each one compares its results with a
 reference: a closed-form or series solution, exact 3D elasticity, laminate or
@@ -64,7 +65,7 @@ python examples/03_result_fidelity/result_fidelity.py   # or one at a time
 ```
 
 The scripts also run straight from a clone without installing, because they add
-`src/` to the import path. Examples 08 and 18 need Gmsh. Examples 07 and 25 need CalculiX on the `PATH`
+`src/` to the import path. Examples 08 and 18 need Gmsh. Examples 07, 25 and 32 need CalculiX on the `PATH`
 as `ccx` (`apt install calculix-ccx`) and skip themselves without it. Examples 24 and 25
 read the IEA 15 MW blade from the private reference-blades catalogue (clone it to
 `reference_blades/`, git-ignored, or set `REFERENCE_BLADES_DIR`) and skip themselves

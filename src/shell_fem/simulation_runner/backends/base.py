@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import math
+import os
 import subprocess
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Dict, Optional, Sequence, Tuple
+from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -35,13 +36,19 @@ class UnsupportedFeatureError(ValueError):
 
 @dataclass
 class AnalysisModel:
-    """Solver-independent description of one linear static analysis."""
+    """Solver-independent description of one linear static analysis.
+
+    ``buckling_modes`` > 0 also asks for that many linear buckling load factors of
+    ``load_case`` (lowest first) and their mode shapes; a kernel that cannot run
+    buckling raises ``UnsupportedFeatureError``.
+    """
 
     mesh: FEAMesh
     boundary_conditions: BoundaryConditions
     load_case: LoadCase
     title: str = "laminate_model"
     monitor_elements: Tuple[int, ...] = ()
+    buckling_modes: int = 0
 
 
 @dataclass
@@ -54,6 +61,9 @@ class KernelResult:
     message: str = ""
     files: Dict[str, Path] = field(default_factory=dict)
     info: Dict[str, object] = field(default_factory=dict)
+    buckling_factors: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    buckling_shapes: List[Dict[int, np.ndarray]] = field(default_factory=list)
+    """Per buckling mode, the translations (ux, uy, uz) of each node, scaled so the largest is 1."""
 
     @property
     def ok(self) -> bool:
@@ -92,10 +102,25 @@ class FEAKernel(ABC):
 class ProcessRunner:
     """Thin wrapper over subprocess so external execution can be substituted in tests."""
 
-    def run(self, args: Sequence[str], cwd: Path, timeout: float) -> subprocess.CompletedProcess:
+    def run(self, args: Sequence[str], cwd: Path, timeout: float,
+            env: Optional[Mapping[str, str]] = None) -> subprocess.CompletedProcess:
+        """Run ``args`` in ``cwd``; ``env`` (if given) is added to the inherited environment."""
+        full_env = None if env is None else {**os.environ, **env}
         return subprocess.run(
-            list(args), cwd=str(cwd), capture_output=True, text=True, timeout=timeout, check=False
+            list(args), cwd=str(cwd), capture_output=True, text=True, timeout=timeout, check=False, env=full_env
         )
+
+
+def normalised_shape(translations: Mapping[int, np.ndarray]) -> Dict[int, np.ndarray]:
+    """Node translations scaled so that the largest translation is 1 and that component positive."""
+    if not translations:
+        return {}
+    nodes = list(translations)
+    u = np.array([np.asarray(translations[n], dtype=float)[:3] for n in nodes])
+    k = int(np.argmax(np.linalg.norm(u, axis=1)))
+    c = int(np.argmax(np.abs(u[k])))
+    scale = np.linalg.norm(u[k]) * np.sign(u[k, c])
+    return {n: row / scale for n, row in zip(nodes, u)} if scale != 0.0 else {n: row for n, row in zip(nodes, u)}
 
 
 def gauss2_heights(laminate: Laminate) -> np.ndarray:
