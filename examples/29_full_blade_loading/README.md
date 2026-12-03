@@ -9,9 +9,14 @@ it holds no reference-blade data:
 - a box spar (layout `2D-F-LC-0R`): two 8 mm carbon caps, two 2 mm glass webs at 18 % and
   48 % chord, a 3 mm glass skin and a tip closure.
 
-shell-fem meshes nothing itself. It takes the kernel's own shell mesh
-(`kernel_mesh.shell_mesh(geometry, h=0.1)`, 7534 elements, 43188 DOFs) through
-`BladeBuilder.from_shell_mesh`. Each cap and the skin it is bonded to form one
+shell-fem meshes nothing itself. It takes the kernel's own shell mesh at h = 0.2 m, made
+curved and second order by the kernel (`kernel_mesh.quadratic_shell_mesh`, kernel
+decision 0021): 8-node quads and 6-node triangles whose mid-side nodes lie on the blade
+surface, 3129 elements and 53,916 DOFs. `BladeBuilder.from_shell_mesh` turns them into
+`quad8_curved` and `tri6` elements, which take the surface's two principal curvatures
+from their node positions (`tests/test_kernel_mesh_curvature.py` checks them against the
+kernel's k1 and k2). `blade(curved=False)` gives the kernel's linear mesh as flat
+`quad4` facets instead. Each cap and the skin it is bonded to form one
 laminate on the skin mid-surface, offset by the kernel's eccentricity.
 
 ![Aero load per unit span; flapwise and edgewise deflection and twist along the span for each case; flapwise bending moment along the span from the shell cuts and from the applied loads; and the first buckling mode of the ULS combination on the suction side](figures/full_blade_loading.png)
@@ -72,10 +77,10 @@ the rotation axis.
 
 | Case | Root Mx (kN m) | Root My (kN m) | Root Fz (kN) | Tip flap v (mm) | Tip edge u (mm) | Tip twist (°) | Equilibrium residual |
 |---|---|---|---|---|---|---|---|
-| aero | 76.81 | 7.68 | 0.00 | 255.5 | 14.1 | −0.277 | 2.3e-11 |
-| gravity | 0.00 | 5.93 | 0.00 | −2.0 | −10.7 | 0.001 | 6.0e-11 |
-| rotation | 0.02 | 0.05 | −2.99 | 0.0 | 0.0 | −0.001 | 6.1e-14 |
-| ULS | 103.71 | 16.94 | −2.99 | 342.7 | 7.3 | −0.374 | 2.3e-11 |
+| aero | 76.81 | 7.68 | 0.00 | 251.3 | 11.7 | −0.270 | 9.5e-11 |
+| gravity | 0.00 | 5.95 | 0.00 | −1.8 | −10.6 | 0.001 | 3.5e-11 |
+| rotation | 0.02 | 0.05 | −3.00 | 0.0 | 0.0 | −0.001 | 1.3e-12 |
+| ULS | 103.71 | 16.97 | −3.00 | 337.3 | 4.1 | −0.364 | 9.7e-11 |
 
 Root loads are the reactions of the clamped root nodes, as a resultant about the pitch
 axis at the root. The residual is the largest component of (applied load + root
@@ -89,11 +94,14 @@ half metre, where the tip closure keeps the section from warping. The small nose
 twist near the root is most likely local to the clamp, which stops the root section
 warping; this is not checked.
 
-The ULS combination buckles at a load factor of 1.76. The mode sits in the suction-side
+The ULS combination buckles at a load factor of 1.58. The mode sits in the suction-side
 skin and spar cap over the first 2 m, where the flapwise bending compression is
-largest and the panels between cap, webs and leading edge are widest. This mesh is too coarse for the
-buckling factor: on a refined ladder it converges to about 1.57 (Example 30), so 1.76
-overstates the margin by about 12 %.
+largest and the panels between cap, webs and leading edge are widest. Example 30 puts the
+blade on refined ladders of both meshes. This curved mesh is within 0.1 % of the
+extrapolated buckling factor of its ladder (1.579). The earlier flat Quad4 mesh at h = 0.1 m (7534 elements,
+43,188 DOFs) gave 1.76, about 12 % high: flat facets are too stiff for the panel mode
+until they are much finer. The flat mesh also gave 1–2 % more tip deflection (342.7 mm
+at ULS).
 
 ## Section loads along the span
 
@@ -107,13 +115,13 @@ At each cut it takes two resultants about the pitch axis:
   beam code gets from V(z) = ∫_z^L f dζ and M(z) = ∫_z^L (ζ − z) × f dζ.
 
 Each cut is a free body, so the two balance. In every case here the largest residual
-over all the cuts is about 1e-10 of the largest section load; the bending-moment panel
+over all the cuts is below 1e-9 of the largest section load; the bending-moment panel
 plots both. At the root cut, internal equals the root reaction.
 
 ```python
 cut = results["ULS"].section_loads
 cut.stations, cut.internal[:, 3]   # flapwise bending moment Mx at every span position
-cut.relative_residual              # ~1e-10
+cut.relative_residual              # ~4e-10
 ```
 
 ## Is the loading right?
@@ -147,4 +155,4 @@ tube_bending("quad8_curved").ratio     # 0.9993
   The buckling factor is a linear eigenvalue, with no imperfection or knock-down.
 
 Run with `python examples/29_full_blade_loading/full_blade_loading.py` (about two
-minutes; needs implicit-geometry-kernel v0.9.5).
+minutes; needs implicit-geometry-kernel v0.9.6 or later for the curved mesh).
