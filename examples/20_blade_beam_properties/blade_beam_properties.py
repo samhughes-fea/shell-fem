@@ -99,7 +99,7 @@ def build(lams):
     geo = BladeGeometry(stations, "2D-F-LC-0R", lams["skin"].thickness,
                         spar_cap_thickness=lams["spar_cap_suction_surface"].thickness,
                         shear_web_thickness=lams["web"].thickness, web_positions=tuple(w.position for w in WEBS),
-                        pivot_fraction=0.3)
+                        pitch_axis=0.3)
     mesh = quadratic_shell_mesh(shell_mesh(geo, h=H, zs=list(np.linspace(0.0, LENGTH, N_SPAN + 1))), geo)
     return BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(lams, FSDTModel())
 

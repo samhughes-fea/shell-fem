@@ -8,6 +8,9 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- Examples, tests and the README build blades with `BladeGeometry(..., pitch_axis=...)`
+  instead of `pivot_fraction=`, which the kernel deprecates in 0.9.7 and removes in 0.9.8
+  (`pitch_axis` already works on v0.9.6).
 - CI and the README pin implicit-geometry-kernel at the `v0.9.6` release tag instead of
   commit `9c0cccf`, and the dependency floor is `implicit-geometry-kernel>=0.9.6`: the
   quadratic shell mesh and the partition region names this package uses first ship in 0.9.6.
