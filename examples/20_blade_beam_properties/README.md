@@ -34,7 +34,7 @@ python examples/20_blade_beam_properties/blade_beam_properties.py
 
    ```python
    geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=cap.thickness,
-                       shear_web_thickness=web.thickness, web_positions=(0.18, 0.48), pivot_fraction=0.3)
+                       shear_web_thickness=web.thickness, web_positions=(0.18, 0.48), pitch_axis=0.3)
    mesh = quadratic_shell_mesh(shell_mesh(geo, h=0.06, zs=np.linspace(0, 12, 41)), geo)
    blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
        {"skin": skin, "web": web, "spar_cap_suction_surface": cap(+theta),

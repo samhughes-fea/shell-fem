@@ -192,7 +192,7 @@ def _clamped_blade_with_gravity(cfrp):
     cap = Laminate.from_angles(cfrp, [0] * 4, 1.0e-3)
     stations = [Station(0.0, 1.0, af, pitch_axis=0.3), Station(4.0, 0.8, af, twist=-4.0, pitch_axis=0.3)]
     geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=cap.thickness,
-                        shear_web_thickness=skin.thickness, web_positions=(0.2, 0.5), pivot_fraction=0.3)
+                        shear_web_thickness=skin.thickness, web_positions=(0.2, 0.5), pitch_axis=0.3)
     mesh = kernel_mesh.shell_mesh(geo, h=0.12, zs=list(np.linspace(0.0, 4.0, 9)))
     blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
         {"skin": skin, "web": skin, "cap": cap}, FSDTModel())

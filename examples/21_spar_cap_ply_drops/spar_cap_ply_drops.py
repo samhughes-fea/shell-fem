@@ -120,7 +120,7 @@ def main():
     root_cap = Laminate.from_angles(glass, [0.0] * (len(layup.plies) - 5), 1.0e-3)  # the UD plies at the root
     geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=root_cap.thickness,
                         shear_web_thickness=web.thickness, web_positions=tuple(w.position for w in WEBS),
-                        pivot_fraction=0.35)
+                        pitch_axis=0.35)
     mesh = quadratic_shell_mesh(shell_mesh(geo, h=H, zs=list(np.linspace(0.0, LENGTH, N_SPAN + 1))), geo)
     blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build({"skin": skin, "web": web, "cap": root_cap}, FSDTModel())
     mesh = blade.mesh

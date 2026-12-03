@@ -104,7 +104,7 @@ def build(lams):
                 Station(LENGTH, CHORD, Airfoil.naca4("4421"), pitch_axis=PITCH)]
     t_skin = lams["le_panel"].thickness  # the kernel's nominal skin: the nodes sit half of it inside the mould line
     geo = BladeGeometry(stations, "2D-F-LC-0R", t_skin, spar_cap_thickness=lams["spar_cap"].thickness - t_skin,
-                        shear_web_thickness=lams["web"].thickness, web_positions=WEBS, pivot_fraction=PITCH)
+                        shear_web_thickness=lams["web"].thickness, web_positions=WEBS, pitch_axis=PITCH)
     sm = quadratic_shell_mesh(shell_mesh(geo, h=H, zs=list(np.linspace(0.0, LENGTH, N_SPAN + 1))), geo)
 
     def wall(i):

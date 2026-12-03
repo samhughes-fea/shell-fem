@@ -37,7 +37,7 @@ def _segment(cfrp, length=6.0, h=0.05, cap_angles=(0.0, 0.0), element="quad8_cur
     web = Laminate.from_angles(cfrp, [45, -45, -45, 45], 0.25e-3)
     cap = lambda a: Laminate.from_angles(cfrp, [a] * 12, 0.25e-3)  # noqa: E731
     geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=cap(0).thickness,
-                        shear_web_thickness=web.thickness, web_positions=WEBS, pivot_fraction=0.25)
+                        shear_web_thickness=web.thickness, web_positions=WEBS, pitch_axis=0.25)
     mesh = kernel_mesh.shell_mesh(geo, h=h, zs=list(np.linspace(0.0, length, int(round(length / (2 * h))) + 1)))
     if element == "quad8_curved":
         mesh = kernel_mesh.quadratic_shell_mesh(mesh, geo)
@@ -50,7 +50,7 @@ def _tube(aluminium, t, radius, length, n_round, n_span, element):
     """A circular tube (outer radius ``radius``) on the kernel's mesh of its mid-surface, tip open."""
     circle = Airfoil.ellipse(1.0, 161)
     stations = [Station(0, 2 * radius, circle, pitch_axis=0.5), Station(length, 2 * radius, circle, pitch_axis=0.5)]
-    geo = BladeGeometry(stations, "0A-LC-0R", t, pivot_fraction=0.5)
+    geo = BladeGeometry(stations, "0A-LC-0R", t, pitch_axis=0.5)
     mesh = kernel_mesh.shell_mesh(geo, h=2 * np.pi * radius / n_round, zs=list(np.linspace(0.0, length, n_span + 1)))
     if element == "quad8_curved":
         mesh = kernel_mesh.quadratic_shell_mesh(mesh, geo)

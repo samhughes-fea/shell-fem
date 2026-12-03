@@ -38,7 +38,7 @@ It takes about two and a half minutes, most of it writing the ply-by-ply VTK fil
    stations = [Station(0.0, 1.2, Airfoil.naca4("0024"), pitch_axis=0.35),
                Station(10.0, 0.6, Airfoil.naca4("0018"), twist=-6.0, pitch_axis=0.35)]
    geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=...,
-                       shear_web_thickness=web.thickness, web_positions=(0.2, 0.5), pivot_fraction=0.35)
+                       shear_web_thickness=web.thickness, web_positions=(0.2, 0.5), pitch_axis=0.35)
    mesh = quadratic_shell_mesh(shell_mesh(geo, h=0.05, zs=np.linspace(0, 10, 41)), geo)
    blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
        {"skin": skin, "web": web, "cap": root_cap}, FSDTModel())

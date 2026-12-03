@@ -140,7 +140,7 @@ def thick_tube_gj(t_over_r, element, radius=1.0):
     t = t_over_r * radius
     tube = Airfoil.ellipse(1.0)
     stations = [Station(0.0, 2 * radius, tube, pitch_axis=0.5), Station(8 * radius, 2 * radius, tube, pitch_axis=0.5)]
-    geo = BladeGeometry(stations, "0A-LC-0R", t, pivot_fraction=0.5)
+    geo = BladeGeometry(stations, "0A-LC-0R", t, pitch_axis=0.5)
     n = 24 if element != "quad4" else 48  # elements round the tube
     mesh = shell_mesh(geo, h=2 * np.pi * radius / n, zs=list(np.linspace(0.0, 8 * radius, 17)))
     if element == "quad8_curved":
