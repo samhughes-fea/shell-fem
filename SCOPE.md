@@ -10,7 +10,7 @@ structures, blades above all: the high-fidelity reference model of the suite.
 - Building a full 3D blade model from the geometry kernel's lofted geometry and
   shell mesh, with ply books.
 - Loads, linear and geometrically nonlinear statics, buckling, mass.
-- Stress recovery through the thickness, failure and progressive damage.
+- Stress recovery through the thickness and failure.
 - Beam section properties extracted from the shell model, as a reference for the
   section model.
 - Benchmarks and verification cases.

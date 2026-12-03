@@ -1,6 +1,6 @@
 """Through-thickness stress recovery from shell element displacements.
 
-``StressRecoverer`` is the interface that results, progressive damage and the native
+``StressRecoverer`` is the interface that results and the native
 kernel depend on. ``ExactStressRecoverer`` evaluates the constitutive stresses at a
 sampling point (xi, eta, z):
 
