@@ -24,12 +24,12 @@ All notable changes to this project are listed here. The format follows
   `shell_fem.laminate_kernels`, `shell_fem.laminate_fea_engine`,
   `shell_fem.run_solver_benchmarks`) and the import hook in `_legacy.py` that served
   them, deprecated in 0.2.0. Import from the `pre_processing` / `processing` /
-  `simulation_runner` / `post_processing` / `verification` paths, or from `shell_fem`.
+  `simulation_runner` / `post_processing` / `verification` paths, or from `shell_fem`. (#39)
 - **Breaking:** `shell_fem.processing.buckling.operations` and its two stage classes
   (`AssembleGeometricStiffness`, `SolveBucklingEigenproblem`, also re-exported from
   `shell_fem.processing.buckling`), deprecated in 0.2.0. Use
   `processing.buckling.geometric.AssembleGeometricStiffness`,
-  `processing.buckling.eigen.SolveBucklingEigenproblem` or `LinearBucklingRunner`.
+  `processing.buckling.eigen.SolveBucklingEigenproblem` or `LinearBucklingRunner`. (#39)
 - **Breaking:** the `BladeBuilder` station mesher (`BladeBuilder(stations, regions,
   webs, ...)`, with `mesh_surface`, `skin_reference` and `BladeMesh.to_mid_surface`),
   `BladeBuilder.from_geometry` and `GeometryBladeBuilder`, and the `SkinRegion` and
