@@ -62,20 +62,30 @@ select = ["E9", "F"]
 "examples/**" = ["F841", "E402"]
 
 [tool.mypy]
-# docs/conventions/TYPING.md: level 1 (annotated functions) with a baseline of
-# modules that do not pass yet; a module leaves the baseline once it passes.
+# Typing levels: https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/typing.md
+# This repository: level 1 (annotated functions) with a baseline of modules that
+# do not pass yet; a module leaves the baseline once it passes.
+# Next 1: Empty the baseline, starting with `pre_processing.containers.mesh` (an
+#   element type covering shells and layered solids clears errors in five other
+#   modules).
+# Next 2: Then the whole package to level 2.
+# 3.12, not 3.11: NumPy 2.5's stubs reject ndarray.min() with no arguments under 3.11.
 python_version = "3.12"
 files = ["src/shell_fem"]
 ignore_missing_imports = true
 show_error_codes = true
 warn_unused_ignores = true
 
-# Checked as Any, so the result does not depend on which kernel version is installed.
+# Sibling packages are read as Any, so the result does not depend on which
+# versions are installed; the CI lint job installs only NumPy.
 [[tool.mypy.overrides]]
 module = ["implicit_geometry_kernel", "implicit_geometry_kernel.*"]
 follow_imports = "skip"
 
-# Baseline: modules with errors when typechecking started (docs/conventions/TYPING.md).
+# Baseline: modules with errors when typechecking started. A module leaves the
+# list in the PR that makes it pass. Common fixes: annotate array-taking
+# parameters npt.ArrayLike (give the array its own name), check Optional values,
+# and type FEAMesh for layered solids as well as ShellElement.
 [[tool.mypy.overrides]]
 module = [
     "shell_fem.post_processing.beam_section_properties",

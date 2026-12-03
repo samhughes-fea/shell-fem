@@ -8,6 +8,13 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- Follows the shared development standard 0.2.1, which lives only in the
+  development guidelines: the copy in `docs/conventions/standard/`,
+  `.github/repo.yml` and `.github/labels.base.yml` are gone, and `pr-title`,
+  `label-sync`, `codeql` and `release` call the shared workflows. Typing levels and
+  next steps move from `docs/conventions/TYPING.md` to `[tool.mypy]` in
+  `pyproject.toml`. (#42)
+
 - **implicit-geometry-kernel v0.9.7.** CI and the dependency floor move to kernel `v0.9.7` (shell-fem already passes `pitch_axis=`).
 - Examples, tests and the README build blades with `BladeGeometry(..., pitch_axis=...)`
   instead of `pivot_fraction=`, which the kernel deprecates in 0.9.7 and removes in 0.9.8
