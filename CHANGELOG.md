@@ -18,18 +18,18 @@ All notable changes to this project are listed here. The format follows
 - **Example 32: the full blade against CalculiX.** The Example 29 blade on its curved
   Quad8/Tri6 mesh goes through both kernels for every load case: deflection, twist,
   every node's displacement, spar-cap fibre stress and the ULS buckling factors and
-  modes. They agree within 1% in deflection, twist, cap stress and buckling factor.
+  modes. They agree within 1% in deflection, twist, cap stress and buckling factor. (#48)
 
 ### Fixed
 
 - **CalculiX decks for thick laminates.** ccx 2.21 crashes (segmentation fault) printing
   `*EL PRINT` stresses of composite shells with more than 13 layers. The deck writer merges
   neighbouring plies of the same material and angle in such laminates, which leaves the
-  solution unchanged, and refuses a monitored element that still has more than 13 layers.
+  solution unchanged, and refuses a monitored element that still has more than 13 layers. (#48)
 - **CalculiX threads.** `CalculiXKernelAdapter` passes `threads` (one by default) to each
   `ccx` run as `OMP_NUM_THREADS` and `CCX_NPROC_EQUATION_SOLVER` instead of setting
   `OMP_NUM_THREADS` for the whole Python process; its docstring warns that the
-  multithreaded ccx 2.21 solver sometimes returns wrong results on large models.
+  multithreaded ccx 2.21 solver sometimes returns wrong results on large models. (#48)
 
 ### Removed
 
