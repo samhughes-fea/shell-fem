@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "shell-fem"
 dynamic = ["version"]
-description = "Layered shell and solid finite elements for composite structures: CLPT/FSDT/zig-zag/layerwise shells, blade shell models, stress recovery, progressive damage and CalculiX/Nastran kernels."
+description = "Layered shell and solid finite elements for composite structures: CLPT/FSDT/zig-zag/layerwise shells, blade shell models, stress recovery and CalculiX/Nastran kernels."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -113,7 +113,6 @@ module = [
     "shell_fem.simulation_runner.backends.native",
     "shell_fem.simulation_runner.blade.blade_static_simulation",
     "shell_fem.simulation_runner.convergence.mesh_convergence_study",
-    "shell_fem.simulation_runner.progressive_damage.progressive_damage_simulation",
     "shell_fem.verification.benchmark_stress",
     "shell_fem.verification.blade_benchmarks",
     "shell_fem.verification.solver_benchmarks",

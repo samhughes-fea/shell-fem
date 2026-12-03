@@ -13,6 +13,7 @@ None at present.
 | `shell_fem.processing.buckling.operations` (`AssembleGeometricStiffness`, `SolveBucklingEigenproblem`, also re-exported from `shell_fem.processing.buckling`) | `processing.buckling.geometric.AssembleGeometricStiffness`, `processing.buckling.eigen.SolveBucklingEigenproblem`, or `LinearBucklingRunner` | 0.3.0 |
 | `BladeBuilder.from_geometry` (and `GeometryBladeBuilder`) | `BladeBuilder.from_shell_mesh(implicit_geometry_kernel.mesh.shell_mesh(geometry, h=...))` | 0.3.0 |
 | `BladeBuilder(stations, regions, webs, ...)`, the station mesher, with `BladeMesh.to_mid_surface` and the `SkinRegion` / `ShearWeb` re-exports | `BladeBuilder.from_shell_mesh(...)`; for curved 8-node quads `BladeBuilder.from_shell_mesh(quadratic_shell_mesh(shell_mesh(geometry, h=...), geometry))` (kernel decision 0021) | 0.3.0 |
+| Progressive damage (`DamageState`, `DegradationStrategy`, `SmearedCrackDegradation`, `ProgressiveDamageAnalysis`, `ProgressiveDamageResult`, `DamageStepRecord`), removed without a deprecation cycle | None: out of scope for now (maintainer's decision 2026-12-03) | 0.3.0 |
 
 The blade meshers went because the blade mesh is the geometry kernel's (kernel
 decision 0005, maintainer's choice 2026-12-01): `from_geometry` remeshed the

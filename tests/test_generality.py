@@ -29,7 +29,6 @@ from shell_fem import (
     PaganoPlate,
     Ply,
     PlyDefinition,
-    ProgressiveDamageAnalysis,
     RectangularPlateBuilder,
     ReferenceDirection,
     RefinedZigZagModel,
@@ -422,19 +421,6 @@ def test_mesh_wide_pressure_loads_only_exposed_solid_faces(cfrp):
 
     F = GlobalAssembler(sparse=False).assemble_loads(mesh, LoadCase().add_pressure(1000.0))
     assert mesh.standard_array(F)[:, 2].sum() == pytest.approx(1000.0 * 1e-4)
-
-
-def test_progressive_damage_runs_on_solids(cfrp):
-    lam = Laminate.from_angles(cfrp, [0, 90], 0.25e-3)
-    mesh = FEAMesh()
-    block = solid_block(mesh, lam, 0.02, 0.005, 4, 1, element="hex8")
-    bcs = BoundaryConditions().fix(block.nodes("x0"), (0,)).fix([block.nodes("x0")[0]], (1, 2))
-    bcs.fix(block.nodes("x0")[:2], (2,))
-    load = LoadCase()
-    for n in block.nodes("x1"):
-        load.add_nodal_load(n, 0, 2.0e3 / len(block.nodes("x1")))
-    result = ProgressiveDamageAnalysis(create_criterion("max_stress")).run(mesh, bcs, load, [0.2, 1.0])
-    assert result.steps and result.first_ply_failure_factor is not None
 
 
 # ---------------------------------------------------------------------------

@@ -6,6 +6,16 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Removed
+
+- **Progressive damage.** `DamageState`, `DegradationStrategy`,
+  `SmearedCrackDegradation`, `ProgressiveDamageAnalysis`, `ProgressiveDamageResult` and
+  `DamageStepRecord`, the `processing.progressive_damage` and
+  `simulation_runner.progressive_damage` packages, their tests and example 06 are gone
+  without a deprecation cycle: degradation models are out of scope for now, and no
+  package in the suite uses them (maintainer's decision 2026-12-03). Failure criteria
+  still report first-ply failure.
+
 ### Changed
 
 - Follows the shared development standard 0.2.1, which lives only in the
