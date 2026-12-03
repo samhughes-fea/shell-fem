@@ -36,7 +36,7 @@ composite-laminate-model.
 - pressure fields, line loads, body loads and hygrothermal (thermal and moisture) loads;
   many load cases with one factorisation, and load combinations
 - through-thickness stress recovery, including σz and interlaminar shear from 3D equilibrium
-- failure criteria (with a delamination onset check), smeared-crack progressive damage
+- failure criteria (with a delamination onset check)
 - Pagano's exact 3D solution as a built-in benchmark
 - structured and Gmsh meshing, and pre-solve model checks
 - pluggable solver kernels: native NumPy/SciPy, CalculiX and MSC/NX Nastran
@@ -72,8 +72,7 @@ composite-laminate-model.
 │       │   │                               stages in geometric.py, eigen.py and results/
 │       │   ├── vibration/                  shell natural frequencies and mode shapes
 │       │   ├── eigenpairs.py               dense and ARPACK solves for linear_buckling and vibration
-│       │   ├── stage_log.py                blade.stage timing reports
-│       │   └── progressive_damage/         DamageState, SmearedCrackDegradation
+│       │   └── stage_log.py                blade.stage timing reports
 │       ├── simulation_runner/              sequences the stages and owns the results
 │       │   ├── static/                     LinearStaticRunner, StructuralGlobalSolver, solve_kernel_pcomp
 │       │   ├── buckling/                   linear_buckling and LinearBucklingRunner
@@ -81,7 +80,6 @@ composite-laminate-model.
 │       │   │                               root loads, section loads along the span, deflection and twist,
 │       │   │                               optional buckling
 │       │   ├── vibration/                  vibration_modes (blade modes; a rotor is not assembled)
-│       │   ├── progressive_damage/         ProgressiveDamageAnalysis (load, degrade, re-solve)
 │       │   └── backends/                   FEAKernel + native / CalculiX / Nastran adapters and deck writers
 │       ├── post_processing/                vtk.py (ParaView files, one cell per ply),
 │       │                                   beam_section_properties.py (6 x 6 / 7 x 7 from the shell model)
@@ -157,7 +155,7 @@ Numba. SciPy is optional: without it the solver falls back to dense Cholesky.
 | --- | --- | --- |
 | [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | `Airfoil`, `Station`, `BladeGeometry`, the blade shell mesh and the implicit section geometry: 40 structural layouts, wall midlines and cells at any span position | numpy, numba, system GEOS (`libgeos-dev`) |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | materials, `Ply`, `Laminate`, ABD, the CLPT / FSDT / RZT / layerwise section stiffness, hygrothermal states, failure criteria, `PaganoPlate` | numpy |
-| **shell-fem** (this one) | shell and solid elements, solver, constraints and links, stress recovery, layups, progressive damage, Gmsh, CalculiX and Nastran kernels, `BladeBuilder`, `beam_section_properties` | the geometry kernel and the constitutive model |
+| **shell-fem** (this one) | shell and solid elements, solver, constraints and links, stress recovery, layups, Gmsh, CalculiX and Nastran kernels, `BladeBuilder`, `beam_section_properties` | the geometry kernel and the constitutive model |
 | [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | `ThinWalledSection`, `RestrainedTorsionBeam`, `GeneralizedBeam`, `TimoshenkoBeam`: thin-walled beam-section theory | the constitutive model |
 
 Shell physics and beam-section physics stay apart: this package never imports the
@@ -427,7 +425,7 @@ optional: `pip install -e ".[gmsh]"`; headless Linux machines also need
 with a script, its figures and a README that walks through the model. Examples
 01–19 cover the laminate mechanics underneath: the kinematic theories,
 through-thickness stresses, result fidelity, hygrothermal loads, failure criteria
-and envelopes, progressive damage, Gmsh meshing, sandwich panels, bending-twist
+and envelopes, Gmsh meshing, sandwich panels, bending-twist
 coupling, design sweeps, solver scaling, a CalculiX cross-check, the Pagano 3D
 benchmark, the element types and load combinations. Examples 20–23 are blade
 structures: beam properties and bend-twist tailoring, spar cap ply drops, the 3D
@@ -515,11 +513,12 @@ CalculiX, PreComp and the published IEA 15 MW data (see the
 - Beam section properties of a thin circular tube against closed-form EA, EI and GJ (exact with curved Quad8, about 1% with Quad4), and RBE2/RBE3 links against hand calculations.
 - A direct comparison with CalculiX, which runs only when `ccx` is installed. On the benchmark plate, displacements agree within about 2% and in-plane ply stresses within about 3%.
 - The IEA 15 MW reference blade ([example 24](https://github.com/samhughes-fea/shell-fem/tree/main/examples/24_iea15mw_section_properties/)): from its published layup, the tension centre agrees with PreComp on the same sections within 0.1% of the chord at six stations, and EA, EI and mass are 0–2% below PreComp because the mid-surface mesh takes each wall's mid-line length where PreComp takes the mould line (on the mould line they agree within 0.3%). At the root tube the shell model matches the published EA, GJ and mass within 0.1%. The shear centre follows the published reference data rather than PreComp, and GJ lies between the two, close to the published data outboard, where PreComp's thin-wall torsion falls to half of it. A 20 m segment of the same blade ([example 25](https://github.com/samhughes-fea/shell-fem/tree/main/examples/25_blade_calculix_crosscheck/)) agrees with CalculiX S8R within 0.2% in deflection, 1.2% in twist and 6% in spar-cap fibre stress.
+- The full 10 m blade of [example 32](https://github.com/samhughes-fea/shell-fem/tree/main/examples/32_full_blade_calculix/) on the kernel's curved Quad8/Tri6 mesh agrees with CalculiX S8R/S6 within 1% in flapwise deflection, twist and spar-cap fibre stress under every load case, and within 1% in the four lowest ULS linear buckling factors, with the same mode shapes (MAC above 0.99).
 
 ## Limitations
 
 - The analysis is linear and small-deflection.
-- Progressive damage is ply-by-ply stiffness knockdown (`SmearedCrackDegradation`), by design. There is no crack-band regularisation by fracture energy, cohesive zone or continuum damage mechanics, so post-failure softening is not mesh-objective. The knockdown is meant for first-ply-to-last-ply load paths and stiffness loss, not for crack growth.
+- There is no progressive damage or stiffness degradation: failure criteria report first-ply failure only.
 - Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use `quad8_curved` or `tri6` where curvature matters. Tri6 still shows some membrane locking on strongly curved shells.
 - Flat facets (Quad4, flat Quad8) with laminates offset from the reference surface under-predict the torsional stiffness of thick-walled closed sections: GJ of a tube is about 7% low at t/R = 0.02, 22% low at 0.04 and 35% low at 0.06 with the skin on its outer surface, and refining the mesh does not help. Bending and axial stiffness are not affected. Curved Quad8 is within 2–3%. The geometry kernel therefore meshes skins on their mid-surface, which brings Quad4 and curved Quad8 to within 0.5% (example 24); this applies to offset laminates on other meshes (Gmsh, plates).
 - Mid-surface blade meshes are inset from the outer mould line by half the skin thickness, so surface pressures act on a slightly smaller perimeter, and the wall area is the mid-wall length × thickness. Thin-wall section tools such as PreComp take the mould-line length × thickness instead, so EA and mass from a mid-surface model are typically 1–2% below PreComp on thick blade sections (example 24).

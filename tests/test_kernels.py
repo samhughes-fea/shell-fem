@@ -290,3 +290,96 @@ def test_calculix_agrees_with_native_solver(model, tmp_path):
     profile = verifier.compare_profiles(native.profile(15, "material"), ccx.profile(15, "material"), ("s11", "s22", "t12"))
     for name, stat in profile.items():
         assert stat.normalized_max_error < 0.1, (name, stat)
+
+
+# ----------------------------------------------------------------- buckling
+
+
+def _plate_in_compression():
+    from test_buckling import small_plate
+
+    named, bcs = small_plate()
+    load = LoadCase().add_line_load(named.nodes("right"), (-1.0, 0, 0))
+    return AnalysisModel(named.mesh, bcs, load, "plate_buckling", buckling_modes=2)
+
+
+def test_calculix_buckling_deck_replaces_the_static_step(model, tmp_path):
+    model.load_case = LoadCase().add_pressure(1.0e3)
+    text = CalculiXDeckWriter().write(model, tmp_path, "job", buckling_modes=3).path.read_text()
+    assert "*STEP\n*BUCKLE\n3\n" in text
+    assert "*STATIC" not in text and "*EL PRINT" not in text
+    assert "*NODE PRINT, NSET=NALL\nU" in text
+
+
+def test_calculix_buckling_reader(tmp_path):
+    lines = [
+        "", "                        S T E P       1", "",
+        " displacements (vx,vy,vz) for set NALL and time  0.0000000E+00", "",
+        "         1  1.000000E+00  0.000000E+00  0.000000E+00", "",
+        "     B U C K L I N G   F A C T O R   O U T P U T", "",
+        " MODE NO       BUCKLING", "                FACTOR", "",
+        "      1   0.1569515E+01", "      2   0.2083347E+01", "",
+        "                    E I G E N V A L U E    N U M B E R     1", "",
+        " displacements (vx,vy,vz) for set NALL and time  0.0000000E+00", "",
+        "         1  0.000000E+00  0.000000E+00 -2.000000E-01", "",
+        "                    E I G E N V A L U E    N U M B E R     2", "",
+        " displacements (vx,vy,vz) for set NALL and time  0.0000000E+00", "",
+        "         1  0.000000E+00  3.000000E-01  0.000000E+00", "",
+    ]
+    path = tmp_path / "b.dat"
+    path.write_text("\n".join(lines))
+    factors, modes = CalculiXResultReader().read_buckling(path)
+    assert np.allclose(factors, [1.569515, 2.083347])
+    assert len(modes) == 2 and np.allclose(modes[0][1], [0, 0, -0.2]) and np.allclose(modes[1][1], [0, 0.3, 0])
+
+
+def test_native_kernel_reports_buckling_factors_and_normalised_shapes():
+    model = _plate_in_compression()
+    result = NativePythonKernelAdapter().run(model)
+    assert result.ok, result.message
+    assert len(result.buckling_factors) == 2 and result.buckling_factors[0] < result.buckling_factors[1]
+    for shape in result.buckling_shapes:
+        u = np.array(list(shape.values()))
+        assert np.linalg.norm(u, axis=1).max() == pytest.approx(1.0)
+
+
+def test_nastran_kernel_rejects_buckling(tmp_path):
+    result = NastranKernelAdapter(work_dir=tmp_path).run(_plate_in_compression())
+    assert result.status is KernelStatus.FAILED and "UnsupportedFeatureError" in result.message
+
+
+@pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) is not installed")
+def test_calculix_buckling_agrees_with_native_solver(tmp_path):
+    model = _plate_in_compression()
+    native = NativePythonKernelAdapter().run(model)
+    ccx = CalculiXKernelAdapter(work_dir=tmp_path, threads=2).run(model)
+    assert ccx.ok, ccx.message
+    assert np.allclose(ccx.buckling_factors, native.buckling_factors, rtol=0.01)
+    a = np.array([native.buckling_shapes[0][n] for n in model.mesh.node_ids]).ravel()
+    b = np.array([ccx.buckling_shapes[0][n] for n in model.mesh.node_ids]).ravel()
+    assert (a @ b) ** 2 / ((a @ a) * (b @ b)) > 0.99  # modal assurance criterion
+
+
+def test_calculix_deck_merges_identical_plies_of_thick_laminates(cfrp, tmp_path):
+    lam = Laminate.from_angles(cfrp, [0] * 14 + [45, 45], 0.5e-3)
+    mesh = FEAMesh.rectangular_plate(0.2, 0.2, 2, 2, lam, FSDTModel())
+    model = AnalysisModel(mesh, simply_supported(mesh, 0.2, 0.2, hard=False), LoadCase().add_pressure(1.0e3),
+                          "thick", monitor_elements=(1,))
+    deck = CalculiXDeckWriter().write(model, tmp_path, "job")
+    section = deck.path.read_text().split("COMPOSITE")[1].split("*")[0].strip().splitlines()[1:]
+    assert [float(row.split(",")[0]) for row in section] == pytest.approx([7.0e-3, 1.0e-3])
+    expected = [-0.5e-3 + s * 3.5e-3 / np.sqrt(3.0) for s in (-1, 1)] + [3.5e-3 + s * 0.5e-3 / np.sqrt(3.0) for s in (-1, 1)]
+    assert np.allclose(deck.layer_heights[1], expected)  # two Gauss heights in each merged layer
+
+
+@pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) is not installed")
+def test_calculix_prints_stresses_of_a_laminate_with_many_plies(cfrp, tmp_path):
+    lam = Laminate.from_angles(cfrp, [0] * 20, 0.5e-3)
+    mesh = FEAMesh.rectangular_plate(0.2, 0.2, 4, 4, lam, FSDTModel())
+    model = AnalysisModel(mesh, simply_supported(mesh, 0.2, 0.2, hard=False), LoadCase().add_pressure(1.0e4),
+                          "many_plies", monitor_elements=(6,))
+    native = NativePythonKernelAdapter().run(model)
+    ccx = CalculiXKernelAdapter(work_dir=tmp_path).run(model)
+    assert ccx.ok, ccx.message
+    assert native.max_abs_displacement(2) == pytest.approx(ccx.max_abs_displacement(2), rel=0.05)
+    assert len(ccx.profile(6, "material").z) == 2

@@ -13,8 +13,48 @@ All notable changes to this project are listed here. The format follows
   shells: Quad4 matches FSDT within 1%, the curved Quad8 locks on coarse meshes and is
   9% stiff on the pinched cylinder at 16 × 16, and Tri3 locks badly. The README's CLPT
   note and Limitations say so. This is the baseline a Kirchhoff-Love element must beat. (#50)
+- **Linear buckling through the kernel adapters.** `AnalysisModel(buckling_modes=n)` asks a
+  kernel for the n lowest linear buckling load factors of the load case and their mode
+  shapes, returned as `KernelResult.buckling_factors` and `KernelResult.buckling_shapes`
+  (node translations, largest 1). `NativePythonKernelAdapter` runs `LinearBucklingRunner`;
+  `CalculiXKernelAdapter` runs a second job with a `*BUCKLE` step
+  (`CalculiXDeckWriter.write(..., buckling_modes=n)`, `CalculiXResultReader.read_buckling`).
+  The Nastran kernel rejects buckling. `ProcessRunner.run` takes an optional `env`.
+- **Example 32: the full blade against CalculiX.** The Example 29 blade on its curved
+  Quad8/Tri6 mesh goes through both kernels for every load case: deflection, twist,
+  every node's displacement, spar-cap fibre stress and the ULS buckling factors and
+  modes. They agree within 1% in deflection, twist, cap stress and buckling factor. (#48)
+
+### Fixed
+
+- **CalculiX decks for thick laminates.** ccx 2.21 crashes (segmentation fault) printing
+  `*EL PRINT` stresses of composite shells with more than 13 layers. The deck writer merges
+  neighbouring plies of the same material and angle in such laminates, which leaves the
+  solution unchanged, and refuses a monitored element that still has more than 13 layers. (#48)
+- **CalculiX threads.** `CalculiXKernelAdapter` passes `threads` (one by default) to each
+  `ccx` run as `OMP_NUM_THREADS` and `CCX_NPROC_EQUATION_SOLVER` instead of setting
+  `OMP_NUM_THREADS` for the whole Python process; its docstring warns that the
+  multithreaded ccx 2.21 solver sometimes returns wrong results on large models. (#48)
+
+### Removed
+
+- **Progressive damage.** `DamageState`, `DegradationStrategy`,
+  `SmearedCrackDegradation`, `ProgressiveDamageAnalysis`, `ProgressiveDamageResult` and
+  `DamageStepRecord`, the `processing.progressive_damage` and
+  `simulation_runner.progressive_damage` packages, their tests and example 06 are gone
+  without a deprecation cycle: degradation models are out of scope for now, and no
+  package in the suite uses them (maintainer's decision 2026-12-03). Failure criteria
+  still report first-ply failure.
 
 ### Changed
+
+- **Examples 29 and 30 run on the kernel's curved mesh.** Example 29 builds its blade on
+  `quadratic_shell_mesh` (curved Quad8 and Tri6, h = 0.2 m, 54k DOFs); `blade(curved=False)`
+  keeps the flat Quad4 mesh. The ULS buckling factor drops from 1.76 to 1.58, within
+  0.1 % of its extrapolated limit. Example 30 adds a curved Quad8 ladder on the partition
+  mesher beside the Quad4 one: both converge to the same buckling factor (1.567 and
+  1.579), and the Quad4 ladder's ruled-strip mesh converges to a different tip edge
+  deflection (7.1 mm against 4.1 mm, which a fine flat partition mesh confirms). (#44)
 
 - Follows the shared development standard 0.2.1, which lives only in the
   development guidelines: the copy in `docs/conventions/standard/`,
@@ -98,6 +138,10 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- `CurvedShellElement.curvature(xi, eta)`: the curvature tensor the element carries,
+  from its interpolated director. `tests/test_kernel_mesh_curvature.py` checks that on
+  the kernel's curved mesh its principal curvatures match the kernel's k1 and k2
+  (`element_curvature`) on a singly and a doubly curved skin, to 3 % (median). (#44)
 - `BladeBuilder.from_shell_mesh(..., exclude=("tip_closure",))` leaves kernel surfaces out
   of the model, with the nodes only they use: an open-ended segment for thin-walled beam
   benchmarks, where the kernel closes every blade's tip. (#36)
@@ -106,6 +150,22 @@ All notable changes to this project are listed here. The format follows
   8-node quads become `quad8_curved` and its 6-node triangles `tri6` elements on the
   kernel's nodes. On a 5 m NACA 0024 box blade it gives GJ within 0.1 % of the
   station mesher's curved quads; the kernel's 4-node mesh is 1 % softer. (#35)
+- **Per-ply failure field and fringe plots.**
+  - `processing.static.results.ply_failure.ply_failure_field(solution, criterion)`:
+    the largest failure index of every ply of every shell element, from any
+    laminate-constitutive-model criterion. It samples bottom, mid and top of each ply at
+    every recovery point, and returns the strength ratio, mode, location and governing
+    ply as a `PlyFailureField` (`worst()`, `for_elements()`). `failure_envelope` takes
+    the worst of several cases per element and ply.
+  - `ExactStressRecoverer.recover_at_heights` and `recover_from_strains` compute a
+    point's strains once for all its plies. Results are identical to
+    `ResultsExtractor`'s, about four times faster.
+  - `BladeStaticRunner(failure_criterion=...)` adds `BladeCaseResult.failure`, and
+    `BladeStaticResults.failure_envelope()` envelopes the cases.
+  - `post_processing.plots`: `surface_fringe` (element polygons on two global axes) and
+    `section_fringe` (the elements crossing a span position, in the section plane). A
+    new `[plots]` extra installs matplotlib. `tube_blade` takes a `laminate`.
+  - Example 31: the Tsai-Wu field of the Example 29 blade. (#30)
 - **Mesh convergence with the ASME GCI.**
   - `processing.diagnostics.grid_convergence_index(h, values)`: the grid convergence
     index of Celik et al. (2008) from three meshes. It returns the observed order, the

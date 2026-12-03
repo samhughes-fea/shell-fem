@@ -7,13 +7,17 @@ from typing import Dict, Optional
 import numpy as np
 
 from shell_fem.verification.benchmark_stress import ThicknessProfile
+from shell_fem.simulation_runner.buckling.linear_buckling_simulation import LinearBucklingRunner
 from shell_fem.simulation_runner.static.linear_static_simulation import StructuralGlobalSolver
 from shell_fem.processing.static.results.stress_recovery import ExactStressRecoverer, StressRecoverer
-from .base import GLOBAL_COMPONENTS, MATERIAL_COMPONENTS, AnalysisModel, FEAKernel, KernelResult, KernelStatus, gauss2_heights
+from .base import GLOBAL_COMPONENTS, MATERIAL_COMPONENTS, AnalysisModel, FEAKernel, KernelResult, KernelStatus, gauss2_heights, normalised_shape
 
 
 class NativePythonKernelAdapter(FEAKernel):
-    """Adapter over ``StructuralGlobalSolver`` and a ``StressRecoverer``."""
+    """Adapter over ``StructuralGlobalSolver`` and a ``StressRecoverer``.
+
+    ``model.buckling_modes`` > 0 also runs ``LinearBucklingRunner`` on the load case.
+    """
 
     name = "native"
 
@@ -41,10 +45,19 @@ class NativePythonKernelAdapter(FEAKernel):
                     eid, element.laminate.ply_midplanes(), mat, MATERIAL_COMPONENTS, "material", self.name
                 ),
             }
-        return KernelResult(
+        result = KernelResult(
             self.name,
             KernelStatus.SUCCESS,
             displacements=solution.displacement_map(),
             stress_profiles=profiles,
             info={"solve_time": solution.solve_time, **solution.info},
         )
+        if model.buckling_modes > 0:
+            mesh = model.mesh
+            buckling = LinearBucklingRunner(mesh, model.boundary_conditions, model.load_case,
+                                            n_modes=model.buckling_modes).execute().get_results()
+            result.buckling_factors = buckling.load_factors
+            result.buckling_shapes = [
+                normalised_shape(dict(zip(mesh.node_ids, mode.displacement_array()[:, :3]))) for mode in buckling
+            ]
+        return result
