@@ -469,7 +469,7 @@ If `ccx` or `nastran` is not on the `PATH`, that kernel still writes its input d
 ## Theory notes
 
 - **Q̄ transform.** `Q̄ = T⁻¹ Q R T R⁻¹`, where R is the Reuter matrix. The tests check it against the Tsai–Pagano invariant form at every angle.
-- **CLPT.** The element is C0, so the Kirchhoff constraint is imposed with a penalty shear stiffness (1000 × Σ Q̄_s h). MITC4 shear keeps this free of locking. Transverse shear stresses are recovered with the parabolic equilibrium profile.
+- **CLPT.** The element is C0, so the Kirchhoff constraint is imposed with a penalty shear stiffness (1000 × Σ Q̄_s h). MITC4 shear keeps Quad4 free of locking, on flat plates and curved shells alike. Transverse shear stresses are recovered with the parabolic equilibrium profile.
 - **FSDT.** A_s = k Σ Q̄_s h with k = 5/6.
 - **Refined zig-zag (RZT).** u(z) = u0 + z·β + φ(z)·ψ, with the zig-zag function φ built from the ply shear moduli (Tessler, Di Sciuva and Gherlone). The amplitudes ψ are extra nodal DOFs, so the element carries the zig-zag through the thickness and its gradients. `RefinedZigZagModel(condensed=True)` ties ψ to the mean shear instead (6 DOFs per node, shear stiffness A_s = hG), so it sits on the same mesh as FSDT. Exact and equilibrium recovery both run through the full stack via `ply_stack_stress_strain`. This is the 6-DOF sibling, not a substitute for independent ψ on a Pagano plate.
 - **Layerwise.** Each internal interface carries its own in-plane displacement (hat functions in z), optionally with sub-layers inside each ply. `LayerwiseModel(condensed=True)` condenses them out into a 6-DOF section.
@@ -529,6 +529,7 @@ CalculiX, PreComp and the published IEA 15 MW data (see the
 - The Timoshenko shear stiffness depends on how the section rotation is defined, as shear warps the section. `beam_section_properties` uses the stiffness-weighted rotation (the one that does work with the bending moment). With Poisson's ratio it reads a few percent stiffer than thin-wall theory (the Poisson strain of the bending stress varies along a beam in shear, as in Cowper's shear coefficient): +7% on the glass root tube of the IEA 15 MW blade, where the published 6 × 6 sides with thin-wall theory.
 - Equilibrium recovery assumes the hygrothermal state is constant within each element, and is least accurate right at supports and free edges, where it falls back on the element shear force.
 - Tri3 is markedly stiffer than Quad4 for the same mesh; use it to fill regions that cannot take quads.
+- CLPT is a shear penalty, not a Kirchhoff-Love element, and on curved shells only Quad4 is free of locking with it (within 1% of FSDT on Scordelis-Lo, the pinched cylinder and the pinched hemisphere at 16 × 16). The curved Quad8 locks on coarse meshes (0.36 of the reference on a 4 × 4 hemisphere against 0.81 under FSDT) and is still 9% stiff on the pinched cylinder at 16 × 16; Tri3 reaches only 1–16% of the reference on the pinched cylinder and hemisphere. Use FSDT on curved shells, or Quad4 with CLPT.
 
 ## License
 

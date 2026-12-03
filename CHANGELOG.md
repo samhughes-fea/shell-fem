@@ -8,6 +8,11 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- The shell obstacle-course problems take a `kinematics=` model (FSDT by default), and
+  `tests/test_clpt_curved_shells.py` records how the penalty CLPT holds up on curved
+  shells: Quad4 matches FSDT within 1%, the curved Quad8 locks on coarse meshes and is
+  9% stiff on the pinched cylinder at 16 × 16, and Tri3 locks badly. The README's CLPT
+  note and Limitations say so. This is the baseline a Kirchhoff-Love element must beat. (#50)
 - **Linear buckling through the kernel adapters.** `AnalysisModel(buckling_modes=n)` asks a
   kernel for the n lowest linear buckling load factors of the load case and their mode
   shapes, returned as `KernelResult.buckling_factors` and `KernelResult.buckling_shapes`
