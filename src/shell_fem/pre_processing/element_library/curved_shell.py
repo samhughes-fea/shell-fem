@@ -131,6 +131,20 @@ class CurvedShellElement(ShellElement):
         """Rows e1, e2, e3 of the tangent frame at (xi, eta)."""
         return self._point(xi, eta)["frame"]
 
+    def curvature(self, xi: float | None = None, eta: float | None = None) -> np.ndarray:
+        """Curvature tensor of the element's surface at (xi, eta), the centroid by default.
+
+        ``b[a, b] = sym(d,a . e_b)`` in the tangent frame of :meth:`point_frame` (1/m),
+        from the interpolated director: the curvature the bending strain's
+        ``d,a . u,b`` term carries. Its eigenvalues are the principal curvatures,
+        signed so that a surface bending away from its director is positive.
+        """
+        if xi is None or eta is None:
+            xi, eta = self.NATURAL_CENTROID
+        p = self._point(xi, eta)
+        b = p["dd"] @ p["frame"][:2].T
+        return 0.5 * (b + b.T)
+
     def _normal_estimate(self) -> np.ndarray:  # pragma: no cover - not used by curved elements
         return self._surface(*self.NATURAL_CENTROID)[3]
 
