@@ -89,9 +89,9 @@ def section_fringe(ax, mesh, element_ids: Sequence[int], values: Sequence[float]
                 t = (z - a[2]) / (b[2] - a[2])
                 points.append((a + t * (b - a))[:2])
         if len(points) >= 2:
-            points = np.array(points)
-            far = np.argmax(np.linalg.norm(points - points[0], axis=1))
-            segments.append([points[0], points[far]])
+            crossing = np.array(points)
+            far = np.argmax(np.linalg.norm(crossing - crossing[0], axis=1))
+            segments.append([crossing[0], crossing[far]])
             colours.append(lookup[eid])
     collection = LineCollection(segments, array=np.asarray(colours), cmap=cmap, linewidths=linewidth, **kwargs)
     collection.set_clim(vmin if vmin is not None else (min(colours) if colours else 0.0),
