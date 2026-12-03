@@ -14,7 +14,7 @@ All notable changes to this project are listed here. The format follows
   0.1 % of its extrapolated limit. Example 30 adds a curved Quad8 ladder on the partition
   mesher beside the Quad4 one: both converge to the same buckling factor (1.567 and
   1.579), and the Quad4 ladder's ruled-strip mesh converges to a different tip edge
-  deflection (7.1 mm against 4.1 mm, which a fine flat partition mesh confirms). (#PR)
+  deflection (7.1 mm against 4.1 mm, which a fine flat partition mesh confirms). (#44)
 
 - Follows the shared development standard 0.2.1, which lives only in the
   development guidelines: the copy in `docs/conventions/standard/`,
@@ -101,7 +101,7 @@ All notable changes to this project are listed here. The format follows
 - `CurvedShellElement.curvature(xi, eta)`: the curvature tensor the element carries,
   from its interpolated director. `tests/test_kernel_mesh_curvature.py` checks that on
   the kernel's curved mesh its principal curvatures match the kernel's k1 and k2
-  (`element_curvature`) on a singly and a doubly curved skin, to 3 % (median). (#PR)
+  (`element_curvature`) on a singly and a doubly curved skin, to 3 % (median). (#44)
 - `BladeBuilder.from_shell_mesh(..., exclude=("tip_closure",))` leaves kernel surfaces out
   of the model, with the nodes only they use: an open-ended segment for thin-walled beam
   benchmarks, where the kernel closes every blade's tip. (#36)
