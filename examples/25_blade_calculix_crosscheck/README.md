@@ -135,6 +135,8 @@ more than the native solver).
 - Swap the station: `ROOT, TIP = DATA["stations"][4], DATA["stations"][5]` runs the
   outboard r = 84.7–104.8 m segment, which has a sharp trailing edge (the kernel
   meshes up to where the skin mid-surfaces meet, 2–3% of the chord short of it).
-- Add `CalculiXKernelAdapter(threads=4)` for a faster CalculiX solve.
+- Add `CalculiXKernelAdapter(threads=4)` for a faster CalculiX solve, and check the result against a
+  one-thread run: the multithreaded solver of ccx 2.21 sometimes returns a wrong solution on large
+  models (see example 32).
 - Monitor other elements (webs, the leading-edge panel) by adding them to
   `monitor_elements`.

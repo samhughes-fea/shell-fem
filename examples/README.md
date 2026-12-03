@@ -19,7 +19,6 @@ and how to read the results.
 | 03 | [Result fidelity levels](03_result_fidelity/) | The same solution at Gauss points, elements, nodes and global totals, with convergence against Navier | `ResultsExtractor` |
 | 04 | [Thermal warping](04_thermal_warping/) | Cure cool-down shapes of [0/90], [45/-45] and [0/90]s plates, against laminate theory | `HygrothermalState`, `HygrothermalEngine` |
 | 05 | [Failure envelopes](https://github.com/samhughes-fea/laminate-constitutive-model/tree/main/examples/01_failure_envelopes/) (moved to laminate-constitutive-model) | Maximum stress, Tsai-Hill, Tsai-Wu and Hashin envelopes for a T300/5208 ply | failure criteria |
-| 06 | [Progressive damage](06_progressive_damage/) | A [0/90]s strip in tension from first-ply to fibre failure, against a CLT ply-discount analysis | `ProgressiveDamageAnalysis` |
 | 07 | [CalculiX cross-check](07_calculix_crosscheck/) | Native solver against CalculiX on the benchmark plate | kernels, `StressDistributionVerifier` |
 | 08 | [Open hole with Gmsh](08_open_hole_gmsh/) | A graded Gmsh quad mesh around a hole; Kt of four laminates against Lekhnitskii | `GmshPlateBuilder`, `GmshMeshImporter` |
 | 09 | [Sandwich panel](09_sandwich_panel/) | Foam-core sandwich: FSDT against RZT, layerwise and sandwich theory | `Ply`, `Laminate`, `MaterialCard` |
@@ -46,8 +45,10 @@ and how to read the results.
 | 25 | [CalculiX on a blade segment](25_blade_calculix_crosscheck/) | A 20 m IEA 15 MW segment under operating loads: deflection, twist and ply stresses against CalculiX S8R | `CalculiXKernelAdapter`, `AnalysisModel` |
 | 27 | [Shell obstacle course](27_shell_obstacle_course/) | Every shell element on the standard reference problems (Scordelis-Lo roof, pinched cylinder and hemisphere, twisted beam); the warping correction and drilling stiffness of flat elements | `shell_fem.verification.shell_benchmarks` |
 | 28 | [Linear buckling](28_linear_buckling/) | Every shell element against classical buckling loads: simply supported plates in compression (aluminium and cross-ply), shear and restrained heating, a cantilever column, a cylinder in axial compression | `LinearBucklingRunner`, `shell_fem.verification.buckling_benchmarks` |
-| 29 | [Full-blade loading](29_full_blade_loading/) | A tapered, twisted 10 m NACA blade from the kernel's shell mesh, clamped at the root under spanwise aero force and torque, gravity and rotation, and a ULS combination: root loads, deflection, twist and the ULS buckling mode | `BladeStaticRunner`, `blade_loads`, `shell_fem.verification.blade_benchmarks` |
-| 30 | [Mesh convergence](30_mesh_convergence/) | The Example 29 blade on five systematically refined kernel meshes (4k to 70k DOFs): observed order, Richardson extrapolation and ASME GCI of tip deflection, twist, root loads and the ULS buckling factor; a tube ladder against beam theory | `blade_convergence_study`, `MeshConvergenceStudy`, `processing.diagnostics.grid_convergence_index` |
+| 29 | [Full-blade loading](29_full_blade_loading/) | A tapered, twisted 10 m NACA blade on the kernel's curved Quad8 shell mesh, clamped at the root under spanwise aero force and torque, gravity and rotation, and a ULS combination: root loads, deflection, twist and the ULS buckling mode | `BladeStaticRunner`, `blade_loads`, `shell_fem.verification.blade_benchmarks` |
+| 30 | [Mesh convergence](30_mesh_convergence/) | The Example 29 blade on two ladders of five refined kernel meshes, flat Quad4 (4k to 70k DOFs) and curved Quad8 (11k to 81k DOFs): observed order, Richardson extrapolation and ASME GCI of tip deflection, twist, root loads and the ULS buckling factor; a tube ladder against beam theory | `blade_convergence_study`, `MeshConvergenceStudy`, `processing.diagnostics.grid_convergence_index` |
+| 31 | [Ply failure](31_ply_failure/) | The Tsai-Wu index of every ply of the Example 29 blade under every load case and their envelope: span-chord maps of both surfaces, the section through the worst point, the worst index per region along the span and the governing ply | `BladeStaticRunner(failure_criterion=...)`, `ply_failure_field`, `failure_envelope`, `post_processing.plots` |
+| 32 | [Full blade against CalculiX](32_full_blade_calculix/) | The Example 29 blade on its curved Quad8/Tri6 mesh through the native solver and CalculiX S8R/S6 for every load case: deflection, twist, nodal displacements, spar-cap fibre stress and the ULS linear buckling factors and modes | `CalculiXKernelAdapter`, `AnalysisModel(buckling_modes=...)` |
 
 Examples 01–27 are linear static analyses. Example 28 is linear buckling. Each one compares its results with a
 reference: a closed-form or series solution, exact 3D elasticity, laminate or
@@ -64,7 +65,7 @@ python examples/03_result_fidelity/result_fidelity.py   # or one at a time
 ```
 
 The scripts also run straight from a clone without installing, because they add
-`src/` to the import path. Examples 08 and 18 need Gmsh. Examples 07 and 25 need CalculiX on the `PATH`
+`src/` to the import path. Examples 08 and 18 need Gmsh. Examples 07, 25 and 32 need CalculiX on the `PATH`
 as `ccx` (`apt install calculix-ccx`) and skip themselves without it. Examples 24 and 25
 read the IEA 15 MW blade from the private reference-blades catalogue (clone it to
 `reference_blades/`, git-ignored, or set `REFERENCE_BLADES_DIR`) and skip themselves

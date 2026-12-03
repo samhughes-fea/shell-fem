@@ -140,7 +140,6 @@ def test_runner_needs_execute_and_unique_names(plate):
     ("laminate_blade_kernel_mesh", "KernelMeshBladeBuilder", "pre_processing.mesh_library.blade_kernel_mesh"),
     ("laminate_blade_kernel_mesh", "solve_kernel_pcomp", "simulation_runner.static.kernel_pcomp"),
     ("laminate_mesh_builders", "_structured", "pre_processing.mesh_library.builders"),
-    ("laminate_progressive_damage", "SmearedCrackDegradation", "processing.progressive_damage.degradation"),
     ("laminate_results", "ResultsExtractor", "processing.static.results.results_extractor"),
     ("kernels.base", "AnalysisModel", "simulation_runner.backends.base"),
     ("kernels", "CalculiXDeckWriter", "simulation_runner.backends"),

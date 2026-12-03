@@ -35,7 +35,7 @@ Results         ResultsExtractor (Gauss point, element, node, ply, solid and glo
                 optional labelled strip-heave added mass);
                 write_vtu, write_pvd, VTKExporter (ParaView output, per-ply cells)
 Post-processing ExactStressRecoverer, EquilibriumStressRecoverer (sigma_z and interlaminar
-                shear from 3D equilibrium), SmearedCrackDegradation, ProgressiveDamageAnalysis
+                shear from 3D equilibrium)
 Backends        NativePythonKernelAdapter, CalculiXKernelAdapter, NastranKernelAdapter
 Verification    StressDistributionVerifier, ModelChecker (pre-solve checks)
 
@@ -95,12 +95,6 @@ from shell_fem.simulation_runner.backends import (
     ProcessRunner,
     UnsupportedFeatureError,
     create_kernel,
-)
-from shell_fem.processing.progressive_damage.degradation import DamageState, DegradationStrategy, SmearedCrackDegradation
-from shell_fem.simulation_runner.progressive_damage.progressive_damage_simulation import (
-    DamageStepRecord,
-    ProgressiveDamageAnalysis,
-    ProgressiveDamageResult,
 )
 from shell_fem.pre_processing.containers.mesh import DOF, EnrichedDOF, FEAMesh
 from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions, LinearConstraint

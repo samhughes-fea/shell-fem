@@ -4,7 +4,9 @@ The blade is built by implicit-geometry-kernel from public NACA 4-digit sections
 (no reference-blade data): 10 m long, chord 1.0 m at the root to 0.4 m at the tip,
 NACA 0030 to NACA 0015, twisted 10 degrees to 0, with a box spar (two caps, two webs)
 and a tip closure. shell-fem meshes nothing itself: it takes the kernel's own shell
-mesh (``BladeBuilder.from_shell_mesh``).
+mesh, made curved and second order by the kernel (``quadratic_shell_mesh``: 8-node
+quads and 6-node triangles with their mid-side nodes on the blade surface), as
+``quad8_curved`` and ``tri6`` elements (``BladeBuilder.from_shell_mesh``).
 
 Load cases, from ``shell_fem.pre_processing.load_library.blade_loads``:
 
@@ -40,8 +42,15 @@ CASES = ("aero", "gravity", "rotation", "ULS")
 COLOURS = dict(zip(CASES, (SERIES[0], SERIES[1], SERIES[2], SERIES[7])))
 
 
-def blade(h: float = 0.1, **mesh_options):
-    """The kernel's shell mesh of the blade at edge length ``h``, or with the kernel's other mesh options."""
+def blade(h: float = 0.2, *, curved: bool = True, **mesh_options):
+    """The blade on the kernel's shell mesh at edge length ``h``, or with the kernel's other mesh options.
+
+    ``n_span`` (with ``n_chord``) sizes the mesh by counts instead of ``h``.
+
+    ``curved`` (the default) takes the kernel's curved second-order mesh of it, as
+    ``quad8_curved`` and ``tri6`` elements; ``curved=False`` the linear mesh, as
+    flat ``quad4`` and ``tri3`` facets.
+    """
     stations = [Station(0.0, 1.0, Airfoil.naca4("0030"), pitch_axis=0.3, twist=10.0),
                 Station(L, 0.4, Airfoil.naca4("0015"), pitch_axis=0.3, twist=0.0)]
     geometry = BladeGeometry(stations, "2D-F-LC-0R", 0.003, pitch_axis=0.3, spar_cap_thickness=0.008,
@@ -51,7 +60,11 @@ def blade(h: float = 0.1, **mesh_options):
     laminates = {"skin": Laminate.from_angles(glass, [0, 45, -45, -45, 45, 0], 0.5e-3),
                  "web": Laminate.from_angles(glass, [45, -45, -45, 45], 0.5e-3),
                  "cap": Laminate.from_angles(carbon, [0] * 16, 0.5e-3)}
-    return BladeBuilder.from_shell_mesh(kernel_mesh.shell_mesh(geometry, **(mesh_options or {"h": h})), geometry).build(laminates, FSDTModel())
+    options = mesh_options if "n_span" in mesh_options else {"h": h, **mesh_options}
+    mesh = kernel_mesh.shell_mesh(geometry, **options)
+    if curved:
+        mesh = kernel_mesh.quadratic_shell_mesh(mesh, geometry)
+    return BladeBuilder.from_shell_mesh(mesh, geometry).build(laminates, FSDTModel())
 
 
 def aero_distributions():
@@ -79,7 +92,7 @@ ULS = LoadCombination("ULS", {"aero": 1.35, "gravity": 1.1, "rotation": 1.0})
 def main():
     warnings.simplefilter("ignore")
     b = blade()
-    print(f"kernel shell mesh: {b.mesh.n_elements} elements, {b.mesh.n_dof} DOFs")
+    print(f"kernel curved shell mesh: {b.mesh.n_elements} elements, {b.mesh.n_dof} DOFs")
     force, torque = aero_distributions()
     results = BladeStaticRunner(b, load_cases(b), [ULS], buckling_modes=1,
                                 buckling_cases=["ULS"]).execute().get_results()

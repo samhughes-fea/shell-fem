@@ -23,12 +23,15 @@ from .base import (
     KernelStatus,
     ProcessRunner,
     UnsupportedFeatureError,
-    gauss2_heights,
+    normalised_shape,
 )
 from .decks import DeckCatalogue, equivalent_alphas, equivalent_nodal_forces, equivalent_thermal_load
 
 # corner-pair edges that receive inserted mid-side nodes, per native topology
 _MIDSIDE_EDGES = {"quad4": ((0, 1), (1, 2), (2, 3), (3, 0)), "tri3": ((0, 1), (1, 2), (2, 0))}
+# ccx 2.21 crashes (segmentation fault) printing *EL PRINT stresses of composite shells
+# with more layers than this; the deck writer merges identical neighbouring plies above it
+MAX_PRINTED_LAYERS = 13
 _CCX_TYPE = {"quad4": "S8R", "quad8": "S8R", "quad8_curved": "S8R", "tri3": "S6", "tri6": "S6"}
 
 
@@ -51,9 +54,14 @@ class CalculiXDeckWriter:
     material axes (the projection of its ``material_axis``), rotated by the ply angle
     about the shell normal, so curved and rotated meshes keep the native fibre directions.
     Laminate offsets become ``OFFSET`` (fraction of the thickness, opposite sign).
+
+    ``buckling_modes`` > 0 writes a ``*BUCKLE`` step for that many load factors in
+    place of the ``*STATIC`` step: CalculiX solves the load case linearly, builds the
+    stress stiffness of the expanded bricks from it and prints the factors (which
+    multiply the whole load case) and the mode shapes.
     """
 
-    def write(self, model: AnalysisModel, directory: Path, jobname: str) -> CalculiXDeck:
+    def write(self, model: AnalysisModel, directory: Path, jobname: str, buckling_modes: int = 0) -> CalculiXDeck:
         mesh, bcs, loads = model.mesh, model.boundary_conditions, model.load_case
         catalogue = DeckCatalogue(mesh)
         temperature_load, state = equivalent_thermal_load(loads, mesh)
@@ -115,11 +123,16 @@ class CalculiXDeckWriter:
         for name, laminate, axes, eids in catalogue.groups.values():
             offset = 0.0 - laminate.offset / laminate.thickness
             lines.append(f"*SHELL SECTION, ELSET={name}, COMPOSITE, OFFSET={offset:.10g}")
-            for ply in laminate.plies:
+            layers = self._layers(laminate)
+            for (z_b, z_t), ply in layers:
                 orientation = catalogue.orientations[(axes, ply.angle)]
-                lines.append(f"{ply.thickness:.10g}, , {catalogue.material_name(ply.material)}, {orientation}")
+                lines.append(f"{z_t - z_b:.10g}, , {catalogue.material_name(ply.material)}, {orientation}")
+            if len(layers) > MAX_PRINTED_LAYERS and set(eids) & set(model.monitor_elements):
+                raise UnsupportedFeatureError(
+                    f"ccx cannot print stresses of a shell with {len(layers)} layers (at most {MAX_PRINTED_LAYERS})")
+            heights = self._gauss2(layers)
             for eid in eids:
-                layer_heights[eid] = gauss2_heights(laminate)
+                layer_heights[eid] = heights
 
         prescribed = self._expand_prescribed(bcs, midside)
         if prescribed:
@@ -135,7 +148,7 @@ class CalculiXDeckWriter:
 
         if state is not None:
             lines += ["*INITIAL CONDITIONS, TYPE=TEMPERATURE", "NALL, 0."]
-        lines += ["*STEP", "*STATIC"]
+        lines += ["*STEP", "*STATIC"] if buckling_modes <= 0 else ["*STEP", "*BUCKLE", str(int(buckling_modes))]
         forces = equivalent_nodal_forces(mesh, loads, body_loads=False)
         cloads = [(n, d, v) for n, vec in sorted(forces.items()) for d, v in enumerate(vec) if v != 0.0]
         if cloads:
@@ -150,7 +163,7 @@ class CalculiXDeckWriter:
         if state is not None:
             lines += ["*TEMPERATURE", f"NALL, {temperature_load:.12g}"]
         lines += ["*NODE PRINT, NSET=NALL", "U"]
-        if model.monitor_elements:
+        if model.monitor_elements and buckling_modes <= 0:
             lines += ["*EL PRINT, ELSET=EMON", "S"]
         lines.append("*END STEP")
 
@@ -158,6 +171,35 @@ class CalculiXDeckWriter:
         path = directory / f"{jobname}.inp"
         path.write_text("\n".join(lines) + "\n")
         return CalculiXDeck(path, mesh.node_ids, midside, layer_heights)
+
+    @staticmethod
+    def _layers(laminate) -> List[Tuple[Tuple[float, float], object]]:
+        """The CalculiX layers of ``laminate``: its plies, or, above ``MAX_PRINTED_LAYERS``
+        plies, its plies with neighbours of the same material and angle merged.
+
+        Merging changes nothing in the solution: CalculiX integrates each layer of the
+        expanded brick with two points through the thickness, which is exact for one
+        material and angle, so two identical neighbours integrate the same as one.
+        """
+        bounds = laminate.ply_bounds()
+        layers = [((float(b), float(t)), ply) for (b, t), ply in zip(bounds, laminate.plies)]
+        if len(layers) <= MAX_PRINTED_LAYERS:
+            return layers
+        merged: List[Tuple[Tuple[float, float], object]] = []
+        for (z_b, z_t), ply in layers:
+            if merged:
+                (m_b, _), last = merged[-1]
+                if last.material == ply.material and last.angle == ply.angle:
+                    merged[-1] = ((m_b, z_t), last)
+                    continue
+            merged.append(((z_b, z_t), ply))
+        return merged
+
+    @staticmethod
+    def _gauss2(layers) -> np.ndarray:
+        """Two Gauss heights per layer, bottom layer first (``gauss2_heights`` for merged layers)."""
+        g = 0.5 / np.sqrt(3.0)
+        return np.array([0.5 * (b + t) + s * g * (t - b) for (b, t), _ in layers for s in (-1.0, 1.0)])
 
     @staticmethod
     def _chunk(ids: Sequence[int], per_line: int = 16) -> List[str]:
@@ -241,6 +283,40 @@ class CalculiXResultReader:
                 stresses.setdefault(eid, []).append((ip, np.array([float(t) for t in tokens[2:8]])))
         return displacements, stresses
 
+    def read_buckling(self, dat_path: Path) -> Tuple[np.ndarray, List[Dict[int, np.ndarray]]]:
+        """Buckling factors and, per mode, the node translations of a ``*BUCKLE`` step.
+
+        The first displacement block of the step is the static reference solution;
+        the blocks after the factor table are the modes, in order.
+        """
+        factors: List[float] = []
+        blocks: List[Dict[int, np.ndarray]] = []
+        section = None
+        modes_started = False
+        for raw in dat_path.read_text().splitlines():
+            line = raw.strip()
+            if not line:
+                continue
+            lower = line.lower()
+            if lower.startswith("b u c k l i n g"):
+                section, modes_started = "f", True
+                continue
+            if lower.startswith("displacements"):
+                section = "u" if modes_started else None
+                if modes_started:
+                    blocks.append({})
+                continue
+            if lower[0].isalpha():
+                if not (section == "f" and lower.startswith(("mode", "factor"))):  # the table's header
+                    section = None
+                continue
+            tokens = line.split()
+            if section == "f" and len(tokens) == 2:
+                factors.append(float(tokens[1]))
+            elif section == "u" and len(tokens) >= 4:
+                blocks[-1][int(tokens[0])] = np.array([float(v) for v in tokens[1:4]])
+        return np.array(factors), blocks
+
     @staticmethod
     def thickness_profile(element_id: int, rows: List[Tuple[int, np.ndarray]], heights: np.ndarray) -> ThicknessProfile:
         """Average the in-plane integration points of each layer level.
@@ -271,6 +347,16 @@ class CalculiXResultReader:
 
 class CalculiXKernelAdapter(FEAKernel):
     name = "calculix"
+
+    """Runs ``AnalysisModel`` through ``ccx``.
+
+    Buckling (``model.buckling_modes``) runs as a second job, ``<jobname>_buckle``.
+    ``threads`` sets ``OMP_NUM_THREADS`` and ``CCX_NPROC_EQUATION_SOLVER`` for ``ccx``
+    (one by default). Keep it at one for large models: with several threads the SPOOLES
+    solver of ccx 2.21 now and then returns a wrong solution that changes from run to
+    run (on the 54k-DOF blade of example 32, a static tip deflection 7% off and
+    spurious buckling factors near 1).
+    """
 
     def __init__(
         self,
@@ -304,9 +390,8 @@ class CalculiXKernelAdapter(FEAKernel):
         if not self.is_available():
             return KernelResult(self.name, KernelStatus.SKIPPED, files=files,
                                 message=f"'{self.executable}' not found on PATH; deck written to {deck.path}")
-        os.environ.setdefault("OMP_NUM_THREADS", str(self.threads))
         start = time.perf_counter()
-        completed = self.runner.run([self.executable_path(), jobname], directory, self.timeout)
+        completed = self.runner.run([self.executable_path(), jobname], directory, self.timeout, env=self._env())
         solve_time = time.perf_counter() - start
         dat = directory / f"{jobname}.dat"
         files.update({"dat": dat, "log": directory / f"{jobname}.sta"})
@@ -326,5 +411,31 @@ class CalculiXKernelAdapter(FEAKernel):
             for eid in model.monitor_elements
             if eid in stresses
         }
-        return KernelResult(self.name, KernelStatus.SUCCESS, nodal, profiles, files=files,
-                            info={"solve_time": solve_time, "n_nodes_s8r": len(deck.corner_nodes) + len(deck.midside_nodes)})
+        result = KernelResult(self.name, KernelStatus.SUCCESS, nodal, profiles, files=files,
+                              info={"solve_time": solve_time,
+                                    "n_nodes_s8r": len(deck.corner_nodes) + len(deck.midside_nodes)})
+        if model.buckling_modes > 0:
+            self._buckling(model, directory, f"{jobname}_buckle", deck.corner_nodes, result)
+        return result
+
+    def _env(self) -> Dict[str, str]:
+        threads = str(max(1, int(self.threads)))
+        return {"OMP_NUM_THREADS": threads, "CCX_NPROC_EQUATION_SOLVER": threads}
+
+    def _buckling(self, model: AnalysisModel, directory: Path, jobname: str, corner_nodes: Sequence[int],
+                  result: KernelResult) -> None:
+        deck = self.writer.write(model, directory, jobname, buckling_modes=model.buckling_modes)
+        start = time.perf_counter()
+        completed = self.runner.run([self.executable_path(), jobname], directory, self.timeout,
+                                    env=self._env())
+        dat = directory / f"{jobname}.dat"
+        result.files.update({"buckling_deck": deck.path, "buckling_dat": dat})
+        if completed.returncode != 0 or not dat.exists() or "*ERROR" in (completed.stdout or ""):
+            tail = "\n".join((completed.stdout or "").splitlines()[-15:])
+            result.status = KernelStatus.FAILED
+            result.message = f"ccx buckling exited with code {completed.returncode}:\n{tail}"
+            return
+        factors, modes = self.reader.read_buckling(dat)
+        result.info["buckling_solve_time"] = time.perf_counter() - start
+        result.buckling_factors = factors
+        result.buckling_shapes = [normalised_shape({n: m[n] for n in corner_nodes if n in m}) for m in modes]

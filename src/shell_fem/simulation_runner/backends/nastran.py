@@ -350,6 +350,8 @@ class NastranKernelAdapter(FEAKernel):
         return self.executable_path() is not None
 
     def _execute(self, model: AnalysisModel) -> KernelResult:
+        if model.buckling_modes > 0:
+            raise UnsupportedFeatureError("the Nastran kernel runs linear statics only (no buckling)")
         directory = self.work_dir or Path(tempfile.mkdtemp(prefix="nastran_"))
         jobname = re.sub(r"[^A-Za-z0-9_]", "_", model.title).lower() or "job"
         deck = self.writer.write(model, directory, jobname)
