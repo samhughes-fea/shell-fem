@@ -2,8 +2,8 @@
 
 The Tsai-Wu failure index of every ply of a full blade, under every load case, mapped
 over the blade surface. The blade and loads are those of
-[Example 29](../29_full_blade_loading/): a 10 m NACA blade from the kernel's shell mesh
-(h = 0.1 m, 7534 elements) under aero, gravity and rotation, and ULS = 1.35 aero +
+[Example 29](../29_full_blade_loading/): a 10 m NACA blade on the kernel's curved Quad8
+shell mesh (h = 0.2 m, 3129 elements) under aero, gravity and rotation, and ULS = 1.35 aero +
 1.1 gravity + 1.0 rotation.
 
 ![Governing Tsai-Wu index over the suction and pressure sides as span-chord maps; the section through the worst point away from the root, with skins, caps and webs coloured by index; the worst index of each region in every span bay; and how often each ply governs](figures/ply_failure.png)
@@ -43,32 +43,32 @@ Both need matplotlib (`pip install shell-fem[plots]`).
 
 | Case | Max index | Strength ratio | Ply | Where |
 |---|---|---|---|---|
-| aero | 0.091 | 7.8 | 3 | pressure skin at the root |
-| gravity | 0.025 | 27.7 | 3 | pressure skin at the root |
-| rotation | 0.0006 | 1051 | 3 | skin at the root |
-| ULS | 0.132 | 5.5 | 3 | pressure skin at the root |
+| aero | 0.089 | 8.0 | 3 | pressure skin at the root |
+| gravity | 0.024 | 28.3 | 4 | pressure skin at the root |
+| rotation | 0.0006 | 1082 | 3 | skin at the root |
+| ULS | 0.129 | 5.6 | 3 | pressure skin at the root |
 
 Worst index by region over all cases (every governing case is ULS):
 
 | Region | Max index | Strength ratio | Ply | z (m) |
 |---|---|---|---|---|
-| pressure skin | 0.132 | 5.5 | 3 | 0.01 |
-| pressure cap | 0.123 | 5.8 | 19 | 0.01 |
-| suction skin | 0.120 | 6.5 | 0 | 4.41 |
-| webs | 0.106 | 7.0 | 3 | 5.58 |
-| suction cap | 0.054 | 12.5 | 21 | 0.81 |
+| pressure skin | 0.129 | 5.6 | 3 | 0.02 |
+| pressure cap | 0.122 | 5.9 | 19 | 0.02 |
+| suction skin | 0.119 | 6.5 | 0 | 4.38 |
+| webs | 0.103 | 7.3 | 3 | 5.72 |
+| suction cap | 0.056 | 12.1 | 21 | 0.82 |
 
 - **The largest indices sit at the clamp.** The rigid root stops the section warping
   and contracting, which raises the local stresses in the first bay (the spike at
   z = 0 in the span plot). A real root has a flange or an insert that this model doesn't
   have, so the example also reports the worst point beyond 0.5 m: the suction skin at
-  mid-span, index 0.120,
+  mid-span, index 0.119,
   where the forward web meets it (the cross in the section panel).
-- **Strength isn't what limits this blade.** The smallest strength ratio is 5.5, but
-  the ULS buckling factor is about 1.57 ([Example 30](../30_mesh_convergence/)). The
+- **Strength isn't what limits this blade.** The smallest strength ratio is 5.6, but
+  the ULS buckling factor is about 1.58 ([Example 30](../30_mesh_convergence/)). The
   thin glass skin between the caps buckles long before any ply reaches its strength.
 - **Away from the root, the glass governs.** Beyond the first bay, the suction skin
-  and the webs reach indices of 0.11 to 0.12 and the suction cap only 0.054. Glass plies
+  and the webs reach indices of 0.10 to 0.12 and the suction cap only 0.056. Glass plies
   are weak transverse to their fibres, while the carbon caps carry the bending along
   theirs. Only the pressure (tension) cap reaches a comparable index, and only at the
   clamp. All the governing modes are Tsai-Wu's interactive mode.
@@ -84,5 +84,5 @@ Worst index by region over all cases (every governing case is ULS):
 - The index at the root clamp depends on the mesh and the support model. Read the
   margins away from it.
 
-Run with `python examples/31_ply_failure/ply_failure.py` (about two minutes; needs
-implicit-geometry-kernel v0.9.5 and matplotlib).
+Run with `python examples/31_ply_failure/ply_failure.py` (about four minutes; needs
+implicit-geometry-kernel v0.9.6 or later and matplotlib).
