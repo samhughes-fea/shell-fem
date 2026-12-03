@@ -13,7 +13,7 @@ All notable changes to this project are listed here. The format follows
   projected onto the element, or the kernel's fallback `+x` (edgewise, towards the
   trailing edge) where the axis is normal to it, as the default span axis is on a rib.
   They used to fall back to the element's first edge, which varied element by element.
-  Rib and tip-closure ply orientations, and results that depend on them, change.
+  Rib and tip-closure ply orientations, and results that depend on them, change (#49).
 - Follows the shared development standard 0.2.1, which lives only in the
   development guidelines: the copy in `docs/conventions/standard/`,
   `.github/repo.yml` and `.github/labels.base.yml` are gone, and `pr-title`,
