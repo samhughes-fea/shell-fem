@@ -70,12 +70,15 @@ composite-laminate-model.
 │       │   │                               (internal loads at every span cut)
 │       │   ├── buckling/                   linear_buckling stages in operations.py; LinearBucklingRunner
 │       │   │                               stages in geometric.py, eigen.py and results/
+│       │   ├── nonlinear/                  Newton equilibrium: corotational shells (corotational.py),
+│       │   │                               finite rotations, tangent assembly, the Newton increment
 │       │   ├── vibration/                  shell natural frequencies and mode shapes
 │       │   ├── eigenpairs.py               dense and ARPACK solves for linear_buckling and vibration
 │       │   └── stage_log.py                blade.stage timing reports
 │       ├── simulation_runner/              sequences the stages and owns the results
 │       │   ├── static/                     LinearStaticRunner, StructuralGlobalSolver, solve_kernel_pcomp
 │       │   ├── buckling/                   linear_buckling and LinearBucklingRunner
+│       │   ├── nonlinear/                  GeometricNonlinearRunner (load or displacement control)
 │       │   ├── blade/                      BladeStaticRunner: load cases and combinations on a clamped blade,
 │       │   │                               root loads, section loads along the span, deflection and twist,
 │       │   │                               optional buckling
@@ -86,6 +89,7 @@ composite-laminate-model.
 │       ├── verification/                   shell obstacle course (Scordelis-Lo, pinched cylinder and hemisphere,
 │       │                                   twisted beam), buckling benchmarks (plates, column, cylinder),
 │       │                                   blade benchmarks (tube in bending, torsion, rotation),
+│       │                                   nonlinear benchmarks (Sze, Liu and Lo 2004),
 │       │                                   Pagano stress verifier, benchmark runner (shell-fem-benchmarks)
 ├── examples/                               worked examples with figures (see examples/README.md)
 └── tests/                                  pytest suite
@@ -121,6 +125,21 @@ load factors, or both signs) and `ComputeBucklingModes`.
 factors = linear_buckling(mesh, bcs, load, n_modes=1).load_factors
 results = LinearBucklingRunner(mesh, bcs, load, n_modes=4).execute().get_results()
 results.critical_load_factor, results[0].displacement_array()   # lowest factor, first mode shape
+```
+
+`GeometricNonlinearRunner` solves large-displacement statics by Newton's method. Every shell
+element is wrapped in an element-independent corotational formulation (Rankin and Brogan;
+Felippa and Haugen 2005): a best-fit frame follows each element through large rigid
+rotations, the element's own linear stiffness acts on what is left, and the quadratic
+elements add second-order membrane strains for the rotation within them. The tangent is
+consistent (quadratic convergence), and at the start of a path it reproduces the geometric
+stiffness of linear buckling. Prescribed values scale with the load factor, which gives
+displacement control.
+
+```python
+results = GeometricNonlinearRunner(mesh, bcs, load, load_factors=np.linspace(0.1, 1.0, 10)).execute().get_results()
+lam, w = results.node_path(tip, DOF.UZ)            # load factor and deflection along the path
+results.final.positions, results.final.reactions   # deformed node coordinates, f_int - lambda F
 ```
 
 Imports point one way only: pre_processing ← processing ← simulation_runner ←
@@ -513,11 +532,12 @@ CalculiX, PreComp and the published IEA 15 MW data (see the
 - Beam section properties of a thin circular tube against closed-form EA, EI and GJ (exact with curved Quad8, about 1% with Quad4), and RBE2/RBE3 links against hand calculations.
 - A direct comparison with CalculiX, which runs only when `ccx` is installed. On the benchmark plate, displacements agree within about 2% and in-plane ply stresses within about 3%.
 - The IEA 15 MW reference blade ([example 24](https://github.com/samhughes-fea/shell-fem/tree/main/examples/24_iea15mw_section_properties/)): from its published layup, the tension centre agrees with PreComp on the same sections within 0.1% of the chord at six stations, and EA, EI and mass are 0–2% below PreComp because the mid-surface mesh takes each wall's mid-line length where PreComp takes the mould line (on the mould line they agree within 0.3%). At the root tube the shell model matches the published EA, GJ and mass within 0.1%. The shear centre follows the published reference data rather than PreComp, and GJ lies between the two, close to the published data outboard, where PreComp's thin-wall torsion falls to half of it. A 20 m segment of the same blade ([example 25](https://github.com/samhughes-fea/shell-fem/tree/main/examples/25_blade_calculix_crosscheck/)) agrees with CalculiX S8R within 0.2% in deflection, 1.2% in twist and 6% in spar-cap fibre stress.
+- Geometrically nonlinear statics against Sze, Liu and Lo (2004) ([example 33](https://github.com/samhughes-fea/shell-fem/tree/main/examples/33_geometric_nonlinearity/)): a cantilever rolled into a full ring by an end moment (curved Quad8 within 0.02% of the closed form), a cantilever under a large end force (0.2% of the elastica), a slit annular plate (0.5%), a pinched hemisphere (1.5%) and the snap-through of a hinged cylindrical roof by displacement control (1.3%). The corotational tangent matches finite differences to 1e-9 for every element, and at the start of a path it gives the linear buckling load.
 - The full 10 m blade of [example 32](https://github.com/samhughes-fea/shell-fem/tree/main/examples/32_full_blade_calculix/) on the kernel's curved Quad8/Tri6 mesh agrees with CalculiX S8R/S6 within 1% in flapwise deflection, twist and spar-cap fibre stress under every load case, and within 1% in the four lowest ULS linear buckling factors, with the same mode shapes (MAC above 0.99).
 
 ## Limitations
 
-- The analysis is linear and small-deflection.
+- Geometrically nonlinear statics (`GeometricNonlinearRunner`) take large displacements and rotations with small strains, under dead loads: pressure keeps its undeformed direction (follower pressure is not implemented), and hygrothermal and centrifugal loads, layered solids and enriched (full RZT, layerwise) kinematics are rejected. Load control stops at a limit point; trace past it with displacement control on a point that moves one way (arc-length is not implemented). Multi-point constraints (RBE2, RBE3, skew supports) stay linear, so they are exact only while the constrained nodes rotate little. Tri6 locks in nonlinear analyses as in linear ones and needs fine meshes. Every other analysis is linear and small-deflection.
 - There is no progressive damage or stiffness degradation: failure criteria report first-ply failure only.
 - Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use `quad8_curved` or `tri6` where curvature matters. Tri6 still shows some membrane locking on strongly curved shells.
 - Flat facets (Quad4, flat Quad8) with laminates offset from the reference surface under-predict the torsional stiffness of thick-walled closed sections: GJ of a tube is about 7% low at t/R = 0.02, 22% low at 0.04 and 35% low at 0.06 with the skin on its outer surface, and refining the mesh does not help. Bending and axial stiffness are not affected. Curved Quad8 is within 2–3%. The geometry kernel therefore meshes skins on their mid-surface, which brings Quad4 and curved Quad8 to within 0.5% (example 24); this applies to offset laminates on other meshes (Gmsh, plates).

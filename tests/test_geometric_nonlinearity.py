@@ -1,8 +1,7 @@
-"""Geometric nonlinearity is scoped, not implemented.
+"""The scope of geometric nonlinearity: what exists and what post-buckling still needs.
 
-Documents the gap for post-buckling of panels and webs and for large deflection:
-linear statics and linear buckling exist; Newton, follower pressure and an
-updated-geometry tangent do not.
+Linear statics, linear buckling and Newton equilibrium with corotational shells
+exist (see ``test_nonlinear_newton``). Follower pressure and arc-length do not.
 """
 
 import inspect
@@ -36,7 +35,7 @@ def _supported_plate(aluminium, n=4):
     return mesh, simply_supported(mesh, a, a), a
 
 
-def test_scope_lists_linear_operators_and_the_post_buckling_gap():
+def test_scope_lists_the_solvers_and_the_post_buckling_gap():
     scope = geometric_nonlinearity_scope()
     assert isinstance(scope, GeometricNonlinearityScope)
     joined_exists = " ".join(scope.exists)
@@ -44,31 +43,26 @@ def test_scope_lists_linear_operators_and_the_post_buckling_gap():
     joined_uses = " ".join(scope.intended_uses)
     assert "linear static" in joined_exists and "K u = F" in joined_exists
     assert "linear buckling" in joined_exists and "Kg" in joined_exists
-    assert "membrane" in joined_exists
-    assert "Cauchy" in joined_exists
+    assert "Newton" in joined_exists and "corotational" in joined_exists
+    assert "displacement control" in joined_exists
     assert "dead pressure" in joined_exists
-    assert "Newton" in joined_missing
     assert "follower pressure" in joined_missing
-    assert "static tangent" in joined_missing
     assert "arc-length" in joined_missing
+    assert "Newton" not in joined_missing
     assert "post-buckling" in joined_uses
     assert "large deflection" in joined_uses
-    assert "Newton" not in joined_exists
-    assert "follower" not in joined_exists
 
 
-def test_named_stages_and_the_runner_raise_without_inventing_a_solver(aluminium):
+def test_follower_pressure_still_raises_and_newton_runs(aluminium):
     mesh, bcs, _ = _supported_plate(aluminium, n=2)
-    load = LoadCase().add_pressure(1.0e3)
-    with pytest.raises(GeometricNonlinearityNotImplemented, match="Newton"):
-        NewtonEquilibrium().run()
     with pytest.raises(GeometricNonlinearityNotImplemented, match="Follower"):
         AssembleFollowerPressure().run()
-    runner = GeometricNonlinearRunner(mesh, bcs, load)
-    with pytest.raises(GeometricNonlinearityNotImplemented, match="not implemented"):
-        runner.execute()
+    runner = GeometricNonlinearRunner(mesh, bcs, LoadCase().add_pressure(1.0e3), n_steps=2)
     with pytest.raises(RuntimeError, match="execute"):
         runner.get_results()
+    results = runner.execute().get_results()
+    assert len(results) >= 2 and results.final.load_factor == pytest.approx(1.0)
+    assert isinstance(NewtonEquilibrium().tolerance, float)
 
 
 def test_linear_static_is_one_factorisation_on_the_undeformed_mesh(aluminium):

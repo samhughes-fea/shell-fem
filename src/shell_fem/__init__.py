@@ -172,12 +172,14 @@ from shell_fem.simulation_runner.buckling.buckling_simulation import BucklingRes
 from shell_fem.simulation_runner.buckling.linear_buckling_simulation import LinearBucklingResults, LinearBucklingRunner
 from shell_fem.processing.nonlinear import (
     AssembleFollowerPressure,
+    AssembleTangentSystem,
     GeometricNonlinearityNotImplemented,
     GeometricNonlinearityScope,
     NewtonEquilibrium,
+    NonlinearConvergenceError,
     geometric_nonlinearity_scope,
 )
-from shell_fem.simulation_runner.nonlinear import GeometricNonlinearRunner
+from shell_fem.simulation_runner.nonlinear import GeometricNonlinearRunner, NonlinearStaticResults
 from shell_fem.pre_processing.element_library.added_mass import (
     STRIP_HEAVE_FORMULA,
     STRIP_HEAVE_SOURCE,

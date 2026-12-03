@@ -8,6 +8,21 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Geometrically nonlinear statics.** `GeometricNonlinearRunner` now solves large-displacement,
+  small-strain statics by full Newton with load stepping (cut back on failure, grown after easy
+  steps), under load control or displacement control (prescribed values scale with the load
+  factor). Every shell element is element-independent corotational (`CorotationalShell`,
+  `AssembleTangentSystem`): a best-fit frame carries it through large rotations, its linear
+  stiffness acts on the rest, and the quadratic elements add second-order membrane strains. The
+  tangent is consistent. `NonlinearStaticResults` holds each converged step (displacements,
+  reactions, positions, nodal rotations) with `node_path` and `reaction_path`.
+  `NewtonEquilibrium` runs instead of raising; `AssembleFollowerPressure` still raises.
+  Hygrothermal and centrifugal loads, layered solids and enriched kinematics are rejected.
+- **Example 33 and `verification.nonlinear_benchmarks`.** The Sze, Liu and Lo (2004) set: a
+  cantilever rolled into a ring, a cantilever under an end force, a slit annular plate, a pinched
+  hemisphere and a hinged roof through snap-through. Curved Quad8 is within 1.5% of every
+  reference.
+
 - **Linear buckling through the kernel adapters.** `AnalysisModel(buckling_modes=n)` asks a
   kernel for the n lowest linear buckling load factors of the load case and their mode
   shapes, returned as `KernelResult.buckling_factors` and `KernelResult.buckling_shapes`

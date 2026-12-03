@@ -1,16 +1,14 @@
-"""What geometric nonlinearity exists today, and what post-buckling still needs.
+"""What geometric nonlinearity exists, and what post-buckling still needs.
 
-This package solves linear statics (one factorisation of undeformed ``K``,
-``K u = F``) and linear buckling (``(K + λ K_g) φ = 0`` after that linear
-prestress). ``K_g`` is already assembled for shells (membrane resultants) and,
-from the solver-finish stack, for layered solids (Cauchy stress). Pressure is
-integrated along the undeformed element normal. None of that is a Newton loop
-or a follower load.
+Linear statics (``K u = F``), linear buckling (``(K + λ K_g) φ = 0``) and a
+geometrically nonlinear static solve exist. The nonlinear solve is full Newton on
+the current configuration with an element-independent corotational formulation of
+every shell element (large displacements and rotations, small strains), under load
+or displacement control with dead loads.
 
-Post-buckling of blade panels and shear webs, and large deflection of plates,
-need residual iteration on the current configuration plus a pressure that
-follows the deformed surface. Those stages are named here so the gap is
-testable; they are not implemented.
+Post-buckling of blade panels and shear webs still needs path following through
+limit points (arc-length) and imperfections, and pressure that follows the
+deformed surface. Those gaps are named here so they stay testable.
 """
 
 from __future__ import annotations
@@ -19,10 +17,9 @@ from dataclasses import dataclass
 
 
 class GeometricNonlinearityNotImplemented(NotImplementedError):
-    """Raised when a geometrically nonlinear stage or runner is called.
+    """Raised when a geometrically nonlinear stage that does not exist yet is called.
 
-    Linear statics and linear buckling remain the solvers. See
-    ``geometric_nonlinearity_scope``.
+    See ``geometric_nonlinearity_scope`` for what exists and what is missing.
     """
 
 
@@ -43,6 +40,9 @@ class GeometricNonlinearityScope:
 
 _EXISTS = (
     "linear static: one factorisation of undeformed K, K u = F",
+    "Newton equilibrium on the current configuration, tangent K_T(u) = material + geometric (corotational)",
+    "large displacements and rotations of every shell element, small strains (element-independent corotational)",
+    "load control and displacement control (prescribed values scale with the load factor)",
     "linear buckling: (K + λ Kg) φ = 0 after a linear prestress",
     "shell Kg of membrane prestress Nx, Ny, Nxy (bending and shear do not enter)",
     "solid Kg of Cauchy stress (layered Hex8/Hex20)",
@@ -50,12 +50,10 @@ _EXISTS = (
 )
 
 _MISSING = (
-    "Newton (or any residual iteration) on the current configuration",
-    "material stiffness recomputed on the deformed mesh",
-    "Kg assembled into the static tangent K_T = K + Kg(u)",
     "follower pressure (load stiffness; force along the current normal)",
-    "updated geometry / finite rotation kinematics",
-    "path following (arc-length) for post-buckling of panels and webs",
+    "path following (arc-length) for post-buckling of panels and webs, through limit points",
+    "imperfections seeded from linear buckling modes",
+    "large strains, layered solids and enriched (full RZT, layerwise) kinematics in the nonlinear solve",
 )
 
 _INTENDED_USES = (
@@ -65,5 +63,5 @@ _INTENDED_USES = (
 
 
 def geometric_nonlinearity_scope() -> GeometricNonlinearityScope:
-    """The labelled gap: linear ``K`` / ``K_g`` exist; Newton and follower pressure do not."""
+    """The labelled gap: Newton with corotational shells exists; arc-length and follower pressure do not."""
     return GeometricNonlinearityScope(exists=_EXISTS, missing=_MISSING, intended_uses=_INTENDED_USES)
