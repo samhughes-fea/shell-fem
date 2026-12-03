@@ -1,7 +1,7 @@
 # Currently deprecated
 
 Public names that still work with a `DeprecationWarning`
-([API stability](standard/api-stability.md)).
+([API stability](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/api-stability.md)).
 
 None at present.
 

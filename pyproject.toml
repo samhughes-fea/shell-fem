@@ -62,8 +62,13 @@ select = ["E9", "F"]
 "examples/**" = ["F841", "E402"]
 
 [tool.mypy]
-# docs/conventions/TYPING.md: level 1 (annotated functions) with a baseline of
-# modules that do not pass yet; a module leaves the baseline once it passes.
+# Typing levels: https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/typing.md
+# This repository: level 1 (annotated functions) with a baseline of modules that
+# do not pass yet; a module leaves the baseline once it passes.
+# Next 1: Empty the baseline, starting with `pre_processing.containers.mesh` (an
+#   element type covering shells and layered solids clears errors in five other
+#   modules).
+# Next 2: Then the whole package to level 2.
 python_version = "3.12"
 files = ["src/shell_fem"]
 ignore_missing_imports = true
@@ -75,7 +80,7 @@ warn_unused_ignores = true
 module = ["implicit_geometry_kernel", "implicit_geometry_kernel.*"]
 follow_imports = "skip"
 
-# Baseline: modules with errors when typechecking started (docs/conventions/TYPING.md).
+# Baseline: modules with errors when typechecking started; empty it module by module.
 [[tool.mypy.overrides]]
 module = [
     "shell_fem.post_processing.beam_section_properties",
