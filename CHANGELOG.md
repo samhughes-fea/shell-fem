@@ -6,6 +6,31 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Linear buckling through the kernel adapters.** `AnalysisModel(buckling_modes=n)` asks a
+  kernel for the n lowest linear buckling load factors of the load case and their mode
+  shapes, returned as `KernelResult.buckling_factors` and `KernelResult.buckling_shapes`
+  (node translations, largest 1). `NativePythonKernelAdapter` runs `LinearBucklingRunner`;
+  `CalculiXKernelAdapter` runs a second job with a `*BUCKLE` step
+  (`CalculiXDeckWriter.write(..., buckling_modes=n)`, `CalculiXResultReader.read_buckling`).
+  The Nastran kernel rejects buckling. `ProcessRunner.run` takes an optional `env`.
+- **Example 32: the full blade against CalculiX.** The Example 29 blade on its curved
+  Quad8/Tri6 mesh goes through both kernels for every load case: deflection, twist,
+  every node's displacement, spar-cap fibre stress and the ULS buckling factors and
+  modes. They agree within 1% in deflection, twist, cap stress and buckling factor.
+
+### Fixed
+
+- **CalculiX decks for thick laminates.** ccx 2.21 crashes (segmentation fault) printing
+  `*EL PRINT` stresses of composite shells with more than 13 layers. The deck writer merges
+  neighbouring plies of the same material and angle in such laminates, which leaves the
+  solution unchanged, and refuses a monitored element that still has more than 13 layers.
+- **CalculiX threads.** `CalculiXKernelAdapter` passes `threads` (one by default) to each
+  `ccx` run as `OMP_NUM_THREADS` and `CCX_NPROC_EQUATION_SOLVER` instead of setting
+  `OMP_NUM_THREADS` for the whole Python process; its docstring warns that the
+  multithreaded ccx 2.21 solver sometimes returns wrong results on large models.
+
 ### Removed
 
 - **Progressive damage.** `DamageState`, `DegradationStrategy`,
