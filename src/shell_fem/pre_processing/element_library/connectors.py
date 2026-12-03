@@ -18,6 +18,11 @@ from typing import Iterable, Optional, Sequence
 
 import numpy as np
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
+
 ALL = (0, 1, 2, 3, 4, 5)
 
 
@@ -29,7 +34,7 @@ def add_reference_node(mesh, xyz: Sequence[float], node_id: Optional[int] = None
 
 
 def rigid_link(mesh, bcs, master: int, slaves: Iterable[int], dofs: Sequence[int] = ALL,
-               rotations: bool = True) -> "BoundaryConditions":  # noqa: F821
+               rotations: bool = True) -> "BoundaryConditions":
     """RBE2: each slave node follows the master rigidly, u_s = u_m + theta_m x (x_s - x_m).
 
     ``dofs`` limits the tied translations (0-2) and rotations (3-5); ``rotations=False``
@@ -57,7 +62,7 @@ def rigid_link(mesh, bcs, master: int, slaves: Iterable[int], dofs: Sequence[int
 
 
 def distributing_link(mesh, bcs, reference: int, nodes: Iterable[int], weights: Optional[Sequence[float]] = None,
-                      rotations: bool = True) -> "BoundaryConditions":  # noqa: F821
+                      rotations: bool = True) -> "BoundaryConditions":
     """RBE3: the reference node follows the weighted mean motion of ``nodes``.
 
     Its translation is the weighted mean translation of the nodes, carried to the

@@ -4,6 +4,10 @@
 ``ShellMesh`` as it is, with no remeshing:
 
 - skin and web quads become ``quad4`` elements on the kernel's nodes;
+- from the kernel's curved second-order mesh (``QuadraticShellMesh``, from
+  ``implicit_geometry_kernel.mesh.quadratic_shell_mesh``, kernel decision 0021),
+  8-node quads become ``quad8_curved`` and 6-node triangles ``tri6`` elements,
+  on the kernel's corner and mid-side nodes;
 - rib and tip-closure triangles (kernel 0.9.3 and later) become ``tri3`` elements;
   a polygon of five or more nodes (earlier kernels) becomes a fan of ``tri3``
   elements about a node at its centroid, so its perimeter keeps the skin and web
@@ -12,8 +16,8 @@
   edge on webs, along +z on ribs and the tip closure.
 
 Each element carries the partition the kernel cut it from. Its laminate is looked up
-per layer by wall label, then the label before ``:``, then kind, as in
-``BladeBuilder.from_geometry``: ``{"skin": ..., "cap": ..., "web": ..., "rib": ...}``
+per layer by wall label, then the label before ``:``, then kind:
+``{"skin": ..., "cap": ..., "web": ..., "rib": ...}``
 or ``{"skin_suction_surface:bay_0": ..., "shear_web_1": ..., "rib_2": ...}``. The
 tip closure is skin: it looks up ``"tip_closure"`` and then ``"skin"``. A value may
 be a ``Laminate`` or a function of z returning one (evaluated at the element's
@@ -29,8 +33,9 @@ element: the plies already chosen for that partition, bottom to top, and
 mesh put them. ``solve_kernel_pcomp`` (``simulation_runner.static.kernel_pcomp``)
 runs the native static solver on that model.
 
-Element sets: every region (``cap_su``, ``web_0``, ``rib_1:cell_0``, ...), partition
-and layer label, the label before ``:``, ``skin`` (skins, including the capped
+Element sets: every region the kernel names (``spar_cap_suction_surface``,
+``shear_web_0``, ``skin_pressure_surface:leading_edge``, ``rib_1:cell_0``, ...), every
+partition and layer label, the label before ``:``, ``skin`` (skins, including the capped
 parts), ``caps``, ``webs``, ``ribs``, ``tip_closure`` and ``all``. Node sets:
 ``root``, ``tip`` (the outermost station), one per web partition, and ``all``.
 """
@@ -94,20 +99,32 @@ class KernelMeshBladeBuilder:
     Parameters
     ----------
     shell_mesh:
-        An ``implicit_geometry_kernel.mesh.ShellMesh`` (``shell_mesh(geo, h=...)``).
+        An ``implicit_geometry_kernel.mesh.ShellMesh`` (``shell_mesh(geo, h=...)``), or
+        its curved second-order version ``quadratic_shell_mesh(shell_mesh(geo, h=...), geo)``.
     geometry:
         The ``BladeGeometry`` it was meshed from (optional; kept on the result).
     material_axis:
         The 0-degree ply direction, projected onto each element (the span axis by
         default).
+    exclude:
+        Kernel surfaces to leave out of the model, e.g. ``("tip_closure",)`` for a
+        segment whose tip is open, as in thin-walled beam benchmarks. Nodes only those
+        elements use are left out too.
     """
 
-    def __init__(self, shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0)):
+    def __init__(self, shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0), exclude=()):
         if not len(shell_mesh.elements):
             raise ValueError("the shell mesh has no elements")
+        exclude = tuple(exclude)
+        unknown = set(exclude) - set(shell_mesh.surface)
+        if unknown:
+            raise ValueError(f"the shell mesh has no surface {', '.join(sorted(map(repr, unknown)))} to exclude")
+        if set(shell_mesh.surface) <= set(exclude):
+            raise ValueError("excluding every surface leaves no elements")
         self.shell_mesh = shell_mesh
         self.geometry = geometry
         self.material_axis = material_axis
+        self.exclude = exclude
 
     def build(self, laminates, kinematics: KinematicModel, thickness_tol: float = 0.01, **element_options):
         """The ``BladeMesh``. ``laminates`` maps labels, regions or kinds to laminates (or functions of z)."""
@@ -193,7 +210,12 @@ class KernelMeshBladeBuilder:
         elements: Dict[str, List[int]] = {}
         source: List[Tuple[int, ...]] = []
         eid = 1
+        used = set()
         for i, conn in enumerate(sm.elements):
+            if sm.surface[i] in self.exclude:
+                source.append(())
+                continue
+            used.update(k + 1 for k in conn)
             pts = xyz[list(conn)]
             lam = laminate_for(i, float(pts[:, 2].mean()))
             surface = sm.surface[i]
@@ -216,6 +238,15 @@ class KernelMeshBladeBuilder:
                 new = [eid]
                 mesh.add_element(eid, ids, lam, kinematics, element_type="quad4", **options)
                 eid += 1
+            elif len(ids) == 8:
+                # the kernel's curved mesh: corners then mid-sides, the S8R order
+                new = [eid]
+                mesh.add_element(eid, ids, lam, kinematics, element_type="quad8_curved", **options)
+                eid += 1
+            elif len(ids) == 6:
+                new = [eid]
+                mesh.add_element(eid, ids, lam, kinematics, element_type="tri6", **tri_options)
+                eid += 1
             elif len(ids) == 3:
                 # kernel 0.9.3 meshes rib and tip cells as triangles: take them as they are
                 new = [eid]
@@ -234,13 +265,16 @@ class KernelMeshBladeBuilder:
             for name in sets:
                 elements.setdefault(name, []).extend(new)
 
+        unused = [k + 1 for k in range(len(xyz)) if k + 1 not in used]
+        if unused:
+            mesh.remove_nodes(unused)
         all_nodes = mesh.node_ids
         zs = xyz[:, 2]
         z0, z1 = float(zs.min()), float(zs.max())
         tol = 1e-9 * max(1.0, abs(z0), abs(z1))
         node_sets: Dict[str, List[int]] = {
-            "root": [k + 1 for k in np.flatnonzero(np.abs(zs - z0) <= tol)],
-            "tip": [k + 1 for k in np.flatnonzero(np.abs(zs - z1) <= tol)],
+            "root": [k + 1 for k in np.flatnonzero(np.abs(zs - z0) <= tol) if k + 1 in used],
+            "tip": [k + 1 for k in np.flatnonzero(np.abs(zs - z1) <= tol) if k + 1 in used],
             "all": all_nodes,
         }
         for i, surface in enumerate(sm.surface):

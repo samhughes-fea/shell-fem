@@ -125,19 +125,19 @@ def grid_convergence_index(h: Sequence[float], values: Sequence[float], safety_f
     al. then advise ``safety_factor=3``. Changes between meshes within
     ``max(atol, rtol * max|phi|)`` count as none.
     """
-    h = np.asarray(h, dtype=float)
+    hs = np.asarray(h, dtype=float)
     phi = np.asarray(values, dtype=float)
-    if h.shape != (3,) or phi.shape != (3,):
+    if hs.shape != (3,) or phi.shape != (3,):
         raise ValueError("the GCI needs exactly three meshes and three values")
-    if np.any(h <= 0.0):
+    if np.any(hs <= 0.0):
         raise ValueError("mesh sizes must be positive")
-    idx = np.argsort(h)
-    h, phi = h[idx], phi[idx]
-    if np.any(np.diff(h) <= 0.0):
+    idx = np.argsort(hs)
+    hs, phi = hs[idx], phi[idx]
+    if np.any(np.diff(hs) <= 0.0):
         raise ValueError("the three mesh sizes must differ")
-    r21, r32 = h[1] / h[0], h[2] / h[1]
+    r21, r32 = hs[1] / hs[0], hs[2] / hs[1]
     e21, e32 = phi[1] - phi[0], phi[2] - phi[1]
-    h_out, phi_out = tuple(float(v) for v in h), tuple(float(v) for v in phi)
+    h_out, phi_out = tuple(float(v) for v in hs), tuple(float(v) for v in phi)
     eps = max(float(atol), float(rtol) * float(np.abs(phi).max()))
     if abs(e21) <= eps and abs(e32) <= eps:
         return GCIResult(h_out, phi_out, float("inf"), float(phi[0]), 0.0, 0.0, 0.0, 0.0, False, True)

@@ -13,9 +13,9 @@ mechanism behind load-alleviating, bend-twist-coupled blades.
 | Item | Value |
 |---|---|
 | Section | NACA 0024, 1 m chord, pitch axis at 30% chord |
-| Segment | 12 m prismatic (12 chords), curved Quad8 FSDT (the default), 40 elements along the span |
+| Segment | 12 m prismatic (12 chords), the geometry kernel's curved 8-node shell mesh (6 cm round the section, 40 elements along the span), FSDT; tip open |
 | Skins | E-glass/epoxy [0/45/−45]s, 0.5 mm plies (3 mm) |
-| Spar caps | 16 × 0.5 mm T300/5208 at 18–48% chord, at +θ on the suction side and −θ on the pressure side |
+| Spar caps | 16 × 0.5 mm T300/5208 stacked on the skin between the webs (18–48% chord), at +θ on the suction side and −θ on the pressure side |
 | Webs | E-glass/epoxy [±45]s at 18% and 48% chord |
 | Sweep | θ = 0° to 30° in 5° steps |
 | References | thin-walled beam theory (`_shared/thin_wall.py`); PreComp on the same section (`data/precomp_reference.json`) |
@@ -27,18 +27,22 @@ python examples/20_blade_beam_properties/blade_beam_properties.py
 ## Walkthrough
 
 1. **Building the section.** Two stations with the same airfoil make a prismatic
-   segment. Regions and webs are given by chord fraction; laminates are given by
-   region name, with `_ss` and `_ps` suffixes when the suction and pressure sides
-   differ:
+   segment. The geometry kernel lofts it with its `2D-F-LC-0R` layout (two webs, a
+   spar cap between them on each surface) and meshes the skin and web mid-surfaces
+   with curved 8-node quads. shell-fem reads that mesh as it is; laminates are given
+   by the kernel's layer names, so the two caps can differ:
 
    ```python
-   REGIONS = [SkinRegion("le_panel", 0.0, 0.18, 4), SkinRegion("spar_cap", 0.18, 0.48, 6),
-              SkinRegion("te_panel", 0.48, 1.0, 8)]
-   WEBS = [ShearWeb("web_fwd", 0.18, 4), ShearWeb("web_aft", 0.48, 4)]
-   blade = BladeBuilder(stations, REGIONS, WEBS, n_span=20).build(
-       {"le_panel": skin, "te_panel": skin, "web_fwd": web, "web_aft": web,
-        "spar_cap_ss": cap(+theta), "spar_cap_ps": cap(-theta)}, FSDTModel())
+   geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=cap.thickness,
+                       shear_web_thickness=web.thickness, web_positions=(0.18, 0.48), pitch_axis=0.3)
+   mesh = quadratic_shell_mesh(shell_mesh(geo, h=0.06, zs=np.linspace(0, 12, 41)), geo)
+   blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
+       {"skin": skin, "web": web, "spar_cap_suction_surface": cap(+theta),
+        "spar_cap_pressure_surface": cap(-theta)}, FSDTModel())
    ```
+
+   The caps sit on the skin, inside it: the nodes stay on the skin mid-surface and
+   the cap-and-skin stack takes the kernel's offset.
 
 2. **Beam properties.** `beam_section_properties(blade)` clamps the root, closes
    the tip with a rigid end rib (an RBE2 on the translations) and applies unit axial
@@ -65,15 +69,17 @@ python examples/20_blade_beam_properties/blade_beam_properties.py
 
 4. **Thin-walled beam theory.** `_shared/thin_wall.py` computes the same 4 × 4
    stiffness the classical way: each skin and web segment is a laminate wall
-   (its A matrix, hoop stress free) at its mid-thickness, the shear flows in the
-   three cells follow from Bredt-Batho compatibility, and the section forces from
-   the wall forces. It is exact in the thin-wall limit for a long segment with
-   free warping, and it knows nothing about the shell model.
+   (its A matrix, hoop stress free) at its mid-thickness, the capped skin one wall
+   of skin and cap plies, the shear flows in the three cells follow from
+   Bredt-Batho compatibility, and the section forces from the wall forces. It is
+   exact in the thin-wall limit for a long segment with free warping and symmetric
+   walls, and it knows nothing about the shell model.
 
 5. **PreComp.** `data/prepare_precomp_reference.py` runs NREL's PreComp (WISDEM's
    Python port) on the same section: the NACA 0024 profile, the same sectors on
-   each surface, the same laminae and webs, the library materials' E1, E2, G12,
-   ν12 and density. Its output is committed, so the example does not need WISDEM.
+   each surface, the same laminae (in the cap sector the skin's, then the cap's
+   inside it) and webs, the library materials' E1, E2, G12, ν12 and density. Its
+   output is committed, so the example does not need WISDEM.
 
 ## Reading the figure
 
@@ -81,47 +87,43 @@ At θ = 0 (all about the pitch axis, except EI edge about the tension centre):
 
 | | Shell model | Thin-walled beam | PreComp |
 |---|---|---|---|
-| EA [N] | 9.763e8 | 9.798e8 | 9.792e8 |
-| EI flap [N m²] | 1.152e7 | 1.158e7 | 1.157e7 |
-| EI edge [N m²] | 2.122e7 | 2.136e7 | 2.126e7 |
-| GJ [N m²] | 1.730e6 | 1.727e6 | 1.109e6 |
-| Tension centre aft of the pitch axis | 51.1 mm | 51.0 mm | 50.9 mm |
+| EA [N] | 1.017e9 | 1.019e9 | 1.018e9 |
+| EI flap [N m²] | 1.151e7 | 1.177e7 | 1.150e7 |
+| EI edge [N m²] | 2.134e7 | 2.165e7 | 2.153e7 |
+| GJ [N m²] | 1.899e6 | 1.891e6 | 1.128e6 |
+| Tension centre aft of the pitch axis | 49.8 mm | 50.2 mm | 50.0 mm |
 
 Over the cap-angle sweep:
 
 | θ | EI flap: shell / thin wall / PreComp [N m²] | GJ: shell / thin wall / PreComp [N m²] | Flap-twist coupling: shell / thin wall / PreComp |
 |---|---|---|---|
-| 0° | 1.152e7 / 1.158e7 / 1.157e7 | 1.730e6 / 1.727e6 / 1.109e6 | 0 / 0 / 0 |
-| 10° | 8.21e6 / 8.23e6 / 1.07e7 | 1.98e6 / 1.97e6 / 1.16e6 | −0.332 / −0.327 / −0.159 |
-| 20° | 4.52e6 / 4.53e6 / 7.82e6 | 2.20e6 / 2.18e6 / 1.19e6 | −0.405 / −0.401 / −0.159 |
-| 30° | 2.74e6 / 2.74e6 / 4.49e6 | 2.22e6 / 2.20e6 / 1.20e6 | −0.369 / −0.366 / −0.149 |
+| 0° | 1.151e7 / 1.177e7 / 1.150e7 | 1.899e6 / 1.891e6 / 1.128e6 | 0 / 0 / 0 |
+| 10° | 8.69e6 / 8.90e6 / 1.07e7 | 2.05e6 / 2.05e6 / 1.16e6 | −0.242 / −0.252 / −0.129 |
+| 20° | 5.17e6 / 5.28e6 / 7.94e6 | 2.20e6 / 2.22e6 / 1.19e6 | −0.305 / −0.319 / −0.137 |
+| 30° | 3.32e6 / 3.36e6 / 4.79e6 | 2.23e6 / 2.26e6 / 1.19e6 | −0.273 / −0.286 / −0.125 |
 
-The skins are meshed on their mid-surface (the `BladeBuilder` default). Thin-wall
-theory and PreComp take each wall's length on the outer mould line, which is a
-little longer than the mid-wall length, so they read EA and EI 0.4–0.7% above the
-shell model at 0°. With the skins left on the mould line and offset
-(`mesh_surface="outer"`), the shell model counts the same mould-line length and
-matches thin-wall EA and EI exactly, but its curved Quad8 facets then lose 1.6% of
-GJ (example 26).
+The capped skin is an unsymmetric wall: glass outside, carbon inside. Its B matrix
+couples the wall's stretching to its bending, which the shell model carries and
+thin-wall theory, with the A matrix alone, does not. That is the stiff limit: the
+shell model's flap stiffness is 2.2% below it and its coupling 3–5% below. (Letting
+the walls bend freely instead, the other limit, takes thin-wall EI flap 19% lower.)
+EA and GJ, which the B matrix hardly touches, agree within 1.1%.
 
-- **Left:** the section with its centres. The tension centre (51 mm aft of the
+- **Left:** the section with its centres. The tension centre (50 mm aft of the
   pitch axis) sits where the carbon caps put it, the mass centre further aft
-  (129 mm), pulled back by the long trailing-edge skin. The section weighs
-  17.4 kg/m. The shear centre lands within a millimetre of the pitch axis.
+  (112 mm), pulled back by the long trailing-edge skin. The section weighs
+  20.6 kg/m. The shear centre lands within a millimetre of the pitch axis.
 - **Middle:** turning the cap fibres costs axial and flap stiffness fast (EI
-  flap falls to 0.39 of its 0° value at 20°) and gains torsional stiffness (GJ
-  rises by about 27%). The shell model and thin-walled beam theory agree within
-  0.7% in EA and EI at every angle (the mould-line length above), and within 1% in
-  GJ.
+  flap falls to 0.45 of its 0° value at 20°) and gains torsional stiffness (GJ
+  rises by about 16%).
 - **Right:** the bend-twist coupling coefficient S₁₄/√(S₁₁S₄₄). With +θ on one
   cap and −θ on the other, flap bending shears the two caps in opposite
   directions, and the closed section turns that into twist. The coupling peaks at
-  about −0.40 near 20° and falls beyond as the caps lose stiffness. Shell and
-  thin-wall theory agree within 1.5%.
-- **PreComp agrees at 0° in EA, EI and the tension centre (within 0.5%) but not
-  in torsion or coupling.** Its GJ is 35% below the other two, and with off-axis
-  caps it keeps far more flap stiffness (0.68 of the 0° value at 20°, against
-  0.39) and gives less than half the coupling. This matches example 24, where
+  about −0.30 near 20° and falls beyond as the caps lose stiffness.
+- **PreComp agrees at 0° in EA, EI and the tension centre (within 1%) but not
+  in torsion or coupling.** Its GJ is 41% below the other two, and with off-axis
+  caps it keeps far more flap stiffness (0.69 of the 0° value at 20°, against
+  0.45) and gives less than half the coupling. This matches example 24, where
   PreComp's GJ falls to half the published value outboard, and the published
   comparisons of section tools, which single out PreComp's torsion and coupling
   terms as its weakest outputs. For bend-twist-coupled designs, use the shell
@@ -131,7 +133,7 @@ GJ (example 26).
 
 - Set the same angle on both caps (`cap(theta)` on both sides) and read the
   extension-twist term `stiffness[0, 3]`.
-- Move the webs or widen the caps and watch the shear centre move.
+- Move the webs (`web_positions`) and watch the shear centre move.
 - Shorten the segment to 6 m (`LENGTH = 6.0`, `N_SPAN = 20`) and watch the
   coupled properties drift away from thin-wall theory.
 - Build a prismatic segment for each station of a tapered blade and tabulate the

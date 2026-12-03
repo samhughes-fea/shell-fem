@@ -45,5 +45,5 @@ def test_public_contract() -> None:
 
 def test_stage_log_stays_out_of_the_package_root() -> None:
     root = Path(__file__).resolve().parents[1] / "src" / "shell_fem"
-    assert sorted(path.name for path in root.glob("*.py")) == ["__init__.py", "_legacy.py"]
+    assert sorted(path.name for path in root.glob("*.py")) == ["__init__.py"]
     assert (root / "processing" / "stage_log.py").is_file()

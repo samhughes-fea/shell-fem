@@ -182,12 +182,20 @@ def test_calculix_deck_promotes_to_s8r(model, tmp_path):
 
 
 def _clamped_blade_with_gravity(cfrp):
-    from shell_fem import Airfoil, BladeBuilder, BoundaryConditions, SkinRegion, Station
+    """A tapered, twisted box-spar blade on the kernel's mesh: its capped skins are offset."""
+    import implicit_geometry_kernel.mesh as kernel_mesh
+    from implicit_geometry_kernel import BladeGeometry
+    from shell_fem import Airfoil, BladeBuilder, BoundaryConditions, Station
 
     af = Airfoil.naca4("0018")
     skin = Laminate.from_angles(cfrp, [45, -45, 0, 0, -45, 45], 1.0e-3)
-    blade = BladeBuilder([Station(0.0, 1.0, af), Station(4.0, 0.8, af, twist=-4.0)],
-                         [SkinRegion("le", 0.0, 0.3, 4), SkinRegion("te", 0.3, 1.0, 6)], n_span=8).build(skin, FSDTModel())
+    cap = Laminate.from_angles(cfrp, [0] * 4, 1.0e-3)
+    stations = [Station(0.0, 1.0, af, pitch_axis=0.3), Station(4.0, 0.8, af, twist=-4.0, pitch_axis=0.3)]
+    geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=cap.thickness,
+                        shear_web_thickness=skin.thickness, web_positions=(0.2, 0.5), pitch_axis=0.3)
+    mesh = kernel_mesh.shell_mesh(geo, h=0.12, zs=list(np.linspace(0.0, 4.0, 9)))
+    blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
+        {"skin": skin, "web": skin, "cap": cap}, FSDTModel())
     bcs = BoundaryConditions().clamp(blade.nodes("root"))
     loads = LoadCase().add_body_load((0.0, -9.81 * 50, 0.0))  # 50 g, so the deflection is not tiny
     tip = blade.nodes("tip")[0]

@@ -1,12 +1,13 @@
 """A tapered blade segment whose spar caps are defined ply by ply, with ply drops.
 
 The segment runs 10 m from a 1.2 m NACA 0024 root to a 0.6 m NACA 0018 tip with 6
-degrees of twist. Skins, webs and the spar caps come from ``BladeBuilder``; the caps
-are then rebuilt from a ply book (``Layup``): skin plies run over the whole cap, eight
-unidirectional cap plies run the full length and twelve more stop in pairs between
-2 m and 7 m, the way a real cap tapers towards the tip. The ply book is laid from
-the outer mould line, as in the mould, and the blade is then moved onto the skins'
-mid-surface (``blade.to_mid_surface()``), which now follows the ply drops.
+degrees of twist. The geometry kernel lofts and meshes it (its curved 8-node shell
+mesh, on the skin and web mid-surfaces); the spar caps are then rebuilt from a ply
+book (``Layup``): skin plies run over the whole cap, eight unidirectional cap plies
+run the full length and twelve more stop in pairs between 2 m and 7 m, the way a
+real cap tapers towards the tip. The ply book is laid from the outer mould line, as
+in the mould: the nodes stay on the skin mid-surface and each cap element's stack
+takes the offset that keeps its outer face on the mould line.
 
 A flap pressure that grows linearly along the span loads the pressure side. The
 ply book reports where every ply stops, checks that no more than two plies stop on
@@ -30,7 +31,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 
 from _shared.plotting import REFERENCE, SERIES, TEXT_SECONDARY, plt, save
-from _shared.thin_wall import thin_wall_stiffness
+from _shared.thin_wall import Region, Web, thin_wall_stiffness
+from implicit_geometry_kernel import BladeGeometry
+from implicit_geometry_kernel.mesh import quadratic_shell_mesh, shell_mesh
 from shell_fem import (
     Airfoil,
     BladeBuilder,
@@ -41,8 +44,6 @@ from shell_fem import (
     Layup,
     LoadCase,
     PlyDefinition,
-    ShearWeb,
-    SkinRegion,
     Station,
     StructuralGlobalSolver,
     TsaiWuCriterion,
@@ -51,26 +52,27 @@ from shell_fem import (
 )
 
 LENGTH, N_SPAN = 10.0, 40
+H = 0.05  # element size round the section [m]
 FULL_PLIES, DROPS = 8, (2.0, 3.0, 4.0, 5.0, 6.0, 7.0)  # two plies stop at each drop station
 Q_TIP = 3.0e3  # flap pressure at the tip [Pa], zero at the root
-REGIONS = [SkinRegion("le_panel", 0.0, 0.2, 4), SkinRegion("spar_cap", 0.2, 0.5, 6), SkinRegion("te_panel", 0.5, 1.0, 8)]
-WEBS = [ShearWeb("web_fwd", 0.2, 4), ShearWeb("web_aft", 0.5, 4)]
+REGIONS = [Region("le_panel", 0.0, 0.2), Region("spar_cap", 0.2, 0.5), Region("te_panel", 0.5, 1.0)]
+WEBS = [Web("web_fwd", 0.2), Web("web_aft", 0.5)]
 
 
 def ply_book(glass):
     """Inner skin, cap UD plies (some dropping), outer skin; listed from the inside out."""
     t_skin, t_ud = 0.5e-3, 1.0e-3
-    plies = [PlyDefinition(f"skin_in_{k}", glass, t_skin, a, elements="spar_cap") for k, a in enumerate((45, -45))]
+    plies = [PlyDefinition(f"skin_in_{k}", glass, t_skin, a, elements="caps") for k, a in enumerate((45, -45))]
     ends = [None] * FULL_PLIES + [z for z in DROPS for _ in range(2)]
     for k, z_end in enumerate(ends):
         region = None if z_end is None else (lambda x, z_end=z_end: x[2] < z_end)
-        plies.append(PlyDefinition(f"cap_{k + 1:02d}", glass, t_ud, 0.0, elements="spar_cap", region=region))
-    plies += [PlyDefinition(f"skin_out_{k}", glass, t_skin, a, elements="spar_cap") for k, a in enumerate((-45, 45, 0))]
+        plies.append(PlyDefinition(f"cap_{k + 1:02d}", glass, t_ud, 0.0, elements="caps", region=region))
+    plies += [PlyDefinition(f"skin_out_{k}", glass, t_skin, a, elements="caps") for k, a in enumerate((-45, 45, 0))]
     return Layup(plies, name="cap", reference="top")  # outer mould line fixed, as laid in the mould
 
 
 def section_airfoil(s):
-    """The builder's section at span fraction s: NACA 0024 blended into NACA 0018."""
+    """The beam reference's section at span fraction s: NACA 0024 blended into NACA 0018."""
     x = 0.5 * (1.0 - np.cos(np.linspace(0.0, np.pi, 161)))
     root, tip = Airfoil.naca4("0024"), Airfoil.naca4("0018")
     up = (1 - s) * root.surface("upper", x) + s * tip.surface("upper", x)
@@ -114,14 +116,21 @@ def main():
     web = Laminate.from_angles(glass, [45, -45, -45, 45], 0.5e-3)
     stations = [Station(0.0, 1.2, Airfoil.naca4("0024"), twist=0.0, pitch_axis=0.35),
                 Station(LENGTH, 0.6, Airfoil.naca4("0018"), twist=-6.0, pitch_axis=0.35)]
-    blade = BladeBuilder(stations, REGIONS, WEBS, n_span=N_SPAN).build(
-        {"le_panel": skin, "te_panel": skin, "spar_cap": skin, "web_fwd": web, "web_aft": web}, FSDTModel())
     layup = ply_book(glass)
-    caps = blade.elements("spar_cap")
-    layup.apply(blade.mesh, blade.element_sets, element_ids=caps)
-    # the blade is meshed on its skins' mid-surface: move it again for the ply book
-    blade = blade.to_mid_surface()
+    root_cap = Laminate.from_angles(glass, [0.0] * (len(layup.plies) - 5), 1.0e-3)  # the UD plies at the root
+    geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=root_cap.thickness,
+                        shear_web_thickness=web.thickness, web_positions=tuple(w.position for w in WEBS),
+                        pitch_axis=0.35)
+    mesh = quadratic_shell_mesh(shell_mesh(geo, h=H, zs=list(np.linspace(0.0, LENGTH, N_SPAN + 1))), geo)
+    blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build({"skin": skin, "web": web, "cap": root_cap}, FSDTModel())
     mesh = blade.mesh
+    # the ply book replaces the whole capped wall (its skin plies included). It is laid from
+    # the outer mould line, which lies half a skin thickness outside the nodes.
+    caps = blade.elements("caps")
+    layup.apply(mesh, blade.element_sets, element_ids=caps)
+    for eid in caps:
+        e = mesh.element(eid)
+        mesh.replace_element(e.with_laminate(e.laminate.with_offset(e.laminate.offset + 0.5 * skin.thickness)))
 
     drops = layup.drops(mesh, blade.element_sets)
     print(f"{len(drops)} ply-drop edges; plies stopping: {sorted({d.ply for d in drops})}")
@@ -131,8 +140,7 @@ def main():
     print(f"spar cap mass from the ply book: {mass:.1f} kg")
 
     bcs = BoundaryConditions().clamp(blade.nodes("root"))
-    load = LoadCase("flap").add_pressure(lambda x: -Q_TIP * x[2] / LENGTH, blade.elements("le_panel_ps")
-                                         + blade.elements("spar_cap_ps") + blade.elements("te_panel_ps"))
+    load = LoadCase("flap").add_pressure(lambda x: -Q_TIP * x[2] / LENGTH, blade.elements("skin_pressure_surface"))
     solution = StructuralGlobalSolver().solve(mesh, bcs, load)
     criterion = TsaiWuCriterion()
     worst = layup.ply_failure(solution, criterion)
@@ -147,7 +155,7 @@ def main():
     print("ParaView files:", ", ".join(p.name for p in files.values()))
 
     # ---------------------------------------------------------------- figure
-    ss = sorted(blade.elements("spar_cap_ss"), key=lambda e: mesh.element(e).centroid[2])
+    ss = sorted(blade.elements("spar_cap_suction_surface"), key=lambda e: mesh.element(e).centroid[2])
     z = np.array([mesh.element(e).centroid[2] for e in ss])
     h = np.array([mesh.element(e).laminate.thickness for e in ss])
     order = np.argsort(z)
@@ -161,7 +169,7 @@ def main():
         u = solution.element_displacements(e)
         # spanwise (local x = material axis) membrane strain at the cap mid-plane, mean of the 2 x 2 Gauss points
         g = 1.0 / np.sqrt(3.0)
-        zm = el.laminate.mid_plane  # the reference surface is the outer face; strain at the cap's own mid-plane
+        zm = el.laminate.mid_plane  # the nodes are on the skin mid-surface; strain at the cap's own mid-plane
         strain.append(np.mean([(lambda e: e[0] + zm * e[3])(el.strain_state(u, a, b)[0]) for a in (-g, g) for b in (-g, g)]))
     strain = np.array(strain)
     eps_s = np.array([strain[np.isclose(z, v)].mean() for v in zs])

@@ -8,6 +8,75 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- Follows the shared development standard 0.2.1, which lives only in the
+  development guidelines: the copy in `docs/conventions/standard/`,
+  `.github/repo.yml` and `.github/labels.base.yml` are gone, and `pr-title`,
+  `label-sync`, `codeql` and `release` call the shared workflows. Typing levels and
+  next steps move from `docs/conventions/TYPING.md` to `[tool.mypy]` in
+  `pyproject.toml`. (#42)
+
+- **implicit-geometry-kernel v0.9.7.** CI and the dependency floor move to kernel `v0.9.7` (shell-fem already passes `pitch_axis=`).
+- Examples, tests and the README build blades with `BladeGeometry(..., pitch_axis=...)`
+  instead of `pivot_fraction=`, which the kernel deprecates in 0.9.7 and removes in 0.9.8
+  (`pitch_axis` already works on v0.9.6).
+- CI and the README pin implicit-geometry-kernel at the `v0.9.6` release tag instead of
+  commit `9c0cccf`, and the dependency floor is `implicit-geometry-kernel>=0.9.6`: the
+  quadratic shell mesh and the partition region names this package uses first ship in 0.9.6.
+- CI typechecks the package with a pinned mypy (2.4.1, in the `lint` job): 67 of the
+  97 modules pass at level 1 (annotated functions) and are held to it; the other 30
+  are a listed baseline to work down (`docs/conventions/TYPING.md`). Typing-only fixes:
+  optional `element_sets` and `argv` defaults are annotated `Optional`, names in string
+  annotations are imported for type checkers, accumulators are annotated. No behaviour
+  changes. (#34)
+
+### Removed
+
+- **Breaking:** the 0.1 flat module paths (`shell_fem.laminate_*`, `shell_fem.kernels`,
+  `shell_fem.laminate_kernels`, `shell_fem.laminate_fea_engine`,
+  `shell_fem.run_solver_benchmarks`) and the import hook in `_legacy.py` that served
+  them, deprecated in 0.2.0. Import from the `pre_processing` / `processing` /
+  `simulation_runner` / `post_processing` / `verification` paths, or from `shell_fem`. (#39)
+- **Breaking:** `shell_fem.processing.buckling.operations` and its two stage classes
+  (`AssembleGeometricStiffness`, `SolveBucklingEigenproblem`, also re-exported from
+  `shell_fem.processing.buckling`), deprecated in 0.2.0. Use
+  `processing.buckling.geometric.AssembleGeometricStiffness`,
+  `processing.buckling.eigen.SolveBucklingEigenproblem` or `LinearBucklingRunner`. (#39)
+- **Breaking:** the `BladeBuilder` station mesher (`BladeBuilder(stations, regions,
+  webs, ...)`, with `mesh_surface`, `skin_reference` and `BladeMesh.to_mid_surface`),
+  `BladeBuilder.from_geometry` and `GeometryBladeBuilder`, and the `SkinRegion` and
+  `ShearWeb` re-exports, deprecated earlier in this release. The blade mesh is the
+  geometry kernel's: use `BladeBuilder.from_shell_mesh(shell_mesh(geometry, h=...))`,
+  or `quadratic_shell_mesh` of it for curved 8-node quads. `BladeBuilder(...)` now
+  raises a `TypeError` that says so. Tests that used them run on the kernel mesh. (#38)
+- Example 26 (mould-line against mid-surface meshing): the kernel always meshes skins
+  on their mid-surface, so there is nothing left to choose. Its thick-tube check is in
+  example 24 and the tests. (#38)
+
+### Changed
+
+- Examples 20, 21, 23, 24 and 25 build their blades on the kernel's curved shell mesh.
+  Region-by-region laminates (sandwich panels, PreComp sectors) go on with
+  `build_pcomp`, laid from the outer mould line (`examples/_shared/kernel_blade.py`);
+  the IEA 15 MW sectors are the kernel's stepped sub-partitions. Example 20's thin-wall
+  reference now takes the capped skin as one wall, and its PreComp reference was
+  regenerated with the cap on the skin. (#38)
+
+### Deprecated
+
+- `BladeBuilder.from_geometry` warns and goes in 0.3.0: it remeshes the kernel's
+  geometry, which the kernel's shell mesh already is (kernel decision 0005). Use
+  `BladeBuilder.from_shell_mesh(shell_mesh(geometry, h=...))`.
+- The `BladeBuilder` station mesher warns and goes in 0.3.0. The kernel's curved
+  mesh replaces it: `BladeBuilder.from_shell_mesh(quadratic_shell_mesh(mesh, geometry))`.
+  See `docs/conventions/DEPRECATED.md`.
+
+### Changed
+
+- `BladeBuilder.from_shell_mesh` is tested and documented against the partition
+  mesher's region names (`spar_cap_suction_surface`, `shear_web_0`, ...), which
+  `shell_mesh(geometry, h=...)` returns from kernel main onwards. The ruled mesher's
+  short names (`cap_su`, `web_0`, ...) are no longer assumed: look up regions by
+  their partition names (kernel consumer gap G21). (#33)
 - Follows the shared development standard 0.1.1: the bug form asks for the system
   libraries the package loads (GEOS) and where they came from. (#27)
 - CI lints with a pinned ruff (`requirements/lint.txt`, syntax errors and pyflakes);
@@ -21,6 +90,14 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- `BladeBuilder.from_shell_mesh(..., exclude=("tip_closure",))` leaves kernel surfaces out
+  of the model, with the nodes only they use: an open-ended segment for thin-walled beam
+  benchmarks, where the kernel closes every blade's tip. (#36)
+- `BladeBuilder.from_shell_mesh` takes the kernel's curved second-order mesh
+  (`implicit_geometry_kernel.mesh.quadratic_shell_mesh`, kernel decision 0021): its
+  8-node quads become `quad8_curved` and its 6-node triangles `tri6` elements on the
+  kernel's nodes. On a 5 m NACA 0024 box blade it gives GJ within 0.1 % of the
+  station mesher's curved quads; the kernel's 4-node mesh is 1 % softer. (#35)
 - **Per-ply failure field and fringe plots.**
   - `processing.static.results.ply_failure.ply_failure_field(solution, criterion)`:
     the largest failure index of every ply of every shell element, from any
@@ -37,7 +114,6 @@ All notable changes to this project are listed here. The format follows
     `section_fringe` (the elements crossing a span position, in the section plane). A
     new `[plots]` extra installs matplotlib. `tube_blade` takes a `laminate`.
   - Example 31: the Tsai-Wu field of the Example 29 blade. (#30)
-
 - **Mesh convergence with the ASME GCI.**
   - `processing.diagnostics.grid_convergence_index(h, values)`: the grid convergence
     index of Celik et al. (2008) from three meshes. It returns the observed order, the

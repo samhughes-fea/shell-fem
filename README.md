@@ -20,7 +20,8 @@ composite-laminate-model.
   tension and mass centres
 - shell meshes straight from the implicit section geometry of
   [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel)
-  (`BladeBuilder.from_geometry`): any of its 40 section layouts, lofted along the span
+  (`BladeBuilder.from_shell_mesh` on the kernel's own shell mesh): any of its 40 section
+  layouts, lofted along the span
 - ply books: laminates defined ply by ply over element sets, with ply drops and
   per-ply results
 - 3D orthotropic materials, plies and laminates, with temperature-dependent properties
@@ -59,8 +60,8 @@ composite-laminate-model.
 │       │   │                               centrifugal loads; blade_loads.py: spanwise force, torque and
 │       │   │                               pressure per span bay, clamp_root
 │       │   ├── mesh_library/               builders.py (plates, panels), gmsh.py, blade.py (BladeBuilder,
-│       │   │                               BladeMesh), blade_geometry.py (from_geometry), blade_kernel_mesh.py
-│       │   │                               (from_shell_mesh on the kernel's own shell mesh, PCOMP assignment)
+│       │   │                               BladeMesh), blade_kernel_mesh.py (from_shell_mesh on the
+│       │   │                               kernel's own shell mesh, PCOMP assignment)
 │       │   └── model_check.py              ModelChecker: quality, slenderness, units, supports
 │       ├── processing/                     computes; one folder per analysis type
 │       │   ├── static/operations/          one class per solve stage (see below), linear solvers, system states
@@ -88,7 +89,6 @@ composite-laminate-model.
 │       │                                   twisted beam), buckling benchmarks (plates, column, cylinder),
 │       │                                   blade benchmarks (tube in bending, torsion, rotation),
 │       │                                   Pagano stress verifier, benchmark runner (shell-fem-benchmarks)
-│       └── _legacy.py                      the 0.1 module paths (shell_fem.laminate_*), until 0.3.0
 ├── examples/                               worked examples with figures (see examples/README.md)
 └── tests/                                  pytest suite
 ```
@@ -138,7 +138,7 @@ system GEOS library (`apt install libgeos-dev`, `brew install geos` or
 `conda install geos`):
 
 ```bash
-pip install "implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.5"
+pip install "implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.6"
 pip install "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.2.0"
 pip install -e .             # NumPy only (dense solver)
 pip install -e ".[sparse]"   # + SciPy sparse solver
@@ -155,7 +155,7 @@ Numba. SciPy is optional: without it the solver falls back to dense Cholesky.
 
 | Package | Holds | Depends on |
 | --- | --- | --- |
-| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | `Airfoil`, `Station`, `SkinRegion`, `ShearWeb`, `BladeGeometry` and the implicit section geometry: 40 structural layouts, wall midlines and cells at any span position | numpy, numba, system GEOS (`libgeos-dev`) |
+| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | `Airfoil`, `Station`, `BladeGeometry`, the blade shell mesh and the implicit section geometry: 40 structural layouts, wall midlines and cells at any span position | numpy, numba, system GEOS (`libgeos-dev`) |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | materials, `Ply`, `Laminate`, ABD, the CLPT / FSDT / RZT / layerwise section stiffness, hygrothermal states, failure criteria, `PaganoPlate` | numpy |
 | **shell-fem** (this one) | shell and solid elements, solver, constraints and links, stress recovery, layups, progressive damage, Gmsh, CalculiX and Nastran kernels, `BladeBuilder`, `beam_section_properties` | the geometry kernel and the constitutive model |
 | [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | `ThinWalledSection`, `RestrainedTorsionBeam`, `GeneralizedBeam`, `TimoshenkoBeam`: thin-walled beam-section theory | the constitutive model |
@@ -163,7 +163,7 @@ Numba. SciPy is optional: without it the solver falls back to dense Cholesky.
 Shell physics and beam-section physics stay apart: this package never imports the
 section model (`tests/test_import_boundary.py` checks it), and the section model never
 extracts properties from a shell model. They meet in the section model's tests and
-examples. `Airfoil`, `Station`, `SkinRegion` and `ShearWeb` are re-exported here from
+examples. `Airfoil` and `Station` are re-exported here from
 the geometry kernel, and the constitutive model's public names (`Laminate`,
 `FSDTModel`, `create_default_library`, ...) from it, so a model can be built from
 `shell_fem` alone.
@@ -200,23 +200,28 @@ for p in profile:
 
 ## Blade structures
 
-`BladeBuilder` meshes a blade or wing segment from stations along the span. Each
-station gives a chord, an airfoil, a twist and a pitch axis; skin regions are
-chordwise bands of the surface and webs sit at chord fractions. Laminates are
-given by region name, with `_ss` / `_ps` suffixes where the suction and pressure
-sides differ:
+The blade mesh is the geometry kernel's (its decision 0005).
+`implicit_geometry_kernel.BladeGeometry` lofts one of the kernel's 40 section layouts
+(skins, spar caps, any number of webs, cap bands and boxes) between `Station`s (chord,
+airfoil, twist, pitch axis), and `implicit_geometry_kernel.mesh.shell_mesh` meshes it:
+quads on the skin and web mid-surfaces, rib faces and the tip closure, one conforming
+sheet whose cells carry their partition, layers and cap eccentricity.
+`quadratic_shell_mesh` turns it into curved 8-node quads and 6-node triangles (kernel
+decision 0021). `BladeBuilder.from_shell_mesh` builds the shell model on that mesh with
+no remeshing:
 
 ```python
-from shell_fem import (
-    Airfoil, BladeBuilder, FSDTModel, ShearWeb, SkinRegion, Station, beam_section_properties)
+from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
+from implicit_geometry_kernel.mesh import quadratic_shell_mesh, shell_mesh
+from shell_fem import BladeBuilder, BoundaryConditions, FSDTModel, beam_section_properties
 
 stations = [Station(0.0, 1.2, Airfoil.naca4("0024"), pitch_axis=0.35),
             Station(10.0, 0.6, Airfoil.naca4("0018"), twist=-6.0, pitch_axis=0.35)]
-regions = [SkinRegion("le_panel", 0.0, 0.2, 4), SkinRegion("spar_cap", 0.2, 0.5, 6),
-           SkinRegion("te_panel", 0.5, 1.0, 8)]
-webs = [ShearWeb("web_fwd", 0.2, 4), ShearWeb("web_aft", 0.5, 4)]
-blade = BladeBuilder(stations, regions, webs, n_span=40).build(
-    {"le_panel": sandwich, "te_panel": sandwich, "spar_cap": cap, "web_fwd": web, "web_aft": web}, FSDTModel())
+geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=cap.thickness,
+                    shear_web_thickness=web.thickness, web_positions=(0.2, 0.5), pitch_axis=0.35)
+mesh = quadratic_shell_mesh(shell_mesh(geo, h=0.05), geo)
+blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
+    {"skin": skin, "cap": cap, "web": web}, FSDTModel())
 
 bcs = BoundaryConditions().clamp(blade.nodes("root"))
 props = beam_section_properties(blade)   # of a prismatic segment
@@ -244,79 +249,35 @@ at all. The two share no code, and its
 compares them with each other and with the published IEA 15 MW 6 × 6.
 
 - **Geometry.** z is the span, x the chord (leading to trailing edge) and y the
-  thickness, with the pitch axis at x = 0. `Airfoil.naca4(code)`, `Airfoil.ellipse(t)`
-  or `Airfoil(points)` for any coordinates (Selig order), splined so nodes are spaced
-  evenly along the arc. Blunt trailing edges get a closing web.
-- **Laminates.** Skin normals point outwards and skins grow inwards from the outer
-  mould line (`skin_reference="outer"`), then are meshed on their mid-surface (see
-  Mesh surface); the 0° direction follows the span.
-  Different angles on the two caps give bend-twist or extension-twist coupling.
-- **Sets.** Element sets per region and side (`spar_cap_ss`, `te_panel`, `skin`,
-  `webs`, ...) and node sets (`root`, `tip`, `le`, `te`, each web) for loads,
-  supports and results.
-- **Elements.** `element="quad8_curved"` (default), `"quad8"` or `"quad4"`. On the
-  default mid-surface mesh all three keep the torsional stiffness of thick-walled
-  sections; with skins left on the mould line, the flat elements lose it (see
-  Limitations).
-- **Mesh surface.** `mesh_surface="mid"` (default) meshes the skins on the
-  laminates' mid-surface: skin nodes move inward from the mould line by the local
-  offset, smoothed along the skin across region edges and ply drops
-  (`mid_surface_smoothing`, two of the thickest skins by default), the webs end on
-  the moved skins, and the offsets go (small residuals stay in the blends, so the
-  plies keep their place). After a `Layup`, call `blade = blade.to_mid_surface()`:
-  it moves the blade again from the mould line with the ply-by-ply thicknesses.
-  `mesh_surface="outer"` keeps the nodes on the mould line and offsets the
-  laminates, for when the true outer geometry matters. Example 26 compares the two.
+  thickness, with the pitch axis at x = 0. Skin nodes lie on the skin mid-surface,
+  half the skin thickness inside the outer mould line.
+- **Laminates.** `build` looks laminates up by the kernel's layer label, then the
+  label before `:`, then kind: `{"skin": ..., "cap": ..., "web": ..., "rib": ...}`
+  or `{"spar_cap_suction_surface": ..., "shear_web_1": ...}`, so the two caps can
+  differ (bend-twist or extension-twist coupling). A spar cap is stacked on the skin
+  inside it and the stack takes the kernel's offset. `build_pcomp` takes one
+  `PcompAssignment` (plies inside to outside, offset) per kernel element instead, for
+  laminates that change from partition to partition, such as the kernel's stepped
+  sub-partitions (`SubPartition`) carrying PreComp sectors (examples 24 and 25).
+- **Sets.** An element set per kernel region and partition (`spar_cap_suction_surface`,
+  `skin_pressure_surface:trailing_edge`, `shear_web_0`, ...), and `skin`, `caps`,
+  `webs`, `ribs`, `tip_closure`, `all`; node sets `root`, `tip` and one per web.
+  `blade.source_elements[i]` gives the shell elements made from kernel element `i`.
+- **Elements.** The kernel's linear mesh gives `quad4` and `tri3`, its curved mesh
+  `quad8_curved` and `tri6`. Both keep the torsional stiffness of thick-walled
+  sections, because the skins are meshed on their mid-surface (see Limitations).
+- **Open segments.** `exclude=("tip_closure",)` leaves the kernel's tip closure out.
+  Ribs, web ends and the tip closure otherwise come with the mesh, so a blade whose
+  webs start and stop along the span needs no splitting.
 
 `add_reference_node`, `rigid_link` (RBE2) and `distributing_link` (RBE3) bring
 section loads from an aeroelastic code into the model, and measure section motion.
 See examples [20](https://github.com/samhughes-fea/shell-fem/tree/main/examples/20_blade_beam_properties/),
 [21](https://github.com/samhughes-fea/shell-fem/tree/main/examples/21_spar_cap_ply_drops/) and [23](https://github.com/samhughes-fea/shell-fem/tree/main/examples/23_blade_segment/).
 
-### From the implicit section geometry
-
-`implicit_geometry_kernel.BladeGeometry` lofts one of the section geometry's 40 layouts
-(skins, spar caps, any number of webs, cap bands and boxes) between the same
-`Station`s, with wall thicknesses that may vary along the span and webs at chord
-fractions or at fixed distances from the leading edge. `section_at(z)` cuts it
-anywhere, and `BladeBuilder.from_geometry` meshes the walls along the span:
-
-```python
-from implicit_geometry_kernel import BladeGeometry
-
-geo = BladeGeometry(stations, "2D-F-LC-0R", skin_thickness=0.003, spar_cap_thickness=0.008,
-                    shear_web_thickness=0.002, web_positions=(0.18, 0.48), pivot_fraction=0.35)
-blade = BladeBuilder.from_geometry(geo, n_span=12).build({"skin": skin, "cap": cap, "web": web}, FSDTModel())
-```
-
-The shells lie on the walls' mid-surfaces, and spar caps are merged into the skin they
-are bonded to. On example 20's section this matches the region-based model to within
-1% in EA, EI and GJ (the section model's
-[example 06](https://github.com/samhughes-fea/anisotropic-section-model/tree/main/examples/06_blade_from_implicit_geometry/),
-which also builds the thin-walled section from the same cut).
-The geometry has one skin thickness per section, so sandwich panels that differ from
-region to region still need the region-based builder.
-
-The kernel also meshes the blade itself (`implicit_geometry_kernel.mesh.shell_mesh`):
-quads on the skin and webs, polygons on rib faces and the tip closure, one conforming
-sheet whose cells carry their partition, layers and cap eccentricity.
-`BladeBuilder.from_shell_mesh` builds the shell model on that mesh with no remeshing:
-quads become `quad4` elements and each polygon a fan of `tri3` elements about its
-centroid. Laminates are looked up as for `from_geometry`, plus `"rib"` for rib faces;
-the tip closure is skin. Ribs, web ends and the tip closure come with the mesh, so a
-blade whose webs start and stop along the span needs no splitting:
-
-```python
-from implicit_geometry_kernel.mesh import shell_mesh
-
-geo = BladeGeometry(stations, "2D-F-LC-4R", ...)  # four ribs
-sm = shell_mesh(geo, h=0.05)                      # element size 0.05 m
-blade = BladeBuilder.from_shell_mesh(sm, geo).build({"skin": skin, "cap": cap, "web": web, "rib": rib},
-                                                    FSDTModel())
-```
-
-On a prismatic 2D-F blade (6 chords long) its EA, EI and GJ match `from_geometry` within
-0.8 % at `h = c/10` and 0.3 % at `h = c/20`.
+The station mesher (`BladeBuilder(stations, regions, webs, ...)`) and
+`BladeBuilder.from_geometry` were removed in 0.3.0; see
+[docs/conventions/DEPRECATED.md](docs/conventions/DEPRECATED.md).
 
 ## Beam-section theory
 
@@ -406,7 +367,7 @@ See [example 02](https://github.com/samhughes-fea/shell-fem/tree/main/examples/0
 from shell_fem import BladeBuilder, LoadCombination, RectangularPlateBuilder
 
 mesh = RectangularPlateBuilder(0.4, 0.2, 20, 10, element="quad8").build(laminate, RefinedZigZagModel())
-blade = BladeBuilder(stations, regions, webs, material_axis=(0.0, 0.0, 1.0))   # 0° along the span (default)
+blade = BladeBuilder.from_shell_mesh(mesh, geo, material_axis=(0.0, 0.0, 1.0))   # 0° along the span (default)
 
 bcs.add_spring([node], [DOF.UZ], 5e5).fix_direction(edge_nodes, (1.0, 1.0, 0.0))
 cases = [LoadCase("dead").add_body_load((0, 0, -9.81)),
@@ -473,8 +434,7 @@ structures: beam properties and bend-twist tailoring, spar cap ply drops, the 3D
 stresses at a ply drop, and a sandwich blade segment checked against a beam. Examples
 24 and 25 validate the blade tools on the IEA 15 MW reference blade: section
 properties against PreComp and the published data, and a 20 m segment against
-CalculiX. Example 26 compares skins meshed on the mould line with offset laminates
-and on their mid-surface. Run them all with `python examples/run_all.py`.
+CalculiX. Run them all with `python examples/run_all.py`.
 
 The torsion, section-stiffness and bending examples (27 to 32 before the split) are now
 examples 01 to 06 of
@@ -561,7 +521,7 @@ CalculiX, PreComp and the published IEA 15 MW data (see the
 - The analysis is linear and small-deflection.
 - Progressive damage is ply-by-ply stiffness knockdown (`SmearedCrackDegradation`), by design. There is no crack-band regularisation by fracture energy, cohesive zone or continuum damage mechanics, so post-failure softening is not mesh-objective. The knockdown is meant for first-ply-to-last-ply load paths and stiffness loss, not for crack growth.
 - Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use `quad8_curved` or `tri6` where curvature matters. Tri6 still shows some membrane locking on strongly curved shells.
-- Flat facets (Quad4, flat Quad8) with laminates offset from the reference surface under-predict the torsional stiffness of thick-walled closed sections: GJ of a tube is about 7% low at t/R = 0.02, 22% low at 0.04 and 35% low at 0.06 with the skin on its outer surface, and refining the mesh does not help. Bending and axial stiffness are not affected. Curved Quad8 is within 2–3%. `BladeBuilder` therefore meshes skins on their mid-surface by default, which brings every element to within 0.4% (examples 24 and 26); this applies to `mesh_surface="outer"` and to offset laminates on other meshes (Gmsh, plates).
+- Flat facets (Quad4, flat Quad8) with laminates offset from the reference surface under-predict the torsional stiffness of thick-walled closed sections: GJ of a tube is about 7% low at t/R = 0.02, 22% low at 0.04 and 35% low at 0.06 with the skin on its outer surface, and refining the mesh does not help. Bending and axial stiffness are not affected. Curved Quad8 is within 2–3%. The geometry kernel therefore meshes skins on their mid-surface, which brings Quad4 and curved Quad8 to within 0.5% (example 24); this applies to offset laminates on other meshes (Gmsh, plates).
 - Mid-surface blade meshes are inset from the outer mould line by half the skin thickness, so surface pressures act on a slightly smaller perimeter, and the wall area is the mid-wall length × thickness. Thin-wall section tools such as PreComp take the mould-line length × thickness instead, so EA and mass from a mid-surface model are typically 1–2% below PreComp on thick blade sections (example 24).
 - Gmsh cells other than Tri3, Tri6, Quad4 and Quad8 (for example 9-node quads) are rejected with a clear error.
 - The shells carry no through-thickness normal strain, so σ3 comes from `EquilibriumStressRecoverer` (post-processing) or from layered solids.

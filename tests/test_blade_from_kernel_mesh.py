@@ -13,7 +13,7 @@ AIRFOIL = Airfoil.naca4("0024")
 
 def _geometry(key="2D-F-LC-2R", length=4.0):
     stations = [Station(0.0, 1.0, AIRFOIL, pitch_axis=0.3), Station(length, 1.0, AIRFOIL, pitch_axis=0.3)]
-    return BladeGeometry(stations, key, 0.003, pivot_fraction=0.3, spar_cap_thickness=0.008,
+    return BladeGeometry(stations, key, 0.003, pitch_axis=0.3, spar_cap_thickness=0.008,
                          shear_web_thickness=0.002, web_positions=(0.18, 0.48))
 
 
@@ -63,7 +63,7 @@ def test_kernel_nodes_quads_and_polygon_fans(ribbed):
 def test_sets_and_normals(ribbed):
     _sm, blade = ribbed
     for name in ("skin", "caps", "webs", "ribs", "tip_closure", "all", "spar_cap_suction_surface", "shear_web_1",
-                 "skin_suction_surface", "skin_pressure_surface:leading_edge", "cap_su", "web_0"):
+                 "skin_suction_surface", "skin_pressure_surface:leading_edge", "shear_web_0"):
         assert blade.elements(name), name
     assert set(blade.elements("caps")) <= set(blade.elements("skin"))
     mesh = blade.mesh
@@ -108,11 +108,12 @@ def test_errors(laminates):
         BladeBuilder.from_shell_mesh(sm).build(dict(laminates, skin=thick), FSDTModel())
 
 
-def test_beam_properties_match_the_geometry_builder(laminates):
-    """The kernel mesh and from_geometry's own mesh give the same beam (h = c/10 against 24 quad8 bays)."""
+def test_beam_properties_of_flat_and_curved_kernel_meshes_agree(laminates):
+    """Flat 4-node facets and curved 8-node elements on the same kernel mesh give the same beam."""
     geo = _geometry("2D-F-LC-0R", length=6.0)
-    kernel = beam_section_properties(BladeBuilder.from_shell_mesh(kernel_mesh.shell_mesh(geo, h=0.1), geo)
+    sm = kernel_mesh.shell_mesh(geo, h=0.1)
+    flat = beam_section_properties(BladeBuilder.from_shell_mesh(sm, geo).build(laminates, FSDTModel()))
+    curved = beam_section_properties(BladeBuilder.from_shell_mesh(kernel_mesh.quadratic_shell_mesh(sm, geo), geo)
                                      .build(laminates, FSDTModel()))
-    own = beam_section_properties(BladeBuilder.from_geometry(geo, n_span=24).build(laminates, FSDTModel()))
     for name in ("EA", "EI_x", "EI_y", "GJ"):
-        assert getattr(kernel, name) == pytest.approx(getattr(own, name), rel=0.01), name
+        assert getattr(flat, name) == pytest.approx(getattr(curved, name), rel=0.01), name

@@ -257,7 +257,7 @@ class VTKExporter:
         points: List[np.ndarray] = []
         conn: List[List[int]] = []
         types: List[int] = []
-        rows = {k: [] for k in ("eid", "ply", "angle", "t", "fibre", "z")}
+        rows: Dict[str, list] = {k: [] for k in ("eid", "ply", "angle", "t", "fibre", "z")}
         disp = None
         if self.solution is not None and deformation_scale:
             disp = {n: self.solution.node_displacement(n)[:3] * deformation_scale for n in self.mesh.node_ids}
