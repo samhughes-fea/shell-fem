@@ -4,6 +4,7 @@ Tolerances are the accuracy each element reaches on the given mesh; the converge
 tables and figures are in examples/28_linear_buckling.
 """
 
+import importlib
 import warnings
 
 import numpy as np
@@ -170,17 +171,10 @@ def test_linear_buckling_runs_the_runner_and_keeps_its_result_shape():
         linear_buckling(named.mesh, bcs, LoadCase().add_line_load(named.nodes("right"), (1.0, 0, 0)), n_modes=1)
 
 
-def test_the_old_linear_buckling_stages_warn():
+def test_the_old_linear_buckling_stages_are_gone():
     import shell_fem.processing.buckling as buckling
 
-    with pytest.warns(DeprecationWarning, match="0.3.0"):
-        old = buckling.AssembleGeometricStiffness
-    named, bcs = small_plate()
-    load = LoadCase().add_line_load(named.nodes("right"), (-1.0, 0, 0))
-    solution = StructuralGlobalSolver().solve(named.mesh, bcs, load)
-    with pytest.warns(DeprecationWarning, match="geometric.AssembleGeometricStiffness"):
-        K_g = old(named.mesh, solution).run()
-    from shell_fem.processing.buckling.geometric import AssembleGeometricStiffness
-
-    new = AssembleGeometricStiffness(named.mesh).run(solution).K_g
-    assert abs(K_g - new).max() < 1e-9 * abs(new).max()
+    for name in ("AssembleGeometricStiffness", "SolveBucklingEigenproblem"):
+        assert not hasattr(buckling, name)
+    with pytest.raises(ModuleNotFoundError):
+        importlib.import_module("shell_fem.processing.buckling.operations")

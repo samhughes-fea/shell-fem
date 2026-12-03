@@ -89,7 +89,6 @@ composite-laminate-model.
 │       │                                   twisted beam), buckling benchmarks (plates, column, cylinder),
 │       │                                   blade benchmarks (tube in bending, torsion, rotation),
 │       │                                   Pagano stress verifier, benchmark runner (shell-fem-benchmarks)
-│       └── _legacy.py                      the 0.1 module paths (shell_fem.laminate_*), until 0.3.0
 ├── examples/                               worked examples with figures (see examples/README.md)
 └── tests/                                  pytest suite
 ```
