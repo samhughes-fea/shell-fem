@@ -21,21 +21,21 @@ test finite element accuracy", Finite Elements in Analysis and Design 1 (1985) 3
 T. Belytschko et al., "Stress projection for membrane and shear locking in shell
 finite elements", Comput. Methods Appl. Mech. Engrg. 51 (1985) 221-258.
 
-The materials are isotropic single-ply laminates under FSDT; every quantity is in
-the problem's own consistent units. Extra keyword arguments (``drilling_factor``,
+The materials are isotropic single-ply laminates under FSDT (or the ``kinematics``
+model passed in); every quantity is in the problem's own consistent units. Extra keyword arguments (``drilling_factor``,
 ``warping_correction``, ...) are passed to every element.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Sequence
+from typing import Callable, Dict, List, Optional, Sequence
 
 import numpy as np
 
 from laminate_constitutive_model import (ElasticProperties3D, HygrothermalProperties, Laminate, MaterialCard,
                                          StrengthProperties3D)
-from laminate_constitutive_model.laminate_kinematics import FSDTModel
+from laminate_constitutive_model.laminate_kinematics import FSDTModel, KinematicModel
 from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
 from shell_fem.pre_processing.containers.mesh import DOF
 from shell_fem.pre_processing.element_library.connectors import add_reference_node, distributing_link
@@ -73,7 +73,7 @@ def _closest(named: NamedMesh, point) -> int:
     return named.mesh.closest_node(point)
 
 
-def scordelis_lo(element: str, n: int, **element_options) -> BenchmarkResult:
+def scordelis_lo(element: str, n: int, kinematics: Optional[KinematicModel] = None, **element_options) -> BenchmarkResult:
     """Barrel vault under its own weight; vertical deflection at the middle of the free edge.
 
     R = 25, L = 50, t = 0.25, 80 degree arc, E = 4.32e8, nu = 0, weight 90 per unit
@@ -83,7 +83,7 @@ def scordelis_lo(element: str, n: int, **element_options) -> BenchmarkResult:
     """
     R, L = 25.0, 50.0
     lam = isotropic_laminate(4.32e8, 0.0, 0.25)
-    named = CylindricalPanelBuilder(R, L, n, n, 50.0, 130.0, element=element).build_named(lam, FSDTModel(),
+    named = CylindricalPanelBuilder(R, L, n, n, 50.0, 130.0, element=element).build_named(lam, kinematics or FSDTModel(),
                                                                                      **element_options)
     mesh = named.mesh
     bcs = BoundaryConditions().fix(named.nodes("x0") + named.nodes("x1"), [DOF.UY, DOF.UZ])
@@ -95,7 +95,7 @@ def scordelis_lo(element: str, n: int, **element_options) -> BenchmarkResult:
     return BenchmarkResult("scordelis_lo", element, n, mesh.n_dof, -w, 0.3024)
 
 
-def pinched_cylinder(element: str, n: int, **element_options) -> BenchmarkResult:
+def pinched_cylinder(element: str, n: int, kinematics: Optional[KinematicModel] = None, **element_options) -> BenchmarkResult:
     """Cylinder with rigid end diaphragms pinched by two opposite unit loads; deflection under the load.
 
     R = 300, L = 600, t = 3, E = 3e6, nu = 0.3. One octant is meshed (x from the
@@ -104,7 +104,7 @@ def pinched_cylinder(element: str, n: int, **element_options) -> BenchmarkResult
     """
     R, L = 300.0, 600.0
     lam = isotropic_laminate(3.0e6, 0.3, 3.0)
-    named = CylindricalPanelBuilder(R, L / 2, n, n, 0.0, 90.0, element=element).build_named(lam, FSDTModel(),
+    named = CylindricalPanelBuilder(R, L / 2, n, n, 0.0, 90.0, element=element).build_named(lam, kinematics or FSDTModel(),
                                                                                          **element_options)
     mesh = named.mesh
     bcs = BoundaryConditions()
@@ -117,7 +117,7 @@ def pinched_cylinder(element: str, n: int, **element_options) -> BenchmarkResult
     return BenchmarkResult("pinched_cylinder", element, n, mesh.n_dof, -sol.node_displacement(top)[2], 1.8248e-5)
 
 
-def pinched_hemisphere(element: str, n: int, **element_options) -> BenchmarkResult:
+def pinched_hemisphere(element: str, n: int, kinematics: Optional[KinematicModel] = None, **element_options) -> BenchmarkResult:
     """Hemisphere with an 18 degree hole at the pole, pinched at the equator; radial deflection under a load.
 
     R = 10, t = 0.04, E = 6.825e7, nu = 0.3, loads of 2 alternating in and out every
@@ -134,7 +134,7 @@ def pinched_hemisphere(element: str, n: int, **element_options) -> BenchmarkResu
         theta = theta0 + (0.5 * np.pi - theta0) * t
         return np.array([R * np.sin(theta) * np.cos(phi), R * np.sin(theta) * np.sin(phi), R * np.cos(theta)])
 
-    named = _structured(n, n, point, lam, FSDTModel(), element, ("phi0", "phi90", "hole", "equator"),
+    named = _structured(n, n, point, lam, kinematics or FSDTModel(), element, ("phi0", "phi90", "hole", "equator"),
                         element_options)
     mesh = named.mesh
     bcs = BoundaryConditions()
@@ -147,7 +147,8 @@ def pinched_hemisphere(element: str, n: int, **element_options) -> BenchmarkResu
     return BenchmarkResult("pinched_hemisphere", element, n, mesh.n_dof, sol.node_displacement(a)[0], 0.094)
 
 
-def twisted_beam(element: str, n: int, direction: str = "in_plane", **element_options) -> BenchmarkResult:
+def twisted_beam(element: str, n: int, direction: str = "in_plane", kinematics: Optional[KinematicModel] = None,
+                 **element_options) -> BenchmarkResult:
     """Cantilever strip twisted through 90 degrees, unit tip load; tip deflection along the load.
 
     L = 12, width 1.1, t = 0.32, E = 29e6, nu = 0.22. The load acts at the tip
@@ -164,7 +165,7 @@ def twisted_beam(element: str, n: int, direction: str = "in_plane", **element_op
         twist = 0.5 * np.pi * t
         return np.array([t * L, y * np.cos(twist), y * np.sin(twist)])
 
-    named = _structured(max(1, n // 6), n, point, lam, FSDTModel(), element, ("e0", "e1", "root", "tip"),
+    named = _structured(max(1, n // 6), n, point, lam, kinematics or FSDTModel(), element, ("e0", "e1", "root", "tip"),
                         element_options)
     mesh = named.mesh
     bcs = BoundaryConditions().clamp(named.nodes("root"))
