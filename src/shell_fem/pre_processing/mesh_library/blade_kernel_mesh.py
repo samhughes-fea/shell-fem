@@ -110,9 +110,10 @@ class KernelMeshBladeBuilder:
         The 0-degree ply direction, projected onto each element (the span axis by
         default). Ribs and the tip closure are normal to the span axis; there the
         direction is the kernel's (``implicit_geometry_kernel.mesh.shell.frames.
-        reference_frames``): the axis projected onto the element, or the kernel's
-        fallback ``+x`` (edgewise, towards the trailing edge) where the axis is
-        normal to it.
+        reference_frames``): the axis projected onto the element, or, where the axis
+        is normal to it, the kernel's fallback, the section's twisted chord from the
+        leading edge to the trailing edge (kernel decision 0026; ``+x`` in kernels
+        before it).
     exclude:
         Kernel surfaces to leave out of the model, e.g. ``("tip_closure",)`` for a
         segment whose tip is open, as in thin-walled beam benchmarks. Nodes only those
@@ -298,7 +299,8 @@ class KernelMeshBladeBuilder:
         """The kernel's 0-degree direction on each rib and tip-closure element, by kernel element.
 
         The kernel's ``reference_frames`` projects the axis onto the element and falls
-        back to ``+x`` where the axis is normal to it, as the span axis is on a rib. A
+        back to the section's twisted chord where the axis is normal to it, as the span
+        axis is on a rib. A
         direction field (``direction_at`` or a callable) is the caller's own rule and
         is left as it is.
         """

@@ -10,8 +10,9 @@ All notable changes to this project are listed here. The format follows
 
 - Ribs and the tip closure of a kernel mesh (`BladeBuilder.from_shell_mesh`) take their
   0-degree ply axis from the geometry kernel's `reference_frames`: the material axis
-  projected onto the element, or the kernel's fallback `+x` (edgewise, towards the
-  trailing edge) where the axis is normal to it, as the default span axis is on a rib.
+  projected onto the element, or the kernel's fallback where the axis is normal to it,
+  as the default span axis is on a rib: the section's twisted chord, leading edge to
+  trailing edge (kernel decision 0026; `+x` with the pinned kernel v0.9.7).
   They used to fall back to the element's first edge, which varied element by element.
   Rib and tip-closure ply orientations, and results that depend on them, change (#49).
 - Follows the shared development standard 0.2.1, which lives only in the
