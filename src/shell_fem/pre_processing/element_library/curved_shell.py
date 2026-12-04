@@ -427,7 +427,20 @@ class CurvedQuad4ShellElement(CurvedShellElement):
 
 
 class Tri6ShellElement(CurvedShellElement):
-    """6-node curved triangle (Gmsh / CalculiX S6 node order: corners, then mid-sides 12, 23, 31)."""
+    """6-node curved triangle (Gmsh / CalculiX S6 node order: corners, then mid-sides 12, 23, 31).
+
+    MITC6-type assumed strains for both transverse shear and membrane. The shear is
+    the rotated Raviart-Thomas field below. The membrane (``membrane="mitc"``, the
+    default) interpolates the covariant strains along the three edge directions,
+    e_rr, e_ss and e_qq (q along edge 2-3), each linearly over the element, tied to
+    its displacement-based value at the two Gauss points of its own edge and to its
+    element mean. e_rs follows from e_qq = e_rr - 2 e_rs + e_ss. The tying treats
+    the three edges alike, keeps the six rigid-body modes, passes the membrane patch
+    test on straight-sided elements (with curved in-plane edges a constant strain is
+    reproduced only approximately), and removes the membrane locking of the quadratic
+    triangle on thin curved shells. ``membrane="standard"`` gives the displacement-based membrane on the
+    3-point rule (the earlier Tri6), which locks at large R/t.
+    """
 
     TOPOLOGY = "tri6"
     N_NODES = 6
@@ -435,6 +448,15 @@ class Tri6ShellElement(CurvedShellElement):
     NATURAL_NODES = _TRI6_NODES
     NATURAL_CENTROID = (1.0 / 3.0, 1.0 / 3.0)
     EDGES = ((0, 3, 1), (1, 4, 2), (2, 5, 0))
+
+    def __init__(self, *args, membrane: str = "mitc", **kwargs):
+        if membrane not in ("mitc", "standard"):
+            raise ValueError("membrane must be 'mitc' or 'standard'")
+        self.membrane = membrane
+        super().__init__(*args, **kwargs)
+
+    def _options(self) -> dict:
+        return {**super()._options(), "membrane": self.membrane}
 
     def shape_functions(self, xi, eta):
         r, s = xi, eta
@@ -455,7 +477,8 @@ class Tri6ShellElement(CurvedShellElement):
         return list(_TRI3_POINT)
 
     def membrane_rule(self):
-        return list(_TRI3_POINT)
+        # the tied membrane field is already reduced; the standard one uses the 3-point rule
+        return self.stiffness_rule() if self.membrane == "mitc" else list(_TRI3_POINT)
 
     def recovery_rule(self):
         return list(_TRI3_POINT)
@@ -526,6 +549,58 @@ class Tri6ShellElement(CurvedShellElement):
         covariant = np.vstack([pr @ c, ps @ c])
         cartesian = np.linalg.solve(self._point(xi, eta)["J"], covariant)  # [gamma_xz; gamma_yz]
         return cartesian[[1, 0]]
+
+
+    # MITC6-type membrane: covariant e_rr, e_ss, e_qq, each linear, tied on its own edge
+    _MEMBRANE_EDGES = (
+        ((_EDGE_POINTS[0], 0.0), (_EDGE_POINTS[1], 0.0)),  # e_rr on edge 1-2 (s = 0)
+        ((0.0, _EDGE_POINTS[0]), (0.0, _EDGE_POINTS[1])),  # e_ss on edge 3-1 (r = 0)
+        ((_EDGE_POINTS[1], _EDGE_POINTS[0]), (_EDGE_POINTS[0], _EDGE_POINTS[1])),  # e_qq on edge 2-3
+    )
+
+    @staticmethod
+    def _to_covariant(J: np.ndarray) -> np.ndarray:
+        """T (3 x 3) with [e_rr, e_ss, e_rs] = T [eps_x, eps_y, gamma_xy] for base vectors J."""
+
+        def row(a: int, b: int) -> list:
+            return [J[a, 0] * J[b, 0], J[a, 1] * J[b, 1], 0.5 * (J[a, 0] * J[b, 1] + J[a, 1] * J[b, 0])]
+
+        return np.array([row(0, 0), row(1, 1), row(0, 1)])
+
+    def _edge_membrane_rows(self, r: float, s: float) -> np.ndarray:
+        """Displacement-based [e_rr, e_ss, e_qq] rows (3 x 6n) at (r, s)."""
+        e = self._to_covariant(self._point(r, s)["J"]) @ self._standard_rows(r, s)[:3]
+        return np.vstack([e[0], e[1], e[0] - 2.0 * e[2] + e[1]])
+
+    def _membrane_coefficients(self) -> np.ndarray:
+        """(3, 3, 6n): for e_rr, e_ss, e_qq, the coefficients of 1, r and s."""
+        cached = getattr(self, "_membrane_coeff", None)
+        if cached is not None:
+            return cached
+        mean_phi = np.zeros(3)
+        mean_rows = np.zeros((3, 6 * self.N_NODES))
+        for r, s, w in self.load_rule():  # degree 4: exact for the mean of the strain rows on flat elements
+            mean_phi += np.array([1.0, r, s]) * w
+            mean_rows += self._edge_membrane_rows(r, s) * w
+        coeff = []
+        for k, points in enumerate(self._MEMBRANE_EDGES):
+            A = [np.array([1.0, r, s]) for r, s in points] + [mean_phi]
+            R = [self._edge_membrane_rows(r, s)[k] for r, s in points] + [mean_rows[k]]
+            coeff.append(np.linalg.solve(np.array(A), np.array(R)))
+        self._membrane_coeff = np.array(coeff)
+        return self._membrane_coeff
+
+    def _membrane_rows(self, xi: float, eta: float) -> np.ndarray:
+        """Assumed membrane rows [eps_x, eps_y, gamma_xy] (3 x 6n) in the point frame."""
+        e_rr, e_ss, e_qq = np.einsum("j,kjn->kn", np.array([1.0, xi, eta]), self._membrane_coefficients())
+        covariant = np.vstack([e_rr, e_ss, 0.5 * (e_rr + e_ss - e_qq)])
+        return np.linalg.solve(self._to_covariant(self._point(xi, eta)["J"]), covariant)
+
+    def in_plane_operator(self, xi, eta):
+        B = super().in_plane_operator(xi, eta)
+        if self.membrane == "mitc":
+            B[:3] = self._expand_standard(self._membrane_rows(xi, eta))
+        return B
 
 
 __all__ = ["CurvedQuad4ShellElement", "CurvedShellElement", "CurvedQuad8ShellElement", "Tri6ShellElement"]

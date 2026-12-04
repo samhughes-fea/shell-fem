@@ -2,7 +2,7 @@
 
 The full table and figure are in examples/27_shell_obstacle_course (locking_sweep.png).
 A textbook element keeps its ratio as the shell thins; these tests hold the ones that
-already do, and record the Tri6 locking that an MITC6 element has to remove.
+do, and record the locking of the displacement-based Tri6 membrane that MITC6 removes.
 """
 
 import warnings
@@ -29,9 +29,15 @@ def test_curved_quad8_roof_does_not_lock():
     assert all(p.ratio == pytest.approx(1.0, abs=0.03) for p in sweep("scordelis_lo", "quad8_curved"))
 
 
-def test_tri6_locks_on_the_thin_hemisphere():
-    # 0.98 at R/t = 10, 0.05 at R/t = 1000 on 8 x 8: membrane locking (README Limitations).
-    # An MITC6 Tri6 must lift the thin value close to 1; change this test with it.
-    thick, _, thin = sweep("pinched_hemisphere", "tri6")
+def test_mitc6_tri6_does_not_lock_on_the_thin_hemisphere():
+    # MITC6-type membrane tying: 0.987, 0.985 and 0.980 on 8 x 8
+    assert all(p.ratio == pytest.approx(1.0, abs=0.03) for p in sweep("pinched_hemisphere", "tri6"))
+
+
+def test_displacement_membrane_tri6_locks():
+    # the earlier membrane, kept as membrane="standard": 0.05 at R/t = 1000 on 8 x 8
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        thick, _, thin = locking_sweep("pinched_hemisphere", "tri6", 8, reference_n=32, membrane="standard")
     assert thick.ratio > 0.95
     assert thin.ratio < 0.1
