@@ -20,11 +20,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
 
+from shell_fem import CLPTModel
+
 from _shared.plotting import REFERENCE, SERIES, TEXT_SECONDARY, plt, save
 from shell_fem.verification.shell_benchmarks import LOCKING_PROBLEMS, PROBLEMS, SLENDERNESS, locking_sweep, twisted_beam
 
-ELEMENTS = {"Tri3": "tri3", "Quad4": "quad4", "Quad8": "quad8", "Tri6": "tri6", "Curved Quad8": "quad8_curved"}
-COLOURS = {"Tri3": SERIES[0], "Quad4": SERIES[1], "Quad8": SERIES[2], "Tri6": SERIES[3], "Curved Quad8": SERIES[4]}
+ELEMENTS = {"Tri3": "tri3", "Quad4": "quad4", "Quad8": "quad8", "Tri6": "tri6", "Curved Quad8": "quad8_curved",
+            "DKT": "tri3_dkt", "DKQ": "quad4_dkq"}
+COLOURS = {"Tri3": SERIES[0], "Quad4": SERIES[1], "Quad8": SERIES[2], "Tri6": SERIES[3], "Curved Quad8": SERIES[4],
+           "DKT": SERIES[5], "DKQ": SERIES[6]}
+KIRCHHOFF = {"DKT", "DKQ"}  # Kirchhoff-Love elements, run with CLPT; the others with FSDT
+
+
+def kinematics(name):
+    return dict(kinematics=CLPTModel()) if name in KIRCHHOFF else {}
 MESHES = (4, 8, 16, 32)
 TITLES = {
     "scordelis_lo": "Scordelis-Lo roof",
@@ -41,7 +50,7 @@ def main():
     print(f"{'problem':<28}{'element':<14}" + "".join(f"{n:>9}" for n in MESHES))
     for problem in PROBLEMS:
         for name, element in ELEMENTS.items():
-            runs = [PROBLEMS[problem](element, n) for n in MESHES]
+            runs = [PROBLEMS[problem](element, n, **kinematics(name)) for n in MESHES]
             results[problem, name] = runs
             print(f"{problem:<28}{name:<14}" + "".join(f"{r.ratio:9.4f}" for r in runs))
 
@@ -61,7 +70,7 @@ def main():
     for ax, problem in zip(axes.flat, PROBLEMS):
         for name in ELEMENTS:
             runs = results[problem, name]
-            style = dict(ls=(0, (4, 2)), marker="s", mfc="none") if name in ("Tri6", "Curved Quad8") else dict(marker="o")
+            style = dict(ls=(0, (4, 2)), marker="s", mfc="none") if name in ("Tri6", "Curved Quad8") else (dict(ls=":", marker="^") if name in KIRCHHOFF else dict(marker="o"))
             ax.plot([r.n_dof for r in runs], [r.ratio for r in runs], color=COLOURS[name], label=name, **style)
         ax.axhline(1.0, color=REFERENCE, ls="--", lw=1.0)
         ax.set_xscale("log")
@@ -97,9 +106,9 @@ def locking(n: int = 8):
     fig, axes = plt.subplots(1, 3, figsize=(13.0, 3.9))
     for ax, problem in zip(axes, LOCKING_PROBLEMS):
         for name, element in ELEMENTS.items():
-            points = locking_sweep(problem, element, n)
+            points = locking_sweep(problem, element, n, **kinematics(name))
             print(f"{problem:<22}{name:<14}" + "".join(f"{p.ratio:11.3f}" for p in points))
-            style = dict(ls=(0, (4, 2)), marker="s", mfc="none") if name in ("Tri6", "Curved Quad8") else dict(marker="o")
+            style = dict(ls=(0, (4, 2)), marker="s", mfc="none") if name in ("Tri6", "Curved Quad8") else (dict(ls=":", marker="^") if name in KIRCHHOFF else dict(marker="o"))
             ax.plot([p.slenderness for p in points], [p.ratio for p in points], color=COLOURS[name], label=name,
                     **style)
         ax.axhline(1.0, color=REFERENCE, ls="--", lw=1.0)

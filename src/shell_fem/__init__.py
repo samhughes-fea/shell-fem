@@ -145,7 +145,7 @@ from shell_fem.processing.static.results.stress_recovery import ExactStressRecov
 from shell_fem.processing.static.results.deflection import DeflectionProfile, deflection_profile
 from shell_fem.processing.static.results.outer_ply import OuterPlyField, outer_ply_stress_strain
 from shell_fem.pre_processing.element_library.curved_shell import CurvedQuad8ShellElement, CurvedShellElement, Tri6ShellElement
-from shell_fem.pre_processing.element_library.kirchhoff_shell import DKTShellElement
+from shell_fem.pre_processing.element_library.kirchhoff_shell import DKQShellElement, DKTShellElement
 from shell_fem.pre_processing.property_library.layup import AngleField, Layup, PlyDefinition, PlyDrop, ReferenceDirection, TabulatedDrape
 from shell_fem.pre_processing.element_library.solid import (
     DEFAULT_SOLIDS,
