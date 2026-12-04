@@ -47,7 +47,7 @@ All notable changes to this project are listed here. The format follows
   reference whose classes, methods and attributes carry coloured kind labels. `docs.yml`
   builds it with warnings as errors and every cross-reference resolved, checks docstring
   coverage (floor 67%) and links. MkDocs and `requirements/docs.txt` are gone; the tools
-  are the `docs` extra. Docstrings that did not parse as NumPy style are fixed.
+  are the `docs` extra. Docstrings that did not parse as NumPy style are fixed. (#68)
 - **Documentation site.** A MkDocs Material site published to GitHub Pages
   (<https://samhughes-fea.github.io/shell-fem/>) by the new `docs.yml` workflow: getting
   started, a user guide (element library, laminates, meshing and blade models, loads,
