@@ -1,0 +1,38 @@
+/* Landing page */
+.sf-hero { margin: 0.5rem 0 1.5rem; }
+.sf-hero p.lead { font-size: 1.15rem; line-height: 1.55; color: var(--color-foreground-secondary); }
+.sd-card { border-radius: 8px; }
+.sd-card-title { font-weight: 600; }
+/* Tables: keep wide tables scrollable rather than squashing them */
+article table.docutils { display: block; overflow-x: auto; }
+/* API pages: a coloured label for each kind of object, in the signatures and in the
+   "On this page" contents (api-badges.js). Sphinx gives the object type (dl.py.<type>);
+   the api_kinds extension adds finer kinds (dl.sf-kind-<kind>), which win. */
+.sf-badge, dl.py > dt::before {
+  display: inline-block; margin-right: 0.45em; padding: 0 0.4em; border-radius: 4px;
+  font-family: var(--font-stack--monospace); font-size: 0.72rem; font-weight: 600;
+  line-height: 1.6; text-indent: 0; vertical-align: 0.12em;
+  color: #fff; background: var(--sf-badge, #6b7280);
+}
+h3 > .sf-badge { font-size: 0.6em; vertical-align: 0.25em; }
+/* Sphinx's own keyword ("class", "property", "classmethod", ...) is replaced by the label. */
+dl.py > dt > span.property:first-child { display: none; }
+dl.py.class { --sf-badge: #2563eb; --sf-label: "class"; }
+dl.py.exception { --sf-badge: #dc2626; --sf-label: "exc"; }
+dl.py.method { --sf-badge: #7c3aed; --sf-label: "meth"; }
+dl.py.function { --sf-badge: #0d9488; --sf-label: "func"; }
+dl.py.property { --sf-badge: #c2410c; --sf-label: "prop"; }
+dl.py.attribute { --sf-badge: #b45309; --sf-label: "attr"; }
+dl.py.data { --sf-badge: #b45309; --sf-label: "data"; }
+dl.py.sf-kind-exception { --sf-badge: #dc2626; --sf-label: "exc"; }
+dl.py.sf-kind-enum { --sf-badge: #0284c7; --sf-label: "enum"; }
+dl.py.sf-kind-dataclass { --sf-badge: #4f46e5; --sf-label: "dataclass"; }
+dl.py.sf-kind-abc { --sf-badge: #1e3a8a; --sf-label: "abc"; }
+dl.py.sf-kind-alias { --sf-badge: #64748b; --sf-label: "alias"; }
+dl.py.sf-kind-cmeth { --sf-badge: #9333ea; --sf-label: "cmeth"; }
+dl.py.sf-kind-smeth { --sf-badge: #a855f7; --sf-label: "smeth"; }
+dl.py.sf-kind-const { --sf-badge: #92400e; --sf-label: "const"; }
+dl.py.sf-kind-deprecated { --sf-badge: #b91c1c; --sf-label: "deprecated"; }
+dl.py > dt::before { content: var(--sf-label); }
+.sf-badge.sf-module { --sf-badge: #15803d; }
+.toc-tree .sf-badge { font-size: 0.6rem; margin-right: 0.35em; padding: 0 0.3em; }

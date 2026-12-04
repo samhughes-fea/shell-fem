@@ -1,0 +1,86 @@
+# V4 · Linear buckling
+
+## Scope
+
+Checks the geometric stiffness and the eigenproblem of
+[R7](../r/R7_linear_buckling.md) for every shell element against classical closed forms
+for plates, a column and a cylinder, including a prestress that comes from temperature
+rather than nodal loads.
+
+## Method
+
+Each problem is a function `problem(element, n)` in
+{py:mod}`shell_fem.verification.buckling_benchmarks` that returns the critical load,
+the closed form and their ratio.
+
+| Problem | Model | Closed form |
+|---|---|---|
+| Plate in compression | simply supported, b = 0.5 m; aluminium at b/t = 100, and a $[0/90]_s$ T300/5208 laminate at a/b = 2 | $N = \frac{\pi^2}{b^2}\min_m\left[D_{11}\left(\frac{mb}{a}\right)^2 + 2(D_{12} + 2D_{66}) + D_{22}\left(\frac{a}{mb}\right)^2\right]$ |
+| Plate in shear | square aluminium plate, $N_{xy}$ on all edges | $N = 9.3245\,\pi^2 D / b^2$ |
+| Heated plate | square aluminium plate, edges held in plane, uniform temperature rise | $\Delta T = 2\pi^2 D (1-\nu) / (b^2 E \alpha t)$ |
+| Column | cantilever strip, L = 1 m, axial tip load | $P = \pi^2 EI / (4L^2)$ |
+| Cylinder | simply supported, R = L = 0.5 m, R/t = 200, axial compression | $N = E t^2 / \left(R\sqrt{3(1-\nu^2)}\right)$ |
+
+```{figure} ../../examples/28_linear_buckling/figures/linear_buckling.png
+:width: 100%
+
+**Figure V4.1.** Computed over closed-form critical load against degrees of freedom,
+and the first shear buckling mode of a square plate. Drawn by
+`examples/28_linear_buckling`.
+```
+
+## Results
+
+Computed over closed form, n elements along each edge:
+
+| Problem | Element | n = 4 | 8 | 16 |
+|---|---|---|---|---|
+| Aluminium plate, compression | Quad8 / curved Quad8 | 1.014 | 0.9995 | 0.9994 |
+| | Tri6 | 1.020 | 1.0002 | 0.9995 |
+| | Quad4 / curved MITC4 | 1.092 | 1.021 | 1.005 |
+| | Tri3 | 3.90 | 1.36 | 1.029 |
+| | DKT | 1.0001 | 0.9993 | 0.9997 |
+| | DKQ | 1.062 | 1.015 | 1.004 |
+| $[0/90]_s$ plate, a/b = 2 | Quad8 / curved Quad8 | 1.017 | 1.0001 | 1.0000 |
+| | Tri6 | 1.028 | 1.0015 | 1.0000 |
+| | Quad4 / curved MITC4 | 1.115 | 1.027 | 1.007 |
+| | DKT / DKQ | 1.007 / 1.073 | 1.0011 / 1.018 | 1.0002 / 1.004 |
+| Aluminium plate, shear | Quad8 / curved Quad8 | 1.48 | 1.005 | 0.998 |
+| | Tri6 | 1.039 | 1.0003 | 0.998 |
+| | Quad4 / curved MITC4 | 1.79 | 1.142 | 1.032 |
+| | DKT / DKQ | 0.813 / 1.57 | 0.954 / 1.111 | 0.988 / 1.026 |
+| Heated plate | Quad8 | 1.014 | 0.9995 | 0.9994 |
+| Column | Quad8 / Tri6 | 1.0001 | 1.0000 | 1.0000 |
+| | Quad4 / curved MITC4 / Tri3 | 1.026 | 1.006 | 1.002 |
+
+The cylinder, n along the quarter arc and the half length:
+
+| Element | n = 8 | 12 | 16 |
+|---|---|---|---|
+| Curved Quad8 | 1.020 | 0.997 | 0.992 |
+| Tri6 | 1.004 | 0.993 | 0.991 |
+| Curved MITC4 | 1.114 | 1.063 | 1.054 |
+| Quad4 | 1.108 | 1.061 | 1.053 |
+| Quad8 (flat) | 0.971 | 0.976 | 0.965 |
+| DKQ / DKT | 1.015 / 1.248 | 1.031 / 1.096 | 1.033 / 1.048 |
+
+## Findings
+
+- **The quadratic elements converge to the closed forms.** The aluminium limit is
+  0.9994: the closed forms are Kirchhoff results, and transverse shear takes 0.06% off
+  at b/t = 100, which is the gap. DKT and DKQ, which have no shear, converge to 1.
+- **Flat and curved elements agree on flat plates**, as they should.
+- **The heated plate** gets its prestress through the hygrothermal state of the load
+  case, so it checks that path too.
+- **The cylinder is the hardest case.** The classical value assumes a membrane
+  prebuckling state that the end supports disturb, and many modes have nearly the same
+  load. The curved elements land within 1%; the flat Quad8 is 3–4% low because
+  faceting softens the shell.
+
+## Limits
+
+Linear buckling scales the whole reference load, and only membrane prestress enters
+$\mathbf K_g$. A load that should stay fixed while another grows, or post-buckling,
+needs the nonlinear solver ([V5](V5_nonlinear.md)).
+
+The test: `tests/test_buckling.py`. The example: `examples/28_linear_buckling`.

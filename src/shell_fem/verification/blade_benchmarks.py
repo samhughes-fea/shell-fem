@@ -6,13 +6,13 @@ answer. ``tube_blade`` builds it as a ``BladeMesh`` (node sets ``root``, ``tip``
 element set ``skin``, span bays at the mesh sections), and each check runs
 ``BladeStaticRunner`` and returns a ``BenchmarkResult`` (computed over reference):
 
-=======================  ============================================  ===========================================
-check                    load                                          reference
-=======================  ============================================  ===========================================
-``tube_bending``         uniform force per span f along y             tip deflection f L^4 / (8 EI) + f L^2 / (2 kGA)
-``tube_torsion``         uniform torque per span m about z            tip twist m L^2 / (2 G J)
-``tube_centrifugal``     rotation about the y axis through the root    tip extension rho_A P Omega^2 L^3 / (3 EA)
-=======================  ============================================  ===========================================
+====================  ==============================================  ================================================
+check                 load                                            reference
+====================  ==============================================  ================================================
+``tube_bending``      uniform force per span f along y                tip deflection f L^4 / (8 EI) + f L^2 / (2 kGA)
+``tube_torsion``      uniform torque per span m about z               tip twist m L^2 / (2 G J)
+``tube_centrifugal``  rotation about the y axis through the root      tip extension rho_A P Omega^2 L^3 / (3 EA)
+====================  ==============================================  ================================================
 
 with EI = pi R^3 t E, GJ = 2 pi R^3 t G, EA = 2 pi R t E and the thin-tube shear
 factor k = 1/2. R = 0.5, t = 0.01, L = 10, aluminium (E = 70 GPa, nu = 0.3).

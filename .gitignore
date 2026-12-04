@@ -13,6 +13,6 @@ examples/**/calculix_run/
 examples/**/vtk/
 spooles.out
 
-# Private reference-blades checkout (see examples/_shared/reference_blades.py); never commit it
-reference_blades/
-site/
+# Private blade data checkout (see examples/_shared/private_data.py); never commit it
+private_data/
+docs/_build/

@@ -1,0 +1,26 @@
+# D7 · Feature log
+
+**Audience: internal.** The curated record of features since 0.2.0, under the shared
+[feature log rules](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/documentation.md#bug-and-feature-logs).
+Each entry names the feature, the theory and validation pages that cover it, and the
+pull request.
+
+| ID | Feature | Theory | Validation | PR | Release |
+|---|---|---|---|---|---|
+| FD-001 | Spanwise blade loads, `BladeStaticRunner` and section loads along the span | [R6](../r/R6_linear_statics.md) | [V6](../v/V6_blades.md) | #23, #24 | Unreleased |
+| FD-002 | ASME GCI and the blade mesh convergence study | [R11](../r/R11_grid_convergence.md) | [V8](../v/V8_mesh_convergence.md) | #29 | Unreleased |
+| FD-003 | Per-ply failure fields, load-case envelope and fringe plots | [R9](../r/R9_stress_recovery.md) | [V2](../v/V2_plates.md) | #30 | Unreleased |
+| FD-004 | The kernel's curved second-order mesh as `quad8_curved` and `tri6` | [R3](../r/R3_curved_shells.md) | [V3](../v/V3_shell_obstacle_course.md) | #35 | Unreleased |
+| FD-005 | Full-blade comparison with CalculiX, including linear buckling | [R7](../r/R7_linear_buckling.md) | [V7](../v/V7_calculix.md) | #48 | Unreleased |
+| FD-006 | Shell locking test (R/t sweep) | – | [V3](../v/V3_shell_obstacle_course.md) | #52 | Unreleased |
+| FD-007 | Discrete Kirchhoff triangle `tri3_dkt` | [R4](../r/R4_discrete_kirchhoff.md) | [V1](../v/V1_element_tests.md), [V3](../v/V3_shell_obstacle_course.md) | #53 | Unreleased |
+| FD-008 | Discrete Kirchhoff quadrilateral `quad4_dkq` | [R4](../r/R4_discrete_kirchhoff.md) | [V1](../v/V1_element_tests.md), [V3](../v/V3_shell_obstacle_course.md) | #54 | Unreleased |
+| FD-009 | Curved MITC4 `quad4_curved` | [R3](../r/R3_curved_shells.md) | [V3](../v/V3_shell_obstacle_course.md) | #55 | Unreleased |
+| FD-010 | MITC6-type membrane tying of Tri6 | [R3](../r/R3_curved_shells.md) | [V1](../v/V1_element_tests.md), [V3](../v/V3_shell_obstacle_course.md) | #58 | Unreleased |
+| FD-011 | Isogeometric Kirchhoff-Love patch, with B-bar membrane projection | [R5](../r/R5_isogeometric.md) | [V2](../v/V2_plates.md), [V3](../v/V3_shell_obstacle_course.md) | #60, #65 | Unreleased |
+| FD-012 | Geometrically nonlinear statics: corotational shells and Newton | [R8](../r/R8_corotational.md) | [V5](../v/V5_nonlinear.md) | #51 | Unreleased |
+| FD-013 | Documentation site: the U, R, V and D manuals | – | – | #56, #68 | Unreleased |
+
+Earlier features are in the
+[changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under
+0.1.0 and 0.2.0.

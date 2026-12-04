@@ -58,7 +58,7 @@ class BoundaryConditions:
     ) -> "BoundaryConditions":
         """Skew support: the displacement (or rotation) component along ``direction`` equals ``value``.
 
-        Written as the constraint n . u = value with the component of largest |n| as slave,
+        Written as the constraint n . u = value with the component of largest ``|n|`` as slave,
         so supports on inclined or curved edges need no local coordinate systems.
         """
         n = np.asarray(direction, dtype=float)

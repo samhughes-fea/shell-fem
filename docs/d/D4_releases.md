@@ -1,0 +1,30 @@
+# D4 · Releases and dependencies
+
+## Making a release
+
+The rules are in [RELEASING.md](../../RELEASING.md) and the shared releasing
+standard. A release is a pull request titled `chore(release): prepare X.Y.Z` that sets
+`__version__` in `src/shell_fem/__init__.py` and moves the `## [Unreleased]` notes in
+`CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD`. `release.yml` tags and releases its
+squash commit. Nobody pushes or moves a tag by hand.
+
+## Dependencies
+
+shell-fem depends on two suite packages, pinned by tag in `requirements/`:
+
+| Package | Pin file | Used for |
+|---|---|---|
+| implicit-geometry-kernel | `requirements/geometry.txt` | blade geometry, the curved shell mesh, exact surface normals and curvature |
+| laminate-constitutive-model | `requirements/suite.txt` | plies, laminates, section models, failure |
+
+Release those first, then bump the pins here (and the floors in `pyproject.toml`) in
+the pull request that needs them. The kernel's consumer check installs
+`requirements/suite.txt` over its own checkout, so the pin has one home.
+
+## History
+
+| Version | Date | Holds |
+|---|---|---|
+| 0.1.0 | 2026-11-05 | the package split from the earlier monorepo |
+| 0.2.0 | 2026-11-11 | the process-step layout |
+| Unreleased | | kernel meshes, curved elements, DKT/DKQ, the isogeometric patch, buckling, nonlinear statics, GCI ([D7](D7_feature_log.md)) |

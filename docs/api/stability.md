@@ -1,0 +1,117 @@
+# Buckling, nonlinear and vibration
+
+Linear buckling, the Newton solver with corotational shells, and natural frequencies [R7, R8].
+
+## Linear buckling
+
+```{eval-rst}
+.. currentmodule:: shell_fem
+
+.. autoclass:: LinearBucklingResults
+   :members:
+
+.. autoclass:: LinearBucklingRunner
+   :members:
+
+```
+
+```{eval-rst}
+.. currentmodule:: shell_fem
+
+.. autoclass:: BucklingResult
+   :members:
+
+.. autofunction:: linear_buckling
+
+```
+
+```{eval-rst}
+.. currentmodule:: shell_fem
+
+.. autoclass:: SolveBucklingEigenproblem
+   :members:
+
+```
+
+```{eval-rst}
+.. currentmodule:: shell_fem
+
+.. autoclass:: BucklingMode
+   :members:
+
+.. autoclass:: ComputeBucklingModes
+   :members:
+
+```
+
+## Geometric nonlinearity
+
+```{eval-rst}
+.. currentmodule:: shell_fem
+
+.. autoclass:: GeometricNonlinearRunner
+   :members:
+
+.. autoclass:: NonlinearStaticResults
+   :members:
+
+```
+
+```{eval-rst}
+.. currentmodule:: shell_fem
+
+.. autoclass:: AssembleFollowerPressure
+   :members:
+
+.. autoclass:: AssembleTangentSystem
+   :members:
+
+.. autoclass:: NewtonEquilibrium
+   :members:
+
+.. autoclass:: NonlinearConvergenceError
+   :members:
+
+```
+
+```{eval-rst}
+.. currentmodule:: shell_fem
+
+.. autoclass:: GeometricNonlinearityNotImplemented
+   :members:
+
+.. autoclass:: GeometricNonlinearityScope
+   :members:
+
+.. autofunction:: geometric_nonlinearity_scope
+
+.. autoclass:: shell_fem.simulation_runner.nonlinear.geometric_nonlinear_simulation.NonlinearStep
+   :members:
+
+.. autoclass:: shell_fem.processing.nonlinear.operations.NonlinearState
+   :members:
+
+.. autoclass:: shell_fem.processing.nonlinear.operations.NewtonIncrement
+   :members:
+
+```
+
+## Vibration
+
+```{eval-rst}
+.. currentmodule:: shell_fem
+
+.. autoclass:: VibrationModes
+   :members:
+
+.. autofunction:: vibration_modes
+
+```
+
+```{eval-rst}
+.. currentmodule:: shell_fem
+
+.. autoclass:: AssembleAddedMassMatrix
+   :members:
+
+```

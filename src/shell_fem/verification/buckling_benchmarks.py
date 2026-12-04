@@ -90,7 +90,7 @@ def plate_compression(element: str, n: int, laminate: Optional[Laminate] = None,
 
 
 def plate_shear(element: str, n: int, kinematics: Optional[KinematicModel] = None, **element_options) -> BenchmarkResult:
-    """Simply supported square aluminium plate (b = 0.5, t = 5 mm) under pure shear N_xy; critical |N_xy|.
+    """Simply supported square aluminium plate (b = 0.5, t = 5 mm) under pure shear N_xy; critical ``|N_xy|``.
 
     Shear buckling has the same load factor for either sign of the shear, so both
     signs are searched and the lowest magnitude is taken.

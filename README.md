@@ -20,8 +20,9 @@ whose public names are re-exported here. Both were split out of
 composite-laminate-model.
 
 The documentation site is at **<https://samhughes-fea.github.io/shell-fem/>**: a user
-guide to the elements, laminates, solvers and results, every example with its figures,
-the verification results and an API reference generated from the docstrings.
+manual (tutorial, how-to recipes, an element chooser and the example gallery), the theory
+of every element and solver, the validation evidence, the development notes and an API
+reference generated from the docstrings.
 
 - a blade section builder: airfoils, chordwise skin regions, spar caps and shear webs,
   twist, taper and pitch axis, and beam section properties extracted from the shell
@@ -460,7 +461,7 @@ coupling, design sweeps, solver scaling, a CalculiX cross-check, the Pagano 3D
 benchmark, the element types and load combinations. Examples 20–23 are blade
 structures: beam properties and bend-twist tailoring, spar cap ply drops, the 3D
 stresses at a ply drop, and a sandwich blade segment checked against a beam. Examples
-24 and 25 validate the blade tools on the IEA 15 MW reference blade: section
+24 and 25 validate the blade tools on the IEA 15 MW published blade: section
 properties against PreComp and the published data, and a 20 m segment against
 CalculiX. Run them all with `python examples/run_all.py`.
 
@@ -546,7 +547,7 @@ CalculiX, PreComp and the published IEA 15 MW data (see the
 - Layered Hex8 and Hex20 solids against Pagano within about 1–2% (deflection and stresses), shell–solid coupling within 0.1% of an all-shell model, and curved Quad8 within 0.2% of CalculiX S8R on a curved panel.
 - Beam section properties of a thin circular tube against closed-form EA, EI and GJ (exact with curved Quad8, about 1% with Quad4), and RBE2/RBE3 links against hand calculations.
 - A direct comparison with CalculiX, which runs only when `ccx` is installed. On the benchmark plate, displacements agree within about 2% and in-plane ply stresses within about 3%.
-- The IEA 15 MW reference blade ([example 24](https://github.com/samhughes-fea/shell-fem/tree/main/examples/24_iea15mw_section_properties/)): from its published layup, the tension centre agrees with PreComp on the same sections within 0.1% of the chord at six stations, and EA, EI and mass are 0–2% below PreComp because the mid-surface mesh takes each wall's mid-line length where PreComp takes the mould line (on the mould line they agree within 0.3%). At the root tube the shell model matches the published EA, GJ and mass within 0.1%. The shear centre follows the published reference data rather than PreComp, and GJ lies between the two, close to the published data outboard, where PreComp's thin-wall torsion falls to half of it. A 20 m segment of the same blade ([example 25](https://github.com/samhughes-fea/shell-fem/tree/main/examples/25_blade_calculix_crosscheck/)) agrees with CalculiX S8R within 0.2% in deflection, 1.2% in twist and 6% in spar-cap fibre stress.
+- The IEA 15 MW published blade ([example 24](https://github.com/samhughes-fea/shell-fem/tree/main/examples/24_iea15mw_section_properties/)): from its published layup, the tension centre agrees with PreComp on the same sections within 0.1% of the chord at six stations, and EA, EI and mass are 0–2% below PreComp because the mid-surface mesh takes each wall's mid-line length where PreComp takes the mould line (on the mould line they agree within 0.3%). At the root tube the shell model matches the published EA, GJ and mass within 0.1%. The shear centre follows the published reference data rather than PreComp, and GJ lies between the two, close to the published data outboard, where PreComp's thin-wall torsion falls to half of it. A 20 m segment of the same blade ([example 25](https://github.com/samhughes-fea/shell-fem/tree/main/examples/25_blade_calculix_crosscheck/)) agrees with CalculiX S8R within 0.2% in deflection, 1.2% in twist and 6% in spar-cap fibre stress.
 - Geometrically nonlinear statics against Sze, Liu and Lo (2004) ([example 33](https://github.com/samhughes-fea/shell-fem/tree/main/examples/33_geometric_nonlinearity/)): a cantilever rolled into a full ring by an end moment (curved Quad8 within 0.02% of the closed form), a cantilever under a large end force (0.2% of the elastica), a slit annular plate (0.5%), a pinched hemisphere (1.5%) and the snap-through of a hinged cylindrical roof by displacement control (1.3%). The corotational tangent matches finite differences to 1e-9 for every element, and at the start of a path it gives the linear buckling load.
 - The full 10 m blade of [example 32](https://github.com/samhughes-fea/shell-fem/tree/main/examples/32_full_blade_calculix/) on the kernel's curved Quad8/Tri6 mesh agrees with CalculiX S8R/S6 within 1% in flapwise deflection, twist and spar-cap fibre stress under every load case, and within 1% in the four lowest ULS linear buckling factors, with the same mode shapes (MAC above 0.99).
 
