@@ -15,4 +15,4 @@ spooles.out
 
 # Private reference-blades checkout (see examples/_shared/reference_blades.py); never commit it
 reference_blades/
-site/
+docs/_build/

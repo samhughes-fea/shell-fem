@@ -21,13 +21,12 @@ class SolveBucklingEigenproblem:
     It is solved as -K_g,r phi = mu K_r phi with mu = 1 / lambda, since K_r is positive
     definite and K_g,r is not: the largest mu are the lowest buckling loads.
 
-    ``n_modes``    how many modes to return.
-    ``signs``      "positive" (default) keeps the load factors of the reference load as
-                   applied; "both" also returns negative factors (the reversed load).
-    ``method``     "auto" (dense below ``dense_limit`` independent DOFs or without
-                   SciPy, Lanczos above), "dense" or "lanczos". ``dense_limit``
-                   defaults to ``processing.eigenpairs.DENSE_LIMIT``, the limit the
-                   vibration solve uses too.
+    - ``n_modes``: how many modes to return.
+    - ``signs``: "positive" (default) keeps the load factors of the reference load as
+      applied; "both" also returns negative factors (the reversed load).
+    - ``method``: "auto" (dense below ``dense_limit`` independent DOFs or without
+      SciPy, Lanczos above), "dense" or "lanczos". ``dense_limit`` defaults to
+      ``processing.eigenpairs.DENSE_LIMIT``, the limit the vibration solve uses too.
     """
 
     def __init__(self, n_modes: int = 5, signs: str = "positive", method: str = "auto", dense_limit: Optional[int] = None,
