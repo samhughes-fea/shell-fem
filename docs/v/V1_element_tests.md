@@ -29,6 +29,8 @@ correct element must have, independent of any reference solution.
 | Membrane patch test | Tri3, DKT; Tri6 (MITC6) on straight-sided triangles | exact |
 | Constant-curvature patch test | DKT, DKQ | exact |
 | Reaction balance, rotated model | all | round-off |
+| In-plane cantilever against beam theory; pressurised cylinder against $pR/t$ | Quad4, Quad8 | agree |
+| RBE2 and RBE3 links against hand calculations | links | agree |
 
 ## Limits
 

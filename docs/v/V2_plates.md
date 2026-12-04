@@ -33,6 +33,7 @@ interlaminar shear from equilibrium recovery. Drawn by `examples/17_pagano_bench
 | RZT and layerwise centre deflection against Pagano, $a/h = 4$ | within 2–3% (FSDT is 11% stiff) |
 | Equilibrium-recovered interlaminar shear and $\sigma_z$ against Pagano | within 3–4% |
 | Layered Hex8 and Hex20 against Pagano, deflection and stresses | within about 1–2% |
+| A solid region tied into a shell model, against an all-shell model | within 0.1% |
 | Free thermal warping of unsymmetric laminates against $\mathbf{ABD}^{-1}\{\mathbf N^{ht}; \mathbf M^{ht}\}$ | exact |
 | First-ply failure of a $[0/90]_s$ laminate in tension | at the load classical laminate theory predicts |
 

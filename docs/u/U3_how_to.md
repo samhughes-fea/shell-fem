@@ -37,7 +37,9 @@ gm = GmshPlateBuilder(0.3, 0.15, [CircularHole(0.15, 0.075, 0.005)], size=0.012,
 Tri3, Tri6, Quad4 and Quad8 cells are imported, in any mix. `element=` sets the Gmsh
 options (`"quad8_curved"` by default, `"tri3"`, `"quad4"`, `"quad8"`, `"tri6"` or
 `"quad_dominant"`); 8-node quads read from a `.msh` become curved Quad8 unless the
-importer is given `curved=False`. Gmsh is optional: `pip install -e ".[gmsh]"`. See
+importer is given `curved=False`. For Quad8 in your own Gmsh models set
+`Mesh.ElementOrder = 2` with `Mesh.SecondOrderIncomplete = 1`. Gmsh is optional:
+`pip install -e ".[gmsh]"`; headless Linux machines also need `libglu1-mesa`. See
 [Example 08](../../examples/08_open_hole_gmsh/).
 
 ## Build a blade model
@@ -71,15 +73,26 @@ bcs = BoundaryConditions().clamp(blade.nodes("root"))
     gives poor web curvature.
 
 - **Geometry.** z is the span, x the chord (leading to trailing edge) and y the
-  thickness, with the pitch axis at x = 0. Skin nodes lie on the skin mid-surface.
+  thickness, with the pitch axis at x = 0. Skin nodes lie on the skin mid-surface,
+  half the skin thickness inside the outer mould line.
 - **Laminates.** `build` looks laminates up by the kernel's layer label, then the label
-  before `:`, then kind (`skin`, `cap`, `web`, `rib`). `build_pcomp` takes one
-  `PcompAssignment` per kernel element instead, for laminates that change from partition
-  to partition.
-- **Sets.** An element set per kernel region and partition, plus `skin`, `caps`, `webs`,
-  `ribs`, `tip_closure` and `all`; node sets `root`, `tip` and one per web.
+  before `:`, then kind: `{"skin": ..., "cap": ..., "web": ..., "rib": ...}` or
+  `{"spar_cap_suction_surface": ..., "shear_web_1": ...}`, so the two caps can differ
+  (bend-twist or extension-twist coupling). A spar cap is stacked on the skin inside it
+  and the stack takes the kernel's offset. `build_pcomp` takes one `PcompAssignment`
+  (plies inside to outside, offset) per kernel element instead, for laminates that
+  change from partition to partition, such as the kernel's stepped sub-partitions
+  carrying PreComp sectors (examples 24 and 25).
+- **Sets.** An element set per kernel region and partition (`spar_cap_suction_surface`,
+  `skin_pressure_surface:trailing_edge`, `shear_web_0`, ...), plus `skin`, `caps`,
+  `webs`, `ribs`, `tip_closure` and `all`; node sets `root`, `tip` and one per web.
+  `blade.source_elements[i]` gives the shell elements made from kernel element `i`.
 - **Elements.** The kernel's linear mesh gives `quad4` and `tri3`, its curved mesh
-  `quad8_curved` and `tri6`.
+  `quad8_curved` and `tri6`. Both keep the torsional stiffness of thick-walled
+  sections, because the skins are meshed on their mid-surface ([U7](U7_limitations.md)).
+- **Open segments.** `exclude=("tip_closure",)` leaves the kernel's tip closure out.
+  Ribs, web ends and the tip closure otherwise come with the mesh, so a blade whose webs
+  start and stop along the span needs no splitting.
 
 ## Define a ply book
 
@@ -108,6 +121,12 @@ where plies stop and `ply_table` gives each ply's area and mass. See
 axis projected onto the element. Blade models take 0° along the span by default.
 `ReferenceDirection`, `AngleField` and `TabulatedDrape` vary the ply angle over a ply
 book.
+
+## Offset the reference surface
+
+`Laminate(..., offset=d)` or `laminate.with_offset(d)` puts the reference surface at
+distance d below the mid-plane (d = h/2: reference on the bottom face); z is then
+measured from that surface ([U4](U4_conventions.md)).
 
 ## Apply loads
 
@@ -380,10 +399,25 @@ matplotlib (`pip install -e ".[plots]"`).
 ## Extract beam section properties
 
 `beam_section_properties(blade)` extracts beam stiffness from a prismatic shell segment:
-the classical 4 × 4, the Timoshenko 6 × 6 with all its couplings (BeamDyn / windIO
-order), and with `warping=True` the Timoshenko-Vlasov 7 × 7 with EΓ; plus the shear,
-tension and mass centres. `transform_beam_stiffness` moves a 6 × 6 to another point or
-turns its axes. See [Example 20](../../examples/20_blade_beam_properties/) and
+
+```python
+props = beam_section_properties(blade)
+props.stiffness_6x6, props.stiffness, props.shear_centre, props.mass_per_length, props.bend_twist_coupling
+props = beam_section_properties(blade, warping=True, end_ribs=0.2)   # adds stiffness_7x7, EGamma
+```
+
+The matrices nest, and each adds a deformation the one before leaves out:
+
+| Matrix | Strains | Forces | Adds |
+|---|---|---|---|
+| `stiffness` (4 × 4, classical) | ε, κx, κy, κz | N, Mx, My, Mz | extension, bending, Saint-Venant torsion and their couplings |
+| `stiffness_6x6` (Timoshenko) | γx, γy, ε, κx, κy, κz | Fx, Fy, N, Mx, My, Mz | transverse shear and its couplings with twist (the shear centre) and bending |
+| `stiffness_7x7` (Timoshenko-Vlasov) | ... and κz′ | ... and the bimoment B | restrained warping: EΓ, with Benscoter's warping shear stiffness alongside |
+
+The 6 × 6 is in the BeamDyn / windIO order, about the reference point, with
+γx = u_x′ − θy and γy = u_y′ + θx. The 4 × 4 is the 6 × 6 with the shear forces free, so
+it is what an Euler-Bernoulli code wants. `transform_beam_stiffness(K, offset, angle)`
+moves a 6 × 6 to another point or turns its axes. The theory is [R10](../r/R10_beam_properties.md). See [Example 20](../../examples/20_blade_beam_properties/) and
 [Example 24](../../examples/24_iea15mw_section_properties/).
 
 ## Run an external solver
@@ -444,5 +478,7 @@ shell-fem-benchmarks --n 10 --work-dir benchmark_runs
 Builds a simply supported 200 mm square plate, `[0/45/-45/90/0/90]` in T300/5208, under
 1 kPa pressure and a 50 K cool-down; runs the native, CalculiX and Nastran kernels;
 compares the four native kinematic models; prints failure indices at the centre element;
-and reports displacement and ply-stress error statistics of each external solver against
-the native one.
+and reports displacement and ply-stress error statistics (MAE, maximum error, RMS) of each
+external solver against the native one. If `ccx` or `nastran` is not on the `PATH`, that
+kernel still writes its input deck and is reported as `skipped`, so the run always
+completes.
