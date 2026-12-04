@@ -104,8 +104,36 @@ for plates in bending. At R/t = 1000 on 8 × 8 spans, degree 3, it lifts the hem
 from 0.72 to 0.98 and Scordelis-Lo from 0.59 to 1.00; the pinched cylinder, the hardest
 case for every element here, goes from 0.12 to 0.64 (0.91 at 16 spans, 1.00 at 32).
 `membrane="standard"` gives the plain displacement form. The projection is global over
-the patch, so the stiffness is dense. One patch only, so far: multi-patch coupling and
-the blade are the next step.
+the patch, so the stiffness is dense.
+
+**Several patches.** `KirchhoffLoveShell` joins patches along shared edges. Where two
+edges carry the same spline (same degree and spans along the edge, meeting point by
+point, either way round), their control points are merged, so the displacement is
+continuous exactly. The angle between the patches is held by a penalty on the
+difference of their linearised rotations about the seam (Herrema et al. 2019), scaled
+`alpha * D / h` with `alpha = 1e3` by default; results move by less than 0.1% between
+`alpha = 1e2` and `1e4`. The same rotation works at smooth seams, kinks and T-junctions,
+so a web on a skin seam needs nothing special. `connect()` finds the seams by geometry.
+
+```python
+from shell_fem import KernelBladeShell
+
+shell = KernelBladeShell(geometry, {"skin": skin, "cap": cap, "web": web},
+                         zs=np.linspace(0.0, 10.0, 21), spans_along=20, h_around=0.1)
+solution = shell.clamp_root().add_traction((0.0, 1000.0, 0.0), kinds=("skin", "cap")).solve()
+```
+
+`KernelBladeShell` makes one patch per kernel partition (skin runs, spar caps, webs),
+with skin normals out of the section and caps stacked on the skin at the kernel's
+eccentricity. On the Example 29 blade (example 33), 3,105 DOFs give the flapwise and
+edgewise tip deflection within 0.1% of the 54k-DOF curved Quad8 mesh. The tip twist is
+1.4% lower than Quad8's, and converged on both sides; the cause has not been pinned down
+(a four-patch tube and a kinked box agree with Quad8 and beam theory in torsion).
+
+`clamp(edge)` fixes the edge and holds its rotation by the same penalty. Holding the
+whole second row of control points, as before, also froze the membrane strain over the
+first knot span, which stiffened curved and stretched shells by O(h) (the twisted beam
+out of plane went from 0.986 to 0.998 at 12 spans).
 
 ## Mindlin-Reissner elements
 

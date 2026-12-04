@@ -8,6 +8,10 @@
 
 ::: shell_fem.processing.isogeometric.kirchhoff_love
 
+::: shell_fem.processing.isogeometric.multipatch
+
+::: shell_fem.processing.isogeometric.blade
+
 ::: shell_fem.processing.isogeometric.surface
 
 ::: shell_fem.processing.isogeometric.basis

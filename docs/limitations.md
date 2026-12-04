@@ -29,6 +29,10 @@
 
 The [README](https://github.com/samhughes-fea/shell-fem#limitations) has the full
 list with the numbers behind each item.
-- The isogeometric Kirchhoff-Love patch is a single patch with a dense stiffness and
-  solve. Its projected membrane holds the thin hemisphere and roof on coarse spans, but
-  the thin pinched cylinder still needs about 16 spans (0.64 at 8 × 8, R/t = 1000).
+- The isogeometric Kirchhoff-Love patch has a dense stiffness per patch (patches are
+  joined into one sparse system). Its projected membrane holds the thin hemisphere and
+  roof on coarse spans, but the thin pinched cylinder still needs about 16 spans (0.64 at
+  8 × 8, R/t = 1000). Joined patches need matching splines along each seam, and
+  `KernelBladeShell` takes one laminate per partition (no ply drops along the span), no
+  ribs and no tip closure. Its tip twist on the Example 29 blade is 1.4% below the
+  curved Quad8 mesh, for a reason not yet found.
