@@ -8,6 +8,13 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Documentation site.** A MkDocs Material site published to GitHub Pages
+  (<https://samhughes-fea.github.io/shell-fem/>) by the new `docs.yml` workflow: getting
+  started, a user guide (element library, laminates, meshing and blade models, loads,
+  solvers, results, external solvers, conventions), every example with its figures (taken
+  from the example READMEs at build time), the verification results and an API reference
+  generated from the docstrings with mkdocstrings. `requirements/docs.txt` pins the
+  tools; pull requests build it with `mkdocs build --strict`. (#PR)
 - **Curved MITC4 `quad4_curved`.** `CurvedQuad4ShellElement` (Dvorkin and Bathe 1984):
   the four-node degenerated shell with nodal directors, global rotations, MITC4
   transverse shear in covariant components and Quad4's incompatible membrane modes.

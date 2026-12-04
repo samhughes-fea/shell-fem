@@ -4,7 +4,7 @@ The span runs along global z, as in ``BladeMesh``. Loads from an aeroelastic or
 hydrodynamic code usually come as sectional quantities per unit span. These
 functions turn them into surface loads on the blade's shell elements:
 
-``add_sectional_force``  force per unit span [fx, fy, fz](z) (N/m, global axes) acting at
+``add_sectional_force``  force per unit span ``[fx, fy, fz](z)`` (N/m, global axes) acting at
                          a point of the section (the pitch axis x = y = 0 by default),
                          spread over the skin of each span bay as a uniform traction plus
                          the self-balanced traction that moves it from the skin centroid
@@ -132,7 +132,7 @@ def add_sectional_force(load_case: LoadCase, blade, force_per_length: Distributi
                         element_set: Union[str, Sequence[int]] = "skin",
                         point: Union[None, Sequence[float], Callable[[float], Sequence[float]]] = (0.0, 0.0)
                         ) -> LoadCase:
-    """A force per unit span [fx, fy, fz](z) acting at ``point`` of each section, spread over the skin.
+    """A force per unit span ``[fx, fy, fz](z)`` acting at ``point`` of each section, spread over the skin.
 
     ``point`` is the application point (x, y), fixed or a function of z: the pitch axis
     (0, 0) by default. In each bay the traction is

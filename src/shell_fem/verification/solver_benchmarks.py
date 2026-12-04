@@ -6,9 +6,10 @@ stack, loaded by a uniform pressure plus a uniform cool-down. Each kernel
 (native NumPy, CalculiX, Nastran) is timed with ``time.perf_counter``; kernels
 whose executable is missing write their input deck and are reported as skipped.
 
-Usage:
+Usage::
+
     shell-fem-benchmarks [--n 10] [--pressure 5000] [--delta-t -50]
-                                    [--work-dir benchmark_runs] [--ccx ccx] [--nastran nastran]
+                         [--work-dir benchmark_runs] [--ccx ccx] [--nastran nastran]
 """
 
 from __future__ import annotations
