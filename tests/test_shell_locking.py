@@ -18,7 +18,7 @@ def sweep(problem, element, n=8):
         return locking_sweep(problem, element, n, reference_n=32)
 
 
-@pytest.mark.parametrize("element", ["quad4", "quad8_curved"])
+@pytest.mark.parametrize("element", ["quad4", "quad4_curved", "quad8_curved"])
 def test_hemisphere_does_not_lock(element):
     points = sweep("pinched_hemisphere", element)
     assert [p.slenderness for p in points] == list(SLENDERNESS)

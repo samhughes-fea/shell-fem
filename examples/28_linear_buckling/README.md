@@ -46,24 +46,24 @@ along its quarter arc and its half length):
 
 | Problem | Element | n = 4 | n = 8 | n = 16 |
 |---|---|---|---|---|
-| Aluminium plate, compression | Quad4 | 1.092 | 1.021 | 1.005 |
+| Aluminium plate, compression | Quad4 / Curved Quad4 | 1.092 | 1.021 | 1.005 |
 | | Quad8 / Curved Quad8 | 1.014 | 0.9995 | 0.9994 |
 | | Tri6 | 1.020 | 1.0002 | 0.9995 |
 | | Tri3 | 3.90 | 1.36 | 1.029 |
 | | DKT (CLPT) | 1.0001 | 0.9993 | 0.9997 |
 | | DKQ (CLPT) | 1.062 | 1.015 | 1.004 |
-| [0/90]s plate, a/b = 2 | Quad4 | 1.115 | 1.027 | 1.007 |
+| [0/90]s plate, a/b = 2 | Quad4 / Curved Quad4 | 1.115 | 1.027 | 1.007 |
 | | Quad8 / Curved Quad8 | 1.017 | 1.0001 | 1.0000 |
 | | Tri6 | 1.028 | 1.0015 | 1.0000 |
 | | DKT (CLPT) | 1.007 | 1.0011 | 1.0002 |
 | | DKQ (CLPT) | 1.073 | 1.018 | 1.004 |
-| Aluminium plate, shear | Quad4 | 1.79 | 1.142 | 1.032 |
+| Aluminium plate, shear | Quad4 / Curved Quad4 | 1.79 | 1.142 | 1.032 |
 | | Quad8 / Curved Quad8 | 1.48 | 1.005 | 0.998 |
 | | Tri6 | 1.039 | 1.0003 | 0.998 |
 | | DKT (CLPT) | 0.813 | 0.954 | 0.988 |
 | | DKQ (CLPT) | 1.57 | 1.111 | 1.026 |
 | Heated plate | Quad8 | 1.014 | 0.9995 | 0.9994 |
-| Column | Quad4 / Tri3 | 1.026 | 1.006 | 1.002 |
+| Column | Quad4 / Curved Quad4 / Tri3 | 1.026 | 1.006 | 1.002 |
 | | Quad8 / Tri6 | 1.0001 | 1.0000 | 1.0000 |
 | | DKT / DKQ (CLPT) | 1.016 / 1.013 | 1.004 / 1.003 | 1.001 / 1.001 |
 
@@ -72,6 +72,7 @@ along its quarter arc and its half length):
 | Curved Quad8 | 1.020 | 0.997 | 0.992 |
 | Tri6 | 1.046 | 1.015 | 1.002 |
 | Quad4 | 1.108 | 1.061 | 1.053 |
+| Curved Quad4 (MITC4) | 1.114 | 1.063 | 1.054 |
 | Quad8 (flat) | 0.971 | 0.976 | 0.965 |
 | DKQ (CLPT) | 1.015 | 1.031 | 1.033 |
 | DKT (CLPT) | 1.248 | 1.096 | 1.048 |
@@ -85,7 +86,8 @@ What the numbers show:
 - **Quad4 converges from above** and is within 1 % at 16 × 16 on compression, 3 %
   in shear (the shear mode has more waves across the plate). **Tri3** is far too stiff
   on coarse plate meshes and needs a fine mesh for buckling.
-- **Flat and curved Quad8 are identical on flat plates**, as they should be.
+- **Flat and curved Quad8 are identical on flat plates**, as they should be, and so
+  are Quad4 and the curved MITC4 (`quad4_curved`).
 - **The Kirchhoff-Love elements DKT and DKQ** (run with CLPT, so with no shear
   softening) converge to the Kirchhoff closed forms themselves: DKT is within 0.1 %
   on compression from n = 4, and DKQ converges from above like Quad4, whose membrane
@@ -93,8 +95,8 @@ What the numbers show:
 - **The cylinder** is the hardest case. The classical value assumes a membrane
   prebuckling state, while the end supports here bend the shell near the ends, and
   many modes have nearly the same load. The curved elements land within 1 %; the
-  flat Quad8 is 3 to 4 % low because faceting softens the shell, and Quad4 is 5 %
-  high at this mesh.
+  flat Quad8 is 3 to 4 % low because faceting softens the shell, and Quad4 and the
+  curved MITC4 are 5 % high at this mesh.
 
 ## Limits
 

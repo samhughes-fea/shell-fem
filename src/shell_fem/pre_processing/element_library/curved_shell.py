@@ -37,11 +37,18 @@ with quadratic elements they agree closely between neighbours.
 
 from __future__ import annotations
 
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.element_library.shell import ShellElement, _direction, _tensor_rule, _Q8_NODES
+from shell_fem.pre_processing.element_library.shell import (
+    Quad4ShellElement,
+    ShellElement,
+    _direction,
+    _Q8_NODES,
+    _tensor_rule,
+    shape_functions as _bilinear,
+)
 
 _TRI6_NODES = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [0.5, 0.0], [0.5, 0.5], [0.0, 0.5]])
 _TRI3_POINT = [(1.0 / 6.0, 1.0 / 6.0, 1.0 / 6.0), (2.0 / 3.0, 1.0 / 6.0, 1.0 / 6.0), (1.0 / 6.0, 2.0 / 3.0, 1.0 / 6.0)]
@@ -79,10 +86,14 @@ class CurvedShellElement(ShellElement):
         self._points: Dict[Tuple[float, float], dict] = {}
         X = self.coordinates
         directors, frames = [], []
-        for xi, eta in self.NATURAL_NODES:
+        given = getattr(self, "_given_directors", None)
+        for k, (xi, eta) in enumerate(self.NATURAL_NODES):
             _, _, a, n = self._surface(xi, eta)
             if np.linalg.norm(n) <= 0.0:
                 raise ValueError(f"Element {self.element_id} is degenerate at a node")
+            if given is not None:
+                g = given[k] if np.dot(given[k], n) >= 0.0 else -given[k]  # on the element's side
+                n = g
             frame = self._tangent_frame(self.global_coordinates(xi, eta), n, a[0])
             directors.append(frame[2])
             frames.append(frame[:2])
@@ -342,6 +353,79 @@ class CurvedQuad8ShellElement(CurvedShellElement):
         return np.array([1.0, xi, eta, xi * eta])
 
 
+class CurvedQuad4ShellElement(CurvedShellElement):
+    """4-node degenerated shell with MITC4 shear (Dvorkin and Bathe 1984): ``"quad4_curved"``.
+
+    Bilinear geometry, a director at each node, global rotations and the drilling
+    penalty of the curved elements, the covariant transverse shear strains tied at
+    the edge midpoints (MITC4), and the Wilson/Taylor incompatible membrane modes of
+    the flat Quad4 (``membrane="incompatible"``, the default). 2 x 2 Gauss points.
+
+    The curvature comes from the directors, not from the bilinear geometry (whose
+    elements are flat on a cylinder). Pass ``directors`` (4 x 3, the unit normals
+    of the true surface at the nodes, shared with the neighbouring elements); the
+    structured mesh builders do so from their exact geometry. Without them each
+    node takes the normal of the element's own bilinear surface, and the element
+    is a warped MITC4 facet.
+
+    Reference: E. N. Dvorkin and K.-J. Bathe, "A continuum mechanics based
+    four-node shell element for general nonlinear analysis", Eng. Comput. 1 (1984) 77-88.
+    """
+
+    TOPOLOGY = "quad4_curved"
+    N_NODES = 4
+    N_CORNERS = 4
+    NATURAL_NODES = np.array([[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]])
+    NATURAL_CENTROID = (0.0, 0.0)
+    EDGES = ((0, 1), (1, 2), (2, 3), (3, 0))
+
+    def __init__(self, *args, directors: Optional[np.ndarray] = None, membrane: str = "incompatible", **kwargs):
+        if membrane not in ("incompatible", "standard"):
+            raise ValueError("membrane must be 'incompatible' or 'standard'")
+        self.membrane = membrane
+        if directors is not None:
+            directors = np.asarray(directors, dtype=float).reshape(4, 3)
+            directors = directors / np.linalg.norm(directors, axis=1, keepdims=True)
+        self._given_directors = directors
+        super().__init__(*args, **kwargs)
+
+    def _options(self) -> dict:
+        return {**super()._options(), "membrane": self.membrane, "directors": self._given_directors}
+
+    def shape_functions(self, xi, eta):
+        return _bilinear(xi, eta)
+
+    def stiffness_rule(self):
+        return _tensor_rule(2)
+
+    def shear_rule(self):
+        return _tensor_rule(2)
+
+    def load_rule(self):
+        return _tensor_rule(2)
+
+    def recovery_rule(self):
+        return _tensor_rule(2)
+
+    def recovery_basis(self, xi, eta):
+        return np.array([1.0, xi, eta, xi * eta])
+
+    def _covariant_rows(self, xi: float, eta: float) -> np.ndarray:
+        """Displacement-based covariant shear rows [e_xi; e_eta] (2 x 24) at (xi, eta)."""
+        rows = self._standard_rows(xi, eta)[6:8]  # [gamma_yz; gamma_xz] in the point frame
+        return self._point(xi, eta)["J"] @ rows[[1, 0]]
+
+    def _gamma0_operator(self, xi, eta):
+        """MITC4: e_xi tied at the midpoints of eta = -1, 1 and e_eta at xi = -1, 1."""
+        g_xi = 0.5 * (1.0 - eta) * self._covariant_rows(0.0, -1.0)[0] + 0.5 * (1.0 + eta) * self._covariant_rows(0.0, 1.0)[0]
+        g_eta = 0.5 * (1.0 - xi) * self._covariant_rows(-1.0, 0.0)[1] + 0.5 * (1.0 + xi) * self._covariant_rows(1.0, 0.0)[1]
+        cartesian = np.linalg.solve(self._point(xi, eta)["J"], np.vstack([g_xi, g_eta]))  # [gamma_xz; gamma_yz]
+        return cartesian[[1, 0]]
+
+    def _incompatible_operator(self, xi, eta):
+        return Quad4ShellElement._incompatible_operator(self, xi, eta)
+
+
 class Tri6ShellElement(CurvedShellElement):
     """6-node curved triangle (Gmsh / CalculiX S6 node order: corners, then mid-sides 12, 23, 31)."""
 
@@ -444,7 +528,7 @@ class Tri6ShellElement(CurvedShellElement):
         return cartesian[[1, 0]]
 
 
-__all__ = ["CurvedShellElement", "CurvedQuad8ShellElement", "Tri6ShellElement"]
+__all__ = ["CurvedQuad4ShellElement", "CurvedShellElement", "CurvedQuad8ShellElement", "Tri6ShellElement"]
 
 
 def _register() -> None:
@@ -453,6 +537,8 @@ def _register() -> None:
     if "quad8_curved" not in DEFAULT_ELEMENTS.names():
         DEFAULT_ELEMENTS.register(CurvedQuad8ShellElement)
         DEFAULT_ELEMENTS.register(Tri6ShellElement)
+    if "quad4_curved" not in DEFAULT_ELEMENTS.names():
+        DEFAULT_ELEMENTS.register(CurvedQuad4ShellElement)
 
 
 _register()
