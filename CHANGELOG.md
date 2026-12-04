@@ -8,6 +8,21 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Geometrically nonlinear statics.** `GeometricNonlinearRunner` now solves large-displacement,
+  small-strain statics by full Newton with load stepping (cut back on failure, grown after easy
+  steps), under load control or displacement control (prescribed values scale with the load
+  factor). Every shell element is element-independent corotational (`CorotationalShell`,
+  `AssembleTangentSystem`): a best-fit frame carries it through large rotations, its linear
+  stiffness acts on the rest, and the quadratic elements add second-order membrane strains. The
+  tangent is consistent. `NonlinearStaticResults` holds each converged step (displacements,
+  reactions, positions, nodal rotations) with `node_path` and `reaction_path`.
+  `NewtonEquilibrium` runs instead of raising; `AssembleFollowerPressure` still raises.
+  Hygrothermal and centrifugal loads, layered solids and enriched kinematics are rejected. (#51)
+- **Example 33 and `verification.nonlinear_benchmarks`.** The Sze, Liu and Lo (2004) set: a
+  cantilever rolled into a ring, a cantilever under an end force, a slit annular plate, a pinched
+  hemisphere and a hinged roof through snap-through. Curved Quad8 is within 1.5% of every
+  reference. (#51)
+
 - **Locking-free membrane for the isogeometric patch.** `KirchhoffLovePatch` now
   L2-projects its covariant membrane strains on reduced spline spaces (e_ss on degree
   (p-1, p), e_tt on (p, p-1), e_st on (p-1, p-1)): a B-bar method that keeps exactly the

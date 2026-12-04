@@ -4,7 +4,8 @@ Worked examples that exercise the package end to end, from a single plate
 solve to blade structures. Examples 01–19 cover the laminate mechanics underneath;
 20–25 are blade sections, spar caps and blade segments, with 24 and 25 validating
 them on the IEA 15 MW reference blade. (26, mid-surface meshing, was retired with the station mesher.) 27 checks every shell element on the
-standard reference problems, and 28 checks linear buckling against closed forms. The beam-section examples (torsion beyond
+standard reference problems, 28 checks linear buckling against closed forms, and 33 checks
+geometrically nonlinear statics against the Sze, Liu and Lo benchmarks. The beam-section examples (torsion beyond
 Saint-Venant, Timoshenko and Vlasov section stiffness, bending and axial hierarchies, and
 sections cut from the implicit geometry) are in
 [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model/tree/main/examples).
@@ -49,8 +50,10 @@ and how to read the results.
 | 30 | [Mesh convergence](30_mesh_convergence/) | The Example 29 blade on two ladders of five refined kernel meshes, flat Quad4 (4k to 70k DOFs) and curved Quad8 (11k to 81k DOFs): observed order, Richardson extrapolation and ASME GCI of tip deflection, twist, root loads and the ULS buckling factor; a tube ladder against beam theory | `blade_convergence_study`, `MeshConvergenceStudy`, `processing.diagnostics.grid_convergence_index` |
 | 31 | [Ply failure](31_ply_failure/) | The Tsai-Wu index of every ply of the Example 29 blade under every load case and their envelope: span-chord maps of both surfaces, the section through the worst point, the worst index per region along the span and the governing ply | `BladeStaticRunner(failure_criterion=...)`, `ply_failure_field`, `failure_envelope`, `post_processing.plots` |
 | 32 | [Full blade against CalculiX](32_full_blade_calculix/) | The Example 29 blade on its curved Quad8/Tri6 mesh through the native solver and CalculiX S8R/S6 for every load case: deflection, twist, nodal displacements, spar-cap fibre stress and the ULS linear buckling factors and modes | `CalculiXKernelAdapter`, `AnalysisModel(buckling_modes=...)` |
+| 33 | [Geometric nonlinearity](33_geometric_nonlinearity/) | Newton with corotational shells on the Sze, Liu and Lo (2004) benchmarks: a cantilever rolled into a ring, a cantilever under a large end force, a slit annular plate, a pinched hemisphere and the snap-through of a hinged roof | `GeometricNonlinearRunner`, `shell_fem.verification.nonlinear_benchmarks` |
 
-Examples 01–27 are linear static analyses. Example 28 is linear buckling. Each one compares its results with a
+Examples 01–27 are linear static analyses. Example 28 is linear buckling and example 33
+geometrically nonlinear statics. Each one compares its results with a
 reference: a closed-form or series solution, exact 3D elasticity, laminate or
 thin-walled beam theory, CalculiX, PreComp or published data.
 
