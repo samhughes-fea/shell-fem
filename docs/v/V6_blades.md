@@ -1,0 +1,82 @@
+# V6 · Blades and beam properties
+
+## Scope
+
+Checks the blade workflow end to end: that sectional loads reach the shell as intended,
+that the beam section properties of [R10](../r/R10_beam_properties.md) agree with
+thin-walled beam theory and with PreComp, and that a full blade gives the deflections
+and stiffnesses that beam theory predicts.
+
+## Method
+
+- **Tube against beam theory.** A prismatic composite tube under a uniform force, a
+  uniform torque and rotation about an axis through its root, against Timoshenko beam
+  theory with the tube's own section stiffnesses.
+- **NACA 0024 segment** (example 20): a 12 m prismatic box-spar segment with bend-twist
+  coupled caps, θ = 0° to 30°, against thin-walled beam theory and PreComp on the same
+  section.
+- **IEA 15 MW sections** (example 24): six stations of the IEA Wind 15 MW reference
+  blade, meshed by the geometry kernel with each PreComp sector as a sub-partition,
+  against PreComp (WISDEM's port) and the published 6 × 6 data.
+
+```{figure} ../../examples/24_iea15mw_section_properties/figures/iea15mw_properties.png
+:width: 100%
+
+**Figure V6.1.** IEA 15 MW section properties from the shell model against PreComp and
+the published data. Drawn by `examples/24_iea15mw_section_properties`.
+```
+
+## Results
+
+Tube against beam theory, computed over beam theory:
+
+| Check | Beam theory | Quad4 | Curved Quad8 | Tri6 |
+|---|---|---|---|---|
+| Uniform force per span | $fL^4/8EI + fL^2/(2\kappa GA)$ | 1.028 | 0.9993 | 0.9975 |
+| Uniform torque per span | $mL^2/2GJ$ | 1.046 | 1.0000 | 0.9989 |
+| Rotation about the root | $\rho_A P \Omega^2 L^3 / (3EA)$ | 0.997 | 0.9981 | 0.9976 |
+
+NACA 0024 segment at θ = 0°:
+
+| | Shell model | Thin-walled beam | PreComp |
+|---|---|---|---|
+| EA [N] | 1.017e9 | 1.019e9 | 1.018e9 |
+| EI flap [N m²] | 1.151e7 | 1.177e7 | 1.150e7 |
+| EI edge [N m²] | 2.134e7 | 2.165e7 | 2.153e7 |
+| GJ [N m²] | 1.899e6 | 1.891e6 | 1.128e6 |
+| Tension centre aft of the pitch axis | 49.8 mm | 50.2 mm | 50.0 mm |
+
+IEA 15 MW, shell model over PreComp:
+
+| Station r [m] | EA | EI flap | EI edge | GJ | mass |
+|---|---|---|---|---|---|
+| 4.0 | 0.981 | 0.981 | 0.981 | 0.981 | 0.981 |
+| 28.2 | 0.989 | 0.991 | 0.961 | 1.026 | 0.984 |
+| 44.3 | 0.989 | 0.991 | 0.948 | 1.149 | 0.983 |
+| 64.5 | 0.990 | 0.993 | 0.957 | 1.197 | 0.985 |
+| 84.7 | 0.973 | 0.974 | 0.920 | 1.398 | 0.973 |
+| 104.8 | 0.981 | 0.987 | 0.945 | 2.077 | 0.981 |
+
+## Findings
+
+- **The curved elements match beam theory on the tube within 0.25%.** The flat Quad4
+  mesh is 3–5% flexible in bending and torsion.
+- **Axial, flap and mass agree with PreComp within 1–3%.** Edge bending is 4–8% low
+  because the geometry kernel closes the skins where their mid-surfaces meet, so the
+  last 0.5–2.6% of the chord at the trailing edge is not meshed.
+- **Torsion and bend-twist coupling disagree with PreComp, and the shell model is the
+  better of the two.** PreComp's GJ is 41% below both the shell model and thin-walled
+  theory on the NACA segment, and falls below half the published GJ outboard on the
+  IEA blade. On the IEA root tube the shell model is within 0.1% of the published GJ.
+  The coupling from off-axis caps agrees with thin-walled theory within 3–5%.
+
+## Limits
+
+The trailing-edge closure is the largest source of difference on real blades. The
+section properties come from a prismatic segment of each station, measured away from
+its ends.
+
+The tests: `tests/test_blade.py`, `tests/test_blade_loads.py`,
+`tests/test_blade_from_kernel_mesh.py`. The examples:
+`examples/20_blade_beam_properties`, `examples/24_iea15mw_section_properties`,
+`examples/29_full_blade_loading`.

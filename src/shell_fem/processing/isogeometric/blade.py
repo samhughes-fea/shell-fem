@@ -110,6 +110,7 @@ class KernelBladeShell(KirchhoffLoveShell):
         self.connect()
 
     def patch(self, name: str) -> KirchhoffLovePatch:
+        """The patch of the kernel partition ``name``."""
         return self.patches[self.names.index(name)]
 
     def clamp_root(self) -> "KernelBladeShell":

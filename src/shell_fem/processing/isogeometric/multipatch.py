@@ -88,7 +88,7 @@ class KirchhoffLoveShell:
     patches:
         The :class:`KirchhoffLovePatch` objects.
     seams:
-        :class:`Seam` objects; more can be added with :meth:`couple` or found with
+        :class:`~shell_fem.processing.isogeometric.multipatch.Seam` objects; more can be added with :meth:`couple` or found with
         :meth:`connect`.
     alpha:
         Rotation penalty factor (see the module notes).
@@ -203,10 +203,12 @@ class KirchhoffLoveShell:
 
     @property
     def n_control(self) -> int:
+        """Number of distinct control points once seams are merged."""
         return self._numbering()[1]
 
     @property
     def n_dof(self) -> int:
+        """Number of displacement DOFs (three per control point)."""
         return 3 * self.n_control
 
     def _dofs(self, k: int) -> np.ndarray:
@@ -263,6 +265,7 @@ class KirchhoffLoveShell:
         return self
 
     def load_vector(self) -> np.ndarray:
+        """The patches' loads in global DOFs."""
         F = np.zeros(self.n_dof)
         for k, patch in enumerate(self.patches):
             np.add.at(F, self._dofs(k), patch._F)
@@ -294,6 +297,7 @@ class KirchhoffLoveShell:
         return np.array([column.get(int(r), -1) for r in roots]), np.array(len(free))
 
     def solve(self) -> "KirchhoffLoveShellSolution":
+        """Assemble the patches and seam penalties, apply every patch's supports and loads, and solve."""
         rows, cols, vals = self.stiffness_triplets()
         F = self.load_vector()
         index, n_free = self._constraints()
@@ -314,7 +318,7 @@ class KirchhoffLoveShell:
 
 
 class KirchhoffLoveShellSolution:
-    """The solved shell: one :class:`KirchhoffLoveSolution` per patch, from the global control displacements."""
+    """The solved shell: one :class:`~shell_fem.KirchhoffLoveSolution` per patch, from the global control displacements."""
 
     def __init__(self, shell: KirchhoffLoveShell, control_displacements: np.ndarray) -> None:
         self.shell = shell
@@ -323,9 +327,11 @@ class KirchhoffLoveShellSolution:
                         for k, p in enumerate(shell.patches)]
 
     def displacement(self, patch: int, s: float, t: float) -> np.ndarray:
+        """Global displacement of point (s, t) of patch number ``patch``."""
         return self.patches[patch].displacement(s, t)
 
     def resultants(self, patch: int, s: float, t: float):
+        """``(N, M, frame)`` at (s, t) of patch number ``patch`` (see :meth:`~shell_fem.KirchhoffLoveSolution.resultants`)."""
         return self.patches[patch].resultants(s, t)
 
 

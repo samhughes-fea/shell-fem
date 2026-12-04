@@ -1,0 +1,130 @@
+# R8 · Geometric nonlinearity: corotational shells and Newton's method
+
+## 1. Problem
+
+Follow a shell through large displacements and rotations, with small strains, for every
+element of the library without writing a nonlinear version of each. The
+element-independent corotational (EICR) formulation of {cite:t}`rankin1986` and
+{cite:t}`felippa2005` does this: each element keeps its linear stiffness and is carried
+through the rigid part of its motion by a frame that follows it.
+
+## 2. Definitions and assumptions
+
+1. $\mathbf X_a$ and $\mathbf x_a$ are the undeformed and current positions of the nodes
+   of one element; a tilde marks positions measured from the node centroid.
+   $\mathbf R_a$ is the rotation matrix of node $a$.
+2. Rotations are updated by spatial spins, $\mathbf R \leftarrow \exp(\mathbf S(\Delta\boldsymbol\theta))\,\mathbf R$,
+   with $\mathbf S(\mathbf v)\mathbf w = \mathbf v \times \mathbf w$, so increments are in
+   global axes like the linear rotation DOFs.
+3. **Assumption.** Strains are small within each element; rotations and displacements
+   are unlimited. Loads are dead: they keep their undeformed direction and size.
+
+## 3. Derivation
+
+### 3.1 The element frame and the deformational DOFs
+
+The frame of the element is the best-fit rotation of its nodes,
+
+\begin{equation*}
+\mathbf R_r = \arg\min_{\mathbf R} \sum_a \left| \mathbf R^\mathsf{T} \tilde{\mathbf x}_a - \tilde{\mathbf X}_a \right|^2 ,
+\tag{R8.1}
+\end{equation*}
+
+found by polar decomposition; it is independent of node numbering and works for curved
+and quadratic elements. Removing it leaves the deformational translations and rotations
+
+\begin{equation*}
+\mathbf u_a' = \mathbf R_r^\mathsf{T} \tilde{\mathbf x}_a - \tilde{\mathbf X}_a,\qquad
+\mathbf t_a' = \log\left(\mathbf R_r^\mathsf{T} \mathbf R_a\right),
+\tag{R8.2}
+\end{equation*}
+
+on which the element's linear stiffness acts, $\mathbf f' = \mathbf K \mathbf d'$, with
+$\mathbf d'$ stacking $[\mathbf u_a', \mathbf t_a']$.
+
+### 3.2 Internal force and consistent tangent
+
+The global internal force is
+
+\begin{equation*}
+\mathbf f = \mathbf P^\mathsf{T} \boldsymbol\Lambda \mathbf H^\mathsf{T} \mathbf f' ,
+\tag{R8.3}
+\end{equation*}
+
+where $\boldsymbol\Lambda$ rotates each 3-vector by $\mathbf R_r$, $\mathbf H$ maps spins to
+rotation-vector increments (identity on translations) and $\mathbf P$ is the projector
+that removes the rigid motion from a displacement increment. Differentiating (R8.3)
+gives the consistent tangent
+
+\begin{equation*}
+\mathbf K_T = \mathbf P^\mathsf{T} \boldsymbol\Lambda \mathbf H^\mathsf{T} \mathbf K \mathbf H \boldsymbol\Lambda^\mathsf{T} \mathbf P
+- \mathbf P^\mathsf{T} \mathbf F_{nm} \mathbf G
++ \mathbf P^\mathsf{T} \boldsymbol\Lambda \mathbf L \boldsymbol\Lambda^\mathsf{T} \mathbf P
++ \frac{\partial \mathbf P^\mathsf{T}}{\partial \mathbf d}\,\mathbf g ,
+\tag{R8.4}
+\end{equation*}
+
+the material part, the rotation of the element frame ($\mathbf G$ is the spin of the
+best-fit frame per unit node motion), the variation of $\mathbf H$ under the nodal
+moments, and the variation of the projector. $\mathbf K_T$ is not symmetric away from
+equilibrium.
+
+### 3.3 Second-order strains within quadratic elements
+
+The frame removes the rotation of the element as a whole but not the rotation within it,
+which a quadratic element bent into an arc reads as membrane strain. The in-plane
+Green-Lagrange terms of the deformational translations are added,
+
+\begin{equation*}
+\varepsilon_{xx} \mathrel{+}= \tfrac12\,\mathbf u_{,x} \cdot \mathbf u_{,x},\qquad
+\varepsilon_{yy} \mathrel{+}= \tfrac12\,\mathbf u_{,y} \cdot \mathbf u_{,y},\qquad
+\gamma_{xy} \mathrel{+}= \mathbf u_{,x} \cdot \mathbf u_{,y} .
+\tag{R8.5}
+\end{equation*}
+
+On a prestressed but undeformed element the tangent of (R8.5) is the geometric
+stiffness of [R7](R7_linear_buckling.md), so Newton's tangent and linear buckling agree
+at the start of a path. Tri3 and Quad4 go without (R8.5): they have no rotation within
+them to correct, and the terms lock a bilinear membrane.
+
+### 3.4 Newton's method
+
+Each load increment is iterated to equilibrium on the constraint elimination of (R6.1),
+
+\begin{equation*}
+\mathbf T^\mathsf{T} \left( \lambda \mathbf F - \mathbf f_{\mathrm{int}}(\mathbf U) \right) = \mathbf 0,\qquad
+\mathbf U = \mathbf T \mathbf q + \lambda \mathbf g ,
+\tag{R8.6}
+\end{equation*}
+
+with the tangent (R8.4) assembled over all elements. Prescribed values scale with the
+load factor, which gives displacement control.
+
+## 4. Algorithm
+
+Step the load factor to each target; at each increment iterate (R8.6) with the
+consistent tangent; on failure to converge in `max_iterations`, cut the increment back
+(down to `min_increment` of the first step); after easy steps grow it again by 1.5.
+Update positions additively and rotations by the exponential map.
+
+## 5. Implementation
+
+`GeometricNonlinearRunner` and `NonlinearStaticResults`; the stages `AssembleTangentSystem`
+and `NewtonEquilibrium` in `shell_fem.processing.nonlinear.operations`; the
+corotational kernel in `shell_fem.processing.nonlinear.corotational` (all elements of one
+type evaluated together); finite rotations in `shell_fem.processing.nonlinear.rotations`.
+
+## 6. Limits
+
+Dead loads only: `AssembleFollowerPressure` is not implemented. No arc-length method:
+under load control the solver stops at a limit point. Hygrothermal and centrifugal
+loads, layered solids and enriched kinematics are refused with a clear error.
+
+## 7. Verification
+
+The tangent against finite differences, and five large-rotation benchmarks against
+closed forms and published paths: [V5](../v/V5_nonlinear.md).
+
+## 8. References
+
+{cite:t}`rankin1986`, {cite:t}`felippa2005`.

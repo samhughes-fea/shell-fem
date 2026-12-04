@@ -1,12 +1,72 @@
 # Verification
 
-::: shell_fem.verification.shell_benchmarks
+Mesh convergence and the grid convergence index, the stress-distribution verifier and the benchmark problems the V manual runs [R11, V].
 
-::: shell_fem.verification.buckling_benchmarks
+## Mesh convergence
 
-::: shell_fem.verification.blade_benchmarks
+### <span class="sf-badge sf-module">mod</span> `processing.diagnostics.gci`
 
-::: shell_fem.verification.benchmark_stress
+```{eval-rst}
+.. automodule:: shell_fem.processing.diagnostics.gci
+   :members:
+```
 
-::: shell_fem.verification.solver_benchmarks
+### <span class="sf-badge sf-module">mod</span> `simulation_runner.convergence.mesh_convergence_study`
 
+```{eval-rst}
+.. automodule:: shell_fem.simulation_runner.convergence.mesh_convergence_study
+   :members:
+```
+
+## Stress distributions
+
+```{eval-rst}
+.. currentmodule:: shell_fem
+
+.. autoclass:: DistributionErrorStatistics
+   :members:
+
+.. autoclass:: StressDistributionVerifier
+   :members:
+
+.. autoclass:: ThicknessProfile
+   :members:
+
+```
+
+## Benchmark problems
+
+### <span class="sf-badge sf-module">mod</span> `verification.shell_benchmarks`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.shell_benchmarks
+   :members:
+```
+
+### <span class="sf-badge sf-module">mod</span> `verification.buckling_benchmarks`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.buckling_benchmarks
+   :members:
+```
+
+### <span class="sf-badge sf-module">mod</span> `verification.blade_benchmarks`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.blade_benchmarks
+   :members:
+```
+
+### <span class="sf-badge sf-module">mod</span> `verification.nonlinear_benchmarks`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.nonlinear_benchmarks
+   :members:
+```
+
+### <span class="sf-badge sf-module">mod</span> `verification.isogeometric_benchmarks`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.isogeometric_benchmarks
+   :members:
+```

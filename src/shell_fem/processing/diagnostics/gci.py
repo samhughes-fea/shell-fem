@@ -4,7 +4,7 @@ The procedure is that of Celik et al. (2008), "Procedure for estimation and repo
 uncertainty due to discretization in CFD applications", J. Fluids Eng. 130(7), 078001,
 the one the ASME V&V 20 standard adopts. With h1 < h2 < h3 the representative element
 sizes of the fine, medium and coarse meshes, r21 = h2/h1 and r32 = h3/h2, and phi_k the
-result on mesh k:
+result on mesh k::
 
     e21 = phi2 - phi1,  e32 = phi3 - phi2,  s = sign(e32 / e21)
     p   = | ln|e32 / e21| + q(p) | / ln r21,   q(p) = ln((r21^p - s) / (r32^p - s))
@@ -63,13 +63,13 @@ class GCIResult:
 
     @property
     def band(self) -> tuple:
-        """(low, high): the fine-mesh value plus or minus its GCI."""
+        """The interval low to high: the fine-mesh value plus or minus its GCI."""
         d = abs(self.fine) * self.gci
         return self.fine - d, self.fine + d
 
     @property
     def asymptotic_ratio(self) -> float:
-        """GCI32 / (r21^p GCI21) on absolute errors: exactly 1 for phi = phi_0 + C h^p (nan when undefined)."""
+        """The ratio GCI32 / (r21^p GCI21) on absolute errors, exactly 1 for phi = phi_0 + C h^p (nan when undefined)."""
         h1, h2, h3 = self.h
         phi1, phi2, phi3 = self.values
         p = self.order

@@ -1,0 +1,448 @@
+# U3 · How-to guides
+
+Each guide does one task and links to the theory behind it. The guides assume the
+setup of the [tutorial](U2_tutorial.md): a `laminate`, a `mesh` and its
+`bcs`.
+
+## Build a plate or panel mesh
+
+`RectangularPlateBuilder` and `CylindricalPanelBuilder` build structured plates and
+panels with any shell element; `FEAMesh.rectangular_plate` is a Quad4 shortcut. The
+builders return a `NamedMesh` with node and element sets for supports and loads, and pass
+exact surface normals to `quad4_curved`.
+
+```python
+from shell_fem import RectangularPlateBuilder, RefinedZigZagModel
+
+mesh = RectangularPlateBuilder(0.4, 0.2, 20, 10, element="quad8").build(laminate, RefinedZigZagModel())
+```
+
+## Mesh with Gmsh
+
+For other geometry, mesh it in [Gmsh](https://gmsh.info) and import it. Physical surfaces
+choose the laminate of each region, and every physical group becomes a named node set:
+
+```python
+from shell_fem import CircularHole, DOF, FSDTModel, GmshMeshImporter, GmshPlateBuilder
+
+importer = GmshMeshImporter({"skin": skin, "doubler": doubler}, FSDTModel())
+gm = importer.from_file("panel.geo")        # or .step / .brep (meshed in quads), or a .msh
+bcs.fix(gm.nodes("clamped_edge"), [DOF.UX, DOF.UY, DOF.UZ])
+
+# A plate with holes, meshed in graded quads straight from Python:
+gm = GmshPlateBuilder(0.3, 0.15, [CircularHole(0.15, 0.075, 0.005)], size=0.012, hole_size=0.0003).build(
+    GmshMeshImporter(laminate, FSDTModel()))
+```
+
+Tri3, Tri6, Quad4 and Quad8 cells are imported, in any mix. `element=` sets the Gmsh
+options (`"quad8_curved"` by default, `"tri3"`, `"quad4"`, `"quad8"`, `"tri6"` or
+`"quad_dominant"`); 8-node quads read from a `.msh` become curved Quad8 unless the
+importer is given `curved=False`. Gmsh is optional: `pip install -e ".[gmsh]"`. See
+[Example 08](../../examples/08_open_hole_gmsh/).
+
+## Build a blade model
+
+The blade geometry and its shell mesh are the geometry kernel's.
+`implicit_geometry_kernel.BladeGeometry` lofts one of the kernel's 40 section layouts
+between `Station`s, `shell_mesh` meshes it as one conforming sheet (skins and webs on
+their mid-surfaces, rib faces and the tip closure), and `quadratic_shell_mesh` turns it
+into curved 8-node quads and 6-node triangles. `BladeBuilder.from_shell_mesh` builds the
+shell model on that mesh with no remeshing:
+
+```python
+from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
+from implicit_geometry_kernel.mesh import quadratic_shell_mesh, shell_mesh
+from shell_fem import BladeBuilder, BoundaryConditions, FSDTModel, beam_section_properties
+
+stations = [Station(0.0, 1.2, Airfoil.naca4("0024"), pitch_axis=0.35),
+            Station(10.0, 0.6, Airfoil.naca4("0018"), twist=-6.0, pitch_axis=0.35)]
+geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=cap.thickness,
+                    shear_web_thickness=web.thickness, web_positions=(0.2, 0.5), pitch_axis=0.35)
+mesh = quadratic_shell_mesh(shell_mesh(geo, h=0.05, method="partition"), geo)
+blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
+    {"skin": skin, "cap": cap, "web": web}, FSDTModel())
+
+bcs = BoundaryConditions().clamp(blade.nodes("root"))
+```
+
+!!! tip
+    Use the kernel's partition mesher (`method="partition"`) with
+    `quadratic_shell_mesh`. The curved mesh built on the older ruled-strip linear mesh
+    gives poor web curvature.
+
+- **Geometry.** z is the span, x the chord (leading to trailing edge) and y the
+  thickness, with the pitch axis at x = 0. Skin nodes lie on the skin mid-surface.
+- **Laminates.** `build` looks laminates up by the kernel's layer label, then the label
+  before `:`, then kind (`skin`, `cap`, `web`, `rib`). `build_pcomp` takes one
+  `PcompAssignment` per kernel element instead, for laminates that change from partition
+  to partition.
+- **Sets.** An element set per kernel region and partition, plus `skin`, `caps`, `webs`,
+  `ribs`, `tip_closure` and `all`; node sets `root`, `tip` and one per web.
+- **Elements.** The kernel's linear mesh gives `quad4` and `tri3`, its curved mesh
+  `quad8_curved` and `tri6`.
+
+## Define a ply book
+
+A `Layup` defines a laminate ply by ply over element sets, with ply drops, instead of one
+laminate per region:
+
+```python
+from shell_fem import Layup, PlyDefinition, TsaiWuCriterion
+
+plies = [PlyDefinition("cap_12", glass, 1.0e-3, 0.0, elements="spar_cap", region=lambda x: x[2] < 4.0), ...]
+layup = Layup(plies, reference="top")
+layup.apply(mesh, blade.element_sets)
+layup.check_drops(mesh, max_per_step=2, element_sets=blade.element_sets)
+worst = layup.ply_failure(solution, TsaiWuCriterion())     # per named ply
+```
+
+Plies are listed from the inside out; each covers an element set, optionally cut by a
+region function. Every element gets the stack of plies over it, `drops` lists the edges
+where plies stop and `ply_table` gives each ply's area and mass. See
+[Example 21](../../examples/21_spar_cap_ply_drops/).
+
+## Set material directions
+
+`material_axis` (a vector, `FixedDirection`, `CylindricalDirection` or
+`FieldDirection(f)`) sets each element's 0° direction; by default it is the global x
+axis projected onto the element. Blade models take 0° along the span by default.
+`ReferenceDirection`, `AngleField` and `TabulatedDrape` vary the ply angle over a ply
+book.
+
+## Apply loads
+
+A `LoadCase` collects any mix of loads; its methods chain:
+
+| Method | Load |
+| --- | --- |
+| `add_nodal_load(node, dof, value)` | a force or moment at a node |
+| `add_pressure(p, element_ids=None)` | pressure along the element normal; `p` is a number or a function of position |
+| `add_line_load(nodes, force_per_length)` | a distributed load along a line of nodes |
+| `add_traction(t, element_ids=None)` | a surface traction vector |
+| `add_body_load(acceleration, element_ids=None)` | gravity or any uniform acceleration |
+| `add_centrifugal(omega, origin, axis)` | rotation about an axis |
+| `set_hygrothermal(state, element_ids=None)` | temperature and moisture change |
+
+```python
+from shell_fem import LoadCase, LoadCombination
+
+cases = [LoadCase("dead").add_body_load((0, 0, -9.81)),
+         LoadCase("wind").add_pressure(lambda x: 800.0 * x[2]),
+         LoadCase("tip").add_line_load(tip_nodes, (0.0, 0.0, -50.0))]
+uls = LoadCombination("ULS", {"dead": 1.35, "wind": 1.5, "tip": 1.0})
+```
+
+Positive pressure acts along the element normal (counter-clockwise node order).
+`LoadCombination` factors and sums named cases; a solve with several cases factorises the
+stiffness once. See [Example 19](../../examples/19_load_combinations/).
+
+## Load a blade along its span
+
+`shell_fem.pre_processing.load_library.blade_loads` turns spanwise distributions from an
+aeroelastic code into shell loads, per span bay: `add_sectional_force`,
+`add_sectional_torque` and `add_spanwise_pressure`, with `spanwise(z, values)` to
+tabulate a distribution and `clamp_root(blade)` for the root support. See
+[Example 29](../../examples/29_full_blade_loading/).
+
+## Apply supports and constraints
+
+```python
+from shell_fem import DOF, BoundaryConditions, EnrichedDOF
+
+bcs = BoundaryConditions()
+bcs.fix(edge_nodes, [DOF.UZ])              # any DOFs, optionally to a prescribed value
+bcs.clamp(root_nodes)                      # all six DOFs
+bcs.fix_direction(edge_nodes, (1.0, 1.0, 0.0))   # skew support
+bcs.add_spring([node], [DOF.UZ], 5e5)      # grounded spring
+bcs.tie((slave, DOF.UX), (master, DOF.UX)) # equal DOFs
+```
+
+`add_constraint` gives a general multi-point constraint u_s = Σ c_i u_i + c0, and
+`rigid_link` (RBE2) and `distributing_link` (RBE3) tie a reference node to a set of
+nodes. All constraints are eliminated as U = T q + g. RZT and layerwise DOFs are fixed
+with `EnrichedDOF.X`, `EnrichedDOF.Y` or `EnrichedDOF.ALL`. A free rigid-body mode raises
+`SingularStiffnessError`.
+
+## Check a model before solving
+
+`ModelChecker().check(mesh, bcs)` reports distorted or warped elements, CLPT on thick
+plates, likely unit mix-ups and missing supports before a solve.
+
+## Run a linear static analysis
+
+A linear static solve is a sequence of stage classes, each one step from one system
+state to the next ([R6](../r/R6_linear_statics.md)). `LinearStaticRunner` runs them in
+order:
+
+| Stage | Step | Output |
+|---|---|---|
+| `AssembleGlobalSystem` | element stiffness and springs into global K | `GlobalSystem` |
+| `ConstrainGlobalSystem` | supports and multi-point constraints as U = T q + g | `ConstrainedSystem` |
+| `ReduceConstrainedSystem` | K_r = Tᵀ K T | `ReducedSystem` |
+| `SolveReducedSystem` | factorise once, then K_r q = Tᵀ (F − K g) for each load case | `FactorisedSystem`, q |
+| `AssembleLoadVector` | nodal, pressure, traction, line, body, centrifugal and hygrothermal loads into F | F |
+| `ReconstructGlobalField` | U = T q + g | U |
+| `ComputePrimaryResults` | reactions R = K U − F | `SolutionResult` |
+
+```python
+from shell_fem import LinearStaticRunner, LoadCombination
+
+results = LinearStaticRunner(mesh, bcs, [dead, wind],
+                             [LoadCombination("uls", {"dead": 1.35, "wind": 1.5})]).execute().get_results()
+results["uls"].displacements, results.diagnostics.phase_times   # wall time of each stage
+```
+
+`StructuralGlobalSolver().solve(...)`, `solve_many` and `solve_combinations` run the same
+stages. The linear system is solved by `SparseLinearSolver` (SciPy) when SciPy is
+installed and `DenseLinearSolver` (Cholesky) otherwise; pass `linear_solver=` to choose.
+See [Example 15](../../examples/15_solver_scaling/) for how they scale.
+
+## Run linear buckling
+
+`LinearBucklingRunner` runs the static stages for one reference load, assembles the
+geometric stiffness of the prestress (membrane resultants on shells, Cauchy stress on
+layered solids), and solves (K + λ K_g) φ = 0 with a dense or Lanczos eigensolver:
+
+```python
+from shell_fem import LinearBucklingRunner, linear_buckling
+
+factors = linear_buckling(mesh, bcs, load, n_modes=1).load_factors
+results = LinearBucklingRunner(mesh, bcs, load, n_modes=4).execute().get_results()
+results.critical_load_factor, results[0].displacement_array()   # lowest factor, first mode shape
+```
+
+It returns positive load factors by default, or both signs. Every shell element is
+checked against classical buckling loads in
+[Example 28](../../examples/28_linear_buckling/).
+
+## Analyse a blade
+
+`BladeStaticRunner` runs load cases and combinations on a clamped blade and reports root
+loads, section loads at every span cut, deflection and twist along the span, optional
+linear buckling of each case (`buckling_modes=`) and the ply failure field of each case
+(`failure_criterion=`):
+
+```python
+from shell_fem import BladeStaticRunner, TsaiWuCriterion
+
+results = BladeStaticRunner(blade, [aero, gravity, rotation], [uls], buckling_modes=4,
+                            failure_criterion=TsaiWuCriterion()).execute().get_results()
+results["ULS"].root_load, results["ULS"].tip_translation, results["ULS"].buckling.critical_load_factor
+```
+
+See [Example 29](../../examples/29_full_blade_loading/) and
+[Example 31](../../examples/31_ply_failure/).
+
+## Compute natural frequencies
+
+`vibration_modes(mesh, bcs, n_modes=6)` gives natural frequencies and mass-normalised mode
+shapes, with generalised mass, rigid-body mass participation and per-element modal strain
+energy. An optional `StripHeaveAddedMass` adds strip-theory added mass for blades in
+water.
+
+## Study mesh convergence
+
+`MeshConvergenceStudy` and `blade_convergence_study` run a model on a ladder of refined
+meshes and report the observed order, the Richardson extrapolation and the ASME grid
+convergence index (Celik et al. 2008) of every result through
+`processing.diagnostics.grid_convergence_index`. See
+[Example 30](../../examples/30_mesh_convergence/) and
+[verification](../v/V8_mesh_convergence.md).
+
+## Run a geometrically nonlinear analysis
+
+`GeometricNonlinearRunner` solves large-displacement statics by Newton's method with
+load stepping, with every shell element carried through large rotations by an
+element-independent corotational frame ([R8](../r/R8_corotational.md)):
+
+```python
+import numpy as np
+from shell_fem import DOF, GeometricNonlinearRunner
+
+results = GeometricNonlinearRunner(mesh, bcs, load, load_factors=np.linspace(0.1, 1, 10)).execute().get_results()
+lam, w = results.node_path(tip, DOF.UZ)     # load factor and deflection along the path
+```
+
+Loads are dead (they keep their undeformed direction). Prescribed values in the
+boundary conditions scale with the load factor, which gives displacement control
+through a limit point. Follower pressure and arc-length are not implemented yet
+([U7](U7_limitations.md)). See [Example 33](../../examples/33_geometric_nonlinearity/)
+and [V5](../v/V5_nonlinear.md).
+
+
+## Use the isogeometric Kirchhoff-Love patch
+
+`KirchhoffLovePatch` is one B-spline patch over an exact surface map, with three
+displacement components per control point and no rotations ([R5](../r/R5_isogeometric.md)).
+It is a separate model, not a mesh element: build it on a `ParametricSurface` or on the
+kernel's partition patch through `KernelPatchSurface`, and fix, clamp or mirror its edges
+on the patch itself.
+
+```python
+from shell_fem import KirchhoffLovePatch
+
+patch = KirchhoffLovePatch(surface, laminate, spans=8, degree=3)
+```
+
+The shell benchmarks run it as the element names `"iga2"` to `"iga9"`
+([V3](../v/V3_shell_obstacle_course.md)).
+
+`KirchhoffLoveShell` joins patches along shared edges (`connect()` finds them by
+geometry), and `KernelBladeShell` builds a whole blade from the kernel's partitions:
+
+```python
+from shell_fem import KernelBladeShell
+
+shell = KernelBladeShell(geometry, {"skin": skin, "cap": cap, "web": web},
+                         zs=np.linspace(0.0, 10.0, 21), spans_along=20, h_around=0.1)
+solution = shell.clamp_root().add_traction((0.0, 1000.0, 0.0), kinds=("skin", "cap")).solve()
+v = solution.displacement(0, 0.5, 1.0)   # patch 0 at (s, t)
+```
+
+[Example 34](../../examples/34_isogeometric_blade/) compares it with the curved Quad8 blade.
+
+
+## Read results
+
+`ResultsExtractor` turns a solution into arrays at each level of fidelity:
+
+```python
+from shell_fem import ResultsExtractor, TsaiWuCriterion
+
+ex = ResultsExtractor(result, load_case=loads, criterion=TsaiWuCriterion())
+ex.gauss_points()   # strains and N, M, Q at the Gauss points
+ex.ply_points()     # ply stresses (global and fibre axes) and failure indices
+ex.elements()       # element N, M, Q, strain-energy split, worst ply
+ex.nodes()          # displacements, reactions, extrapolated and averaged N, M, Q
+ex.totals()         # strain energy, external work, reaction sums, equilibrium residual
+ex.formulation()    # B, C_ee, C_ss, N, J, weights at the same recovery points
+ex.to_csv("results/")
+```
+
+For the bilinear element, moments and stresses are most accurate at element centroids
+(O(h²) convergence); nodal values are smoothed for plotting. See
+[Example 03](../../examples/03_result_fidelity/).
+
+Also on a solution: `deflection_profile` (section translation, rotation and twist along
+one axis), `section_loads` (internal forces and moments at span cuts) and
+`outer_ply_stress_strain` (stress and strain on the outer ply faces).
+
+## Recover through-thickness stresses
+
+`ExactStressRecoverer` gives the constitutive ply stresses through the stack.
+`ply_stack_stress_strain` returns the same field for every element. The shell stresses
+have no σz, and FSDT's interlaminar shear jumps between plies, so
+`EquilibriumStressRecoverer` integrates the 3D equilibrium equations through the
+thickness for any theory and checks every ply interface for delamination onset:
+
+```python
+from shell_fem import EquilibriumStressRecoverer, ply_stack_stress_strain
+
+rec = EquilibriumStressRecoverer(result, loads)
+tau_yz, tau_xz, sigma_z = rec.transverse_stresses(element, 0.0, 0.0, z)
+worst = rec.critical_interface()     # DelaminationOnsetCriterion by default
+ply_stack_stress_strain(result, recoverer=rec)
+```
+
+In-plane strains are smoothed to the nodes by superconvergent patch recovery,
+differentiated twice, and integrated analytically through each ply. See
+[Example 02](../../examples/02_through_thickness_stresses/) and
+[Example 17](../../examples/17_pagano_benchmark/), which checks it against Pagano's
+3D solution.
+
+## Evaluate ply failure
+
+Any failure criterion of the constitutive model can be evaluated per ply:
+`ply_failure_field(solution, criterion)` gives the index of every ply at every point,
+`failure_envelope` the worst over several load cases, and `Layup.ply_failure` the worst
+per named ply. Failure criteria report first-ply failure; there is no progressive
+damage. See [Example 31](../../examples/31_ply_failure/).
+
+## Write ParaView files
+
+```python
+from shell_fem import TsaiWuCriterion, write_pvd, write_vtu
+
+write_vtu("out/blade", solution, TsaiWuCriterion(), layered=True)   # model and one cell per ply
+write_pvd("out/cases", {"dead": dead_solution, "wind": wind_solution})
+```
+
+`write_vtu` writes the deformed model with displacements, stress resultants and failure
+indices, plus (with `layered=True`) a second file with one cell per ply, offset through
+the thickness. `write_pvd` collects several load cases.
+
+## Plot fringes
+
+`shell_fem.post_processing.plots` draws fringe plots of element values on a blade
+surface (`surface_fringe`) and on a section through it (`section_fringe`) with
+matplotlib (`pip install -e ".[plots]"`).
+
+## Extract beam section properties
+
+`beam_section_properties(blade)` extracts beam stiffness from a prismatic shell segment:
+the classical 4 × 4, the Timoshenko 6 × 6 with all its couplings (BeamDyn / windIO
+order), and with `warping=True` the Timoshenko-Vlasov 7 × 7 with EΓ; plus the shear,
+tension and mass centres. `transform_beam_stiffness` moves a 6 × 6 to another point or
+turns its axes. See [Example 20](../../examples/20_blade_beam_properties/) and
+[Example 24](../../examples/24_iea15mw_section_properties/).
+
+## Run an external solver
+
+The same model runs through pluggable solver kernels, so a native result can be checked
+against a commercial or open-source solver:
+
+```python
+from shell_fem import AnalysisModel, CalculiXKernelAdapter, NativePythonKernelAdapter
+
+model = AnalysisModel(mesh, bcs, loads)
+native = NativePythonKernelAdapter().run(model)
+ccx = CalculiXKernelAdapter(work_dir="runs/ccx").run(model)
+```
+
+`create_kernel("calculix")` builds a kernel by name from the `KernelRegistry`. If `ccx` or
+`nastran` is not on the `PATH`, the kernel still writes its input deck and reports
+`KernelStatus.SKIPPED`. Anything a deck cannot express raises `UnsupportedFeatureError`.
+The decks describe the laminate, not the native kinematic model: each external solver
+uses its own shell theory.
+
+### CalculiX
+
+Tested against ccx 2.21.
+
+- CalculiX allows composite shell sections on S8R and S6 only, so each Quad4 is promoted
+  to S8R and each Tri3 to S6 by adding shared mid-side nodes; Quad8 and curved Quad8 map
+  to S8R and Tri6 to S6 directly.
+- Each element group gets `*ORIENTATION` cards from its material axes and ply angles,
+  `OFFSET` from the laminate offset, and springs become SPRING1 elements.
+- CalculiX reports stresses in each layer's own axes, so profiles are compared in the
+  material frame.
+- Moisture loads become an equivalent expansion coefficient α + β·ΔC/ΔT, exact for
+  uniform states.
+- `AnalysisModel(buckling_modes=...)` runs a `*BUCKLE` step as well.
+
+!!! warning "CalculiX 2.21"
+    Run `ccx` single-threaded on large models: multithreaded runs of the 54k-DOF blade
+    gave wrong and varying results. `*EL PRINT` of composite shells with more than 13
+    layers can crash.
+
+### Nastran
+
+- Writes a fixed-field SOL 101 deck with GRID, CQUAD4 / CTRIA3 / CQUAD8, PCOMP (Z0 from
+  the offset), MAT8, CORD2R material axes where needed, SPC1/SPC, MPC, CELAS2 springs,
+  FORCE/MOMENT, PLOAD2 and TEMPD / TEMPP1 cards.
+- Runs `nastran <job>.bdf batch=no scr=yes` and reads the displacement and
+  layered-composite stress tables from the `.f06`.
+- The parser is tested against MSC-format excerpts, but the adapter has not been run
+  against a licensed Nastran install yet.
+
+### The benchmark runner
+
+```bash
+shell-fem-benchmarks --n 10 --work-dir benchmark_runs
+```
+
+Builds a simply supported 200 mm square plate, `[0/45/-45/90/0/90]` in T300/5208, under
+1 kPa pressure and a 50 K cool-down; runs the native, CalculiX and Nastran kernels;
+compares the four native kinematic models; prints failure indices at the centre element;
+and reports displacement and ply-stress error statistics of each external solver against
+the native one.

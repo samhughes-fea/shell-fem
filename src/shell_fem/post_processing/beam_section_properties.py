@@ -75,7 +75,7 @@ class BeamSectionProperties:
 
     @property
     def GA(self) -> Tuple[float, float]:
-        """Transverse shear stiffnesses (GA_x, GA_y): the 6 x 6 diagonal for gamma_x and gamma_y."""
+        """The transverse shear stiffnesses GA_x and GA_y, the 6 x 6 diagonal for gamma_x and gamma_y."""
         return float(self.stiffness_6x6[0, 0]), float(self.stiffness_6x6[1, 1])
 
     @property

@@ -5,16 +5,16 @@ it with the native solver and returns a ``BenchmarkResult`` whose ``ratio`` is t
 computed value over the reference (1.0 is exact). Together they test membrane and
 bending behaviour, curved geometry, warped elements and locking:
 
-=====================  ==========================================  ==================
-problem                tests                                       reference
-=====================  ==========================================  ==================
-``scordelis_lo``       membrane-dominated curved shell             MacNeal & Harder (1985)
-``pinched_cylinder``   inextensional bending with membrane         Belytschko et al. (1985)
-                       locking risk
-``pinched_hemisphere`` inextensional bending, rigid rotations,     MacNeal & Harder (1985)
-                       doubly curved
-``twisted_beam``       warped (non-planar) elements                MacNeal & Harder (1985)
-=====================  ==========================================  ==================
+======================  ==========================================  =======================
+problem                 tests                                       reference
+======================  ==========================================  =======================
+``scordelis_lo``        membrane-dominated curved shell             MacNeal & Harder (1985)
+``pinched_cylinder``    inextensional bending with membrane         Belytschko et al. (1985)
+                        locking risk
+``pinched_hemisphere``  inextensional bending, rigid rotations,     MacNeal & Harder (1985)
+                        doubly curved
+``twisted_beam``        warped (non-planar) elements                MacNeal & Harder (1985)
+======================  ==========================================  =======================
 
 The element names ``"iga2"`` to ``"iga9"`` run the same problems on the
 isogeometric Kirchhoff-Love patch of that spline degree, n x n knot spans

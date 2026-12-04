@@ -416,7 +416,7 @@ class KirchhoffLovePatch:
         """Hold the edge and its rotation about itself.
 
         The edge's control points are fixed; the rotation about the edge tangent is held
-        by a penalty ``alpha D / h`` (as at a seam, :mod:`.multipatch`). Holding the whole
+        by a penalty ``alpha D / h``, as at a seam between joined patches. Holding the whole
         second row of control points instead would also stop the membrane strain over the
         first knot span, which stiffens a curved or stretched shell by O(h).
         """
