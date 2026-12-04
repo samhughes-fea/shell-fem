@@ -142,3 +142,31 @@ def test_mesh_factory_and_dof_map(cfrp):
         mesh.add_node(1, (0, 0, 0))
     with pytest.raises(KeyError):
         mesh.add_element(99, (1, 2, 3, 999), lam, FSDTModel())
+
+
+def test_symmetric_and_unsymmetric_factorisations_agree(cfrp):
+    """The default orders the stiffness as a symmetric matrix; the old K^T K ordering gives
+    the same answer with more fill."""
+    from shell_fem import SparseLinearSolver
+
+    lam = Laminate.from_angles(cfrp, [0, 45, -45, 90], 0.25e-3)
+    mesh = FEAMesh.rectangular_plate(0.1, 0.1, 12, 12, lam, FSDTModel())
+    bcs = simply_supported(mesh, 0.1, 0.1, hard=False)
+    loads = LoadCase().add_pressure(500.0)
+    sym = StructuralGlobalSolver().solve(mesh, bcs, loads)
+    old = StructuralGlobalSolver(linear_solver=SparseLinearSolver(ordering="MMD_ATA", symmetric=False)).solve(
+        mesh, bcs, loads)
+    scale = np.abs(old.displacements).max()
+    # two direct factorisations of one system: they differ by round-off times its condition
+    assert np.abs(sym.displacements - old.displacements).max() <= 1e-7 * scale
+
+
+def test_unconstrained_model_is_singular_on_either_factorisation(cfrp):
+    from shell_fem import SparseLinearSolver
+
+    lam = Laminate.from_angles(cfrp, [0, 90], 0.25e-3)
+    mesh = FEAMesh.rectangular_plate(0.1, 0.1, 2, 2, lam, FSDTModel())
+    for solver in (SparseLinearSolver(), SparseLinearSolver(ordering="MMD_ATA", symmetric=False)):
+        with pytest.raises(SingularStiffnessError):
+            StructuralGlobalSolver(linear_solver=solver).solve(
+                mesh, BoundaryConditions(), LoadCase().add_pressure(1.0))
