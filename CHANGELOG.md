@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- Labels follow the shared standard's single source: the `area:` labels come from this repository's scopes in the guidelines' `repos.yml`, so `.github/labels.yml` is removed; `label-sync` also runs weekly and deletes labels made by hand; the PR check asks for exactly one type label; the gap form sets `consumer-gap` (#74).
 ### Changed
 
 - **Sparse solves order the stiffness as a symmetric matrix.** `SparseLinearSolver` now defaults to minimum degree on Kᵀ+K with SuperLU's symmetric mode and a diagonal pivot threshold of 1e-3 (`ordering="MMD_AT_PLUS_A"`, `symmetric=True`, `diag_pivot_thresh=1e-3`), and the vibration eigensolve's shift-invert uses the same factorisation (`splu_stiffness`). The old default ordered KᵀK for an unsymmetric LU. On a 25,007-element blade shell (144,258 free DOF) the factor falls from 241 million to 80 million entries and from 56 s to 11 s, with the same residual (7e-11); at 0.04 m on the same blade the old factorisation needed more than 13 GB. With symmetric elimination the smallest/largest pivot ratio is not a mechanism test (9e-16 on the well-posed refined open-hole plate), so the singularity check compares each pivot with the diagonal entry it started from (1e-14, as before; a mechanism gives 8e-17). `SparseLinearSolver(ordering="MMD_ATA", symmetric=False)` keeps the old factorisation. (#75)
