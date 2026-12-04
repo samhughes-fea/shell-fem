@@ -8,6 +8,14 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- **Documentation to the shared standard.** Each R document's implementation links into
+  the API reference; V1 and V2 name the tests and tolerances that keep them in CI; the
+  tutorial and U8's example run as doctests in the docs workflow; D8 is a tracker
+  snapshot written from GitHub issues at each build (`scripts/tracker.py`);
+  `CITATION.cff` is added and kept in the release steps; each subpackage has a short
+  README; the README is a signpost to the manual, and the detail it held now lives in
+  U3, U7, R1, V1, V2 and V7.
+
 - The geometry extra pins implicit-geometry-kernel v0.9.8 (was v0.9.7).
 
 ### Added
