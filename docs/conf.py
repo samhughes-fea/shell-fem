@@ -132,8 +132,11 @@ copybutton_prompt_is_regexp = True
 # Link check. Links to this repository's own files are written as relative paths and
 # checked at build time by ``repo_links`` (a missing file is a build warning), so they
 # are not fetched again; GitHub renders heading anchors with JavaScript, so anchors on
-# github.com cannot be checked.
-linkcheck_ignore = [r"https://github\.com/samhughes-fea/shell-fem/(blob|tree)/main/"]
+# github.com cannot be checked. Links to the maintainer's other repositories (the
+# guidelines and the sibling tools) are not fetched either: GitHub rate-limits the
+# runner after a handful of requests and the job then sleeps until it is cancelled.
+# Those files are checked in the repositories that hold them.
+linkcheck_ignore = [r"https://github\.com/samhughes-fea/"]
 linkcheck_anchors_ignore_for_url = [r"https://github\.com/"]
 linkcheck_retries = 2
 linkcheck_timeout = 30

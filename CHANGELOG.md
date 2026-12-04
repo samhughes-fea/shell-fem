@@ -128,6 +128,7 @@ All notable changes to this project are listed here. The format follows
 ### Changed
 
 - **README badges.** The README carries the standard badge set: tests, CodeQL, docs, docs audit, release, Python, licence and Ruff. The Python and licence badges read `pyproject.toml` and `LICENSE`, so they cannot drift.
+- **Link check no longer hangs.** It skips links to the maintainer's other GitHub repositories, which GitHub rate-limits until the job is cancelled; those files are checked where they live.
 - Private blade data has generic public names, as the guidelines' data-and-security standard requires: examples find the checkout through `PRIVATE_DATA_DIR` or a git-ignored `private_data/` folder (the old variable and folder names are no longer read), and the loader is `examples/_shared/private_data.py`. No public file names or links the private data repository. A maintainer with a checkout sets `PRIVATE_DATA_DIR` or moves it to `private_data/`.
 - The suite packages CI installs are pinned once, in `requirements/geometry.txt` (the
   kernel) and `requirements/suite.txt` (the constitutive model); `tests.yml` installs both,
