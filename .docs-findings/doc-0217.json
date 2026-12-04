@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0217",
+  "module": "src/shell_fem/pre_processing/mesh_library",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 4,
+        "dependency_components": 4,
+        "units": [
+          "src/shell_fem/pre_processing/mesh_library/blade.py",
+          "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+          "src/shell_fem/pre_processing/mesh_library/builders.py",
+          "src/shell_fem/pre_processing/mesh_library/gmsh.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/mesh_library, max_tokens=8000)",
+    "bundle_hash": "sha256:90ff475aaf69cef0bb12d2bacfe41a27516a728b9fb74948a21bce04701d1ecf",
+    "tokens": 7215
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

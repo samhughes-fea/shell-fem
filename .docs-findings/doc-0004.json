@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0004",
+  "module": "src/shell_fem/pre_processing/containers/mesh.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.pre_processing.containers.mesh.DOF",
+          "shell_fem.pre_processing.containers.mesh.EnrichedDOF",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.add_element",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.add_node",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.add_solid",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.closest_node",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.coordinates_array",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.copy",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.covered_solids",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.dof_index",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.element",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.element_dofs",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.element_free_nodes",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.element_ids",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.elements",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.expand_dof",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.has_solids",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.insert_element",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.n_dof",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.n_elements",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.n_nodes",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.node_coordinates",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.node_dof_count",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.node_ids",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.nodes_on_line",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.nodes_where",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.remove_nodes",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.replace_element",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.set_element_laminate",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.set_kinematics",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.set_material_axis",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.shell_elements",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.solid_elements",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.solid_only_nodes",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.standard_array",
+          "shell_fem.pre_processing.containers.mesh.FEAMesh.standard_dof_indices"
+        ],
+        "coverage": 0.154,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/containers/mesh.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ceb7d9d3e9a42766fa95ee96e0d7a54a1f8a40a4ac65e14ad9147851500385d4",
+    "tokens": 4151,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

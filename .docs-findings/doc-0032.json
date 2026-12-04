@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0032",
+  "module": "src/shell_fem/processing/stage_log.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.stage_log",
+          "shell_fem.processing.stage_log.RunHeader",
+          "shell_fem.processing.stage_log.StageCollector",
+          "shell_fem.processing.stage_log.StageCollector.emit",
+          "shell_fem.processing.stage_log.StageCollector.take",
+          "shell_fem.processing.stage_log.StagePrinter",
+          "shell_fem.processing.stage_log.StagePrinter.emit",
+          "shell_fem.processing.stage_log.StageReport",
+          "shell_fem.processing.stage_log.StageSlot",
+          "shell_fem.processing.stage_log.StageSlot.set",
+          "shell_fem.processing.stage_log.StageSlot.snapshot",
+          "shell_fem.processing.stage_log.collecting",
+          "shell_fem.processing.stage_log.echoing",
+          "shell_fem.processing.stage_log.fold_reports",
+          "shell_fem.processing.stage_log.report_stage",
+          "shell_fem.processing.stage_log.run_header",
+          "shell_fem.processing.stage_log.stage"
+        ],
+        "coverage": 0.154,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/stage_log.py, max_tokens=8000)",
+    "bundle_hash": "sha256:86adb37813f30d1045595a9192de01111236e49aed012f279ef898b85e57d767",
+    "tokens": 3239,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

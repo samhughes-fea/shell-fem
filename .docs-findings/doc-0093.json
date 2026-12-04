@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0093",
+  "module": "src/shell_fem/pre_processing/element_library/shell.py",
+  "domain": "documentation",
+  "subclass": "summary_unavailable",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          "shell_fem.pre_processing.element_library.shell.Quad4ShellElement.recovery_basis",
+          "shell_fem.pre_processing.element_library.shell.Quad4ShellElement.shape_functions",
+          "shell_fem.pre_processing.element_library.shell.Quad8ShellElement.recovery_basis",
+          "shell_fem.pre_processing.element_library.shell.Tri3ShellElement.recovery_basis",
+          "shell_fem.pre_processing.element_library.shell.Tri3ShellElement.stiffness_rule"
+        ],
+        "summary_source": "inferred",
+        "minimum": "derived"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/element_library/shell.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f4a6b8e329ed153cbb7b9a98293f976248684ea0aa3775c98b9fbe307a96709c",
+    "tokens": 7927,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

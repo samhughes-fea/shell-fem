@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0248",
+  "module": "src/shell_fem/simulation_runner/vibration",
+  "domain": "documentation",
+  "subclass": "over_partitioning",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "contains(directory)",
+      "result": {
+        "children": 1,
+        "module": "src/shell_fem/simulation_runner/vibration/vibration_simulation.py"
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/vibration, max_tokens=8000)",
+    "bundle_hash": "sha256:87f41e919b316aecc2a3582a24a3a7a3e6a6ddc592eda97b9d71891cffbbfa17",
+    "tokens": 2808
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

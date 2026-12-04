@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0077",
+  "module": "src/shell_fem/pre_processing/__init__.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/conventions/DEPRECATED.md)",
+      "result": {
+        "doc": "docs/conventions/DEPRECATED.md",
+        "broken": [
+          {
+            "ref": "shell_fem.kernels",
+            "line": 12
+          },
+          {
+            "ref": "shell_fem.processing.buckling.operations",
+            "line": 13
+          },
+          {
+            "ref": "processing.buckling.geometric.AssembleGeometricStiffness",
+            "line": 13
+          },
+          {
+            "ref": "processing.buckling.eigen.SolveBucklingEigenproblem",
+            "line": 13
+          },
+          {
+            "ref": "BladeBuilder.from_geometry",
+            "line": 14
+          },
+          {
+            "ref": "BladeMesh.to_mid_surface",
+            "line": 15
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/conventions/DEPRECATED.md#L12"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:a86682269efb9fb0f8f6211b9a6e7047920e4f6387f2158ea1465a4a2967a1d5",
+    "tokens": 192,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

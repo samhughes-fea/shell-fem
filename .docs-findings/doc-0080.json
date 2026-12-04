@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0080",
+  "module": "src/shell_fem/processing/buckling/eigen.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/r/R7_linear_buckling.md)",
+      "result": {
+        "doc": "docs/r/R7_linear_buckling.md",
+        "broken": [
+          {
+            "ref": "processing.buckling.geometric",
+            "line": 48
+          },
+          {
+            "ref": "processing.buckling.eigen",
+            "line": 49
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/r/R7_linear_buckling.md#L48"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/buckling/eigen.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1477ffcb7a049276ba2d0e034ea32f270a5ff7a40179bc484ca5bf1d5aad377e",
+    "tokens": 2096,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
