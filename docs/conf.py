@@ -114,7 +114,10 @@ copybutton_prompt_is_regexp = True
 # build time by ``repo_links``; GitHub renders heading anchors with JavaScript, so
 # anchors on github.com cannot be checked.
 linkcheck_ignore = [
-    r"https://github\.com/samhughes-fea/shell-fem/(blob|tree)/main/",
+    # The maintainer's other repositories (the guidelines, the sibling tools): GitHub
+    # rate-limits the runner after a handful of requests and the job then sleeps until
+    # it is cancelled. Those files are checked in the repositories that hold them.
+    r"https://github\.com/samhughes-fea/",
     # A DOI is a persistent identifier; the publishers it resolves to (Wiley, SAGE,
     # Emerald) answer automated requests with 403, so the check cannot tell a live
     # paper from a dead one.

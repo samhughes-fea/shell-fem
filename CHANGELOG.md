@@ -9,6 +9,7 @@ All notable changes to this project are listed here. The format follows
 ### Changed
 
 - **Documentation site.** The site moves from MkDocs to Sphinx and is organised as the four manuals of the shared [documentation standard](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/documentation.md): U use (U0 to U14: the former getting-started, user guide, limitations and deprecations pages, the worked examples generated from `examples/*/README.md`, and the API reference by autodoc), R reference theory (R0 notation and bibliography, and the plan of R1 to R10), V validation (V1, the former verification page) and D development (architecture, workflow, testing, releases, bug and feature logs, a tracker generated from Issues, roadmap). `docs.yml` builds it with warnings as errors and every cross-reference resolved, checks docstring coverage (`interrogate`, floor 61 %) and the docstring examples, runs a weekly link check, and publishes to Pages. `CONTRIBUTING.md` and `RELEASING.md` become signposts to D2 and D4. Adds `CITATION.cff` and the `docs` extra; removes `mkdocs.yml` and `requirements/docs.txt`.
+- **Link check no longer hangs.** It skips links to the maintainer's other GitHub repositories, which GitHub rate-limits until the job is cancelled; those files are checked where they live.
 
 ### Added
 
