@@ -17,7 +17,7 @@ published data.
 
 | Item | Value |
 |---|---|
-| Blade | IEA Wind 15 MW offshore reference turbine, 117 m blade ([IEAWindTask37/IEA-15-240-RWT](https://github.com/IEAWindTask37/IEA-15-240-RWT), `WT_Ontology/IEA-15-240-RWT.yaml`) |
+| Blade | IEA Wind 15 MW offshore reference turbine, 117 m blade ([IEAWindTask37/IEA-15-240-RWT](https://github.com/IEAWindSystems/IEA-15-240-RWT), `WT_Ontology/IEA-15-240-RWT.yaml`) |
 | Stations | r = 4.0 m (root tube), 28.2 m (max chord, flatback), 44.3, 64.5, 84.7 and 104.8 m |
 | Materials | Carbon UD spar caps, glass UD trailing-edge reinforcement, glass triax skins, glass biax webs, foam cores, gelcoat (the yaml's 2D orthotropic constants) |
 | PreComp | WISDEM 4.2.8's Python port of NREL's PreComp |

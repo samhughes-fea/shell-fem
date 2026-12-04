@@ -4,7 +4,7 @@ The D manual is for anyone who changes the package or wants to know how it is
 built, tested, released and governed. It also holds the project's running record:
 the bug log, the feature log and the tracker. Anything shared by every repository
 of the suite is in the
-[development guidelines](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards)
+[development guidelines](https://github.com/samhughes-fea/repository-guidelines/tree/main/standards)
 and is linked, not restated.
 
 ## Documents

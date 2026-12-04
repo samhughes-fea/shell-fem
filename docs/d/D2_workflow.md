@@ -3,7 +3,7 @@
 **Audience: internal.**
 
 The rules are in [AGENTS.md](../../AGENTS.md) and the shared standard in
-[development guidelines](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards): work through a
+[development guidelines](https://github.com/samhughes-fea/repository-guidelines/tree/main/standards): work through a
 pull request with a Conventional Commit title, one concern per pull request, and a
 `CHANGELOG.md` line under `## [Unreleased]` ending with the PR number.
 

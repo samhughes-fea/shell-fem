@@ -113,7 +113,13 @@ copybutton_prompt_is_regexp = True
 # Link check. Links to this repository's own files are relative paths, checked at
 # build time by ``repo_links``; GitHub renders heading anchors with JavaScript, so
 # anchors on github.com cannot be checked.
-linkcheck_ignore = [r"https://github\.com/samhughes-fea/shell-fem/(blob|tree)/main/"]
+linkcheck_ignore = [
+    r"https://github\.com/samhughes-fea/shell-fem/(blob|tree)/main/",
+    # A DOI is a persistent identifier; the publishers it resolves to (Wiley, SAGE,
+    # Emerald) answer automated requests with 403, so the check cannot tell a live
+    # paper from a dead one.
+    r"https://doi\.org/.*",
+]
 linkcheck_anchors_ignore_for_url = [r"https://github\.com/"]
 linkcheck_retries = 2
 linkcheck_timeout = 30
