@@ -70,7 +70,7 @@ along its quarter arc and its half length):
 | Cylinder | n = 8 | n = 12 | n = 16 |
 |---|---|---|---|
 | Curved Quad8 | 1.020 | 0.997 | 0.992 |
-| Tri6 | 1.046 | 1.015 | 1.002 |
+| Tri6 | 1.004 | 0.993 | 0.991 |
 | Quad4 | 1.108 | 1.061 | 1.053 |
 | Curved Quad4 (MITC4) | 1.114 | 1.063 | 1.054 |
 | Quad8 (flat) | 0.971 | 0.976 | 0.965 |

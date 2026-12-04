@@ -39,31 +39,31 @@ python examples/27_shell_obstacle_course/shell_obstacle_course.py
 | Scordelis-Lo | Tri3 | 0.149 | 0.461 | 0.826 | 0.953 |
 | | Quad4 | 1.375 | 1.046 | 1.007 | 1.000 |
 | | Quad8 | 1.181 | 1.013 | 1.002 | 1.006 |
-| | Tri6 | 0.425 | 0.864 | 0.985 | 0.996 |
+| | Tri6 | 0.805 | 0.977 | 0.995 | 0.997 |
 | | **Curved Quad8** | 0.989 | 1.003 | 0.999 | 0.999 |
 | | Curved Quad4 (MITC4) | 1.409 | 1.051 | 1.006 | 0.998 |
 | Pinched cylinder | Tri3 | 0.134 | 0.484 | 0.813 | 0.953 |
 | | Quad4 | 0.388 | 0.754 | 0.932 | 0.990 |
 | | Quad8 | 0.649 | 0.935 | 1.001 | 1.013 |
-| | Tri6 | 0.687 | 0.885 | 0.987 | 1.008 |
+| | Tri6 | 0.728 | 0.926 | 0.991 | 1.008 |
 | | **Curved Quad8** | 0.898 | 0.979 | 1.003 | 1.011 |
 | | Curved Quad4 (MITC4) | 0.392 | 0.757 | 0.933 | 0.990 |
 | Pinched hemisphere | Tri3 | 0.050 | 0.340 | 0.839 | 0.970 |
 | | Quad4 | 0.985 | 0.988 | 0.991 | 0.994 |
 | | Quad8 | 0.246 | 0.663 | 0.965 | 0.998 |
-| | Tri6 | 0.082 | 0.415 | 0.899 | 0.989 |
+| | Tri6 | 0.953 | 0.979 | 0.992 | 0.995 |
 | | **Curved Quad8** | 0.809 | 0.992 | 0.997 | 0.997 |
 | | Curved Quad4 (MITC4) | 1.017 | 0.996 | 0.992 | 0.994 |
 | Twisted beam, in-plane | Tri3 | 0.971 | 1.001 | 1.066 | 1.188 |
 | | Quad4 | 1.244 | 1.298 | 1.313 | 1.320 |
 | | Quad8 | 1.950 | 2.457 | 2.391 | 2.465 |
-| | Tri6 | 0.954 | 0.986 | 0.997 | 0.999 |
+| | Tri6 | 0.993 | 0.997 | 0.998 | 0.999 |
 | | **Curved Quad8** | 0.989 | 0.996 | 0.998 | 0.999 |
 | | Curved Quad4 (MITC4) | 0.979 | 0.995 | 0.997 | 0.998 |
 | Twisted beam, out-of-plane | Tri3 | 0.678 | 0.794 | 0.927 | 1.108 |
 | | Quad4 | 1.317 | 1.272 | 1.264 | 1.261 |
 | | Quad8 | 2.431 | 2.539 | 2.241 | 2.209 |
-| | Tri6 | 0.950 | 0.986 | 0.998 | 1.000 |
+| | Tri6 | 0.992 | 0.998 | 0.999 | 1.000 |
 | | **Curved Quad8** | 0.992 | 0.997 | 0.999 | 1.000 |
 | | Curved Quad4 (MITC4) | 0.899 | 0.975 | 0.993 | 0.998 |
 
@@ -71,7 +71,8 @@ python examples/27_shell_obstacle_course/shell_obstacle_course.py
 
 1. **The curved Quad8 (the default element) and the curved Tri6 pass every
    problem.** The curved Quad8 is within 1 % on every problem at n = 8 to 16,
-   and Tri6 is within 1.5 % at n = 16 to 32. Both converge on all five problems.
+   and Tri6, with its MITC6-type membrane and shear tying, is within 1 % at
+   n = 16 and within 8 % from n = 8. Both converge on all five problems.
    On the pinched cylinder both settle about 1 % above 1.8248e-5. That value is
    the commonly quoted shallow-shell answer: deep-shell analyses converge
    slightly higher.
@@ -124,7 +125,7 @@ about 1% at R/t = 1000). A textbook element stays near 1 across the sweep.
 | Scordelis-Lo | Tri3 | 0.784 | 0.461 | 0.068 |
 | | Quad4 | 0.989 | 1.047 | 1.228 |
 | | Quad8 | 1.012 | 1.014 | 1.127 |
-| | Tri6 | 0.997 | 0.865 | 0.301 |
+| | Tri6 | 0.997 | 0.979 | 0.850 |
 | | **Curved Quad8** | 1.000 | 1.004 | 0.975 |
 | | Curved Quad4 (MITC4) | 0.981 | 1.052 | 1.234 |
 | | DKT (CLPT) | 0.779 | 0.697 | 0.758 |
@@ -132,7 +133,7 @@ about 1% at R/t = 1000). A textbook element stays near 1 across the sweep.
 | Pinched cylinder | Tri3 | 0.792 | 0.477 | 0.045 |
 | | Quad4 | 0.865 | 0.744 | 0.382 |
 | | Quad8 | 0.937 | 0.922 | 0.614 |
-| | Tri6 | 0.908 | 0.873 | 0.461 |
+| | Tri6 | 0.908 | 0.914 | 0.628 |
 | | **Curved Quad8** | 0.923 | 0.966 | 0.805 |
 | | Curved Quad4 (MITC4) | 0.856 | 0.747 | 0.383 |
 | | DKT (CLPT) | 0.779 | 0.851 | 0.460 |
@@ -140,7 +141,7 @@ about 1% at R/t = 1000). A textbook element stays near 1 across the sweep.
 | Pinched hemisphere | Tri3 | 0.935 | 0.728 | 0.033 |
 | | Quad4 | 0.980 | 0.986 | 0.991 |
 | | Quad8 | 1.100 | 0.930 | 0.144 |
-| | Tri6 | 0.983 | 0.798 | 0.053 |
+| | Tri6 | 0.985 | 0.985 | 0.980 |
 | | **Curved Quad8** | 0.992 | 0.999 | 0.963 |
 | | Curved Quad4 (MITC4) | 0.968 | 0.994 | 0.999 |
 | | DKT (CLPT) | 0.913 | 0.987 | 1.004 |
@@ -148,9 +149,13 @@ about 1% at R/t = 1000). A textbook element stays near 1 across the sweep.
 
 - **The curved Quad8 and Quad4 hold up best.** On the hemisphere both stay within
   4% of converged over the whole sweep. The curved Quad8 also holds on the roof.
-- **Tri3, Tri6 and the flat Quad8 lock.** On the thin hemisphere they reach 3–14%
-  of the converged deflection on this mesh. Tri3 and Tri6 lose most on every
-  problem; MITC6 tying for Tri6 is the textbook remedy.
+- **Tri3 and the flat Quad8 lock.** On the thin hemisphere they reach 3% and 14%
+  of the converged deflection on this mesh, and Tri3 loses most on every problem.
+- **Tri6 no longer locks.** Its membrane strains are tied MITC6-style (covariant
+  strains along each edge direction, linear over the element, tied at the edge
+  Gauss points and to their element means). The thin hemisphere goes from 0.05 to
+  0.98 and the thin roof from 0.30 to 0.85. The displacement-based membrane is still
+  there as `membrane="standard"`, and locks as before.
 - **The thin pinched cylinder is hard for every element on 8 × 8.** Its deflection
   is a local bending pattern under the load that a coarse mesh cannot resolve at
   R/t = 1000, so part of the drop is resolution, not locking. Quad4 (0.38) falls

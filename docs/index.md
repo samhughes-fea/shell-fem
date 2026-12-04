@@ -17,7 +17,7 @@ a small suite of packages:
 ## What it does
 
 - **Elements.** Kirchhoff-Love shells (DKT triangle, DKQ quad) and Mindlin-Reissner
-  shells (flat and curved MITC4, curved Quad8, MITC3 triangle, Tri6, flat Quad8),
+  shells (flat and curved MITC4, curved Quad8, MITC3 triangle, MITC6 Tri6, flat Quad8),
   behind one `ShellElement` interface, plus layered Hex8 / Hex20 solids, RBE2 / RBE3
   links and springs. See the [element library](guide/elements.md).
 - **Laminates.** 3D orthotropic plies, ply books with ply drops, and four kinematic

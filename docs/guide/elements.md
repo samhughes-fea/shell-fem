@@ -18,11 +18,7 @@ The library offers both shell theories, each with a quadrilateral and a triangle
 | `quad8_curved` | `CurvedQuad8ShellElement` | Mindlin-Reissner | 8 | curved | degenerated shell, the default |
 | `quad8` | `Quad8ShellElement` | Mindlin-Reissner | 8 | flat | serendipity, selective-reduced shear |
 | `tri3` | `Tri3ShellElement` | Mindlin-Reissner | 3 | flat | constant-strain membrane, MITC3 shear |
-| `tri6` | `Tri6ShellElement` | Mindlin-Reissner | 6 | curved | degenerated shell |
-
-!!! note "In progress"
-    A MITC6 triangle (a Tri6 free of shear locking) is being added; until it lands,
-    `tri6` locks on thin, strongly curved shells (see below).
+| `tri6` | `Tri6ShellElement` | Mindlin-Reissner | 6 | curved | degenerated shell, MITC6 membrane and shear tying |
 
 ```python
 from shell_fem import CLPTModel, FSDTModel, RectangularPlateBuilder
@@ -89,11 +85,21 @@ keeps a mild membrane locking on the thin pinched cylinder at coarse meshes.
 
 **Curved Quad8 and Tri6 (`quad8_curved`, `tri6`).** Degenerated-shell kinematics with a
 tangent frame at every integration point, the curvature taken from the quadratic node
-geometry. Membrane (with its coupling to bending, so offset and unsymmetric laminates
-keep a positive semi-definite stiffness) and transverse shear on 2 × 2 points, bending
-and drilling on 3 × 3. A single curved Quad8 keeps one non-communicable membrane mode,
-as S8R does; two or more have exactly six rigid-body modes. The geometry kernel's
-`quadratic_shell_mesh` emits these elements directly.
+geometry. The curved Quad8 takes membrane (with its coupling to bending, so offset and
+unsymmetric laminates keep a positive semi-definite stiffness) and transverse shear on
+2 × 2 points, bending and drilling on 3 × 3. A single curved Quad8 keeps one
+non-communicable membrane mode, as S8R does; two or more have exactly six rigid-body
+modes. The geometry kernel's `quadratic_shell_mesh` emits these elements directly.
+
+**MITC6 Tri6 (`tri6`).** Tri6 ties both its transverse shear (a rotated Raviart-Thomas
+field of degree 1, tied at two Gauss points per edge and the element means) and its
+membrane strains: the covariant strains along the three edge directions are linear,
+tied at the two Gauss points of each edge and to their element means. It keeps six
+rigid-body modes, treats the three edges alike, passes the membrane patch test on
+straight-sided triangles and is free of membrane locking (thin pinched hemisphere 0.98
+at 8 × 8). With curved in-plane edges it reproduces a constant membrane strain only
+approximately (a few percent on strongly curved edges). `membrane="standard"` gives the
+older displacement-based membrane, which locks.
 
 ## Kinematic theories
 
@@ -116,10 +122,9 @@ FSDT on curved shells, or DKQ / DKT for Kirchhoff-Love.
 
 The locking test (`shell_fem.verification.shell_benchmarks.locking_sweep`, Example 27)
 runs Scordelis-Lo, the pinched cylinder and the pinched hemisphere at R/t = 10, 100 and
-1000. Quad4, curved MITC4 and the curved Quad8 hold on the hemisphere; Tri3, Tri6 and the
-flat Quad8 lock (3–14% of converged at R/t = 1000). On an 8 × 8 pinched hemisphere Tri6
-reaches 0.80 of the converged deflection at R/t = 100 and 0.05 at R/t = 1000, where the
-curved Quad8 keeps 0.96.
+1000. Quad4, curved MITC4, the curved Quad8 and the MITC6 Tri6 hold on the hemisphere
+(Tri6 0.98 at R/t = 1000 on 8 × 8, where the displacement-based Tri6 gave 0.05); Tri3 and
+the flat Quad8 lock (3% and 14% of converged at R/t = 1000).
 
 ## Solids, links and springs
 

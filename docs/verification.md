@@ -25,7 +25,7 @@ ratio to the reference at a 16 × 16 mesh (FSDT, except DKT and DKQ, which take 
 | Curved Quad8 | 0.999 | 1.003 | 0.997 | 0.998 |
 | Curved Quad4 (MITC4) | 1.006 | 0.933 | 0.992 | 0.997 |
 | Quad4 | 1.007 | 0.932 | 0.991 | 1.313 |
-| Tri6 | 0.985 | 0.987 | 0.899 | 0.997 |
+| Tri6 (MITC6) | 0.995 | 0.991 | 0.992 | 0.998 |
 | Quad8 (flat) | 1.002 | 1.001 | 0.965 | 2.391 |
 | Tri3 | 0.826 | 0.813 | 0.839 | 1.066 |
 | DKQ (CLPT) | 1.005 | 1.018 | 0.995 | 1.311 |

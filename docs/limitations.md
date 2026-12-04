@@ -6,9 +6,8 @@
   first-ply failure only.
 - Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use
   `quad8_curved`, `quad4_curved` or `tri6` where curvature matters.
-- Tri6 locks on thin, strongly curved shells: on an 8 × 8 pinched hemisphere it reaches
-  0.80 of the converged deflection at R/t = 100 and 0.05 at R/t = 1000, where the curved
-  Quad8 keeps 0.96. A MITC6 triangle is in progress.
+- Tri6's tied (MITC6) membrane reproduces a constant membrane strain only approximately
+  on elements with strongly curved in-plane edges (a few percent).
 - Penalty CLPT on curved shells holds up only on Quad4; use FSDT, or DKQ / DKT for
   Kirchhoff-Love kinematics.
 - Flat facets with laminates offset from the reference surface under-predict the torsional
