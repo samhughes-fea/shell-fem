@@ -5,7 +5,7 @@ import warnings
 import numpy as np
 import pytest
 
-from conftest import navier_clpt_centre
+from conftest import navier_clpt_centre, navier_clpt_centre_moments
 from shell_fem import Laminate, integrate_abd
 from shell_fem.processing.isogeometric import BSplineBasis, KernelPatchSurface, KirchhoffLovePatch, ParametricSurface
 from shell_fem.verification.shell_benchmarks import (
@@ -21,7 +21,7 @@ def plate(a):
     return ParametricSurface(lambda s, t: np.array([s * a, t * a, 0.0]))
 
 
-@pytest.mark.parametrize("degree, spans", [(2, 3), (3, 5), (4, 2)])
+@pytest.mark.parametrize("degree, spans", [(1, 2), (2, 3), (3, 5), (4, 2)])
 def test_basis_is_a_partition_of_unity_with_exact_derivatives(degree, spans):
     basis = BSplineBasis(degree, spans)
     h = 1e-6
@@ -70,17 +70,46 @@ def test_unsymmetric_laminate_keeps_its_coupling(cfrp):
 
 def test_obstacle_course():
     # Kirchhoff-Love converges to 0.3006 on the roof, 0.994 of the Reissner-Mindlin 0.3024
-    assert scordelis_lo("iga3", 8).ratio == pytest.approx(0.992, abs=0.003)
-    assert pinched_hemisphere("iga3", 8).ratio == pytest.approx(0.958, abs=0.003)
+    assert scordelis_lo("iga3", 8).ratio == pytest.approx(0.994, abs=0.003)
+    assert pinched_hemisphere("iga3", 8).ratio == pytest.approx(0.989, abs=0.003)
     assert twisted_beam("iga3", 12).ratio == pytest.approx(0.993, abs=0.003)
-    assert twisted_beam("iga3", 12, direction="out_of_plane").ratio == pytest.approx(0.985, abs=0.003)
+    assert twisted_beam("iga3", 12, direction="out_of_plane").ratio == pytest.approx(0.986, abs=0.003)
 
 
-def test_degree_four_holds_the_thin_hemisphere():
+def sweep(element, **options):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        points = locking_sweep("pinched_hemisphere", "iga4", 8, slenderness=(100.0, 1000.0), reference_n=32)
-    assert all(p.ratio == pytest.approx(1.0, abs=0.02) for p in points)  # 0.993 and 0.984
+        return locking_sweep("pinched_hemisphere", element, 8, slenderness=(100.0, 1000.0), reference_n=32, **options)
+
+
+def test_projected_membrane_holds_the_thin_hemisphere():
+    assert all(p.ratio == pytest.approx(1.0, abs=0.025) for p in sweep("iga3"))  # 0.993 and 0.980
+
+
+def test_displacement_membrane_locks_on_the_thin_hemisphere():
+    _, thin = sweep("iga3", membrane="standard")
+    assert thin.ratio == pytest.approx(0.72, abs=0.02)
+
+
+@pytest.mark.parametrize("degree", [2, 3])
+def test_projection_keeps_exactly_the_rigid_body_modes_of_a_flat_patch(degree):
+    # a projection of every component on degree p-1 leaves three spurious in-plane modes
+    K = KirchhoffLovePatch(plate(1.0), isotropic_laminate(1e7, 0.3, 0.01), 4, degree).stiffness_matrix()
+    eig = np.linalg.eigvalsh(K) / np.abs(np.linalg.eigvalsh(K)).max()
+    assert np.sum(np.abs(eig) < 1e-10) == 6
+
+
+def test_projected_resultants_vanish_in_pure_bending(cfrp):
+    a, q = 0.2, 1.0e4
+    lam = Laminate.from_angles(cfrp, [0, 90, 90, 0], 0.0005)
+    patch = KirchhoffLovePatch(plate(a), lam, 8, 3)
+    for edge in ("s0", "s1", "t0", "t1"):
+        patch.fix(edge, ("z",))
+    patch.fix_point(0.0, 0.0).fix_point(1.0, 0.0, ("y",))
+    N, M, _ = patch.add_pressure(q).solve().resultants(0.5, 0.5)
+    assert np.abs(N).max() < 1e-6 * np.abs(M).max()
+    # w rises under a load along +z, so kappa = -w,xx and the moments are positive
+    assert M[:2] == pytest.approx(navier_clpt_centre_moments(integrate_abd(lam)[3:, 3:], a, a, q), rel=0.01)
 
 
 class _CylinderPatch:
@@ -108,6 +137,8 @@ def test_input_checks():
     with pytest.raises(ValueError, match="degree"):
         KirchhoffLovePatch(plate(1.0), isotropic_laminate(1e7, 0.3, 0.01), 4, 1)
     patch = KirchhoffLovePatch(plate(1.0), isotropic_laminate(1e7, 0.3, 0.01), 4, 2)
+    with pytest.raises(ValueError, match="membrane"):
+        KirchhoffLovePatch(plate(1.0), isotropic_laminate(1e7, 0.3, 0.01), 4, 2, membrane="reduced")
     with pytest.raises(ValueError, match="corner"):
         patch.fix_point(0.5, 0.0)
     with pytest.raises(ValueError, match="edge"):
