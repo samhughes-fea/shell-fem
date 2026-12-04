@@ -60,9 +60,9 @@ factorisation pivots and raises `SingularStiffnessError`.
 
 ## 5. Implementation
 
-The stages in `shell_fem.processing.static.operations`; `LinearStaticRunner` and
-`StructuralGlobalSolver` run them; `SparseLinearSolver` (SciPy) and
-`DenseLinearSolver` (Cholesky) factorise $\mathbf K_r$.
+The stages in `shell_fem.processing.static.operations`; {py:class}`~shell_fem.LinearStaticRunner` and
+{py:class}`~shell_fem.StructuralGlobalSolver` run them; {py:class}`~shell_fem.SparseLinearSolver` (SciPy) and
+{py:class}`~shell_fem.DenseLinearSolver` (Cholesky) factorise $\mathbf K_r$.
 
 ## 6. Limits
 

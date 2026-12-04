@@ -54,9 +54,9 @@ with four or more meshes, a result is reliable only if consecutive triples agree
 
 ## 5. Implementation
 
-`grid_convergence_index`, `GCIResult` and `mesh_size` in
-`shell_fem.processing.diagnostics.gci`; `MeshConvergenceStudy` and
-`blade_convergence_study` in `shell_fem.simulation_runner.convergence`.
+{py:func}`~shell_fem.processing.diagnostics.gci.grid_convergence_index`, {py:class}`~shell_fem.processing.diagnostics.gci.GCIResult` and {py:func}`~shell_fem.processing.diagnostics.gci.mesh_size` in
+{py:mod}`shell_fem.processing.diagnostics.gci`; {py:class}`~shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceStudy` and
+{py:func}`~shell_fem.simulation_runner.convergence.mesh_convergence_study.blade_convergence_study` in `shell_fem.simulation_runner.convergence`.
 
 ## 6. Limits
 

@@ -130,9 +130,9 @@ with the element's rules; rotate from local to global DOFs.
 
 ## 5. Implementation
 
-`ShellElement` (`shell_fem.pre_processing.element_library.shell`) owns the frame, the
-section, the operators (`strain_operators`, `bending_B`, `shear_B`, `drilling_B`) and
-`stiffness_matrix`; the subclasses give the interpolation. The section matrices come
+{py:class}`~shell_fem.ShellElement` (`shell_fem.pre_processing.element_library.shell`) owns the frame, the
+section, the operators ({py:meth}`~shell_fem.ShellElement.strain_operators`, {py:meth}`~shell_fem.ShellElement.bending_B`, {py:meth}`~shell_fem.ShellElement.shear_B`, {py:meth}`~shell_fem.ShellElement.drilling_B`) and
+{py:meth}`~shell_fem.ShellElement.stiffness_matrix`; the subclasses give the interpolation. The section matrices come
 from the constitutive model's kinematic models (`FSDTModel`, `CLPTModel`,
 `RefinedZigZagModel`, `LayerwiseModel`).
 

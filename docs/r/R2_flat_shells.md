@@ -75,8 +75,8 @@ the selective rule (Quad8); condense (R2.3).
 
 ## 5. Implementation
 
-`Quad4ShellElement` (`membrane="incompatible"`, the default, or `"standard"`),
-`Tri3ShellElement` and `Quad8ShellElement` in
+{py:class}`~shell_fem.Quad4ShellElement` (`membrane="incompatible"`, the default, or `"standard"`),
+{py:class}`~shell_fem.Tri3ShellElement` and {py:class}`~shell_fem.Quad8ShellElement` in
 `shell_fem.pre_processing.element_library.shell`.
 
 ## 6. Limits

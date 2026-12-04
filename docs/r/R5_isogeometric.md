@@ -91,11 +91,11 @@ patches are assembled into one sparse system with the seam penalties.
 
 ## 5. Implementation
 
-`KirchhoffLovePatch` and `KirchhoffLoveSolution` in
-`shell_fem.processing.isogeometric.kirchhoff_love`; `ParametricSurface` and
-`KernelPatchSurface` (the geometry kernel's partition patch) in
-`shell_fem.processing.isogeometric.surface`; `KirchhoffLoveShell` and `Seam` in
-`shell_fem.processing.isogeometric.multipatch`; `KernelBladeShell` (one patch per kernel
+{py:class}`~shell_fem.KirchhoffLovePatch` and {py:class}`~shell_fem.KirchhoffLoveSolution` in
+`shell_fem.processing.isogeometric.kirchhoff_love`; {py:class}`~shell_fem.ParametricSurface` and
+{py:class}`~shell_fem.KernelPatchSurface` (the geometry kernel's partition patch) in
+{py:mod}`shell_fem.processing.isogeometric.surface`; {py:class}`~shell_fem.KirchhoffLoveShell` and {py:class}`~shell_fem.processing.isogeometric.multipatch.Seam` in
+`shell_fem.processing.isogeometric.multipatch`; {py:class}`~shell_fem.KernelBladeShell` (one patch per kernel
 partition: skin runs, spar caps stacked at their eccentricity, webs) in
 `shell_fem.processing.isogeometric.blade`.
 
