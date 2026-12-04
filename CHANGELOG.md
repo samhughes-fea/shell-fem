@@ -87,6 +87,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- Private blade data has generic public names, as the guidelines' data-and-security standard requires: examples find the checkout through `PRIVATE_DATA_DIR` or a git-ignored `private_data/` folder (the old variable and folder names are no longer read), and the loader is `examples/_shared/private_data.py`. No public file names or links the private data repository. A maintainer with a checkout sets `PRIVATE_DATA_DIR` or moves it to `private_data/`.
 - The suite packages CI installs are pinned once, in `requirements/geometry.txt` (the
   kernel) and `requirements/suite.txt` (the constitutive model); `tests.yml` installs both,
   and the geometry kernel's consumer check installs `suite.txt` over its own checkout (#59).
@@ -432,8 +433,8 @@ All notable changes to this project are listed here. The format follows
   the stack's eccentricity is in the laminate. Section stiffness is as before (EI within
   0.3 % on the example 20 section).
 - CI installs laminate-constitutive-model at its v0.2.0 tag.
-- Examples 24 to 26 read the IEA 15 MW section data from the private reference-blades
-  catalogue (`examples/_shared/reference_blades.py`) and skip without it. The
+- Examples 24 to 26 read the IEA 15 MW section data from the private blade data
+  catalogue (`examples/_shared/private_data.py`) and skip without it. The
   committed `iea15mw_sections.json` and its producer script are removed; figures and
   results stay.
 
