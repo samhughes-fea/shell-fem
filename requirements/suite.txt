@@ -1,0 +1,5 @@
+# The other suite package shell-fem needs: the constitutive model. Not on PyPI
+# yet, so it is pinned on GitHub (the floor pyproject.toml declares).
+# One home for this pin: tests.yml installs this file, and so does the geometry
+# kernel's consumer check (`pip install -r consumer/requirements/suite.txt`).
+laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.2.0
