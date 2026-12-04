@@ -46,7 +46,7 @@ from the couplings; integrate the mass.
 
 ## 5. Implementation
 
-`beam_section_properties`, `BeamSectionProperties` and `transform_beam_stiffness` in
+{py:func}`~shell_fem.beam_section_properties`, {py:class}`~shell_fem.BeamSectionProperties` and {py:func}`~shell_fem.transform_beam_stiffness` in
 `shell_fem.post_processing.beam_section_properties`.
 
 ## 6. Limits

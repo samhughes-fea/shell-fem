@@ -3,32 +3,65 @@
 - The nonlinear solver takes dead loads only: a pressure keeps its undeformed
   direction (follower pressure is not implemented), and there is no arc-length
   method, so a path through a limit point needs displacement control
-  ([R8](../r/R8_corotational.md)). Strains are small within each element.
+  ([R8](../r/R8_corotational.md)). Strains are small within each element. It rejects
+  hygrothermal and centrifugal loads, layered solids and enriched (full RZT, layerwise)
+  kinematics. Multi-point constraints (RBE2, RBE3, skew supports) stay linear, so they
+  are exact only while the constrained nodes rotate little, and Tri6 locks as in linear
+  analyses. Every other analysis is linear and small-deflection.
 - There is no progressive damage or stiffness degradation: failure criteria report
   first-ply failure only.
 - Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use
   `quad8_curved`, `quad4_curved` or `tri6` where curvature matters.
 - Tri6's tied (MITC6) membrane reproduces a constant membrane strain only approximately
   on elements with strongly curved in-plane edges (a few percent).
-- Penalty CLPT on curved shells holds up only on Quad4; use FSDT, or DKQ / DKT for
-  Kirchhoff-Love kinematics.
+- Penalty CLPT on curved shells holds up only on Quad4 (within 1% of FSDT on the
+  Scordelis-Lo roof, pinched cylinder and pinched hemisphere at 16 × 16). The curved
+  Quad8 locks with it on coarse meshes (0.36 of the reference on a 4 × 4 hemisphere,
+  against 0.81 under FSDT) and is still 9% stiff on the pinched cylinder at 16 × 16;
+  Tri3 reaches only 1–16% of the reference on the cylinder and hemisphere. Use FSDT, or
+  DKQ / DKT for Kirchhoff-Love kinematics.
+- Tri3 is markedly stiffer than Quad4 on the same mesh; use it to fill regions that
+  cannot take quads.
 - Flat facets with laminates offset from the reference surface under-predict the torsional
-  stiffness of thick-walled closed sections (GJ of a tube about 7% low at t/R = 0.02 and
-  35% low at 0.06 with the skin on its outer surface). The geometry kernel therefore
-  meshes skins on their mid-surface, which brings Quad4 and curved Quad8 within 0.5%.
+  stiffness of thick-walled closed sections: GJ of a tube is about 7% low at t/R = 0.02,
+  22% low at 0.04 and 35% low at 0.06 with the skin on its outer surface, and refining
+  the mesh does not help. Bending and axial stiffness are not affected, and curved Quad8
+  is within 2–3%. The geometry kernel therefore meshes skins on their mid-surface, which
+  brings Quad4 and curved Quad8 within 0.5% (Example 24); the same applies to offset
+  laminates on other meshes (Gmsh, plates).
 - Mid-surface blade meshes are inset from the outer mould line by half the skin
   thickness, so EA and mass are typically 1–2% below thin-wall tools such as PreComp on
   thick blade sections.
-- Gmsh cells other than Tri3, Tri6, Quad4 and Quad8 are rejected with a clear error.
+- Gmsh cells other than Tri3, Tri6, Quad4 and Quad8 (9-node quads, for example) are
+  rejected with a clear error.
 - The shells carry no through-thickness normal strain, so σ3 comes from
   `EquilibriumStressRecoverer` or from layered solids.
 - `beam_section_properties` needs a prismatic segment long enough for end effects to die
   out before the middle fifth: about 8 chords for uncoupled layups and 12 for
-  bend-twist-coupled caps. A tapered blade is handled one station at a time.
+  bend-twist-coupled caps (at 6 chords a ±20° cap layup reads EI flap 9% and the
+  coupling 23% high). A tapered blade is handled one station at a time.
+- With no ribs (`end_ribs=0`, the default), the GJ from `beam_section_properties`
+  includes the cross-section distortion that the clamped root and rigid tip drive over
+  the segment, a few percent either way; `end_ribs=0.2` holds the end fifths rigid in
+  their plane and gives the Saint-Venant GJ (use it with Quad4 or curved Quad8: flat
+  Quad8 on a faceted curved section reads stiff with ribs).
+- The Timoshenko shear stiffness depends on how the section rotation is defined, as
+  shear warps the section. `beam_section_properties` uses the stiffness-weighted
+  rotation (the one that does work with the bending moment). With Poisson's ratio it
+  reads a few percent stiffer than thin-wall theory, as in Cowper's shear coefficient:
+  +7% on the glass root tube of the IEA 15 MW blade, where the published 6 × 6 sides
+  with thin-wall theory.
 - Equilibrium recovery assumes the hygrothermal state is constant within each element,
-  and is least accurate right at supports and free edges.
+  and is least accurate right at supports and free edges, where it falls back on the
+  element shear force.
 - The Nastran adapter has not been run against a licensed Nastran install.
-
+- The isogeometric Kirchhoff-Love patch has a dense stiffness per patch (joined patches
+  go into one sparse system). Its projected membrane holds the thin hemisphere and roof
+  on coarse spans, but the thin pinched cylinder still needs about 16 spans (0.64 at
+  8 × 8, R/t = 1000). Joined patches need matching splines along each seam, and
+  `KernelBladeShell` takes one laminate per partition (no ply drops along the span), no
+  ribs and no tip closure. Its tip twist on the Example 29 blade is 1.4% below the
+  curved Quad8 mesh, for a reason not yet found ([Example 34](../../examples/34_isogeometric_blade/)).
 
 ## Performance
 
@@ -37,13 +70,3 @@ case. The sparse solver scales to the 80k-DOF blade meshes of
 [Example 30](../../examples/30_mesh_convergence/) in under five minutes each
 (Example 15 compares the solvers). The nonlinear solver evaluates the elements of one
 type together in stacked NumPy arrays.
-
-The [README](../../README.md) has the full list of limitations with the numbers behind
-each item.
-- The isogeometric Kirchhoff-Love patch has a dense stiffness per patch (joined patches
-  go into one sparse system). Its projected membrane holds the thin hemisphere and roof
-  on coarse spans, but the thin pinched cylinder still needs about 16 spans (0.64 at
-  8 × 8, R/t = 1000). Joined patches need matching splines along each seam, and
-  `KernelBladeShell` takes one laminate per partition (no ply drops along the span), no
-  ribs and no tip closure. Its tip twist on the Example 29 blade is 1.4% below the
-  curved Quad8 mesh, for a reason not yet found ([Example 34](../../examples/34_isogeometric_blade/)).

@@ -63,7 +63,7 @@ coupling, bending and drilling stiffness.
 
 ## 5. Implementation
 
-`DKTShellElement` (`"tri3_dkt"`) and `DKQShellElement` (`"quad4_dkq"`) in
+{py:class}`~shell_fem.DKTShellElement` (`"tri3_dkt"`) and {py:class}`~shell_fem.DKQShellElement` (`"quad4_dkq"`) in
 `shell_fem.pre_processing.element_library.kirchhoff_shell`, sharing the
 `_DiscreteKirchhoff` construction.
 

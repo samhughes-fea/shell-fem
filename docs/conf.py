@@ -40,6 +40,7 @@ extensions = [
     "myst_parser",
     "sphinxcontrib.mermaid",
     "sphinx.ext.autodoc",
+    "sphinx.ext.doctest",
     "sphinx.ext.napoleon",
     "sphinx.ext.viewcode",
     "sphinx_copybutton",
@@ -88,6 +89,11 @@ nitpick_ignore_regex = [
     # The suite packages below shell-fem document their own names.
     (r"py:(class|obj|func|meth|attr|exc)", r"(laminate_constitutive_model|implicit_geometry_kernel)\..*"),
 ]
+
+# The doctest builder runs the {testcode} blocks of the pages (the tutorial and other
+# complete examples). The ">>>" lines in docstrings are illustrations with free
+# names, so they are not run.
+doctest_test_doctest_blocks = ""
 
 myst_enable_extensions = ["amsmath", "colon_fence", "deflist", "dollarmath"]
 myst_fence_as_directive = ["mermaid"]
