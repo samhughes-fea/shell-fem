@@ -13,7 +13,7 @@ All notable changes to this project are listed here. The format follows
   construction. Exact patch test on distorted quads, six rigid-body modes on warped
   quads, the CLPT Navier plate within 0.03% at 16 × 16, and no locking on the thin
   hemisphere. The buckling benchmarks take `kinematics=`, and examples 27 and 28 run
-  DKT and DKQ (with CLPT) beside the other elements.
+  DKT and DKQ (with CLPT) beside the other elements. (#54)
 - **Kirchhoff-Love triangle `tri3_dkt`.** `DKTShellElement` (Batoz, Bathe and Ho 1980):
   Tri3's constant-strain membrane and drilling term with discrete Kirchhoff bending and
   no transverse shear energy, on `CLPTModel` sections. Exact constant-curvature patch
