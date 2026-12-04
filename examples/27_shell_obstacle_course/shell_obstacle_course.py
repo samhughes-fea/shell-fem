@@ -26,10 +26,21 @@ from _shared.plotting import REFERENCE, SERIES, TEXT_SECONDARY, plt, save
 from shell_fem.verification.shell_benchmarks import LOCKING_PROBLEMS, PROBLEMS, SLENDERNESS, locking_sweep, twisted_beam
 
 ELEMENTS = {"Tri3": "tri3", "Quad4": "quad4", "Quad8": "quad8", "Tri6": "tri6", "Curved Quad8": "quad8_curved",
-            "Curved Quad4": "quad4_curved", "DKT": "tri3_dkt", "DKQ": "quad4_dkq"}
+            "Curved Quad4": "quad4_curved", "DKT": "tri3_dkt", "DKQ": "quad4_dkq", "IGA KL p3": "iga3",
+            "IGA KL p4": "iga4"}
 COLOURS = {"Tri3": SERIES[0], "Quad4": SERIES[1], "Quad8": SERIES[2], "Tri6": SERIES[3], "Curved Quad8": SERIES[4],
-           "Curved Quad4": SERIES[7], "DKT": SERIES[5], "DKQ": SERIES[6]}
+           "Curved Quad4": SERIES[7], "DKT": SERIES[5], "DKQ": SERIES[6], "IGA KL p3": TEXT_SECONDARY,
+           "IGA KL p4": TEXT_SECONDARY}
 KIRCHHOFF = {"DKT", "DKQ"}  # Kirchhoff-Love elements, run with CLPT; the others with FSDT
+ISOGEOMETRIC = {"IGA KL p3": "D", "IGA KL p4": "v"}  # Kirchhoff-Love spline patches (CLPT by construction)
+
+
+def style(name):
+    if name in ISOGEOMETRIC:
+        return dict(ls="-.", marker=ISOGEOMETRIC[name], mfc="none")
+    if name in ("Tri6", "Curved Quad8"):
+        return dict(ls=(0, (4, 2)), marker="s", mfc="none")
+    return dict(ls=":", marker="^") if name in KIRCHHOFF else dict(marker="o")
 
 
 def kinematics(name):
@@ -70,8 +81,7 @@ def main():
     for ax, problem in zip(axes.flat, PROBLEMS):
         for name in ELEMENTS:
             runs = results[problem, name]
-            style = dict(ls=(0, (4, 2)), marker="s", mfc="none") if name in ("Tri6", "Curved Quad8") else (dict(ls=":", marker="^") if name in KIRCHHOFF else dict(marker="o"))
-            ax.plot([r.n_dof for r in runs], [r.ratio for r in runs], color=COLOURS[name], label=name, **style)
+            ax.plot([r.n_dof for r in runs], [r.ratio for r in runs], color=COLOURS[name], label=name, **style(name))
         ax.axhline(1.0, color=REFERENCE, ls="--", lw=1.0)
         ax.set_xscale("log")
         ax.set_ylim(0.0, 2.6 if problem.startswith("twisted") else 1.5)
@@ -108,9 +118,8 @@ def locking(n: int = 8):
         for name, element in ELEMENTS.items():
             points = locking_sweep(problem, element, n, **kinematics(name))
             print(f"{problem:<22}{name:<14}" + "".join(f"{p.ratio:11.3f}" for p in points))
-            style = dict(ls=(0, (4, 2)), marker="s", mfc="none") if name in ("Tri6", "Curved Quad8") else (dict(ls=":", marker="^") if name in KIRCHHOFF else dict(marker="o"))
             ax.plot([p.slenderness for p in points], [p.ratio for p in points], color=COLOURS[name], label=name,
-                    **style)
+                    **style(name))
         ax.axhline(1.0, color=REFERENCE, ls="--", lw=1.0)
         ax.set_xscale("log")
         ax.set_ylim(0.0, 1.4)

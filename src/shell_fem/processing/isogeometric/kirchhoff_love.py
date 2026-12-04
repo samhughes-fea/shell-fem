@@ -1,0 +1,339 @@
+"""Isogeometric Kirchhoff-Love shell patch (Kiendl, Bletzinger, Linhard and Wüchner 2009).
+
+The displacement u(s, t) is a tensor-product B-spline of degree p (C^(p-1), p >= 2)
+over the parameter square, with three global components per control point and no
+rotations: the Kirchhoff-Love kinematics need only the C1 continuity the spline
+already has. The geometry is the exact surface map (:mod:`.surface`), evaluated at
+every quadrature point, so the curvature enters exactly instead of through facets
+or nodal directors.
+
+With a_a = x,a, j = |a_1 x a_2| and a_3 = a_1 x a_2 / j, the linear strains are
+
+    membrane  eps_ab = 1/2 (a_a . u,b + a_b . u,a)
+    bending   kap_ab = -(u,ab . a_3 + 1/j [u,1 . (a_2 x w_ab) + u,2 . (w_ab x a_1)]),
+              w_ab = x,ab - b_ab a_3,  b_ab = x,ab . a_3
+
+(the linearised change of b_ab, signed so that a flat plate has kap = -w,xx as in
+CLPT). Both tensors are taken to a local orthonormal frame (e1 the material axis
+projected on the surface, e3 = a_3) in engineering Voigt form and loaded through the
+laminate's A, B and D, so unsymmetric laminates keep their coupling. There is no
+transverse shear: this is a thin-shell (CLPT) model.
+
+Boundary conditions act on control points. The first row of control points carries
+an edge's displacement and the first two rows its slope across the edge, so
+
+* ``fix(edge, components)`` holds displacement components along an edge (a hinge
+  or a diaphragm);
+* ``clamp(edge)`` also holds the second row, so the slope across the edge vanishes;
+* ``symmetry(edge, axis)`` imposes a symmetry plane through the edge whose normal
+  is the global ``axis``: u_axis = 0 on the edge and no rotation about it (the
+  other two components of the second row follow the first). The parameter lines
+  must cross the edge at right angles, as in a mirror-symmetric map.
+
+Reference: J. Kiendl, K.-U. Bletzinger, J. Linhard and R. Wüchner, "Isogeometric
+shell analysis with Kirchhoff-Love elements", Comput. Methods Appl. Mech. Engrg. 198
+(2009) 3902-3914.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Sequence, Tuple
+
+import numpy as np
+
+from laminate_constitutive_model.laminate_kinematics import integrate_abd
+from laminate_constitutive_model.laminate_mechanics import Laminate
+from shell_fem.processing.isogeometric.basis import BSplineBasis
+
+EDGES = ("s0", "s1", "t0", "t1")
+AXES = {"x": 0, "y": 1, "z": 2}
+
+
+@dataclass
+class _Point:
+    first: Tuple[int, int]
+    N: np.ndarray  # (6, nb): N, N_s, N_t, N_ss, N_st, N_tt of the local functions
+    ids: np.ndarray  # control-point ids of the local functions
+    geometry: Dict[str, np.ndarray]
+
+
+class KirchhoffLovePatch:
+    """One spline patch of a Kirchhoff-Love shell over a surface map.
+
+    Parameters
+    ----------
+    surface:
+        Object with ``derivatives(s, t)`` (:mod:`shell_fem.processing.isogeometric.surface`).
+    laminate:
+        The section; its A, B and D are used (offsets included through B).
+    spans:
+        Knot spans along s and t (one int for both).
+    degree:
+        Spline degree, 2 or higher (3 by default: degree 2 shows membrane locking
+        on thin curved shells at coarse spans).
+    material_axis:
+        Global direction projected on the surface as the laminate's 0 degree axis.
+    """
+
+    def __init__(self, surface, laminate: Laminate, spans=8, degree: int = 3,
+                 material_axis: Sequence[float] = (1.0, 0.0, 0.0)) -> None:
+        if degree < 2:
+            raise ValueError("a Kirchhoff-Love patch needs C1 continuity: degree >= 2")
+        ns, nt = (spans, spans) if isinstance(spans, (int, np.integer)) else tuple(spans)
+        self.surface = surface
+        self.laminate = laminate
+        self.basis = (BSplineBasis(degree, int(ns)), BSplineBasis(degree, int(nt)))
+        self.degree = int(degree)
+        self.material_axis = np.asarray(material_axis, dtype=float)
+        self.abd = integrate_abd(laminate)
+        self._fixed: Dict[int, float] = {}
+        self._ties: List[Tuple[int, int]] = []
+        self._K: Optional[np.ndarray] = None
+        self._F = np.zeros(self.n_dof)
+        self._points: Dict[Tuple[float, float, bool], _Point] = {}
+
+    # ------------------------------------------------------------------ layout
+    @property
+    def shape(self) -> Tuple[int, int]:
+        return self.basis[0].size, self.basis[1].size
+
+    @property
+    def n_control(self) -> int:
+        return self.shape[0] * self.shape[1]
+
+    @property
+    def n_dof(self) -> int:
+        return 3 * self.n_control
+
+    def control_id(self, i: int, j: int) -> int:
+        return i + j * self.shape[0]
+
+    def edge_rows(self, edge: str, row: int = 0) -> List[int]:
+        """Control-point ids of the ``row``-th row in from ``edge`` (row 0 is on it)."""
+        m, n = self.shape
+        if edge == "s0":
+            return [self.control_id(row, j) for j in range(n)]
+        if edge == "s1":
+            return [self.control_id(m - 1 - row, j) for j in range(n)]
+        if edge == "t0":
+            return [self.control_id(i, row) for i in range(m)]
+        if edge == "t1":
+            return [self.control_id(i, n - 1 - row) for i in range(m)]
+        raise ValueError(f"edge must be one of {EDGES}")
+
+    # ------------------------------------------------------------ evaluation
+    def _evaluate(self, s: float, t: float, geometry: bool = True) -> _Point:
+        key = (float(s), float(t), geometry)
+        cached = self._points.get(key)
+        if cached is None:
+            cached = self._points[key] = self._evaluate_new(s, t, geometry)
+        return cached
+
+    def _evaluate_new(self, s: float, t: float, geometry: bool) -> _Point:
+        (fs, Bs), (ft, Bt) = self.basis[0].evaluate(s), self.basis[1].evaluate(t)
+        p1 = self.degree + 1
+        N = np.empty((6, p1 * p1))
+        N[0] = np.outer(Bt[0], Bs[0]).ravel()
+        N[1] = np.outer(Bt[0], Bs[1]).ravel()
+        N[2] = np.outer(Bt[1], Bs[0]).ravel()
+        N[3] = np.outer(Bt[0], Bs[2]).ravel()
+        N[4] = np.outer(Bt[1], Bs[1]).ravel()
+        N[5] = np.outer(Bt[2], Bs[0]).ravel()
+        jj, ii = np.meshgrid(np.arange(ft, ft + p1), np.arange(fs, fs + p1), indexing="ij")
+        ids = (ii + jj * self.shape[0]).ravel()
+        return _Point((fs, ft), N, ids, self.surface.derivatives(s, t) if geometry else {})
+
+    def _frame(self, g: Dict[str, np.ndarray]):
+        a1, a2 = g["x_s"], g["x_t"]
+        n = np.cross(a1, a2)
+        j = float(np.linalg.norm(n))
+        a3 = n / j
+        e1 = self.material_axis - np.dot(self.material_axis, a3) * a3
+        if np.linalg.norm(e1) < 1e-8 * max(np.linalg.norm(self.material_axis), 1e-300):
+            e1 = a1 - np.dot(a1, a3) * a3
+        e1 = e1 / np.linalg.norm(e1)
+        e2 = np.cross(a3, e1)
+        metric = np.array([[a1 @ a1, a1 @ a2], [a1 @ a2, a2 @ a2]])
+        contra = np.linalg.solve(metric, np.vstack([a1, a2]))  # rows a^1, a^2
+        c = np.array([[e1 @ contra[0], e1 @ contra[1]], [e2 @ contra[0], e2 @ contra[1]]])  # c[i, a] = e_i . a^a
+        T = np.array([
+            [c[0, 0] ** 2, c[0, 1] ** 2, 2 * c[0, 0] * c[0, 1]],
+            [c[1, 0] ** 2, c[1, 1] ** 2, 2 * c[1, 0] * c[1, 1]],
+            [2 * c[0, 0] * c[1, 0], 2 * c[0, 1] * c[1, 1], 2 * (c[0, 0] * c[1, 1] + c[0, 1] * c[1, 0])],
+        ])  # [eps_11, eps_22, eps_12] (covariant) -> [E_11, E_22, 2 E_12] (local Cartesian)
+        return a1, a2, a3, j, T, np.vstack([e1, e2, a3])
+
+    def strain_operators(self, point: _Point) -> Tuple[np.ndarray, np.ndarray, float, np.ndarray]:
+        """Membrane and bending operators (3 x 3nb each, local Voigt), the area element and the frame."""
+        g, N = point.geometry, point.N
+        a1, a2, a3, j, T, frame = self._frame(g)
+        d1, d2 = N[1][:, None], N[2][:, None]
+        cov_m = np.vstack([(d1 * a1).ravel(), (d2 * a2).ravel(), (0.5 * (d2 * a1 + d1 * a2)).ravel()])
+        rows = []
+        for key, idx in (("x_ss", 3), ("x_tt", 5), ("x_st", 4)):
+            x_ab = g[key]
+            w = x_ab - np.dot(x_ab, a3) * a3
+            rows.append((-(N[idx][:, None] * a3 + (d1 * np.cross(a2, w) + d2 * np.cross(w, a1)) / j)).ravel())
+        cov_b = np.vstack(rows)
+        return T @ cov_m, T @ cov_b, j, frame
+
+    def _gather(self, ids: np.ndarray) -> np.ndarray:
+        return (3 * ids[:, None] + np.arange(3)[None, :]).ravel()
+
+    # -------------------------------------------------------------- assembly
+    def _quadrature(self):
+        (s_pts, s_w), (t_pts, t_w) = self.basis[0].gauss(), self.basis[1].gauss()
+        for t, wt in zip(t_pts, t_w):
+            for s, ws in zip(s_pts, s_w):
+                yield s, t, ws * wt
+
+    def stiffness_matrix(self) -> np.ndarray:
+        if self._K is not None:
+            return self._K
+        K = np.zeros((self.n_dof, self.n_dof))
+        C = self.abd
+        for s, t, w in self._quadrature():
+            p = self._evaluate(s, t)
+            Bm, Bb, j, _ = self.strain_operators(p)
+            B = np.vstack([Bm, Bb])
+            dofs = self._gather(p.ids)
+            K[np.ix_(dofs, dofs)] += B.T @ C @ B * (w * j)
+        self._K = 0.5 * (K + K.T)
+        return self._K
+
+    # ------------------------------------------------------------------ loads
+    def add_point_load(self, s: float, t: float, force: Sequence[float]) -> "KirchhoffLovePatch":
+        """A force (global components) at the surface point (s, t)."""
+        p = self._evaluate(s, t, geometry=False)
+        f = np.asarray(force, dtype=float)
+        for k, cp in enumerate(p.ids):
+            self._F[3 * cp: 3 * cp + 3] += p.N[0, k] * f
+        return self
+
+    def add_area_load(self, traction) -> "KirchhoffLovePatch":
+        """A load per unit area: a global 3-vector, or a callable of the surface point x."""
+        for s, t, w in self._quadrature():
+            p = self._evaluate(s, t)
+            j = float(np.linalg.norm(np.cross(p.geometry["x_s"], p.geometry["x_t"])))
+            q = np.asarray(traction(p.geometry["x"]) if callable(traction) else traction, dtype=float)
+            for k, cp in enumerate(p.ids):
+                self._F[3 * cp: 3 * cp + 3] += p.N[0, k] * q * (w * j)
+        return self
+
+    def add_edge_load(self, edge: str, force: Sequence[float]) -> "KirchhoffLovePatch":
+        """A total force (global components) spread uniformly per unit length along an edge."""
+        along = 0 if edge in ("t0", "t1") else 1
+        fixed = {"s0": 0.0, "s1": 1.0, "t0": 0.0, "t1": 1.0}[edge]
+        pts, wts = self.basis[along].gauss()
+        rows = []
+        for u, w in zip(pts, wts):
+            s, t = (u, fixed) if along == 0 else (fixed, u)
+            p = self._evaluate(s, t)
+            rows.append((p, w * float(np.linalg.norm(p.geometry["x_s" if along == 0 else "x_t"]))))
+        length = sum(dl for _, dl in rows)
+        f = np.asarray(force, dtype=float) / length
+        for p, dl in rows:
+            for k, cp in enumerate(p.ids):
+                self._F[3 * cp: 3 * cp + 3] += p.N[0, k] * f * dl
+        return self
+
+    def add_pressure(self, pressure: float) -> "KirchhoffLovePatch":
+        """A pressure along the surface normal a_3 = x_s x x_t (positive along it)."""
+        for s, t, w in self._quadrature():
+            p = self._evaluate(s, t)
+            n = np.cross(p.geometry["x_s"], p.geometry["x_t"])  # |n| = j: the area element is included
+            for k, cp in enumerate(p.ids):
+                self._F[3 * cp: 3 * cp + 3] += p.N[0, k] * pressure * n * w
+        return self
+
+    # ------------------------------------------------------ boundary conditions
+    def _components(self, components) -> List[int]:
+        return [AXES[c] if isinstance(c, str) else int(c) for c in components]
+
+    def fix(self, edge: str, components=("x", "y", "z")) -> "KirchhoffLovePatch":
+        for cp in self.edge_rows(edge):
+            for c in self._components(components):
+                self._fixed[3 * cp + c] = 0.0
+        return self
+
+    def fix_point(self, s: float, t: float, components=("x", "y", "z")) -> "KirchhoffLovePatch":
+        """Hold components at a patch corner (the only points a single control point carries)."""
+        if s not in (0.0, 1.0) or t not in (0.0, 1.0):
+            raise ValueError("fix_point takes a patch corner: s and t each 0 or 1")
+        i = 0 if s == 0.0 else self.shape[0] - 1
+        j = 0 if t == 0.0 else self.shape[1] - 1
+        for c in self._components(components):
+            self._fixed[3 * self.control_id(i, j) + c] = 0.0
+        return self
+
+    def clamp(self, edge: str) -> "KirchhoffLovePatch":
+        for row in (0, 1):
+            for cp in self.edge_rows(edge, row):
+                for c in range(3):
+                    self._fixed[3 * cp + c] = 0.0
+        return self
+
+    def symmetry(self, edge: str, axis: str) -> "KirchhoffLovePatch":
+        k = AXES[axis]
+        for cp0, cp1 in zip(self.edge_rows(edge, 0), self.edge_rows(edge, 1)):
+            self._fixed[3 * cp0 + k] = 0.0
+            for c in range(3):
+                if c != k:
+                    self._ties.append((3 * cp1 + c, 3 * cp0 + c))
+        return self
+
+    def _constraint_basis(self) -> np.ndarray:
+        """T (n_dof x n_free) with u = T u_free satisfying every fix and tie."""
+        n = self.n_dof
+        master = np.arange(n)
+
+        def root(d: int) -> int:
+            while master[d] != d:
+                d = master[d]
+            return d
+
+        for slave, other in self._ties:
+            a, b = root(slave), root(other)
+            if a != b:
+                master[a] = b
+        roots = np.array([root(d) for d in range(n)])
+        fixed = {root(d) for d in self._fixed}
+        free = [d for d in range(n) if roots[d] == d and d not in fixed]
+        column = {d: k for k, d in enumerate(free)}
+        T = np.zeros((n, len(free)))
+        for d in range(n):
+            r = roots[d]
+            if r in column:
+                T[d, column[r]] = 1.0
+        return T
+
+    # ------------------------------------------------------------------ solve
+    def solve(self) -> "KirchhoffLoveSolution":
+        T = self._constraint_basis()
+        K = T.T @ self.stiffness_matrix() @ T
+        u = T @ np.linalg.solve(K, T.T @ self._F)
+        return KirchhoffLoveSolution(self, u)
+
+
+class KirchhoffLoveSolution:
+    """Control-point displacements of a solved patch, evaluated anywhere on it."""
+
+    def __init__(self, patch: KirchhoffLovePatch, control_displacements: np.ndarray) -> None:
+        self.patch = patch
+        self.u = control_displacements
+
+    def displacement(self, s: float, t: float) -> np.ndarray:
+        """Global displacement of the surface point (s, t)."""
+        p = self.patch._evaluate(s, t, geometry=False)
+        return p.N[0] @ self.u.reshape(-1, 3)[p.ids]
+
+    def resultants(self, s: float, t: float) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """``(N, M, frame)``: membrane forces [Nx, Ny, Nxy] and moments [Mx, My, Mxy] in the
+        local frame (rows e1, e2, e3 of ``frame``) at (s, t)."""
+        p = self.patch._evaluate(s, t)
+        Bm, Bb, _, frame = self.patch.strain_operators(p)
+        ue = self.u.reshape(-1, 3)[p.ids].ravel()
+        e = np.concatenate([Bm @ ue, Bb @ ue])
+        r = self.patch.abd @ e
+        return r[:3], r[3:], frame

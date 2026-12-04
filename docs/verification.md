@@ -30,6 +30,7 @@ ratio to the reference at a 16 × 16 mesh (FSDT, except DKT and DKQ, which take 
 | Tri3 | 0.826 | 0.813 | 0.839 | 1.066 |
 | DKQ (CLPT) | 1.005 | 1.018 | 0.995 | 1.311 |
 | DKT (CLPT) | 0.862 | 0.97 | 0.987 | 0.984 |
+| Isogeometric KL, degree 3 (16 × 16 spans) | 0.994 | 0.986 | 0.994 | 0.994 |
 
 The same example runs the locking test at R/t = 10, 100 and 1000 (see the
 [element library](guide/elements.md#locking-on-thin-shells)).

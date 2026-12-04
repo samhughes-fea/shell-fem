@@ -29,3 +29,5 @@
 
 The [README](https://github.com/samhughes-fea/shell-fem#limitations) has the full
 list with the numbers behind each item.
+- The isogeometric Kirchhoff-Love patch is a single patch with a dense solve, and at
+  degree 3 it locks on thin curved shells at coarse spans (use degree 4 or more spans).

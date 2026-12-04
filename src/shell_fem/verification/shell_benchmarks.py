@@ -16,6 +16,10 @@ problem                tests                                       reference
 ``twisted_beam``       warped (non-planar) elements                MacNeal & Harder (1985)
 =====================  ==========================================  ==================
 
+The element names ``"iga2"`` to ``"iga9"`` run the same problems on the
+isogeometric Kirchhoff-Love patch of that spline degree, n x n knot spans
+(:mod:`shell_fem.verification.isogeometric_benchmarks`).
+
 ``locking_sweep`` runs the three curved shells at R/t = 10, 100 and 1000 against a
 fine curved Quad8 at the same thickness: the test for membrane and shear locking.
 
@@ -46,6 +50,7 @@ from shell_fem.pre_processing.element_library.connectors import add_reference_no
 from shell_fem.pre_processing.load_library.load_case import LoadCase
 from shell_fem.pre_processing.mesh_library.builders import CylindricalPanelBuilder, NamedMesh, _structured
 from shell_fem.simulation_runner.static.linear_static_simulation import StructuralGlobalSolver
+from shell_fem.verification import isogeometric_benchmarks as _iga
 
 ELEMENTS = ("quad4", "tri3", "quad8", "quad8_curved", "tri6")
 
@@ -88,6 +93,9 @@ def scordelis_lo(element: str, n: int, kinematics: Optional[KinematicModel] = No
     """
     R, L = 25.0, 50.0
     lam = isotropic_laminate(4.32e8, 0.0, thickness)
+    if (degree := _iga.iga_degree(element)) is not None:
+        value, n_dof = _iga.scordelis_lo(degree, n, lam)
+        return BenchmarkResult("scordelis_lo", element, n, n_dof, value, 0.3024)
     named = CylindricalPanelBuilder(R, L, n, n, 50.0, 130.0, element=element).build_named(lam, kinematics or FSDTModel(),
                                                                                      **element_options)
     mesh = named.mesh
@@ -110,6 +118,9 @@ def pinched_cylinder(element: str, n: int, kinematics: Optional[KinematicModel] 
     """
     R, L = 300.0, 600.0
     lam = isotropic_laminate(3.0e6, 0.3, thickness)
+    if (degree := _iga.iga_degree(element)) is not None:
+        value, n_dof = _iga.pinched_cylinder(degree, n, lam)
+        return BenchmarkResult("pinched_cylinder", element, n, n_dof, value, 1.8248e-5)
     named = CylindricalPanelBuilder(R, L / 2, n, n, 0.0, 90.0, element=element).build_named(lam, kinematics or FSDTModel(),
                                                                                          **element_options)
     mesh = named.mesh
@@ -134,6 +145,9 @@ def pinched_hemisphere(element: str, n: int, kinematics: Optional[KinematicModel
     """
     R = 10.0
     lam = isotropic_laminate(6.825e7, 0.3, thickness)
+    if (degree := _iga.iga_degree(element)) is not None:
+        value, n_dof = _iga.pinched_hemisphere(degree, n, lam)
+        return BenchmarkResult("pinched_hemisphere", element, n, n_dof, value, 0.094)
     theta0 = np.radians(18.0)
 
     def point(s, t):  # s round the quadrant (azimuth), t from the hole to the equator (polar angle)
@@ -166,6 +180,10 @@ def twisted_beam(element: str, n: int, direction: str = "in_plane", kinematics: 
     """
     L, width = 12.0, 1.1
     lam = isotropic_laminate(29.0e6, 0.22, 0.32)
+    if (degree := _iga.iga_degree(element)) is not None:
+        reference = 5.424e-3 if direction == "in_plane" else 1.754e-3
+        value, n_dof = _iga.twisted_beam(degree, n, lam, direction)
+        return BenchmarkResult(f"twisted_beam_{direction}", element, n, n_dof, value, reference)
 
     def point(s, t):  # s across the width, t along the length
         y = (s - 0.5) * width
