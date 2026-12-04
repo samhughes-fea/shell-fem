@@ -12,7 +12,7 @@ Quad4 element of [R2](../r/R2_flat_shells.md), the solve of
 A material card from the default library (SI units), and a $[0/45/-45/90]$ stack of
 0.25 mm plies. Plies are listed bottom to top ([U4](U4_conventions.md)).
 
-```python
+```{testcode} tutorial
 from shell_fem import FSDTModel, Laminate, create_default_library
 
 card = create_default_library().get("T300/5208")
@@ -26,7 +26,7 @@ A 200 mm square plate in 10 × 10 Quad4 elements with first-order shear deformat
 the in-plane rigid-body motion. The load case carries 1 kPa of pressure and a 50 K
 cool-down.
 
-```python
+```{testcode} tutorial
 from shell_fem import DOF, BoundaryConditions, FEAMesh, HygrothermalState, LoadCase
 
 mesh = FEAMesh.rectangular_plate(0.2, 0.2, 10, 10, laminate, FSDTModel())
@@ -42,7 +42,7 @@ loads = LoadCase().add_pressure(1e3).set_hygrothermal(HygrothermalState(delta_te
 
 ## 3. Solve and recover the ply stresses
 
-```python
+```{testcode} tutorial
 from shell_fem import ExactStressRecoverer, HashinCriterion, StructuralGlobalSolver
 
 result = StructuralGlobalSolver().solve(mesh, bcs, loads)
@@ -53,6 +53,14 @@ profile = ExactStressRecoverer().through_thickness_profile(
 for p in profile:
     print(p.ply_index, p.z, p.stress_material, HashinCriterion("3d").evaluate(
         p.material_stress_3d(), laminate.plies[p.ply_index].material.strength).index)
+```
+
+```{testoutput} tutorial
+:options: +ELLIPSIS, +NORMALIZE_WHITESPACE
+
+0 -0.0005 [...] 0.022...
+...
+3 0.0005 [...] 0.184...
 ```
 
 Each point of the profile gives the ply, its height $z$, the stress in fibre axes and
