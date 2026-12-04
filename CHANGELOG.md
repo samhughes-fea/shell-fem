@@ -13,7 +13,7 @@ All notable changes to this project are listed here. The format follows
   no transverse shear energy, on `CLPTModel` sections. Exact constant-curvature patch
   test, second-order convergence to the CLPT Navier plate at any thickness, and no
   locking on the thin pinched hemisphere. The structured mesh builders take
-  `element="tri3_dkt"`.
+  `element="tri3_dkt"`. (#53)
 - **Locking test.** `locking_sweep` runs Scordelis-Lo, the pinched cylinder and the
   pinched hemisphere at R/t = 10, 100 and 1000 against a fine curved Quad8 at the
   same thickness (the problems take `thickness=`). Example 27 adds the table and
