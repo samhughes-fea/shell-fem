@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0235",
+  "module": "src/shell_fem/simulation_runner/buckling",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/simulation_runner/buckling)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/simulation_runner/buckling/buckling_simulation.py",
+            "b": "src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/buckling, max_tokens=8000)",
+    "bundle_hash": "sha256:890b5bc4f9aa3ee4658f8f70ee274211ef02911d31a308dea4c4cc63cbe3a4e7",
+    "tokens": 7753
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

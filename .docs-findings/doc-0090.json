@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0090",
+  "module": "src/shell_fem/pre_processing/property_library/layup.py",
+  "domain": "documentation",
+  "subclass": "summary_unavailable",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          "shell_fem.pre_processing.property_library.layup.AngleField.angle_offset",
+          "shell_fem.pre_processing.property_library.layup.Layup.ply",
+          "shell_fem.pre_processing.property_library.layup.ReferenceDirection.angle_offset",
+          "shell_fem.pre_processing.property_library.layup.TabulatedDrape.angle_offset"
+        ],
+        "summary_source": "inferred",
+        "minimum": "derived"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/property_library/layup.py, max_tokens=8000)",
+    "bundle_hash": "sha256:47147b575e029859b98aceb68c00332fa4e15fc3c49ffca8873b6144e48dcc90",
+    "tokens": 2884,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

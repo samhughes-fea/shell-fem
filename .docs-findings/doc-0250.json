@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0250",
+  "module": "src/shell_fem/simulation_runner/blade/blade_static_simulation.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/shell_fem/simulation_runner/blade/blade_static_simulation.py) files",
+      "result": {
+        "files": [
+          "src/shell_fem/pre_processing/containers/boundary_conditions.py",
+          "src/shell_fem/pre_processing/load_library/blade_loads.py",
+          "src/shell_fem/pre_processing/load_library/load_case.py",
+          "src/shell_fem/processing/static/operations/linear_solvers.py",
+          "src/shell_fem/processing/static/results/containers.py",
+          "src/shell_fem/processing/static/results/deflection.py",
+          "src/shell_fem/processing/static/results/ply_failure.py",
+          "src/shell_fem/processing/static/results/section_loads.py",
+          "src/shell_fem/simulation_runner/blade/__init__.py",
+          "src/shell_fem/simulation_runner/blade/blade_static_simulation.py",
+          "src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py",
+          "src/shell_fem/simulation_runner/static/linear_static_simulation.py",
+          "src/shell_fem/verification/blade_benchmarks.py"
+        ],
+        "limit": 12,
+        "fan_in": 2,
+        "fan_out": 10
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 13,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/blade/blade_static_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:cbce491eb277208932b7650e3bcf004fd781ff99c58c4558966660f40ff735fa",
+    "tokens": 4994,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0038",
+  "module": "src/shell_fem/processing/static/operations/reduction.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.operations.reduction",
+          "shell_fem.processing.static.operations.reduction.ReduceConstrainedSystem.run"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/operations/reduction.py, max_tokens=8000)",
+    "bundle_hash": "sha256:087d8974b78910385e6467e5fb7b9adf851c77e2889baaedd4dd0a48b38e7935",
+    "tokens": 1123,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

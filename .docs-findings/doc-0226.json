@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0226",
+  "module": "src/shell_fem/processing/static/operations",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/processing/static/operations)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/processing/static/operations/assembly.py",
+            "b": "src/shell_fem/processing/static/operations/constraints.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/assembly.py",
+            "b": "src/shell_fem/processing/static/operations/linear_solvers.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/assembly.py",
+            "b": "src/shell_fem/processing/static/operations/reconstruction.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/assembly.py",
+            "b": "src/shell_fem/processing/static/operations/reduction.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/assembly.py",
+            "b": "src/shell_fem/processing/static/operations/solution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/assembly.py",
+            "b": "src/shell_fem/processing/static/operations/solve_states.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/constraints.py",
+            "b": "src/shell_fem/processing/static/operations/linear_solvers.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/constraints.py",
+            "b": "src/shell_fem/processing/static/operations/reconstruction.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/constraints.py",
+            "b": "src/shell_fem/processing/static/operations/reduction.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/constraints.py",
+            "b": "src/shell_fem/processing/static/operations/solution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/constraints.py",
+            "b": "src/shell_fem/processing/static/operations/solve_states.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/linear_solvers.py",
+            "b": "src/shell_fem/processing/static/operations/reconstruction.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/linear_solvers.py",
+            "b": "src/shell_fem/processing/static/operations/reduction.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/linear_solvers.py",
+            "b": "src/shell_fem/processing/static/operations/solution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/linear_solvers.py",
+            "b": "src/shell_fem/processing/static/operations/solve_states.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/reconstruction.py",
+            "b": "src/shell_fem/processing/static/operations/reduction.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/reconstruction.py",
+            "b": "src/shell_fem/processing/static/operations/solution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/reconstruction.py",
+            "b": "src/shell_fem/processing/static/operations/solve_states.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/reduction.py",
+            "b": "src/shell_fem/processing/static/operations/solution.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/reduction.py",
+            "b": "src/shell_fem/processing/static/operations/solve_states.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/operations/solution.py",
+            "b": "src/shell_fem/processing/static/operations/solve_states.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/operations, max_tokens=8000)",
+    "bundle_hash": "sha256:575bd4ba71dbf8d6dcd8af5da42d0d79b3404e13da8356a5e5b8aa37bce7e50e",
+    "tokens": 5985
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0190",
+  "module": "src/shell_fem/verification/buckling_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/shell_fem/verification/test_buckling_benchmarks.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/buckling_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:0a25c8fc70f71e2382e13b8f339eb25b5ccb2a1c0f3fda021ab21927ca023508",
+    "tokens": 3939,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0186",
+  "module": "src/shell_fem/simulation_runner/static/linear_static_simulation.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/shell_fem/simulation_runner/static/test_linear_static_simulation.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/static/linear_static_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:22e316d22eef6f9d516e2c6805a6e2b1219cb0954fa99ef8f3f2f9d195029815",
+    "tokens": 7842,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0010",
+  "module": "src/shell_fem/pre_processing/element_library/solid.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.pre_processing.element_library.solid",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.area",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.body_load_vector",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.centroid",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.characteristic_length",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.edge_index",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.edge_load_vector",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.geometric_stiffness_matrix",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.global_coordinates",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.hygrothermal_load_vector",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.integration_points",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.jacobian",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.local_stiffness_matrix",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.mass_matrix",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.n_dof",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.ply_at",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.ply_midplane_stresses",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.ply_stiffness",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.ply_zeta_bounds",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.point_frame",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.pressure_load_vector",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.quality",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.shape_functions",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.stiffness_matrix",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.strain_B",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.strain_at",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.strain_energy",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.stress_at",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.thickness",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.through_thickness",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.volume",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.with_kinematics",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.with_laminate",
+          "shell_fem.pre_processing.element_library.solid.LayeredSolidElement.with_material_axis",
+          "shell_fem.pre_processing.element_library.solid.SolidPoint",
+          "shell_fem.pre_processing.element_library.solid.SolidRegistry",
+          "shell_fem.pre_processing.element_library.solid.SolidRegistry.register",
+          "shell_fem.pre_processing.element_library.solid.SolidRegistry.resolve"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/element_library/solid.py, max_tokens=8000)",
+    "bundle_hash": "sha256:17e785ee13cf65d97b2a46302e8043fcd9995116559b0c31ad4b4e291b91c15c",
+    "tokens": 5733,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

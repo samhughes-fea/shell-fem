@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0024",
+  "module": "src/shell_fem/processing/diagnostics/gci.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.diagnostics.gci",
+          "shell_fem.processing.diagnostics.gci.GCIResult",
+          "shell_fem.processing.diagnostics.gci.GCIResult.asymptotic_ratio",
+          "shell_fem.processing.diagnostics.gci.GCIResult.band",
+          "shell_fem.processing.diagnostics.gci.GCIResult.fine",
+          "shell_fem.processing.diagnostics.gci.GCIResult.in_asymptotic_range",
+          "shell_fem.processing.diagnostics.gci.mesh_size"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/diagnostics/gci.py, max_tokens=8000)",
+    "bundle_hash": "sha256:dd4f8ddd9e7ecd14248188e4540d8c6d9311ea22a5a6081a50a26603afcf7b76",
+    "tokens": 1609,
+    "summary_source": "docstring"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0043",
+  "module": "src/shell_fem/processing/static/results/deflection.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.results.deflection",
+          "shell_fem.processing.static.results.deflection.DeflectionProfile"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/results/deflection.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d40febda38ded497f93fdbd41a2b9639e7e5b3a7d1abf97e7a5520576dedea94",
+    "tokens": 975,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

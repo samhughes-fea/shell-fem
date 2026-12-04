@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0196",
+  "module": "src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py",
+  "domain": "documentation",
+  "subclass": "boundary_leak",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "hierarchy_conformance() where leak",
+      "result": [
+        {
+          "from": "shell_fem.simulation_runner.buckling.linear_buckling_simulation",
+          "to": "shell_fem.simulation_runner.static.linear_static_simulation",
+          "distance": 2,
+          "up": 1,
+          "down": 1,
+          "leak": true,
+          "symbol": "shell_fem.simulation_runner.static.linear_static_simulation._Timer"
+        }
+      ],
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:37eb031c5322409d897d7b2baa620f4ce5c7005cca6e4a7196d60a4e6e26c54e",
+    "tokens": 6385,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

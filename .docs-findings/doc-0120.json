@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0120",
+  "module": "src/shell_fem/verification/solver_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/shell_fem/verification",
+        "siblings_shared": 0,
+        "depends_with": "src/shell_fem",
+        "modules": [
+          "shell_fem"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/solver_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:bf90d8b309ceb06a4c2fe275b478fd68de0afa3cfcab08b411692b3a92b324be",
+    "tokens": 1145,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

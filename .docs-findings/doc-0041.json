@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0041",
+  "module": "src/shell_fem/processing/static/results/compute_primary.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.results.compute_primary",
+          "shell_fem.processing.static.results.compute_primary.ComputePrimaryResults.run",
+          "shell_fem.processing.static.results.compute_primary.combine_solutions"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/results/compute_primary.py, max_tokens=8000)",
+    "bundle_hash": "sha256:840acbbad16d8b17c7d07b6bd904617fa175c9b108b44f09374607d0c57dd375",
+    "tokens": 2006,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0013",
+  "module": "src/shell_fem/pre_processing/mesh_library/blade.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.pre_processing.mesh_library.blade",
+          "shell_fem.pre_processing.mesh_library.blade.BladeMesh",
+          "shell_fem.pre_processing.mesh_library.blade.BladeMesh.elements",
+          "shell_fem.pre_processing.mesh_library.blade.BladeMesh.nodes",
+          "shell_fem.pre_processing.mesh_library.blade.BladeMesh.section_nodes",
+          "shell_fem.pre_processing.mesh_library.blade.BladeMesh.surface"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/mesh_library/blade.py, max_tokens=8000)",
+    "bundle_hash": "sha256:50c621b677fe28f2ba267d0d0a7eb6cdc2e52d3e0b876893e04a0c2eeaf00da1",
+    "tokens": 1549,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0079",
+  "module": "src/shell_fem/simulation_runner/backends/base.py",
+  "domain": "documentation",
+  "subclass": "generic_bucket",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "path_lint(banned names)",
+      "result": {
+        "name": "base",
+        "banned": [
+          "base"
+        ],
+        "summary_source": "docstring"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/backends/base.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e207e03a311f7f059a7d4a3ccbfa9511ffc264b9543996218b22545fc9d3a810",
+    "tokens": 5762,
+    "summary_source": "docstring"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

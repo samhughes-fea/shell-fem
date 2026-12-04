@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0046",
+  "module": "src/shell_fem/processing/static/results/ply_failure.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.results.ply_failure",
+          "shell_fem.processing.static.results.ply_failure.FailureEnvelope",
+          "shell_fem.processing.static.results.ply_failure.FailureEnvelope.governing_case",
+          "shell_fem.processing.static.results.ply_failure.PlyFailureField",
+          "shell_fem.processing.static.results.ply_failure.PlyFailureField.failed",
+          "shell_fem.processing.static.results.ply_failure.PlyFailureField.for_elements",
+          "shell_fem.processing.static.results.ply_failure.PlyFailureField.governing_mode",
+          "shell_fem.processing.static.results.ply_failure.PlyFailureField.governing_ply",
+          "shell_fem.processing.static.results.ply_failure.PlyFailureField.max_index",
+          "shell_fem.processing.static.results.ply_failure.PlyFailureField.min_strength_ratio",
+          "shell_fem.processing.static.results.ply_failure.PlyFailureField.row",
+          "shell_fem.processing.static.results.ply_failure.PlyFailureField.worst",
+          "shell_fem.processing.static.results.ply_failure.ply_failure_field"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/results/ply_failure.py, max_tokens=8000)",
+    "bundle_hash": "sha256:2d6d6ea22dd2f8befa801bf84c96cd386518c524b394168794e90b84e1fc888f",
+    "tokens": 2517,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

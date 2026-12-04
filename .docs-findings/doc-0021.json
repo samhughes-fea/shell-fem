@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0021",
+  "module": "src/shell_fem/processing/buckling/geometric.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.buckling.geometric",
+          "shell_fem.processing.buckling.geometric.AssembleGeometricStiffness.run"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/buckling/geometric.py, max_tokens=8000)",
+    "bundle_hash": "sha256:03e9c22379a042e0f99febacb80b3f679d7f2320c5d33d39df66c5d54a7e9357",
+    "tokens": 1323,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

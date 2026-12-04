@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0005",
+  "module": "src/shell_fem/pre_processing/element_library/added_mass.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.pre_processing.element_library.added_mass",
+          "shell_fem.pre_processing.element_library.added_mass.StripHeaveAddedMass.areal_density",
+          "shell_fem.pre_processing.element_library.added_mass.StripHeaveAddedMass.mass_per_length",
+          "shell_fem.pre_processing.element_library.added_mass.element_added_mass_matrix",
+          "shell_fem.pre_processing.element_library.added_mass.strip_heave_added_mass_per_length",
+          "shell_fem.pre_processing.element_library.added_mass.strip_heave_areal_density"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/element_library/added_mass.py, max_tokens=8000)",
+    "bundle_hash": "sha256:056c8c75d774043a7558618e1ea55ac5d58990653d16d2583ceaa02a38905985",
+    "tokens": 1653,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

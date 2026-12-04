@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0044",
+  "module": "src/shell_fem/processing/static/results/equilibrium.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.results.equilibrium",
+          "shell_fem.processing.static.results.equilibrium.EquilibriumStressRecoverer.critical_interface",
+          "shell_fem.processing.static.results.equilibrium.EquilibriumStressRecoverer.interface_checks",
+          "shell_fem.processing.static.results.equilibrium.EquilibriumStressRecoverer.recover",
+          "shell_fem.processing.static.results.equilibrium.EquilibriumStressRecoverer.strain_derivatives",
+          "shell_fem.processing.static.results.equilibrium.EquilibriumStressRecoverer.transverse_stresses",
+          "shell_fem.processing.static.results.equilibrium.InterfaceCheck"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/results/equilibrium.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1718aaf955aec4daa0531b857b9e0e2efe9a9dd99d700ecd0dc5ab39d10a6b6b",
+    "tokens": 3388,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

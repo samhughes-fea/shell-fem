@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0065",
+  "module": "src/shell_fem/simulation_runner/static/linear_static_simulation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.simulation_runner.static.linear_static_simulation",
+          "shell_fem.simulation_runner.static.linear_static_simulation.LinearStaticResults",
+          "shell_fem.simulation_runner.static.linear_static_simulation.LinearStaticRunner.execute",
+          "shell_fem.simulation_runner.static.linear_static_simulation.LinearStaticRunner.get_results",
+          "shell_fem.simulation_runner.static.linear_static_simulation.StaticDiagnostics",
+          "shell_fem.simulation_runner.static.linear_static_simulation.StaticDiagnostics.add",
+          "shell_fem.simulation_runner.static.linear_static_simulation.StaticDiagnostics.total_time",
+          "shell_fem.simulation_runner.static.linear_static_simulation.StructuralGlobalSolver",
+          "shell_fem.simulation_runner.static.linear_static_simulation.StructuralGlobalSolver.solve",
+          "shell_fem.simulation_runner.static.linear_static_simulation.StructuralGlobalSolver.solve_combinations",
+          "shell_fem.simulation_runner.static.linear_static_simulation.StructuralGlobalSolver.solve_many"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/static/linear_static_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:22e316d22eef6f9d516e2c6805a6e2b1219cb0954fa99ef8f3f2f9d195029815",
+    "tokens": 7842,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

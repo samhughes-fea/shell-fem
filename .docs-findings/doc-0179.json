@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0179",
+  "module": "src/shell_fem/simulation_runner/blade/blade_static_simulation.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/shell_fem/simulation_runner/blade/test_blade_static_simulation.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/blade/blade_static_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:cbce491eb277208932b7650e3bcf004fd781ff99c58c4558966660f40ff735fa",
+    "tokens": 4994,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

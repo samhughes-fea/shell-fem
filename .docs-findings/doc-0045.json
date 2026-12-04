@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0045",
+  "module": "src/shell_fem/processing/static/results/outer_ply.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.results.outer_ply",
+          "shell_fem.processing.static.results.outer_ply.OuterPlyField"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/results/outer_ply.py, max_tokens=8000)",
+    "bundle_hash": "sha256:3e546946ec04bc19cfe4056618f4cff92b3b5d58311705f378a651c5469f2db1",
+    "tokens": 1288,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

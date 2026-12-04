@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0244",
+  "module": "src/shell_fem/verification",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/verification)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/verification/benchmark_stress.py",
+            "b": "src/shell_fem/verification/blade_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/benchmark_stress.py",
+            "b": "src/shell_fem/verification/buckling_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/benchmark_stress.py",
+            "b": "src/shell_fem/verification/isogeometric_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/benchmark_stress.py",
+            "b": "src/shell_fem/verification/nonlinear_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/benchmark_stress.py",
+            "b": "src/shell_fem/verification/shell_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/benchmark_stress.py",
+            "b": "src/shell_fem/verification/solver_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/blade_benchmarks.py",
+            "b": "src/shell_fem/verification/buckling_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/blade_benchmarks.py",
+            "b": "src/shell_fem/verification/isogeometric_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/blade_benchmarks.py",
+            "b": "src/shell_fem/verification/nonlinear_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/blade_benchmarks.py",
+            "b": "src/shell_fem/verification/shell_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/blade_benchmarks.py",
+            "b": "src/shell_fem/verification/solver_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/buckling_benchmarks.py",
+            "b": "src/shell_fem/verification/isogeometric_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/buckling_benchmarks.py",
+            "b": "src/shell_fem/verification/nonlinear_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/buckling_benchmarks.py",
+            "b": "src/shell_fem/verification/shell_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/buckling_benchmarks.py",
+            "b": "src/shell_fem/verification/solver_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/isogeometric_benchmarks.py",
+            "b": "src/shell_fem/verification/nonlinear_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/isogeometric_benchmarks.py",
+            "b": "src/shell_fem/verification/shell_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/isogeometric_benchmarks.py",
+            "b": "src/shell_fem/verification/solver_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/nonlinear_benchmarks.py",
+            "b": "src/shell_fem/verification/shell_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/nonlinear_benchmarks.py",
+            "b": "src/shell_fem/verification/solver_benchmarks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/verification/shell_benchmarks.py",
+            "b": "src/shell_fem/verification/solver_benchmarks.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification, max_tokens=8000)",
+    "bundle_hash": "sha256:aa7778ce34af8dd6545a8360adc0d1ccc9bc3e3880859f39718ef7c6c44bcb22",
+    "tokens": 7135
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

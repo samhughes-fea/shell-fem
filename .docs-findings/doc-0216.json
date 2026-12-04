@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0216",
+  "module": "src/shell_fem/processing",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "processing",
+        "dependency_components": [
+          [
+            "src/shell_fem/processing/buckling",
+            "src/shell_fem/processing/nonlinear",
+            "src/shell_fem/processing/static",
+            "src/shell_fem/processing/vibration",
+            "src/shell_fem/processing/eigenpairs.py",
+            "src/shell_fem/processing/stage_log.py"
+          ],
+          [
+            "src/shell_fem/processing/diagnostics"
+          ],
+          [
+            "src/shell_fem/processing/isogeometric"
+          ]
+        ],
+        "cohesion": 0.009
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing, max_tokens=8000)",
+    "bundle_hash": "sha256:6d382e41c422849fe3e5050841c1c8ca8e16290d523d26c3ad2df76c9a13a77d",
+    "tokens": 7515
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

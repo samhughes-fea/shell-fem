@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0221",
+  "module": "src/shell_fem/processing/isogeometric",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "isogeometric",
+        "dependency_components": [
+          [
+            "src/shell_fem/processing/isogeometric/basis.py",
+            "src/shell_fem/processing/isogeometric/kirchhoff_love.py"
+          ],
+          [
+            "src/shell_fem/processing/isogeometric/surface.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/isogeometric, max_tokens=8000)",
+    "bundle_hash": "sha256:28dd088f22a2f448cfa6e7163da16a99dc7e9a69fe5fde00cab333fd1a63e81d",
+    "tokens": 4076
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0214",
+  "module": "src/shell_fem/pre_processing/property_library",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/pre_processing/property_library)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/pre_processing/property_library/layup.py",
+            "b": "src/shell_fem/pre_processing/property_library/orientation.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/property_library, max_tokens=8000)",
+    "bundle_hash": "sha256:c7e7f44b27663def4c4812149aa772309af9770a52f7b47225c5abc537c829ae",
+    "tokens": 3690
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0037",
+  "module": "src/shell_fem/processing/static/operations/reconstruction.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.operations.reconstruction",
+          "shell_fem.processing.static.operations.reconstruction.ReconstructGlobalField.run"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/operations/reconstruction.py, max_tokens=8000)",
+    "bundle_hash": "sha256:77ce78734e17c44b80e97358aa5175e053afdd4e7eec6ce44934ca7b84f8c480",
+    "tokens": 1029,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0025",
+  "module": "src/shell_fem/processing/eigenpairs.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.eigenpairs",
+          "shell_fem.processing.eigenpairs.buckling_eigenpairs",
+          "shell_fem.processing.eigenpairs.element_mode_energy",
+          "shell_fem.processing.eigenpairs.expand_modes",
+          "shell_fem.processing.eigenpairs.reduce_matrices",
+          "shell_fem.processing.eigenpairs.vibration_eigenpairs"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/eigenpairs.py, max_tokens=8000)",
+    "bundle_hash": "sha256:c98f6fd43a4b724348c3d840c8691bc99ba6405aeaec87775b14ae20b05d03cd",
+    "tokens": 3079,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

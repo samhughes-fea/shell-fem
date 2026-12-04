@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0011",
+  "module": "src/shell_fem/pre_processing/load_library/blade_loads.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.pre_processing.load_library.blade_loads.SpanBay",
+          "shell_fem.pre_processing.load_library.blade_loads.SpanBay.length",
+          "shell_fem.pre_processing.load_library.blade_loads.SpanwiseTable",
+          "shell_fem.pre_processing.load_library.blade_loads.clamp_root",
+          "shell_fem.pre_processing.load_library.blade_loads.span_bays",
+          "shell_fem.pre_processing.load_library.blade_loads.spanwise"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/load_library/blade_loads.py, max_tokens=8000)",
+    "bundle_hash": "sha256:a747005961793d0c897546fe54df94871fb15fa1f8ad225b499d3b56b633a41a",
+    "tokens": 2569,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

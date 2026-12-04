@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0066",
+  "module": "src/shell_fem/simulation_runner/vibration/vibration_simulation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.simulation_runner.vibration.vibration_simulation",
+          "shell_fem.simulation_runner.vibration.vibration_simulation.VibrationModes"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/vibration/vibration_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:cbae17d78f5c4f6ebeb038c398c8d98e20a178ea9ff6d2c9d1b1093c008ce977",
+    "tokens": 2887,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

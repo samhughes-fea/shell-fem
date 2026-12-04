@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0075",
+  "module": "src/shell_fem/pre_processing/containers/boundary_conditions.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/guide/elements.md)",
+      "result": {
+        "doc": "docs/guide/elements.md",
+        "broken": [
+          {
+            "ref": "CLPTModel()",
+            "line": 37
+          },
+          {
+            "ref": "CLPTModel()",
+            "line": 52
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/guide/elements.md#L37"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/containers/boundary_conditions.py, max_tokens=8000)",
+    "bundle_hash": "sha256:4728d3f4b32a60736b2481a785a5317d8eeaf51c00e21233379fafbe7fe9ce26",
+    "tokens": 6349,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

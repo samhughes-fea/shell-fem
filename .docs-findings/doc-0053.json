@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0053",
+  "module": "src/shell_fem/simulation_runner/backends/calculix.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.simulation_runner.backends.calculix",
+          "shell_fem.simulation_runner.backends.calculix.CalculiXDeck",
+          "shell_fem.simulation_runner.backends.calculix.CalculiXDeckWriter",
+          "shell_fem.simulation_runner.backends.calculix.CalculiXDeckWriter.write",
+          "shell_fem.simulation_runner.backends.calculix.CalculiXKernelAdapter",
+          "shell_fem.simulation_runner.backends.calculix.CalculiXKernelAdapter.executable_path",
+          "shell_fem.simulation_runner.backends.calculix.CalculiXKernelAdapter.is_available",
+          "shell_fem.simulation_runner.backends.calculix.CalculiXResultReader",
+          "shell_fem.simulation_runner.backends.calculix.CalculiXResultReader.read",
+          "shell_fem.simulation_runner.backends.calculix.CalculiXResultReader.read_buckling",
+          "shell_fem.simulation_runner.backends.calculix.CalculiXResultReader.thickness_profile"
+        ],
+        "coverage": 0.119,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/backends/calculix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:b461cfc2776557997dbc0ef6c1a3e60d52cf266c805d78570dbf90be04862e6b",
+    "tokens": 4177,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
