@@ -12,7 +12,7 @@ together.
 
 ```{note}
 The CalculiX backend used here is deprecated and goes in 0.4.0, when these comparisons
-move to the suite's orchestrator with it ([DEPRECATED](../conventions/DEPRECATED.md)).
+move to the suite's orchestrator with it ([DEPRECATED](https://github.com/samhughes-fea/shell-fem/blob/main/docs/conventions/DEPRECATED.md)).
 The results below stand as recorded.
 ```
 

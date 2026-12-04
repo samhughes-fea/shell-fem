@@ -18,7 +18,7 @@ page says why.
 - **Close the open bug log entries** ([D6](D6_bug_log.md)).
 - **Remove the deprecated solver backends in 0.4.0.** Move the CalculiX cross-check
   examples (07, 25, 32) out with them and rewrite examples 02 and 15 on the native
-  solvers ([DEPRECATED](../conventions/DEPRECATED.md)).
+  solvers ([DEPRECATED](https://github.com/samhughes-fea/shell-fem/blob/main/docs/conventions/DEPRECATED.md)).
 
 ## Later
 

@@ -154,7 +154,7 @@ from shell_fem.post_processing.beam_section_properties import (
     transform_beam_stiffness,
 )
 from shell_fem.pre_processing.mesh_library.blade_kernel_mesh import PcompAssignment
-from shell_fem.simulation_runner.static.kernel_pcomp import solve_kernel_pcomp
+from shell_fem.simulation_runner.static.kernel_pcomp import PcompCaseResult, solve_kernel_pcomp
 from shell_fem.processing.buckling.eigen import SolveBucklingEigenproblem
 from shell_fem.processing.buckling.results import BucklingMode, ComputeBucklingModes
 from shell_fem.simulation_runner.buckling.buckling_simulation import BucklingResult, linear_buckling

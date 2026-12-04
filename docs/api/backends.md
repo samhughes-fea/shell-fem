@@ -5,7 +5,7 @@ The solver-kernel interface and the native, CalculiX and Nastran adapters with t
 ```{warning}
 Deprecated: these names warn and go in 0.4.0. Writing, running and reading other
 solvers is out of scope for shell-fem ([SCOPE.md](../../SCOPE.md)); see
-[DEPRECATED](../conventions/DEPRECATED.md).
+[DEPRECATED](https://github.com/samhughes-fea/shell-fem/blob/main/docs/conventions/DEPRECATED.md).
 ```
 
 ## Interface
