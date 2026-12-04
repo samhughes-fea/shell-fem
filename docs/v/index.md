@@ -1,0 +1,39 @@
+# V · Validation
+
+The V manual is the evidence that the package computes what the
+[R manual](../r/index.md) derives. Each V document evaluates the code against a closed
+form, an independent computation or a published solution, states the error measured,
+and names the test or example that keeps the check alive. Each R document links to the
+V document that checks it, and each V document links back.
+
+## Documents
+
+| Key | Title | Checks | R | Tests and examples |
+|---|---|---|---|---|
+| [V1](V1_element_tests.md) | Element tests | Rigid-body modes, membrane and bending patch tests, equilibrium | R1–R6 | `test_element.py`, `test_dkt.py`, `test_dkq.py`, `test_curved_mitc4.py`, `test_tri6_mitc.py`, `test_solver.py` |
+| [V2](V2_plates.md) | Plates against Navier and Pagano | Each theory and element against series and exact 3D solutions; stress recovery | R1, R2, R4, R5, R9 | `test_solver.py`, `test_stress_recovery.py`, `test_isogeometric_kirchhoff_love.py`; examples 01, 02, 17 |
+| [V3](V3_shell_obstacle_course.md) | The shell obstacle course and locking | Scordelis-Lo, pinched cylinder and hemisphere, twisted beam; R/t sweep | R2–R5 | `test_shell_benchmarks.py`, `test_shell_locking.py`, `test_clpt_curved_shells.py`; example 27 |
+| [V4](V4_buckling.md) | Linear buckling | Plates, a column, a heated plate and a cylinder against closed forms | R7 | `test_buckling.py`; example 28 |
+| [V5](V5_nonlinear.md) | Geometric nonlinearity | Tangent against finite differences; five large-rotation benchmarks | R8 | `test_geometric_nonlinearity.py`, `test_nonlinear_newton.py`; example 33 |
+| [V6](V6_blades.md) | Blades and beam properties | Tube against beam theory; IEA 15 MW sections against PreComp and published data | R10 | `test_blade.py`, `test_blade_loads.py`; examples 20, 24 |
+| [V7](V7_calculix.md) | CalculiX comparisons | Plate, curved panel, blade segment and full blade, statics and buckling | R2, R3, R7 | `test_kernels.py`; examples 07, 25, 32 |
+| [V8](V8_mesh_convergence.md) | Mesh convergence of the blade | Observed order, extrapolation and GCI on two mesh ladders | R11 | `test_mesh_convergence.py`; example 30 |
+
+The numbers on these pages are those of the committed examples and tests at the time of
+writing; the tests assert them within the tolerances stated. Generating the tables from
+the code at each docs build, as the constitutive model does, is on the roadmap
+([D9](../d/D9_roadmap.md)).
+
+```{toctree}
+:maxdepth: 1
+:caption: V documents
+
+V1_element_tests
+V2_plates
+V3_shell_obstacle_course
+V4_buckling
+V5_nonlinear
+V6_blades
+V7_calculix
+V8_mesh_convergence
+```

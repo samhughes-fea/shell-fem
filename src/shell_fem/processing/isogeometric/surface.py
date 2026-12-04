@@ -23,7 +23,7 @@ KEYS = ("x", "x_s", "x_t", "x_ss", "x_st", "x_tt")
 class ParametricSurface:
     """x(s, t) on [0, 1]^2 from ``point(s, t)``.
 
-    ``derivatives`` (optional) returns the dict of :data:`KEYS`. Without it the
+    ``derivatives`` (optional) returns the dict of ``KEYS``. Without it the
     derivatives come from central differences of step ``h`` (one-sided steps are
     never needed: the map is evaluated a step outside the square, so ``point``
     must accept that).

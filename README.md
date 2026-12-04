@@ -15,8 +15,9 @@ whose public names are re-exported here. Both were split out of
 composite-laminate-model.
 
 The documentation site is at **<https://samhughes-fea.github.io/shell-fem/>**: a user
-guide to the elements, laminates, solvers and results, every example with its figures,
-the verification results and an API reference generated from the docstrings.
+manual (tutorial, how-to recipes, an element chooser and the example gallery), the theory
+of every element and solver, the validation evidence, the development notes and an API
+reference generated from the docstrings.
 
 - a blade section builder: airfoils, chordwise skin regions, spar caps and shear webs,
   twist, taper and pitch axis, and beam section properties extracted from the shell

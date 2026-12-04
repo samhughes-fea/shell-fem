@@ -15,4 +15,4 @@ spooles.out
 
 # Private blade data checkout (see examples/_shared/private_data.py); never commit it
 private_data/
-site/
+docs/_build/

@@ -63,7 +63,7 @@ class SectionLoads:
 
     @property
     def residual(self) -> np.ndarray:
-        """internal + applied at each cut: zero to round-off for a sound model."""
+        """The sum internal + applied at each cut, zero to round-off for a sound model."""
         return self.internal + self.applied
 
     @property

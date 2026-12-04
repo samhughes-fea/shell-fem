@@ -1,6 +1,0 @@
-# The documentation site (mkdocs.yml), pinned so a docs build is repeatable.
-# Build locally with: pip install -r requirements/docs.txt && mkdocs serve
-mkdocs==1.6.1
-mkdocs-material==9.8.2
-mkdocstrings==1.0.8
-mkdocstrings-python==2.0.11

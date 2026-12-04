@@ -4,16 +4,15 @@ The span runs along global z, as in ``BladeMesh``. Loads from an aeroelastic or
 hydrodynamic code usually come as sectional quantities per unit span. These
 functions turn them into surface loads on the blade's shell elements:
 
-``add_sectional_force``  force per unit span ``[fx, fy, fz](z)`` (N/m, global axes) acting at
-                         a point of the section (the pitch axis x = y = 0 by default),
-                         spread over the skin of each span bay as a uniform traction plus
-                         the self-balanced traction that moves it from the skin centroid
-                         to that point
-``add_sectional_torque`` twisting moment per unit span m(z) (N m/m about z), applied as
-                         a tangential shear flow about the centroid of the skin in each
-                         bay, so it carries no net force
-``add_spanwise_pressure`` pressure p(z) (Pa) along the element normals of a set
-``clamp_root``            every DOF of the root nodes fixed
+- ``add_sectional_force``: force per unit span ``[fx, fy, fz](z)`` (N/m, global axes)
+  acting at a point of the section (the pitch axis x = y = 0 by default), spread over
+  the skin of each span bay as a uniform traction plus the self-balanced traction that
+  moves it from the skin centroid to that point.
+- ``add_sectional_torque``: twisting moment per unit span m(z) (N m/m about z), applied
+  as a tangential shear flow about the centroid of the skin in each bay, so it carries
+  no net force.
+- ``add_spanwise_pressure``: pressure p(z) (Pa) along the element normals of a set.
+- ``clamp_root``: every DOF of the root nodes fixed.
 
 Gravity is ``LoadCase.add_body_load`` and rotation ``LoadCase.add_centrifugal``.
 

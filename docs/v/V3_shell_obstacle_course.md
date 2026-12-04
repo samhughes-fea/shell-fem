@@ -1,0 +1,113 @@
+# V3 · The shell obstacle course and locking
+
+## Scope
+
+Checks every shell element of [R2](../r/R2_flat_shells.md),
+[R3](../r/R3_curved_shells.md), [R4](../r/R4_discrete_kirchhoff.md) and
+[R5](../r/R5_isogeometric.md) on the standard problems for curved shells: the
+Scordelis-Lo roof and the twisted beam of {cite:t}`macneal1985`, and the pinched
+cylinder and pinched hemisphere of {cite:t}`belytschko1985`. Each has a published
+answer. Together they test membrane and bending behaviour, curved and warped geometry,
+and locking. New elements are held to this course before they merge.
+
+## Method
+
+Each problem is a function `problem(element, n, **element_options)` in
+{py:mod}`shell_fem.verification.shell_benchmarks` that returns the computed value, the
+reference and their ratio, run on n × n meshes with n = 4, 8, 16 and 32.
+
+| Problem | What it tests | Reference |
+|---|---|---|
+| Scordelis-Lo roof | membrane-dominated curved shell; R = 25, L = 50, t = 0.25, self-weight | vertical deflection at mid free edge 0.3024 |
+| Pinched cylinder | inextensional bending, membrane locking; R/t = 100, rigid diaphragms | deflection under the load 1.8248e-5 |
+| Pinched hemisphere | inextensional bending, large rigid rotations, double curvature; R/t = 250, 18° hole | radial deflection 0.094 |
+| Twisted beam | warped elements; strip twisted 90° root to tip, tip load in and out of plane | 5.424e-3 and 1.754e-3 |
+
+The locking test, `locking_sweep`, runs the three curved problems at R/t = 10, 100 and
+1000 on an 8 × 8 mesh and divides each result by a 48 × 48 curved Quad8 at the same
+thickness. An element that does not lock stays near 1 across the sweep.
+
+```{figure} ../../examples/27_shell_obstacle_course/figures/shell_obstacle_course.png
+:width: 100%
+
+**Figure V3.1.** Computed over reference against degrees of freedom for every element
+and problem, and the twisted beam with flat elements. Drawn by
+`examples/27_shell_obstacle_course`.
+```
+
+## Results
+
+Computed over reference at n = 16 (Reissner-Mindlin elements with FSDT; DKT and DKQ
+with CLPT; the isogeometric patch at degree 3 on n × n spans):
+
+| Element | Scordelis-Lo | Pinched cylinder | Pinched hemisphere | Twisted beam, in-plane | Twisted beam, out-of-plane |
+|---|---|---|---|---|---|
+| Curved Quad8 (`quad8_curved`, default) | 0.999 | 1.003 | 0.997 | 0.998 | 0.999 |
+| Tri6 with MITC6 tying (`tri6`) | 0.995 | 0.991 | 0.992 | 0.998 | 0.999 |
+| Curved MITC4 (`quad4_curved`) | 1.006 | 0.933 | 0.992 | 0.997 | 0.993 |
+| Quad4 (flat MITC4) | 1.007 | 0.932 | 0.991 | 1.313 | 1.264 |
+| Quad8 (flat) | 1.002 | 1.001 | 0.965 | 2.391 | 2.241 |
+| Tri3 (flat MITC3) | 0.826 | 0.813 | 0.839 | 1.066 | 0.927 |
+| DKQ (`quad4_dkq`) | 1.005 | 1.018 | 0.995 | 1.311 | 1.267 |
+| DKT (`tri3_dkt`) | 0.862 | 0.97 | 0.987 | 0.984 | 0.859 |
+| Isogeometric KL patch, p = 3 | 0.994 | 0.988 | 0.995 | 0.994 | 0.989 |
+
+The locking sweep, computed over converged on 8 × 8 at R/t = 10 / 100 / 1000:
+
+| Element | Scordelis-Lo | Pinched cylinder | Pinched hemisphere |
+|---|---|---|---|
+| Curved Quad8 | 1.000 / 1.004 / 0.975 | 0.923 / 0.966 / 0.805 | 0.992 / 0.999 / 0.963 |
+| Tri6 (MITC6) | 0.997 / 0.979 / 0.850 | 0.908 / 0.914 / 0.628 | 0.985 / 0.985 / 0.980 |
+| Curved MITC4 | 0.981 / 1.052 / 1.234 | 0.856 / 0.747 / 0.383 | 0.968 / 0.994 / 0.999 |
+| Quad4 | 0.989 / 1.047 / 1.228 | 0.865 / 0.744 / 0.382 | 0.980 / 0.986 / 0.991 |
+| Quad8 (flat) | 1.012 / 1.014 / 1.127 | 0.937 / 0.922 / 0.614 | 1.100 / 0.930 / 0.144 |
+| Tri3 | 0.784 / 0.461 / 0.068 | 0.792 / 0.477 / 0.045 | 0.935 / 0.728 / 0.033 |
+| DKQ | 0.973 / 1.049 / 1.293 | 0.806 / 0.948 / 0.626 | 0.927 / 1.000 / 1.019 |
+| DKT | 0.779 / 0.697 / 0.758 | 0.779 / 0.851 / 0.460 | 0.913 / 0.987 / 1.004 |
+| Isogeometric, p = 3, projected membrane | 0.991 / 0.995 / 0.998 | 0.782 / 0.924 / 0.636 | 0.931 / 0.993 / 0.980 |
+| Isogeometric, p = 3, `membrane="standard"` | — / — / 0.585 | — / — / 0.122 | — / — / 0.723 |
+
+```{figure} ../../examples/27_shell_obstacle_course/figures/locking_sweep.png
+:width: 100%
+
+**Figure V3.2.** Computed over converged against R/t for every element.
+```
+
+## Findings
+
+- **The curved Quad8 and Tri6 pass every problem.** Both are within 1% at n = 16. On
+  the pinched cylinder both settle about 1% above 1.8248e-5, the commonly quoted
+  shallow-shell value; deep-shell analyses converge slightly higher.
+- **Tri6 no longer locks.** With the MITC6-type membrane tying of
+  {cite:t}`lee2004` ([R3](../r/R3_curved_shells.md)) the thin hemisphere goes from 0.05
+  to 0.98 and the thin roof from 0.30 to 0.85. The displacement-based membrane is still
+  available as `membrane="standard"` and locks as before.
+- **Warped flat elements need the warping correction and drilling stiffness.** Without
+  the rigid offset of each projected node, a warped Quad4 failed the rigid-body test by
+  1e-2 and the twisted beam was 40–55% stiff. With it (the default), the rigid-body
+  residual is 1e-17. The soft default drilling penalty then leaves the flat elements
+  26–31% (Quad4) and over twice (Quad8) too flexible on the twisted beam;
+  `drilling_factor=0.1` brings both within 1.5%, or use a curved element.
+- **The thin pinched cylinder is hard for every element on 8 × 8.** Its deflection is a
+  local bending pattern under the load that a coarse mesh cannot resolve at R/t = 1000,
+  so part of the drop is resolution, not locking: the curved MITC4 reaches 0.92 at
+  32 × 32, and the isogeometric patch 1.00 at 32 spans.
+- **The Kirchhoff-Love elements do not lock** on the thin hemisphere (DKT 1.00, DKQ
+  1.02, IGA 0.98). At R/t = 10 they read 7–9% stiff because they leave out the
+  transverse shear of a thick shell; that is the theory, not the element.
+- **The isogeometric roof converges to 0.994**, which is the Kirchhoff-Love answer
+  0.3006 {cite:p}`kiendl2009` over the Reissner-Mindlin 0.3024 the course quotes.
+  Without the B-bar projection of [R5](../r/R5_isogeometric.md) the patch locks at
+  R/t = 1000.
+
+## Limits
+
+The published references are Reissner-Mindlin or shallow-shell values, so a converged
+Kirchhoff-Love element settles 0.5% below them on the roof, and every element about 1%
+above on the pinched cylinder. Tri3 and the flat Quad8 are kept for comparison and
+local detail; they are not recommended on curved thin shells
+([U8](../u/U8_choosing_an_element.md)).
+
+The test: `tests/test_shell_benchmarks.py`, `tests/test_shell_locking.py`,
+`tests/test_clpt_curved_shells.py`, `tests/test_isogeometric_kirchhoff_love.py`. The
+example: `examples/27_shell_obstacle_course`.

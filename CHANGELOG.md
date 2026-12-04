@@ -36,6 +36,18 @@ All notable changes to this project are listed here. The format follows
   `KernelPatchSurface`), with A, B and D sections, edge fixes, clamps and symmetry planes,
   and point, edge, area and pressure loads. The obstacle course and `locking_sweep` run it
   as `"iga3"`, `"iga4"`, …, and example 27 adds it beside the finite elements. (#60)
+- **Documentation site on the shared standard.** The site is rebuilt with Sphinx, Furo and
+  MyST, as the other suite packages are: a U manual (installation, tutorial, how-to recipes,
+  conventions, an element chooser, limitations and an example gallery), an R manual with
+  the theory of every element and solver (shell kinematics, flat and curved MITC shells,
+  discrete Kirchhoff, isogeometric Kirchhoff-Love, statics, buckling, corotational Newton,
+  stress recovery, beam properties, GCI) and its references, a V manual with the evidence
+  for each (element tests, plates, the shell obstacle course and locking, buckling,
+  nonlinear benchmarks, blades, CalculiX, mesh convergence), a D manual, and an API
+  reference whose classes, methods and attributes carry coloured kind labels. `docs.yml`
+  builds it with warnings as errors and every cross-reference resolved, checks docstring
+  coverage (floor 67%) and links. MkDocs and `requirements/docs.txt` are gone; the tools
+  are the `docs` extra. Docstrings that did not parse as NumPy style are fixed. (#68)
 - **Documentation site.** A MkDocs Material site published to GitHub Pages
   (<https://samhughes-fea.github.io/shell-fem/>) by the new `docs.yml` workflow: getting
   started, a user guide (element library, laminates, meshing and blade models, loads,

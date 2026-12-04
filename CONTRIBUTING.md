@@ -26,12 +26,19 @@ Commit regenerated example figures only when the example's subject changed.
 
 ## Documentation
 
-The site in `docs/` is built with MkDocs (`mkdocs.yml`) and published to GitHub Pages
-from `main` by `docs.yml`. The example pages are the READMEs in `examples/`, and the API
-pages come from the docstrings (NumPy style), so edit those rather than copying them into
-`docs/`. A pull request must build without warnings:
+The site in `docs/` follows the shared
+[documentation standard](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/documentation.md):
+Sphinx with Furo and MyST Markdown, four manuals (U user, R reference, V validation,
+D development) and an API reference from the NumPy-style docstrings. `docs.yml` builds
+it on every pull request and publishes it to GitHub Pages from `main`;
+[docs/README.md](docs/README.md) maps the folder. A pull request must build without
+warnings and with every cross-reference resolved:
 
 ```bash
-pip install -r requirements/docs.txt
-mkdocs build --strict   # or: mkdocs serve, for a live preview
+pip install -e ".[docs]"
+interrogate src/shell_fem                                      # docstring coverage floor
+sphinx-build -W --keep-going -n -b html docs docs/_build/html  # then open docs/_build/html/index.html
 ```
+
+A new public name gets a line on its page under `docs/api/`; a new element gets a row in
+`docs/u/U8_choosing_an_element.md`, its theory in R and its evidence in V.
