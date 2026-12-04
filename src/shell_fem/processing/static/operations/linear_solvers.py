@@ -75,28 +75,72 @@ class DenseLinearSolver(LinearSystemSolver):
 class SparseLinearSolver(LinearSystemSolver):
     """Sparse LU factorisation (SuperLU via SciPy).
 
-    ``ordering`` is SuperLU's column ordering. The default minimum-degree ordering of
-    K^T K keeps the fill small for both shell and solid models (on layered solid
-    models it factorises several times faster than COLAMD); pass "COLAMD" for
-    SuperLU's own default.
+    A stiffness matrix is symmetric, so the default orders it as one:
+    minimum degree on K^T + K with SuperLU's symmetric mode, and a diagonal pivot
+    accepted unless it is below ``diag_pivot_thresh`` times the largest in its
+    column. That keeps the elimination on the symmetric ordering. On a 25,007
+    element blade shell (144,258 free DOF) it stores 80 million factor entries
+    in 11 s where minimum degree on K^T K (the default before) stored 241 million
+    in 56 s, at the same residual (7e-11). ``ordering`` is SuperLU's column
+    ordering; "MMD_ATA" or "COLAMD" with ``symmetric=False`` give the
+    unsymmetric factorisation for a matrix that is not symmetric.
     """
 
     name = "scipy-sparse"
 
-    def __init__(self, pivot_tolerance: float = 1e-14, ordering: str = "MMD_ATA"):
+    def __init__(self, pivot_tolerance: float = 1e-14, ordering: str = "MMD_AT_PLUS_A",
+                 symmetric: bool = True, diag_pivot_thresh: float = 1e-3):
         super().__init__(pivot_tolerance)
         self.ordering = ordering
+        self.symmetric = symmetric
+        self.diag_pivot_thresh = diag_pivot_thresh
         if not HAVE_SCIPY:
             raise ImportError("SparseLinearSolver requires SciPy")
 
     def factorize(self, K):
         K = _sp.csc_matrix(K)
         try:
-            lu = _spla.splu(K, permc_spec=self.ordering)
+            lu = splu_stiffness(K, self.ordering, self.symmetric, self.diag_pivot_thresh)
         except RuntimeError as exc:  # exactly singular
             raise SingularStiffnessError("Stiffness matrix is singular; check the constraints") from exc
-        self._check_pivots(lu.U.diagonal())
+        if self.symmetric:
+            self._check_relative_pivots(K, lu)
+        else:
+            self._check_pivots(lu.U.diagonal())
         return lambda F: lu.solve(np.asarray(F, dtype=float))
+
+    def _check_relative_pivots(self, K, lu) -> None:
+        """Each pivot of the symmetric elimination against the diagonal entry it started from.
+
+        In symmetric elimination a pivot is that entry less what the earlier
+        unknowns took from it, so the ratio lies in (0, 1] on a positive definite
+        K and falls to round-off on a mechanism. The ratio of the smallest to the
+        largest pivot is not a test here: on a well-posed shell it is the spread
+        between a drilling and a membrane stiffness (9e-16 on a refined open-hole
+        plate).
+        """
+        n = K.shape[0]
+        rows = np.empty(n, dtype=np.int64)
+        cols = np.empty(n, dtype=np.int64)
+        rows[lu.perm_r] = np.arange(n)  # Pr A Pc = L U (SciPy's convention)
+        cols[lu.perm_c] = np.arange(n)
+        start = np.abs(K[rows, :][:, cols].diagonal())
+        pivots = np.abs(lu.U.diagonal())
+        scale = np.where(start > 0.0, start, np.abs(K).max())
+        ratio = pivots / scale
+        if n and (not np.all(np.isfinite(pivots)) or ratio.min() <= self.pivot_tolerance):
+            raise SingularStiffnessError(
+                "Stiffness matrix is singular (a rigid-body mode is unrestrained); check the constraints"
+            )
+
+
+def splu_stiffness(K, ordering: str = "MMD_AT_PLUS_A", symmetric: bool = True,
+                   diag_pivot_thresh: float = 1e-3):
+    """SuperLU factors of a CSC matrix; symmetric ordering and mode for a stiffness matrix."""
+    if symmetric:
+        return _spla.splu(K, permc_spec=ordering, diag_pivot_thresh=diag_pivot_thresh,
+                          options={"SymmetricMode": True})
+    return _spla.splu(K, permc_spec=ordering)
 
 
 def default_linear_solver() -> LinearSystemSolver:

@@ -15,7 +15,8 @@ import numpy as np
 from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
 from shell_fem.pre_processing.containers.mesh import FEAMesh
 from shell_fem.processing.static.operations.constraints import ConstraintEliminator
-from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, SingularStiffnessError, _sp
+from shell_fem.processing.static.operations.linear_solvers import (
+    HAVE_SCIPY, SingularStiffnessError, _sp, splu_stiffness)
 
 # Dense factorisation stays comfortable well past the verification meshes.
 # Above this free-DOF count the solve switches to ARPACK.
@@ -131,11 +132,15 @@ def _dense_buckling(K: np.ndarray, Kg: np.ndarray, n_modes: int) -> Tuple[np.nda
 
 
 def _sparse_vibration(K, M, n_modes: int) -> Tuple[np.ndarray, np.ndarray]:
-    from scipy.sparse.linalg import eigsh
+    from scipy.sparse.linalg import LinearOperator, eigsh
 
     Ks, Ms = _csr(K), _csr(M)
     try:
-        evals, modes = eigsh(Ks, k=n_modes, M=Ms, sigma=0.0, which="LM")
+        # shift-invert about 0 with K factorised as the symmetric matrix it is
+        # (splu_stiffness); eigsh's own factorisation orders it as unsymmetric
+        factor = splu_stiffness(Ks.tocsc())
+        op_inv = LinearOperator(Ks.shape, matvec=factor.solve, dtype=float)
+        evals, modes = eigsh(Ks, k=n_modes, M=Ms, sigma=0.0, which="LM", OPinv=op_inv)
     except Exception as exc:
         raise SingularStiffnessError(
             "Vibration eigenproblem could not be solved; check the constraints and the laminate density"
