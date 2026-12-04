@@ -121,16 +121,22 @@ about 1% at R/t = 1000). A textbook element stays near 1 across the sweep.
 | | Quad8 | 1.012 | 1.014 | 1.127 |
 | | Tri6 | 0.997 | 0.865 | 0.301 |
 | | **Curved Quad8** | 1.000 | 1.004 | 0.975 |
+| | DKT (CLPT) | 0.779 | 0.697 | 0.758 |
+| | DKQ (CLPT) | 0.973 | 1.049 | 1.293 |
 | Pinched cylinder | Tri3 | 0.792 | 0.477 | 0.045 |
 | | Quad4 | 0.865 | 0.744 | 0.382 |
 | | Quad8 | 0.937 | 0.922 | 0.614 |
 | | Tri6 | 0.908 | 0.873 | 0.461 |
 | | **Curved Quad8** | 0.923 | 0.966 | 0.805 |
+| | DKT (CLPT) | 0.779 | 0.851 | 0.460 |
+| | DKQ (CLPT) | 0.806 | 0.948 | 0.626 |
 | Pinched hemisphere | Tri3 | 0.935 | 0.728 | 0.033 |
 | | Quad4 | 0.980 | 0.986 | 0.991 |
 | | Quad8 | 1.100 | 0.930 | 0.144 |
 | | Tri6 | 0.983 | 0.798 | 0.053 |
 | | **Curved Quad8** | 0.992 | 0.999 | 0.963 |
+| | DKT (CLPT) | 0.913 | 0.987 | 1.004 |
+| | DKQ (CLPT) | 0.927 | 1.000 | 1.019 |
 
 - **The curved Quad8 and Quad4 hold up best.** On the hemisphere both stay within
   4% of converged over the whole sweep. The curved Quad8 also holds on the roof.
@@ -145,5 +151,34 @@ about 1% at R/t = 1000). A textbook element stays near 1 across the sweep.
   likely cause is the soft default drilling penalty at the kinks between facets,
   as on the twisted beam (item 4 above); this sweep does not test that.
 
+- **The Kirchhoff-Love elements DKT and DKQ do not lock** on the hemisphere (1.00
+  and 1.02 at R/t = 1000). At R/t = 10 they read 7–9% stiff because they leave out
+  the transverse shear that a thick shell has; that is the theory, not locking.
+  DKQ keeps 0.63 on the thin cylinder where Quad4 keeps 0.38.
+
 New elements are held to this test before they merge.
+
+## Kirchhoff-Love elements
+
+DKT (`tri3_dkt`) and DKQ (`quad4_dkq`) run with `CLPTModel()`; every other element
+uses FSDT. Ratios to the reference:
+
+| Problem | Element | n = 4 | 8 | 16 | 32 |
+| --- | --- | --- | --- | --- | --- |
+| Scordelis-Lo | DKT | 0.947 | 0.696 | 0.862 | see the figure |
+| | DKQ | 1.391 | 1.048 | 1.005 | |
+| Pinched cylinder | DKT | 0.49 | 0.86 | 0.97 | |
+| | DKQ | 0.652 | 0.961 | 1.018 | |
+| Pinched hemisphere | DKT | 1.010 | 1.000 | 0.987 | 0.989 |
+| | DKQ | 1.035 | 1.008 | 0.995 | 0.995 |
+| Twisted beam, in-plane | DKT | 0.980 | 0.981 | 0.984 | 0.992 |
+| | DKQ | 1.253 | 1.300 | 1.311 | 1.312 |
+| Twisted beam, out-of-plane | DKT | 0.706 | 0.779 | 0.859 | 0.949 |
+| | DKQ | 1.346 | 1.279 | 1.267 | 1.259 |
+
+- DKQ follows Quad4 closely (they share the membrane) and is the better element on
+  the pinched cylinder, where it converges from n = 8.
+- DKT's constant-strain membrane makes it slow on the membrane-dominated roof.
+- On the twisted beam DKQ is as flexible as Quad4, from the same soft default
+  drilling penalty (item 4 above).
 
