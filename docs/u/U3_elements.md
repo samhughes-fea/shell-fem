@@ -93,12 +93,19 @@ through an edge) and `fix_point` (a corner). Loads: `add_point_load`, `add_edge_
 the element names `"iga2"` … `"iga9"` (the degree).
 
 Kirchhoff-Love theory has no transverse shear, so converged values sit just below the
-Reissner-Mindlin references (Scordelis-Lo 0.3006 against 0.3024). Like every pure
-displacement isogeometric shell, low degrees show membrane locking on thin curved
-shells at coarse spans: at R/t = 1000 on 8 × 8 spans degree 3 keeps 0.72 on the
-hemisphere and 0.12 on the pinched cylinder, degree 4 0.98 and 0.37; at 32 spans both
-are within 2% of converged. One patch only, so far: multi-patch coupling and the blade
-are the next step.
+Reissner-Mindlin references (Scordelis-Lo 0.3006 against 0.3024).
+
+**Membrane locking.** A pure-displacement spline shell locks in membrane on thin curved
+shells at coarse spans. By default (`membrane="projected"`) the patch L2-projects its
+covariant membrane strains on reduced spline spaces, one degree lower in each direction
+the strain differentiates (e_ss on degree (p−1, p), e_tt on (p, p−1), e_st on
+(p−1, p−1)): a B-bar method that keeps exactly the rigid-body modes and changes nothing
+for plates in bending. At R/t = 1000 on 8 × 8 spans, degree 3, it lifts the hemisphere
+from 0.72 to 0.98 and Scordelis-Lo from 0.59 to 1.00; the pinched cylinder, the hardest
+case for every element here, goes from 0.12 to 0.64 (0.91 at 16 spans, 1.00 at 32).
+`membrane="standard"` gives the plain displacement form. The projection is global over
+the patch, so the stiffness is dense. One patch only, so far: multi-patch coupling and
+the blade are the next step.
 
 ## Mindlin-Reissner elements
 

@@ -35,11 +35,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
 
-from _shared.reference_blades import ReferenceBladesUnavailable
+from _shared.private_data import PrivateDataUnavailable
 
 try:
     from _shared.iea15mw import DATA, build_segment
-except ReferenceBladesUnavailable as exc:  # the blade lives in the private catalogue
+except PrivateDataUnavailable as exc:  # the blade lives in the private catalogue
     if __name__ != "__main__":
         raise
     print(f"Skipped: {exc}")

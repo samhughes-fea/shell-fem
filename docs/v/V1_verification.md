@@ -2,7 +2,7 @@
 
 Every element and analysis is checked against an independent reference: closed-form or
 series solutions, exact 3D elasticity, classical laminate and thin-walled beam theory,
-CalculiX, PreComp and published reference-blade data. The figures below are ratios of the
+CalculiX, PreComp and published blade data. The figures below are ratios of the
 computed value to the reference unless stated otherwise; the linked examples hold the
 full tables, figures and scripts.
 
@@ -65,7 +65,7 @@ example.
 
 - **Tube section properties** against closed-form EA, EI and GJ: exact with curved Quad8,
   about 1% with Quad4. RBE2 and RBE3 links against hand calculations.
-- **IEA 15 MW reference blade**
+- **IEA 15 MW published blade**
   ([Example 24](../u/examples/24_iea15mw_section_properties.md)): the tension centre
   agrees with PreComp within 0.1% of the chord at six stations; EA, EI and mass are 0–2%
   below PreComp because the mid-surface mesh takes each wall's mid-line length (on the

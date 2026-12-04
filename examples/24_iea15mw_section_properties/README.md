@@ -30,12 +30,12 @@ like. The IEA 15 MW file holds both the layup and the properties.
 
 The blade's section data (airfoil points, sector boundaries on each surface,
 laminae per sector, web positions, as PreComp sees them at six stations) are not
-stored in this public repository. They live in the private reference-blades
+stored in this public repository. They live in the private blade data
 catalogue as `iea15/derived/sections/precomp/precomp_sections.json`, made there by running WISDEM's
 blade model on the yaml and re-running PreComp with zero twist so its properties
 are in the chord frame. To run examples 24 and 25, clone that catalogue to
-`reference_blades/` at the root of this repository (git-ignored) or set
-`REFERENCE_BLADES_DIR`; without it they print a notice and skip. The figures and
+`private_data/` at the root of this repository (git-ignored) or set
+`PRIVATE_DATA_DIR`; without it they print a notice and skip. The figures and
 results below are committed as usual.
 
 ## The model
@@ -149,7 +149,7 @@ Quad8 in GJ within 2.3% at every station.
 
 ## Things to try
 
-- Add stations: edit `TARGETS` in reference-blades' `iea15/derived/sections/precomp/make_precomp_sections.py`
+- Add stations: edit `TARGETS` in private blade data's `iea15/derived/sections/precomp/make_precomp_sections.py`
   and rerun it (needs `pip install wisdem pyyaml`).
 - Pass `element="quad4"` to `build_segment` for the kernel's linear mesh.
 - Compare the flap-edge coupling `EI_flap_edge` with PreComp's `EI_flap_edge`

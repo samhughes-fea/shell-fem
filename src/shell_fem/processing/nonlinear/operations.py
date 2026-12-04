@@ -1,48 +1,241 @@
-"""Named stages of a geometrically nonlinear solve. None of them run.
+"""Stages of a geometrically nonlinear static solve.
 
-The linear static stages factorise undeformed ``K`` once. Linear buckling
-assembles ``K_g`` of that prestress and solves the eigenproblem; it does not
-put ``K_g`` into a static tangent or iterate a residual. Follower pressure
-would replace today's dead ``pressure_load_vector`` (undeformed ``+e3``).
+``NonlinearState`` holds the current node positions and nodal rotation matrices.
+``AssembleTangentSystem`` gives the internal force ``f_int(u)`` and the consistent
+tangent ``K_T(u)`` of every shell element on that configuration (element-independent
+corotational, see ``shell_fem.processing.nonlinear.corotational``), plus grounded
+springs. ``NewtonEquilibrium`` iterates one load increment to equilibrium,
 
-Calling ``run`` records that those stages are still missing.
+    T^T (lambda F - f_int(u)) = 0,   u = T q + lambda g,
+
+on the same constraint elimination as the linear solver (supports, prescribed
+values, multi-point constraints). Prescribed values scale with the load factor,
+which gives displacement control. Loads are dead: they keep their undeformed
+direction and size. ``AssembleFollowerPressure`` (pressure along the current
+normal) is not implemented yet.
 """
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
+from typing import List, Optional
+
+import numpy as np
+
+from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
+from shell_fem.pre_processing.containers.mesh import FEAMesh
+from shell_fem.pre_processing.element_library.shell import STANDARD_DOFS
+from shell_fem.processing.nonlinear.corotational import CorotationalShellGroup, element_second_order_operators
+from shell_fem.processing.nonlinear.rotations import rotation_matrix, rotation_vector
 from shell_fem.processing.nonlinear.scope import GeometricNonlinearityNotImplemented, geometric_nonlinearity_scope
+from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, SingularStiffnessError, _sp, _spla
 
 
-def _raise(stage: str) -> None:
-    scope = geometric_nonlinearity_scope()
-    missing = "; ".join(scope.missing)
-    raise GeometricNonlinearityNotImplemented(
-        f"{stage} is not implemented. Linear statics and linear buckling remain "
-        f"the solvers. Still missing: {missing}."
-    )
+class NonlinearConvergenceError(RuntimeError):
+    """Raised when a load increment cannot be brought to equilibrium, even after cutting it back."""
+
+
+def check_nonlinear_mesh(mesh: FEAMesh) -> None:
+    """Raise unless every element is a shell with the six standard DOFs per node."""
+    for element in mesh.elements:
+        if getattr(element, "IS_SOLID", False):
+            raise GeometricNonlinearityNotImplemented(
+                f"element {element.element_id} is a layered solid; the nonlinear solver takes shells only")
+        if element.dofs_per_node != STANDARD_DOFS:
+            raise GeometricNonlinearityNotImplemented(
+                f"element {element.element_id} carries enrichment DOFs (full RZT or layerwise); the nonlinear "
+                "solver takes FSDT, CLPT and condensed kinematics")
+
+
+@dataclass
+class NonlinearState:
+    """Current configuration: node translations ``u`` and rotation matrices ``R``, in mesh node order."""
+
+    X: np.ndarray
+    u: np.ndarray
+    R: np.ndarray
+    dofs: np.ndarray  # (n_nodes, 6) global DOF indices
+
+    @classmethod
+    def undeformed(cls, mesh: FEAMesh) -> "NonlinearState":
+        X = mesh.coordinates_array()
+        n = X.shape[0]
+        return cls(X=X.copy(), u=np.zeros_like(X), R=np.tile(np.eye(3), (n, 1, 1)), dofs=mesh.standard_dof_indices())
+
+    @property
+    def x(self) -> np.ndarray:
+        """Current node positions."""
+        return self.X + self.u
+
+    def copy(self) -> "NonlinearState":
+        return NonlinearState(self.X, self.u.copy(), self.R.copy(), self.dofs)
+
+    def apply(self, dU: np.ndarray) -> None:
+        """Add an increment: translations add, rotation components are spatial spins."""
+        inc = np.asarray(dU)[self.dofs]
+        self.u += inc[:, :3]
+        for a in np.flatnonzero(np.any(inc[:, 3:] != 0.0, axis=1)):
+            self.R[a] = rotation_matrix(inc[a, 3:]) @ self.R[a]
+
+    def displacements(self, n_dof: int) -> np.ndarray:
+        """Global vector: translations x - X and rotation vectors log(R) (angles in [0, pi])."""
+        U = np.zeros(n_dof)
+        U[self.dofs[:, :3]] = self.u
+        U[self.dofs[:, 3:]] = np.array([rotation_vector(R) for R in self.R])
+        return U
+
+
+class AssembleTangentSystem:
+    """Stage: internal force and consistent tangent of the whole mesh on the current configuration.
+
+    ``second_order`` adds the second-order membrane strains within each element
+    (``element_second_order_operators``). By default (None) the quadratic elements
+    (Quad8, curved Quad8, Tri6) take them and Tri3 and Quad4 do not: a linear element
+    has no rotation within it to correct, and on Quad4 the extra terms lock (the
+    pinched hemisphere reads 7% stiff with them at 12 x 12, 4% without).
+    """
+
+    def __init__(self, mesh: FEAMesh, bcs: Optional[BoundaryConditions] = None, sparse: Optional[bool] = None,
+                 second_order: Optional[bool] = None):
+        check_nonlinear_mesh(mesh)
+        self.mesh = mesh
+        self.n_dof = mesh.n_dof
+        self.sparse = HAVE_SCIPY if sparse is None else bool(sparse)
+        row = {n: i for i, n in enumerate(mesh.node_ids)}
+        by_size: dict = {}
+        for element in mesh.elements:
+            by_size.setdefault(type(element), []).append(element)
+        self._groups = []
+        rows, cols = [], []
+        for elements in by_size.values():
+            nodes = np.array([[row[n] for n in e.node_ids] for e in elements], dtype=int)
+            dofs = np.array([mesh.element_dofs(e) for e in elements], dtype=int)
+            so = None
+            if second_order if second_order is not None else elements[0].N_NODES > 4:
+                ops = [element_second_order_operators(e) for e in elements]
+                so = {k: np.array([o[k] for o in ops]) for k in ops[0]}
+            group = CorotationalShellGroup(np.array([e.coordinates for e in elements]),
+                                           np.array([e.stiffness_matrix() for e in elements]), so)
+            self._groups.append((nodes, dofs, group))
+            size = dofs.shape[1]
+            rows.append(np.repeat(dofs, size, axis=1).ravel())
+            cols.append(np.tile(dofs, (1, size)).ravel())
+        springs = bcs.springs if bcs is not None else {}
+        self._spring_dofs = np.array([mesh.dof_index(n, d) for n, d in springs], dtype=int)
+        self._spring_k = np.array(list(springs.values()), dtype=float)
+        rows.append(self._spring_dofs)
+        cols.append(self._spring_dofs)
+        self._rows, self._cols = np.concatenate(rows), np.concatenate(cols)
+        # round-off level of f_int: stiffness times the precision of the element geometry
+        scale = max((np.abs(g.stiffness).max() * np.abs(g.X_rel).max() for _, _, g in self._groups), default=0.0)
+        self.force_noise = 64.0 * np.finfo(float).eps * scale * np.sqrt(self.n_dof)
+
+    def run(self, state: NonlinearState, tangent: bool = True):
+        """(f_int, K_T); K_T is None when ``tangent`` is False."""
+        f = np.zeros(self.n_dof)
+        vals = []
+        for nodes, dofs, group in self._groups:
+            f_e, K_e = group.force_and_tangent(state.u[nodes], state.R[nodes], tangent)
+            np.add.at(f, dofs, f_e)
+            if K_e is not None:
+                vals.append(K_e.ravel())
+        if self._spring_dofs.size:
+            U = state.displacements(self.n_dof)
+            np.add.at(f, self._spring_dofs, self._spring_k * U[self._spring_dofs])
+        if not tangent:
+            return f, None
+        vals.append(self._spring_k)
+        v = np.concatenate(vals)
+        if self.sparse:
+            return f, _sp.csr_matrix((v, (self._rows, self._cols)), shape=(self.n_dof, self.n_dof))
+        K = np.zeros((self.n_dof, self.n_dof))
+        np.add.at(K, (self._rows, self._cols), v)
+        return f, K
+
+
+def _solve(K_r, r: np.ndarray) -> np.ndarray:
+    """Solve the (generally unsymmetric) reduced tangent system."""
+    try:
+        if HAVE_SCIPY and hasattr(K_r, "tocsc"):
+            lu = _spla.splu(K_r.tocsc(), permc_spec="MMD_ATA")
+            return lu.solve(r)
+        return np.linalg.solve(np.asarray(K_r), r)
+    except (RuntimeError, np.linalg.LinAlgError) as exc:
+        raise SingularStiffnessError("the tangent stiffness is singular (a limit point, or a mechanism)") from exc
+
+
+@dataclass
+class NewtonIncrement:
+    """Outcome of one load increment."""
+
+    converged: bool
+    iterations: int
+    residual_norms: List[float] = field(default_factory=list)
 
 
 class NewtonEquilibrium:
-    """Residual iteration ``r(u) = F_int(u) - F_ext(u) = 0``. Not implemented.
+    """Full Newton-Raphson iteration of one load increment to equilibrium.
 
-    Today's static path is ``SolveReducedSystem``: one factorisation of
-    undeformed ``K``, then ``K_r q = T^T (F - K g)`` per load case. There is
-    no residual check, line search, or load increment.
+    Converged when ``|T^T (lambda F - f_int)| <= tolerance * max(|T^T lambda F|, |f_int|)``,
+    where ``|f_int|`` runs over every DOF, so that the reactions set the scale under
+    displacement control, or when the residual is at the round-off level of the
+    internal force (``AssembleTangentSystem.force_noise``), which matters only for
+    loads far too small to be nonlinear. The first iteration carries the prescribed-value increment
+    through the tangent (a consistent predictor), so displacement control converges
+    like load control.
     """
 
-    def run(self, *args, **kwargs):
-        _raise("Newton equilibrium")
+    def __init__(self, tolerance: float = 1.0e-6, max_iterations: int = 25):
+        self.tolerance = float(tolerance)
+        self.max_iterations = int(max_iterations)
+
+    def run(self, system: AssembleTangentSystem, state: NonlinearState, T, F: np.ndarray, g: np.ndarray,
+            lam: float, d_lam: float) -> NewtonIncrement:
+        """Advance ``state`` (modified in place) from load factor ``lam`` to ``lam + d_lam``."""
+        F_target = (lam + d_lam) * F
+        dg = d_lam * g
+        norms: List[float] = []
+        for iteration in range(1, self.max_iterations + 1):
+            f, K = system.run(state)
+            r = np.asarray(T.T @ (F_target - f)).ravel()
+            if iteration == 1 and np.any(dg):
+                r -= np.asarray(T.T @ (K @ dg)).ravel()
+            else:
+                ref = max(np.linalg.norm(T.T @ F_target), np.linalg.norm(f), 1e-300)
+                norms.append(float(np.linalg.norm(r) / ref))
+                if norms[-1] <= max(self.tolerance, system.force_noise / ref):
+                    return NewtonIncrement(True, iteration - 1, norms)
+                if not np.isfinite(norms[-1]) or (len(norms) > 3 and norms[-1] > 1e3 * norms[0]):
+                    return NewtonIncrement(False, iteration, norms)
+            K_r = T.T @ K @ T
+            try:
+                dq = _solve(K_r, r)
+            except SingularStiffnessError:
+                return NewtonIncrement(False, iteration, norms)
+            dU = np.asarray(T @ dq).ravel()
+            if iteration == 1:
+                dU = dU + dg
+            if not np.all(np.isfinite(dU)):
+                return NewtonIncrement(False, iteration, norms)
+            state.apply(dU)
+        f, _ = system.run(state, tangent=False)
+        r = np.asarray(T.T @ (F_target - f)).ravel()
+        ref = max(np.linalg.norm(T.T @ F_target), np.linalg.norm(f), 1e-300)
+        norms.append(float(np.linalg.norm(r) / ref))
+        return NewtonIncrement(norms[-1] <= max(self.tolerance, system.force_noise / ref), self.max_iterations, norms)
 
 
 class AssembleFollowerPressure:
     """Pressure along the current normal, plus load stiffness. Not implemented.
 
     ``ShellElement.pressure_load_vector`` integrates ``p`` along undeformed
-    ``+e3`` and does not take a displacement. That is a dead pressure. A
-    follower load would rebuild the normal (and the surface area) on the
-    displaced mesh and add the corresponding load-stiffness contribution to
-    the tangent.
+    ``+e3`` and does not take a displacement. That is a dead pressure, and the
+    Newton solver applies it as such. A follower load would rebuild the normal
+    (and the surface area) on the displaced mesh and add the corresponding
+    load-stiffness contribution to the tangent.
     """
 
     def run(self, *args, **kwargs):
-        _raise("Follower pressure")
+        scope = geometric_nonlinearity_scope()
+        raise GeometricNonlinearityNotImplemented(
+            f"Follower pressure is not implemented. Still missing: {'; '.join(scope.missing)}.")

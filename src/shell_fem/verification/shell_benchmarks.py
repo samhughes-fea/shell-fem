@@ -94,7 +94,7 @@ def scordelis_lo(element: str, n: int, kinematics: Optional[KinematicModel] = No
     R, L = 25.0, 50.0
     lam = isotropic_laminate(4.32e8, 0.0, thickness)
     if (degree := _iga.iga_degree(element)) is not None:
-        value, n_dof = _iga.scordelis_lo(degree, n, lam)
+        value, n_dof = _iga.scordelis_lo(degree, n, lam, **element_options)
         return BenchmarkResult("scordelis_lo", element, n, n_dof, value, 0.3024)
     named = CylindricalPanelBuilder(R, L, n, n, 50.0, 130.0, element=element).build_named(lam, kinematics or FSDTModel(),
                                                                                      **element_options)
@@ -119,7 +119,7 @@ def pinched_cylinder(element: str, n: int, kinematics: Optional[KinematicModel] 
     R, L = 300.0, 600.0
     lam = isotropic_laminate(3.0e6, 0.3, thickness)
     if (degree := _iga.iga_degree(element)) is not None:
-        value, n_dof = _iga.pinched_cylinder(degree, n, lam)
+        value, n_dof = _iga.pinched_cylinder(degree, n, lam, **element_options)
         return BenchmarkResult("pinched_cylinder", element, n, n_dof, value, 1.8248e-5)
     named = CylindricalPanelBuilder(R, L / 2, n, n, 0.0, 90.0, element=element).build_named(lam, kinematics or FSDTModel(),
                                                                                          **element_options)
@@ -146,7 +146,7 @@ def pinched_hemisphere(element: str, n: int, kinematics: Optional[KinematicModel
     R = 10.0
     lam = isotropic_laminate(6.825e7, 0.3, thickness)
     if (degree := _iga.iga_degree(element)) is not None:
-        value, n_dof = _iga.pinched_hemisphere(degree, n, lam)
+        value, n_dof = _iga.pinched_hemisphere(degree, n, lam, **element_options)
         return BenchmarkResult("pinched_hemisphere", element, n, n_dof, value, 0.094)
     theta0 = np.radians(18.0)
 
@@ -182,7 +182,7 @@ def twisted_beam(element: str, n: int, direction: str = "in_plane", kinematics: 
     lam = isotropic_laminate(29.0e6, 0.22, 0.32)
     if (degree := _iga.iga_degree(element)) is not None:
         reference = 5.424e-3 if direction == "in_plane" else 1.754e-3
-        value, n_dof = _iga.twisted_beam(degree, n, lam, direction)
+        value, n_dof = _iga.twisted_beam(degree, n, lam, direction, **element_options)
         return BenchmarkResult(f"twisted_beam_{direction}", element, n, n_dof, value, reference)
 
     def point(s, t):  # s across the width, t along the length

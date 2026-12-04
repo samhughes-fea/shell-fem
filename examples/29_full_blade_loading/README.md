@@ -2,7 +2,7 @@
 
 A whole blade as one shell model, clamped at the root and loaded along its span.
 The blade is built by implicit-geometry-kernel from public NACA 4-digit sections, so
-it holds no reference-blade data:
+it holds no private blade data:
 
 - 10 m long, chord 1.0 m at the root to 0.4 m at the tip;
 - NACA 0030 at the root to NACA 0015 at the tip, twisted 10° to 0°, pitch axis at 30 % chord;

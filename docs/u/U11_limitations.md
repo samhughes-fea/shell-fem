@@ -29,5 +29,6 @@
 
 The [README](https://github.com/samhughes-fea/shell-fem#limitations) has the full
 list with the numbers behind each item.
-- The isogeometric Kirchhoff-Love patch is a single patch with a dense solve, and at
-  degree 3 it locks on thin curved shells at coarse spans (use degree 4 or more spans).
+- The isogeometric Kirchhoff-Love patch is a single patch with a dense stiffness and
+  solve. Its projected membrane holds the thin hemisphere and roof on coarse spans, but
+  the thin pinched cylinder still needs about 16 spans (0.64 at 8 × 8, R/t = 1000).

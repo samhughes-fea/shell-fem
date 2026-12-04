@@ -12,6 +12,28 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Geometrically nonlinear statics.** `GeometricNonlinearRunner` now solves large-displacement,
+  small-strain statics by full Newton with load stepping (cut back on failure, grown after easy
+  steps), under load control or displacement control (prescribed values scale with the load
+  factor). Every shell element is element-independent corotational (`CorotationalShell`,
+  `AssembleTangentSystem`): a best-fit frame carries it through large rotations, its linear
+  stiffness acts on the rest, and the quadratic elements add second-order membrane strains. The
+  tangent is consistent. `NonlinearStaticResults` holds each converged step (displacements,
+  reactions, positions, nodal rotations) with `node_path` and `reaction_path`.
+  `NewtonEquilibrium` runs instead of raising; `AssembleFollowerPressure` still raises.
+  Hygrothermal and centrifugal loads, layered solids and enriched kinematics are rejected. (#51)
+- **Example 33 and `verification.nonlinear_benchmarks`.** The Sze, Liu and Lo (2004) set: a
+  cantilever rolled into a ring, a cantilever under an end force, a slit annular plate, a pinched
+  hemisphere and a hinged roof through snap-through. Curved Quad8 is within 1.5% of every
+  reference. (#51)
+
+- **Locking-free membrane for the isogeometric patch.** `KirchhoffLovePatch` now
+  L2-projects its covariant membrane strains on reduced spline spaces (e_ss on degree
+  (p-1, p), e_tt on (p, p-1), e_st on (p-1, p-1)): a B-bar method that keeps exactly the
+  rigid-body modes. At R/t = 1000 on 8 × 8 spans, degree 3, the hemisphere goes from 0.72
+  to 0.98, Scordelis-Lo from 0.59 to 1.00 and the pinched cylinder from 0.12 to 0.64.
+  Golden change: the patch's results move; `membrane="standard"` keeps the displacement
+  form. Resultants use the projected strains. (#65)
 - **Isogeometric Kirchhoff-Love patch.** `KirchhoffLovePatch` (Kiendl et al. 2009) in the
   new `shell_fem.processing.isogeometric` package: a B-spline displacement of any degree ≥ 2 over an
   exact surface map (`ParametricSurface`, or the geometry kernel's `PartitionPatch` through
@@ -97,6 +119,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- Private blade data has generic public names, as the guidelines' data-and-security standard requires: examples find the checkout through `PRIVATE_DATA_DIR` or a git-ignored `private_data/` folder (the old variable and folder names are no longer read), and the loader is `examples/_shared/private_data.py`. No public file names or links the private data repository. A maintainer with a checkout sets `PRIVATE_DATA_DIR` or moves it to `private_data/`.
 - The suite packages CI installs are pinned once, in `requirements/geometry.txt` (the
   kernel) and `requirements/suite.txt` (the constitutive model); `tests.yml` installs both,
   and the geometry kernel's consumer check installs `suite.txt` over its own checkout (#59).
@@ -442,8 +465,8 @@ All notable changes to this project are listed here. The format follows
   the stack's eccentricity is in the laminate. Section stiffness is as before (EI within
   0.3 % on the example 20 section).
 - CI installs laminate-constitutive-model at its v0.2.0 tag.
-- Examples 24 to 26 read the IEA 15 MW section data from the private reference-blades
-  catalogue (`examples/_shared/reference_blades.py`) and skip without it. The
+- Examples 24 to 26 read the IEA 15 MW section data from the private blade data
+  catalogue (`examples/_shared/private_data.py`) and skip without it. The
   committed `iea15mw_sections.json` and its producer script are removed; figures and
   results stay.
 
@@ -463,7 +486,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
-- The package is now `composite_laminate_model`, split out of composite-laminate-fea
+- The package is now `composite_laminate_model`, split out of a private predecessor repository
   with its history. The implicit geometry is its own package,
   [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel)
   (formerly `blade_geometry_model`), and thin-walled beam-section theory is
@@ -477,12 +500,12 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
-- `implicit_geometry_kernel` now holds a fork, with history, of blade-structure's
+- `implicit_geometry_kernel` now holds a fork, with history, of a private structural-model repository's
   implicit section geometry: `section_geometry` (signed-distance solids with CSG,
   40 structural layouts, wall midlines and cell-wall loops) with `section_contract`,
   `coordinate_frames`, `area_2d` and `shoelace_integration`, and their 785 tests.
   `src/implicit_geometry_kernel/FORK.md` records the fork point and the files that stayed
-  in blade-structure.
+  in that repository.
 - `BladeGeometry` lofts one of those layouts between `Station`s (chord, twist, pitch
   axis, offset and airfoil interpolated linearly) and `section_at(z)` returns a
   `SectionCut`: wall midlines with thickness and region labels, cell loops and any
@@ -528,9 +551,9 @@ All notable changes to this project are listed here. The format follows
   first release.
 - `tests/test_package_split.py` checks every import against those boundaries.
 
-## composite-laminate-fea 0.1.0 (never released)
+## Predecessor 0.1.0 (never released)
 
-First release of `composite-laminate-fea` (import name `laminate_modelling_package`).
+First release of the predecessor repository (import name `laminate_modelling_package`).
 
 ### Added
 
