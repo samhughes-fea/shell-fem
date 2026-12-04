@@ -43,10 +43,8 @@ jobs:
       - name: Install CalculiX and the Gmsh runtime
         run: sudo apt-get update && sudo apt-get install -y calculix-ccx libglu1-mesa libgeos-dev
       - name: Install the geometry kernel and the constitutive model
-        # not on PyPI yet: install them from their repositories
-        run: |
-          pip install "implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.7"
-          pip install "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.2.0"
+        # not on PyPI yet: requirements/geometry.txt and suite.txt pin them to their repositories
+        run: pip install -r requirements/geometry.txt -r requirements/suite.txt
       - name: Install package
         run: pip install -e ".[dev]"
       - name: Run tests
@@ -73,9 +71,8 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y libgeos-dev
           python -m venv /tmp/wheel-env
-          # the geometry kernel is not on PyPI yet: install it from its repository first
-          /tmp/wheel-env/bin/pip install "implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.7"
-          /tmp/wheel-env/bin/pip install "laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.2.0"
+          # the kernel and the constitutive model are not on PyPI yet: install their pins first
+          /tmp/wheel-env/bin/pip install -r requirements/geometry.txt -r requirements/suite.txt
           /tmp/wheel-env/bin/pip install dist/*.whl
           cd /tmp && /tmp/wheel-env/bin/python -c "import shell_fem as sf; print(sf.__version__, len(sf.__all__), 'public names')"
           /tmp/wheel-env/bin/shell-fem-benchmarks --n 4 --work-dir /tmp/bench
