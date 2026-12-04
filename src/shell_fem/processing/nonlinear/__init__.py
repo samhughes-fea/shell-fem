@@ -1,12 +1,21 @@
-"""Geometric nonlinearity: scoped, not implemented.
+"""Geometric nonlinearity: Newton equilibrium with corotational shells.
 
-Linear statics and linear buckling exist. Newton equilibrium, follower pressure
-and large-deflection kinematics do not. This package documents that gap for
-post-buckling of panels and webs and for large plate deflection; it is not a
-solver.
+``NewtonEquilibrium`` iterates one load increment on the current configuration,
+with the internal force and consistent tangent of ``AssembleTangentSystem``
+(element-independent corotational shells: large displacements and rotations,
+small strains). ``GeometricNonlinearRunner`` steps the load. Follower pressure and
+arc-length are not implemented; ``geometric_nonlinearity_scope`` lists the gap.
 """
 
-from shell_fem.processing.nonlinear.operations import AssembleFollowerPressure, NewtonEquilibrium
+from shell_fem.processing.nonlinear.corotational import CorotationalShell, best_fit_rotation
+from shell_fem.processing.nonlinear.operations import (
+    AssembleFollowerPressure,
+    AssembleTangentSystem,
+    NewtonEquilibrium,
+    NewtonIncrement,
+    NonlinearConvergenceError,
+    NonlinearState,
+)
 from shell_fem.processing.nonlinear.scope import (
     GeometricNonlinearityNotImplemented,
     GeometricNonlinearityScope,
@@ -15,8 +24,14 @@ from shell_fem.processing.nonlinear.scope import (
 
 __all__ = [
     "AssembleFollowerPressure",
+    "AssembleTangentSystem",
+    "CorotationalShell",
     "GeometricNonlinearityNotImplemented",
     "GeometricNonlinearityScope",
     "NewtonEquilibrium",
+    "NewtonIncrement",
+    "NonlinearConvergenceError",
+    "NonlinearState",
+    "best_fit_rotation",
     "geometric_nonlinearity_scope",
 ]

@@ -180,6 +180,41 @@ about 1% at R/t = 1000). A textbook element stays near 1 across the sweep.
 
 New elements are held to this test before they merge.
 
+## Isogeometric Kirchhoff-Love patch
+
+`"iga3"` and `"iga4"` run each problem on one `KirchhoffLovePatch` (Kiendl et al. 2009):
+a degree-3 or degree-4 B-spline displacement on n × n knot spans over the exact surface,
+with no rotations, no transverse shear and no faceting, and its membrane strains
+projected on reduced spline spaces (B-bar) against membrane locking. The DOF axis of the
+figure counts 3 per control point.
+
+| Problem | Degree | n = 4 | 8 | 16 | 32 |
+| --- | --- | --- | --- | --- | --- |
+| Scordelis-Lo | 3 | 0.995 | 0.994 | 0.994 | 0.994 |
+| | 4 | 0.993 | 0.994 | 0.994 | 0.994 |
+| Pinched cylinder | 3 | 0.675 | 0.937 | 0.988 | 0.999 |
+| | 4 | 0.861 | 0.981 | 0.997 | 1.001 |
+| Pinched hemisphere | 3 | 0.930 | 0.989 | 0.995 | 0.995 |
+| | 4 | 0.978 | 0.994 | 0.995 | 0.995 |
+| Twisted beam, in-plane | 3 | 0.983 | 0.991 | 0.994 | 0.995 |
+| | 4 | 0.988 | 0.993 | 0.995 | 0.995 |
+| Twisted beam, out-of-plane | 3 | 0.958 | 0.979 | 0.989 | 0.994 |
+| | 4 | 0.973 | 0.986 | 0.992 | 0.995 |
+
+- **The roof converges to 0.994**, which is the Kirchhoff-Love answer 0.3006 (Kiendl et
+  al.) over the Reissner-Mindlin 0.3024 the course quotes: thin-shell theory has no
+  transverse shear. The other problems settle at 0.995–1.00 for the same reason.
+- **One patch carries the twisted beam** without warping or drilling terms: within 0.5%
+  at 32 spans, where the flat Quad4 is 26–31% too flexible.
+- **The locking test** (8 × 8 spans, R/t = 10, 100, 1000): degree 3 gives 0.991 / 0.995 /
+  0.998 on the roof, 0.782 / 0.924 / 0.636 on the cylinder and 0.931 / 0.993 / 0.980 on
+  the hemisphere; degree 4 gives 0.991 / 0.995 / 0.999, 0.786 / 0.968 / 0.788 and 0.932 /
+  0.994 / 0.992. Without the projection (`membrane="standard"`) degree 3 locks at
+  R/t = 1000: 0.585 on the roof, 0.122 on the cylinder and 0.723 on the hemisphere. The
+  thin cylinder still wants finer spans (0.91 at 16, 1.00 at 32), as it does for every
+  element here. R/t = 10 reads low against the Reissner-Mindlin reference because of the
+  missing shear, as for DKT and DKQ.
+
 ## Kirchhoff-Love elements
 
 DKT (`tri3_dkt`) and DKQ (`quad4_dkq`) run with `CLPTModel()`; every other element
