@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0136",
+  "module": "src/shell_fem/pre_processing/element_library/curved_shell.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/shell_fem/pre_processing/element_library/test_curved_shell.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/element_library/curved_shell.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ca4b510f132b1f82bb8801b0b6a9ea0feb5785dee1764066d24dcb18b09a3503",
+    "tokens": 7081,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

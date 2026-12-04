@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0099",
+  "module": "src/shell_fem/processing/buckling/eigen.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "shell_fem.processing.buckling.eigen.SolveBucklingEigenproblem.run",
+            "summary_source": "derived"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/buckling/eigen.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1477ffcb7a049276ba2d0e034ea32f270a5ff7a40179bc484ca5bf1d5aad377e",
+    "tokens": 2096,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

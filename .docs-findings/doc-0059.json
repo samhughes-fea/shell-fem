@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0059",
+  "module": "src/shell_fem/simulation_runner/blade/blade_static_simulation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.simulation_runner.blade.blade_static_simulation",
+          "shell_fem.simulation_runner.blade.blade_static_simulation.BladeCaseResult",
+          "shell_fem.simulation_runner.blade.blade_static_simulation.BladeCaseResult.equilibrium_residual",
+          "shell_fem.simulation_runner.blade.blade_static_simulation.BladeCaseResult.tip_translation",
+          "shell_fem.simulation_runner.blade.blade_static_simulation.BladeCaseResult.tip_twist",
+          "shell_fem.simulation_runner.blade.blade_static_simulation.BladeStaticResults",
+          "shell_fem.simulation_runner.blade.blade_static_simulation.BladeStaticResults.failure_envelope",
+          "shell_fem.simulation_runner.blade.blade_static_simulation.BladeStaticRunner.execute",
+          "shell_fem.simulation_runner.blade.blade_static_simulation.BladeStaticRunner.get_results"
+        ],
+        "coverage": 0.156,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/blade/blade_static_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:4f93d6f59da79bff2713bca16ecd292078e1c5ae0bdf2b0c345acfe531c00522",
+    "tokens": 5026,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

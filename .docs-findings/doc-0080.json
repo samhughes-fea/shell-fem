@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0080",
+  "module": "src/shell_fem/__init__.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/d/D1_architecture.md)",
+      "result": {
+        "doc": "docs/d/D1_architecture.md",
+        "broken": [
+          {
+            "ref": "pre_processing.element_library",
+            "line": 36
+          },
+          {
+            "ref": "pre_processing.property_library",
+            "line": 37
+          },
+          {
+            "ref": "pre_processing.mesh_library",
+            "line": 38
+          },
+          {
+            "ref": "pre_processing.load_library",
+            "line": 39
+          },
+          {
+            "ref": "processing.static",
+            "line": 40
+          },
+          {
+            "ref": "processing.isogeometric",
+            "line": 41
+          },
+          {
+            "ref": "processing.diagnostics",
+            "line": 42
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/d/D1_architecture.md#L36"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:21ee2053ee79cc71a4408ec4720d68ce3b07c7bd6247f1f87fd9e7668b66e842",
+    "tokens": 7371,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

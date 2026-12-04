@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0247",
+  "module": "src/shell_fem/simulation_runner/nonlinear",
+  "domain": "documentation",
+  "subclass": "over_partitioning",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "contains(directory)",
+      "result": {
+        "children": 1,
+        "module": "src/shell_fem/simulation_runner/nonlinear/geometric_nonlinear_simulation.py"
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/nonlinear, max_tokens=8000)",
+    "bundle_hash": "sha256:fd2bd98cbe9d37176820ef1781793b7ecd5447b8e7d0fc1b0a0c46d9965b9b46",
+    "tokens": 4217
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

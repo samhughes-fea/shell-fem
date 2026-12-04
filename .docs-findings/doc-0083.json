@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0083",
+  "module": "src/shell_fem/processing/static/results/equilibrium.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/r/R9_stress_recovery.md)",
+      "result": {
+        "doc": "docs/r/R9_stress_recovery.md",
+        "broken": [
+          {
+            "ref": "processing.static.results.stress_recovery",
+            "line": 64
+          },
+          {
+            "ref": "processing.static.results.equilibrium",
+            "line": 65
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/r/R9_stress_recovery.md#L64"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/results/equilibrium.py, max_tokens=8000)",
+    "bundle_hash": "sha256:3c3cc0871957378191718a244661817043faef78fa4e43fa4b44049c7a25e566",
+    "tokens": 3531,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0222",
+  "module": "src/shell_fem/pre_processing/mesh_library",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/pre_processing/mesh_library)",
+      "result": {
+        "cohesion": 0.056,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "jaccard": 0.3333333333333333
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/mesh_library, max_tokens=8000)",
+    "bundle_hash": "sha256:90ff475aaf69cef0bb12d2bacfe41a27516a728b9fb74948a21bce04701d1ecf",
+    "tokens": 7215
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

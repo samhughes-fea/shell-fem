@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0257",
+  "module": "src/shell_fem/processing/static/operations/assembly.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/shell_fem/processing/static/operations/assembly.py) files",
+      "result": {
+        "files": [
+          "src/shell_fem/pre_processing/containers/boundary_conditions.py",
+          "src/shell_fem/pre_processing/containers/mesh.py",
+          "src/shell_fem/pre_processing/element_library/shell.py",
+          "src/shell_fem/pre_processing/load_library/load_case.py",
+          "src/shell_fem/processing/static/operations/__init__.py",
+          "src/shell_fem/processing/static/operations/assembly.py",
+          "src/shell_fem/processing/static/operations/linear_solvers.py",
+          "src/shell_fem/processing/static/operations/solve_states.py",
+          "src/shell_fem/processing/static/results/section_loads.py",
+          "src/shell_fem/processing/vibration/added_mass.py",
+          "src/shell_fem/processing/vibration/operations.py",
+          "src/shell_fem/simulation_runner/backends/decks.py",
+          "src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py",
+          "src/shell_fem/simulation_runner/nonlinear/geometric_nonlinear_simulation.py",
+          "src/shell_fem/simulation_runner/static/linear_static_simulation.py",
+          "src/shell_fem/simulation_runner/vibration/vibration_simulation.py"
+        ],
+        "limit": 12,
+        "fan_in": 9,
+        "fan_out": 6
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 16,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/operations/assembly.py, max_tokens=8000)",
+    "bundle_hash": "sha256:4699f593ade8748a4e7e918b8698909181e5bd4f16a6db63388b06185475e5a2",
+    "tokens": 5448,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

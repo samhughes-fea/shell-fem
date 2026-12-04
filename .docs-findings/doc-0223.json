@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0223",
+  "module": "src/shell_fem/pre_processing/property_library",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "property_library",
+        "dependency_components": [
+          [
+            "src/shell_fem/pre_processing/property_library/layup.py"
+          ],
+          [
+            "src/shell_fem/pre_processing/property_library/orientation.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/property_library, max_tokens=8000)",
+    "bundle_hash": "sha256:e8ba5e1526765cbd532869ff5d2d6d8838f338ebd730987befe4ef3b4a1838b6",
+    "tokens": 3678
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

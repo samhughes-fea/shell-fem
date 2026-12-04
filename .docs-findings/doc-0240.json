@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0240",
+  "module": "src/shell_fem/simulation_runner",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "simulation_runner",
+        "dependency_components": [
+          [
+            "src/shell_fem/simulation_runner/backends",
+            "src/shell_fem/simulation_runner/blade",
+            "src/shell_fem/simulation_runner/buckling",
+            "src/shell_fem/simulation_runner/static",
+            "src/shell_fem/simulation_runner/vibration",
+            "src/shell_fem/simulation_runner/shell_mesh.py"
+          ],
+          [
+            "src/shell_fem/simulation_runner/convergence"
+          ],
+          [
+            "src/shell_fem/simulation_runner/nonlinear"
+          ]
+        ],
+        "cohesion": 0.107
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner, max_tokens=8000)",
+    "bundle_hash": "sha256:6bfaf716a3eeaa4e9ee0b164eed6d1cc38ee44a10371c90932b54583f6a9b63b",
+    "tokens": 5545
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

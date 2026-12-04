@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0261",
+  "module": "src/shell_fem/simulation_runner/static/linear_static_simulation.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/shell_fem/simulation_runner/static/linear_static_simulation.py) files",
+      "result": {
+        "files": [
+          "src/shell_fem/__init__.py",
+          "src/shell_fem/pre_processing/containers/boundary_conditions.py",
+          "src/shell_fem/pre_processing/containers/mesh.py",
+          "src/shell_fem/pre_processing/load_library/load_case.py",
+          "src/shell_fem/processing/stage_log.py",
+          "src/shell_fem/processing/static/operations/assembly.py",
+          "src/shell_fem/processing/static/operations/constraints.py",
+          "src/shell_fem/processing/static/operations/linear_solvers.py",
+          "src/shell_fem/processing/static/operations/reconstruction.py",
+          "src/shell_fem/processing/static/operations/reduction.py",
+          "src/shell_fem/processing/static/operations/solution.py",
+          "src/shell_fem/processing/static/results/compute_primary.py",
+          "src/shell_fem/processing/static/results/containers.py",
+          "src/shell_fem/simulation_runner/backends/native.py",
+          "src/shell_fem/simulation_runner/blade/blade_static_simulation.py",
+          "src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py",
+          "src/shell_fem/simulation_runner/static/__init__.py",
+          "src/shell_fem/simulation_runner/static/linear_static_simulation.py",
+          "src/shell_fem/verification/shell_benchmarks.py"
+        ],
+        "limit": 12,
+        "fan_in": 6,
+        "fan_out": 12
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 19,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/static/linear_static_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5919d7fa22bc439058d526767cf4a1c2b2231eb3fd4488784e5acfc8763945bf",
+    "tokens": 7927,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

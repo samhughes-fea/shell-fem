@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0015",
+  "module": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.pre_processing.mesh_library.gmsh.CircularHole",
+          "shell_fem.pre_processing.mesh_library.gmsh.GmshMesh",
+          "shell_fem.pre_processing.mesh_library.gmsh.GmshMesh.elements",
+          "shell_fem.pre_processing.mesh_library.gmsh.GmshMesh.nodes",
+          "shell_fem.pre_processing.mesh_library.gmsh.GmshMeshImporter.from_model",
+          "shell_fem.pre_processing.mesh_library.gmsh.GmshPlateBuilder.build",
+          "shell_fem.pre_processing.mesh_library.gmsh.GmshSession",
+          "shell_fem.pre_processing.mesh_library.gmsh.mesh_options"
+        ],
+        "coverage": 0.156,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/mesh_library/gmsh.py, max_tokens=8000)",
+    "bundle_hash": "sha256:95d27be8764167224aabbdb9c6218584cfb9e9e60a89b9294050e6780b25604a",
+    "tokens": 2770,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

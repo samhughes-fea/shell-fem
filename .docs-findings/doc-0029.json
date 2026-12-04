@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0029",
+  "module": "src/shell_fem/processing/isogeometric/surface.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.isogeometric.surface.KernelPatchSurface.derivatives",
+          "shell_fem.processing.isogeometric.surface.ParametricSurface.derivatives"
+        ],
+        "coverage": 0.156,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/isogeometric/surface.py, max_tokens=8000)",
+    "bundle_hash": "sha256:dda2b906830fb0a3399cd935750b3390d64f011a7ba4431f2900b2585415de36",
+    "tokens": 1094,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

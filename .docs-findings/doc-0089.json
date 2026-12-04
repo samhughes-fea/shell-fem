@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0089",
+  "module": "src/shell_fem/post_processing/beam_section_properties.py",
+  "domain": "documentation",
+  "subclass": "summary_unavailable",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties.EA",
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties.EI_y",
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties.GJ"
+        ],
+        "summary_source": "inferred",
+        "minimum": "derived"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/post_processing/beam_section_properties.py, max_tokens=8000)",
+    "bundle_hash": "sha256:59c5b00c76bc0ff7bbef923ce2ad2fe43b2b5dcb76e3566fbcf654ec7ffb77e8",
+    "tokens": 2125,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

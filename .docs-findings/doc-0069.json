@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0069",
+  "module": "src/shell_fem/verification/blade_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.blade_benchmarks",
+          "shell_fem.verification.blade_benchmarks.tube_bending",
+          "shell_fem.verification.blade_benchmarks.tube_blade",
+          "shell_fem.verification.blade_benchmarks.tube_centrifugal",
+          "shell_fem.verification.blade_benchmarks.tube_torsion"
+        ],
+        "coverage": 0.156,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/blade_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6836e768df50d82d99ed797de58379cc91a9a1eeb4bc71136704aae8ac847bed",
+    "tokens": 2346,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

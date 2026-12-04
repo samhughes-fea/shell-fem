@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0219",
+  "module": "src/shell_fem/pre_processing/load_library",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/pre_processing/load_library)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/pre_processing/load_library/blade_loads.py",
+            "b": "src/shell_fem/pre_processing/load_library/load_case.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/load_library, max_tokens=8000)",
+    "bundle_hash": "sha256:a2d6d4a3e79eb98748f45d3872f9122aa532017b498953dbef70cbe82683c53a",
+    "tokens": 6196
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0256",
+  "module": "src/shell_fem/pre_processing/load_library/load_case.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/shell_fem/pre_processing/load_library/load_case.py) files",
+      "result": {
+        "files": [
+          "src/shell_fem/__init__.py",
+          "src/shell_fem/pre_processing/load_library/blade_loads.py",
+          "src/shell_fem/pre_processing/load_library/load_case.py",
+          "src/shell_fem/processing/static/operations/assembly.py",
+          "src/shell_fem/processing/static/results/compute_primary.py",
+          "src/shell_fem/processing/static/results/containers.py",
+          "src/shell_fem/processing/static/results/equilibrium.py",
+          "src/shell_fem/processing/static/results/outer_ply.py",
+          "src/shell_fem/processing/static/results/ply_failure.py",
+          "src/shell_fem/processing/static/results/results_extractor.py",
+          "src/shell_fem/processing/static/results/section_loads.py",
+          "src/shell_fem/simulation_runner/backends/base.py",
+          "src/shell_fem/simulation_runner/backends/decks.py",
+          "src/shell_fem/simulation_runner/blade/blade_static_simulation.py",
+          "src/shell_fem/simulation_runner/buckling/buckling_simulation.py",
+          "src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py",
+          "src/shell_fem/simulation_runner/nonlinear/geometric_nonlinear_simulation.py",
+          "src/shell_fem/simulation_runner/static/linear_static_simulation.py",
+          "src/shell_fem/verification/blade_benchmarks.py",
+          "src/shell_fem/verification/buckling_benchmarks.py",
+          "src/shell_fem/verification/nonlinear_benchmarks.py",
+          "src/shell_fem/verification/shell_benchmarks.py"
+        ],
+        "limit": 12,
+        "fan_in": 21,
+        "fan_out": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 22,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/load_library/load_case.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ac98778920c339bf9c5739e333f64e454b62280956419d924c96789b3fe67aa1",
+    "tokens": 4603,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

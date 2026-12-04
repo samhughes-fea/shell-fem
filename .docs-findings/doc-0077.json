@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0077",
+  "module": "docs/api/static.md",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/api/static.md)",
+      "result": {
+        "doc": "docs/api/static.md",
+        "broken": [
+          {
+            "ref": "simulation_runner.blade.blade_static_simulation",
+            "line": 31
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/api/static.md#L31"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src, max_tokens=8000)",
+    "bundle_hash": "sha256:a8f62b0d7bdd561e83fc40a50abe2c7754f49c1a155a230680340b1d52fb60b2",
+    "tokens": 6821
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
