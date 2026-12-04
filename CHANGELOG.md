@@ -14,7 +14,7 @@ All notable changes to this project are listed here. The format follows
   gone: the 8 × 8 pinched hemisphere at R/t = 1000 goes from 0.05 to 0.98, and Scordelis-Lo
   at 4 × 4 from 0.43 to 0.80. Golden change: Tri6 results on curved shells move (flat,
   straight-sided triangles are unchanged). `Tri6ShellElement(membrane="standard")` keeps
-  the old displacement-based membrane. (#56)
+  the old displacement-based membrane. (#58)
 - **Curved MITC4 `quad4_curved`.** `CurvedQuad4ShellElement` (Dvorkin and Bathe 1984):
   the four-node degenerated shell with nodal directors, global rotations, MITC4
   transverse shear in covariant components and Quad4's incompatible membrane modes.
