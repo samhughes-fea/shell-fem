@@ -2,7 +2,7 @@
 
 Every element and analysis is checked against an independent reference: closed-form or
 series solutions, exact 3D elasticity, classical laminate and thin-walled beam theory,
-CalculiX, PreComp and published reference-blade data. The figures below are ratios of the
+CalculiX, PreComp and published blade data. The figures below are ratios of the
 computed value to the reference unless stated otherwise; the linked examples hold the
 full tables, figures and scripts.
 

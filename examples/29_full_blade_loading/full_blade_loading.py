@@ -1,7 +1,7 @@
 """Full-blade loading: a tapered, twisted blade clamped at the root under spanwise loads.
 
 The blade is built by implicit-geometry-kernel from public NACA 4-digit sections
-(no reference-blade data): 10 m long, chord 1.0 m at the root to 0.4 m at the tip,
+(no private blade data): 10 m long, chord 1.0 m at the root to 0.4 m at the tip,
 NACA 0030 to NACA 0015, twisted 10 degrees to 0, with a box spar (two caps, two webs)
 and a tip closure. shell-fem meshes nothing itself: it takes the kernel's own shell
 mesh, made curved and second order by the kernel (``quadratic_shell_mesh``: 8-node
