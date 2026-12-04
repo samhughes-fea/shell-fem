@@ -3,7 +3,8 @@
 Public API overview
 -------------------
 Elements        ShellElement: Quad4ShellElement (alias CompositePlateElement), Tri3ShellElement,
-                Quad8ShellElement, CurvedQuad8ShellElement, Tri6ShellElement; ElementRegistry;
+                Quad8ShellElement, CurvedQuad8ShellElement, CurvedQuad4ShellElement (MITC4),
+                Tri6ShellElement; DKTShellElement, DKQShellElement; ElementRegistry;
                 layered solids LayeredHex8Element, LayeredHex20Element (solid_block,
                 couple_shell_to_solid)
 Lay-up          Layup, PlyDefinition, PlyDrop, ReferenceDirection, AngleField, TabulatedDrape
@@ -144,7 +145,8 @@ from shell_fem.processing.static.results.results_extractor import (
 from shell_fem.processing.static.results.stress_recovery import ExactStressRecoverer, PointStressState, StressRecoverer
 from shell_fem.processing.static.results.deflection import DeflectionProfile, deflection_profile
 from shell_fem.processing.static.results.outer_ply import OuterPlyField, outer_ply_stress_strain
-from shell_fem.pre_processing.element_library.curved_shell import CurvedQuad8ShellElement, CurvedShellElement, Tri6ShellElement
+from shell_fem.pre_processing.element_library.curved_shell import (CurvedQuad4ShellElement, CurvedQuad8ShellElement,
+                                                                  CurvedShellElement, Tri6ShellElement)
 from shell_fem.pre_processing.element_library.kirchhoff_shell import DKQShellElement, DKTShellElement
 from shell_fem.pre_processing.property_library.layup import AngleField, Layup, PlyDefinition, PlyDrop, ReferenceDirection, TabulatedDrape
 from shell_fem.pre_processing.element_library.solid import (

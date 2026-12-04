@@ -24,9 +24,9 @@ from shell_fem.verification.buckling_benchmarks import PROBLEMS, plate_compressi
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 
 ELEMENTS = {"Tri3": "tri3", "Quad4": "quad4", "Quad8": "quad8", "Tri6": "tri6", "Curved Quad8": "quad8_curved",
-            "DKT": "tri3_dkt", "DKQ": "quad4_dkq"}
+            "Curved Quad4": "quad4_curved", "DKT": "tri3_dkt", "DKQ": "quad4_dkq"}
 COLOURS = {"Tri3": SERIES[0], "Quad4": SERIES[1], "Quad8": SERIES[2], "Tri6": SERIES[3], "Curved Quad8": SERIES[4],
-           "DKT": SERIES[5], "DKQ": SERIES[6]}
+           "Curved Quad4": SERIES[7], "DKT": SERIES[5], "DKQ": SERIES[6]}
 KIRCHHOFF = {"DKT", "DKQ"}  # Kirchhoff-Love elements, run with CLPT; the others with FSDT
 MESHES = {"plate_compression": (4, 8, 16), "cross_ply": (4, 8, 16), "plate_shear": (4, 8, 16),
           "plate_thermal": (4, 8, 16), "column": (4, 8, 16), "cylinder_axial": (8, 12, 16)}

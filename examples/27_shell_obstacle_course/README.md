@@ -41,26 +41,31 @@ python examples/27_shell_obstacle_course/shell_obstacle_course.py
 | | Quad8 | 1.181 | 1.013 | 1.002 | 1.006 |
 | | Tri6 | 0.425 | 0.864 | 0.985 | 0.996 |
 | | **Curved Quad8** | 0.989 | 1.003 | 0.999 | 0.999 |
+| | Curved Quad4 (MITC4) | 1.409 | 1.051 | 1.006 | 0.998 |
 | Pinched cylinder | Tri3 | 0.134 | 0.484 | 0.813 | 0.953 |
 | | Quad4 | 0.388 | 0.754 | 0.932 | 0.990 |
 | | Quad8 | 0.649 | 0.935 | 1.001 | 1.013 |
 | | Tri6 | 0.687 | 0.885 | 0.987 | 1.008 |
 | | **Curved Quad8** | 0.898 | 0.979 | 1.003 | 1.011 |
+| | Curved Quad4 (MITC4) | 0.392 | 0.757 | 0.933 | 0.990 |
 | Pinched hemisphere | Tri3 | 0.050 | 0.340 | 0.839 | 0.970 |
 | | Quad4 | 0.985 | 0.988 | 0.991 | 0.994 |
 | | Quad8 | 0.246 | 0.663 | 0.965 | 0.998 |
 | | Tri6 | 0.082 | 0.415 | 0.899 | 0.989 |
 | | **Curved Quad8** | 0.809 | 0.992 | 0.997 | 0.997 |
+| | Curved Quad4 (MITC4) | 1.017 | 0.996 | 0.992 | 0.994 |
 | Twisted beam, in-plane | Tri3 | 0.971 | 1.001 | 1.066 | 1.188 |
 | | Quad4 | 1.244 | 1.298 | 1.313 | 1.320 |
 | | Quad8 | 1.950 | 2.457 | 2.391 | 2.465 |
 | | Tri6 | 0.954 | 0.986 | 0.997 | 0.999 |
 | | **Curved Quad8** | 0.989 | 0.996 | 0.998 | 0.999 |
+| | Curved Quad4 (MITC4) | 0.979 | 0.995 | 0.997 | 0.998 |
 | Twisted beam, out-of-plane | Tri3 | 0.678 | 0.794 | 0.927 | 1.108 |
 | | Quad4 | 1.317 | 1.272 | 1.264 | 1.261 |
 | | Quad8 | 2.431 | 2.539 | 2.241 | 2.209 |
 | | Tri6 | 0.950 | 0.986 | 0.998 | 1.000 |
 | | **Curved Quad8** | 0.992 | 0.997 | 0.999 | 1.000 |
+| | Curved Quad4 (MITC4) | 0.899 | 0.975 | 0.993 | 0.998 |
 
 ## Reading the results
 
@@ -121,6 +126,7 @@ about 1% at R/t = 1000). A textbook element stays near 1 across the sweep.
 | | Quad8 | 1.012 | 1.014 | 1.127 |
 | | Tri6 | 0.997 | 0.865 | 0.301 |
 | | **Curved Quad8** | 1.000 | 1.004 | 0.975 |
+| | Curved Quad4 (MITC4) | 0.981 | 1.052 | 1.234 |
 | | DKT (CLPT) | 0.779 | 0.697 | 0.758 |
 | | DKQ (CLPT) | 0.973 | 1.049 | 1.293 |
 | Pinched cylinder | Tri3 | 0.792 | 0.477 | 0.045 |
@@ -128,6 +134,7 @@ about 1% at R/t = 1000). A textbook element stays near 1 across the sweep.
 | | Quad8 | 0.937 | 0.922 | 0.614 |
 | | Tri6 | 0.908 | 0.873 | 0.461 |
 | | **Curved Quad8** | 0.923 | 0.966 | 0.805 |
+| | Curved Quad4 (MITC4) | 0.856 | 0.747 | 0.383 |
 | | DKT (CLPT) | 0.779 | 0.851 | 0.460 |
 | | DKQ (CLPT) | 0.806 | 0.948 | 0.626 |
 | Pinched hemisphere | Tri3 | 0.935 | 0.728 | 0.033 |
@@ -135,6 +142,7 @@ about 1% at R/t = 1000). A textbook element stays near 1 across the sweep.
 | | Quad8 | 1.100 | 0.930 | 0.144 |
 | | Tri6 | 0.983 | 0.798 | 0.053 |
 | | **Curved Quad8** | 0.992 | 0.999 | 0.963 |
+| | Curved Quad4 (MITC4) | 0.968 | 0.994 | 0.999 |
 | | DKT (CLPT) | 0.913 | 0.987 | 1.004 |
 | | DKQ (CLPT) | 0.927 | 1.000 | 1.019 |
 
@@ -148,8 +156,17 @@ about 1% at R/t = 1000). A textbook element stays near 1 across the sweep.
   R/t = 1000, so part of the drop is resolution, not locking. Quad4 (0.38) falls
   furthest; the curved Quad8 keeps 0.81.
 - **Quad4 and flat Quad8 read flexible on the thin roof** (1.23 and 1.13). The
-  likely cause is the soft default drilling penalty at the kinks between facets,
-  as on the twisted beam (item 4 above); this sweep does not test that.
+  curved MITC4, which has no kinks between facets and the stiffer drilling term of
+  the curved elements, reads the same 1.23, so this is the coarse 8 × 8 mesh at
+  R/t = 1000, not the facets: it reaches 1.033 at 16 × 16 and 1.006 at 32 × 32.
+- **The curved MITC4 (`quad4_curved`) is the textbook Dvorkin-Bathe element**:
+  the degenerated shell on bilinear geometry with nodal directors from the exact
+  surface. It matches Quad4 on the roof and cylinder sweeps (both are MITC4 with
+  incompatible membrane modes; MITC4's mild membrane locking on the thin cylinder
+  shows in both, and it converges with the mesh: 0.72 at 16 × 16 and 0.92 at
+  32 × 32 for R/t = 1000) and is within 3% on the hemisphere at every R/t. Its
+  gain over Quad4 is the twisted beam, where the global-rotation drilling term
+  removes Quad4's 26-31% excess flexibility.
 
 - **The Kirchhoff-Love elements DKT and DKQ do not lock** on the hemisphere (1.00
   and 1.02 at R/t = 1000). At R/t = 10 they read 7–9% stiff because they leave out

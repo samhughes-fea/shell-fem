@@ -8,6 +8,14 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Curved MITC4 `quad4_curved`.** `CurvedQuad4ShellElement` (Dvorkin and Bathe 1984):
+  the four-node degenerated shell with nodal directors, global rotations, MITC4
+  transverse shear in covariant components and Quad4's incompatible membrane modes.
+  `directors=` gives the nodal normals of the true surface; the structured builders
+  (plate, cylindrical panel, the shell benchmarks) pass them from the exact geometry.
+  Six rigid-body modes on warped and curved elements, no locking on the hemisphere
+  sweep, and the twisted beam within 1.3% at 12 elements where Quad4 is 26–31% too
+  flexible. Examples 27 and 28 run it beside the other elements. (#55)
 - **Kirchhoff-Love quad `quad4_dkq`.** `DKQShellElement` (Batoz and Ben Tahar 1982): Quad4's
   membrane with discrete Kirchhoff bending on `CLPTModel` sections, sharing the DKT
   construction. Exact patch test on distorted quads, six rigid-body modes on warped

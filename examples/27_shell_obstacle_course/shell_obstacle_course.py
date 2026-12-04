@@ -26,9 +26,9 @@ from _shared.plotting import REFERENCE, SERIES, TEXT_SECONDARY, plt, save
 from shell_fem.verification.shell_benchmarks import LOCKING_PROBLEMS, PROBLEMS, SLENDERNESS, locking_sweep, twisted_beam
 
 ELEMENTS = {"Tri3": "tri3", "Quad4": "quad4", "Quad8": "quad8", "Tri6": "tri6", "Curved Quad8": "quad8_curved",
-            "DKT": "tri3_dkt", "DKQ": "quad4_dkq"}
+            "Curved Quad4": "quad4_curved", "DKT": "tri3_dkt", "DKQ": "quad4_dkq"}
 COLOURS = {"Tri3": SERIES[0], "Quad4": SERIES[1], "Quad8": SERIES[2], "Tri6": SERIES[3], "Curved Quad8": SERIES[4],
-           "DKT": SERIES[5], "DKQ": SERIES[6]}
+           "Curved Quad4": SERIES[7], "DKT": SERIES[5], "DKQ": SERIES[6]}
 KIRCHHOFF = {"DKT", "DKQ"}  # Kirchhoff-Love elements, run with CLPT; the others with FSDT
 
 
