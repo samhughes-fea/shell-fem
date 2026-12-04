@@ -2,6 +2,12 @@
 
 The solver-kernel interface and the native, CalculiX and Nastran adapters with their deck writers and readers [U3].
 
+```{warning}
+Deprecated: these names warn and go in 0.4.0. Writing, running and reading other
+solvers is out of scope for shell-fem ([SCOPE.md](../../SCOPE.md)); see
+[DEPRECATED](../conventions/DEPRECATED.md).
+```
+
 ## Interface
 
 ```{eval-rst}

@@ -10,6 +10,12 @@ the plies inside, so it is a different formulation from the shells of
 tests the element, the laminate and the buckling solve of [R7](../r/R7_linear_buckling.md)
 together.
 
+```{note}
+The CalculiX backend used here is deprecated and goes in 0.4.0, when these comparisons
+move to the suite's orchestrator with it ([DEPRECATED](../conventions/DEPRECATED.md)).
+The results below stand as recorded.
+```
+
 ## Method
 
 The CalculiX backend ({py:class}`~shell_fem.CalculiXKernelAdapter`) writes the same mesh node

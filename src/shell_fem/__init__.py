@@ -40,6 +40,7 @@ Results         ResultsExtractor (Gauss point, element, node, ply, solid and glo
 Post-processing ExactStressRecoverer, EquilibriumStressRecoverer (sigma_z and interlaminar
                 shear from 3D equilibrium)
 Backends        NativePythonKernelAdapter, CalculiXKernelAdapter, NastranKernelAdapter
+                (deprecated, go in 0.4.0: other solvers are the orchestrator's)
 Verification    StressDistributionVerifier, ModelChecker (pre-solve checks)
 
 The ply and laminate behaviour (materials, Ply, Laminate, ABD, the kinematic
@@ -80,24 +81,6 @@ from shell_fem.pre_processing.mesh_library.gmsh import (
     GmshSession,
     GmshUnavailableError,
     UnsupportedMeshError,
-)
-from shell_fem.simulation_runner.backends import (
-    AnalysisModel,
-    CalculiXDeckWriter,
-    CalculiXKernelAdapter,
-    CalculiXResultReader,
-    FEAKernel,
-    KernelRegistry,
-    KernelResult,
-    KernelStatus,
-    NastranDeckWriter,
-    NastranF06Reader,
-    NastranFieldFormatter,
-    NastranKernelAdapter,
-    NativePythonKernelAdapter,
-    ProcessRunner,
-    UnsupportedFeatureError,
-    create_kernel,
 )
 from shell_fem.pre_processing.containers.mesh import DOF, EnrichedDOF, FEAMesh
 from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions, LinearConstraint
@@ -201,6 +184,39 @@ from shell_fem.pre_processing.element_library.connectors import add_reference_no
 __version__ = "0.2.0"
 
 import types as _types
+
+_DEPRECATED_BACKENDS = frozenset({
+    "AnalysisModel",
+    "CalculiXDeckWriter",
+    "CalculiXKernelAdapter",
+    "CalculiXResultReader",
+    "FEAKernel",
+    "KernelRegistry",
+    "KernelResult",
+    "KernelStatus",
+    "NastranDeckWriter",
+    "NastranF06Reader",
+    "NastranFieldFormatter",
+    "NastranKernelAdapter",
+    "NativePythonKernelAdapter",
+    "ProcessRunner",
+    "UnsupportedFeatureError",
+    "create_kernel",
+})
+
+
+def __getattr__(name: str):
+    """The solver backends, re-exported with a ``DeprecationWarning`` until 0.4.0."""
+    if name in _DEPRECATED_BACKENDS:
+        import warnings
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            from shell_fem.simulation_runner import backends as _backends
+        warnings.warn(f"shell_fem.{name}: " + _backends.DEPRECATION_MESSAGE, DeprecationWarning, stacklevel=2)
+        return getattr(_backends, name)
+    raise AttributeError(f"module 'shell_fem' has no attribute {name!r}")
+
 
 __all__ = sorted(
     name for name, value in dict(globals()).items()

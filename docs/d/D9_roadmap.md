@@ -16,6 +16,9 @@ page says why.
   the verification functions, as the constitutive model does, so they cannot drift
   from the code.
 - **Close the open bug log entries** ([D6](D6_bug_log.md)).
+- **Remove the deprecated solver backends in 0.4.0.** Move the CalculiX cross-check
+  examples (07, 25, 32) out with them and rewrite examples 02 and 15 on the native
+  solvers ([DEPRECATED](../conventions/DEPRECATED.md)).
 
 ## Later
 
@@ -28,5 +31,6 @@ page says why.
 ## Not planned
 
 Blade geometry and meshing (the kernel's), ply constitutive laws (the constitutive
-model's), cross-section and beam models (the section model and 1d-fem): see
+model's), cross-section and beam models (the section model and 1d-fem), and adapters to
+other solvers (the orchestrator's): see
 [SCOPE.md](../../SCOPE.md).

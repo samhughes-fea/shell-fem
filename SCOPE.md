@@ -23,3 +23,4 @@ structures, blades above all: the high-fidelity reference model of the suite.
 | Ply and laminate constitutive behaviour | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) |
 | Cross-section stiffness models | [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) |
 | Beam solvers | [1d-fem](https://github.com/samhughes-fea/1d-fem) |
+| Writing, running and reading other solvers (CalculiX, Nastran, Abaqus) and comparing shell-fem with them | [tidalshell](https://github.com/samhughes-fea/tidalshell), the suite's orchestrator; `simulation_runner/backends` is deprecated and goes in 0.4.0 |

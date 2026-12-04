@@ -152,10 +152,28 @@ def test_old_module_paths_are_gone(old, name, new):
     assert hasattr(importlib.import_module(f"shell_fem.{new}"), name)
 
 
+DEPRECATED_MODULES = ("shell_fem.simulation_runner.backends", "shell_fem.verification.solver_benchmarks")
+
+
 def test_new_paths_import_without_warnings():
     with warnings.catch_warnings():
         warnings.simplefilter("error", DeprecationWarning)
         for path in sorted(ROOT.rglob("*.py")):
             rel = path.relative_to(ROOT.parent).with_suffix("")
             parts = rel.parts[:-1] if rel.name == "__init__" else rel.parts
-            importlib.import_module(".".join(parts))
+            module = ".".join(parts)
+            if module.startswith(DEPRECATED_MODULES):
+                continue
+            importlib.import_module(module)
+
+
+def test_solver_backends_are_deprecated_and_kernel_pcomp_does_not_use_them():
+    """The backends warn (they go in 0.4.0); the package and the native solve do not."""
+    with pytest.warns(DeprecationWarning, match="goes in 0.4.0"):
+        assert shell_fem.CalculiXDeckWriter is not None
+    with pytest.raises(AttributeError):
+        shell_fem.NoSuchName  # noqa: B018
+    source = (ROOT / "simulation_runner" / "static" / "kernel_pcomp.py").read_text()
+    assert "backends" not in source
+    for name in ("CalculiXDeckWriter", "NastranKernelAdapter", "create_kernel"):
+        assert name not in shell_fem.__all__

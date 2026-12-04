@@ -1,4 +1,8 @@
-"""Pluggable FEA kernels (Adapter + Strategy Patterns).
+"""Pluggable FEA kernels (Adapter + Strategy Patterns). Deprecated: goes in 0.4.0.
+
+Writing, running and reading other solvers is out of scope for shell-fem (``SCOPE.md``):
+the orchestrator that compares solvers owns these adapters. shell-fem keeps its own
+solvers. See ``docs/conventions/DEPRECATED.md``.
 
 All kernels consume the same ``AnalysisModel`` and return a ``KernelResult``:
 
@@ -14,7 +18,14 @@ benchmark run completes on any machine. External decks use their solver's own sh
 formulation, so enriched kinematics (full RZT, full layerwise) are a native-only feature.
 """
 
-from .base import (
+import warnings
+
+DEPRECATION_MESSAGE = (
+    "shell_fem.simulation_runner.backends (CalculiX and Nastran decks, readers and runners, the kernel adapters and registry) is deprecated and goes in 0.4.0. Writing, running and reading other solvers belongs to the orchestrator; use shell-fem's own solvers (StructuralGlobalSolver, LinearBucklingRunner, solve_kernel_pcomp) here."
+)
+warnings.warn(DEPRECATION_MESSAGE, DeprecationWarning, stacklevel=2)
+
+from .base import (  # noqa: E402
     GLOBAL_COMPONENTS,
     MATERIAL_COMPONENTS,
     AnalysisModel,

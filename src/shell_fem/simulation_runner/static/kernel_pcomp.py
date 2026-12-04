@@ -6,11 +6,32 @@ The mesh and the assignment are built by ``KernelMeshBladeBuilder`` in
 
 from __future__ import annotations
 
-from typing import Sequence
+from dataclasses import dataclass, field
+from typing import Dict, Sequence
+
+import numpy as np
 
 from laminate_constitutive_model.laminate_kinematics import KinematicModel
 
 from shell_fem.pre_processing.mesh_library.blade_kernel_mesh import PcompAssignment
+
+
+@dataclass
+class PcompCaseResult:
+    """One load case of :func:`solve_kernel_pcomp`: the nodal displacements of the static solve.
+
+    ``displacements`` maps node id to its displacement vector; ``info`` holds the solve
+    time and the solver's diagnostics. A result is only returned for a solve that
+    succeeded, so ``ok`` is always true (kept for code written against ``KernelResult``).
+    """
+
+    displacements: Dict[int, np.ndarray] = field(default_factory=dict)
+    info: Dict[str, object] = field(default_factory=dict)
+    solver: str = "native"
+
+    @property
+    def ok(self) -> bool:
+        return True
 
 
 def solve_kernel_pcomp(shell_mesh, assignments: Sequence[PcompAssignment], boundary_conditions,
@@ -18,14 +39,13 @@ def solve_kernel_pcomp(shell_mesh, assignments: Sequence[PcompAssignment], bound
                        **element_options):
     """Solve the kernel shell mesh with the given PCOMP assignment.
 
-    Returns ``(blade, results)``. ``results`` is one :class:`~shell_fem.KernelResult`
+    Returns ``(blade, results)``. ``results`` is one :class:`PcompCaseResult`
     per load case, from the native static solver. One factorisation serves every case.
     """
     from laminate_constitutive_model.laminate_kinematics import FSDTModel
 
     from shell_fem.pre_processing.load_library.load_case import LoadCase
     from shell_fem.pre_processing.mesh_library.blade_kernel_mesh import KernelMeshBladeBuilder
-    from shell_fem.simulation_runner.backends.base import KernelResult, KernelStatus
     from shell_fem.simulation_runner.static.linear_static_simulation import StructuralGlobalSolver
 
     if isinstance(load_cases, LoadCase):
@@ -39,11 +59,10 @@ def solve_kernel_pcomp(shell_mesh, assignments: Sequence[PcompAssignment], bound
         material_axes=material_axes, **element_options)
     solutions = StructuralGlobalSolver().solve_many(blade.mesh, boundary_conditions, cases)
     results = [
-        KernelResult("native", KernelStatus.SUCCESS, displacements=sol.displacement_map(),
-                     info={"solve_time": sol.solve_time, **sol.info})
+        PcompCaseResult(sol.displacement_map(), {"solve_time": sol.solve_time, **sol.info})
         for sol in solutions
     ]
     return blade, results
 
 
-__all__ = ["solve_kernel_pcomp"]
+__all__ = ["PcompCaseResult", "solve_kernel_pcomp"]

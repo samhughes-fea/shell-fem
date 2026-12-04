@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Run the same asymmetric laminate plate through every FEA kernel and compare.
 
+Deprecated with the solver backends; goes in 0.4.0 (``docs/conventions/DEPRECATED.md``).
+
 The model is a simply supported square plate with an asymmetric carbon/epoxy
 stack, loaded by a uniform pressure plus a uniform cool-down. Each kernel
 (native NumPy, CalculiX, Nastran) is timed with ``time.perf_counter``; kernels
