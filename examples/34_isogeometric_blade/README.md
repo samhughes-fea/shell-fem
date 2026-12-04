@@ -1,4 +1,4 @@
-# 33 · The blade as joined isogeometric patches
+# 34 · The blade as joined isogeometric patches
 
 The blade of [Example 29](../29_full_blade_loading/) as eight isogeometric
 Kirchhoff-Love patches, one per partition the geometry kernel cuts it into, against the
@@ -18,7 +18,7 @@ same blade on the kernel's curved Quad8/Tri6 mesh.
 | Loads | 1 kPa on the skin: flap (+y), edge (+x), and torsion q (−y, x) / 0.3 m |
 
 ```bash
-python examples/33_isogeometric_blade/isogeometric_blade.py
+python examples/34_isogeometric_blade/isogeometric_blade.py
 ```
 
 It takes about a minute and a half, most of it the Quad8 model.

@@ -1,12 +1,12 @@
-"""Section properties of the IEA 15 MW reference blade: shell model against PreComp.
+"""Section properties of the IEA 15 MW published blade: shell model against PreComp.
 
 The IEA Wind 15 MW reference turbine publishes its blade as a full layup (windIO
 file): airfoils, chord, spar caps, webs, sandwich panels and trailing-edge
 reinforcement, with materials. ``iea15/derived/sections/precomp/precomp_sections.json`` in the private
-reference-blades catalogue holds that layup at six stations as PreComp sees it (sector
+private blade data holds that layup at six stations as PreComp sees it (sector
 boundaries on each surface, laminae per sector, web positions), PreComp's section
 properties for each, and the published stiffness and mass data of the turbine model.
-Without a checkout of the catalogue (see ``_shared/reference_blades.py``) this example
+Without a checkout of the catalogue (see ``_shared/private_data.py``) this example
 is skipped.
 
 Each station is built as a prismatic shell segment, eight chords long, on the
@@ -33,11 +33,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
 
-from _shared.reference_blades import ReferenceBladesUnavailable
+from _shared.private_data import PrivateDataUnavailable
 
 try:
     from _shared.iea15mw import DATA, build_segment, material_cards
-except ReferenceBladesUnavailable as exc:  # the blade lives in the private catalogue
+except PrivateDataUnavailable as exc:  # the blade lives in the private catalogue
     if __name__ != "__main__":
         raise
     print(f"Skipped: {exc}")

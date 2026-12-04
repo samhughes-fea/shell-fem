@@ -125,7 +125,7 @@ solution = shell.clamp_root().add_traction((0.0, 1000.0, 0.0), kinds=("skin", "c
 
 `KernelBladeShell` makes one patch per kernel partition (skin runs, spar caps, webs),
 with skin normals out of the section and caps stacked on the skin at the kernel's
-eccentricity. On the Example 29 blade (example 33), 3,105 DOFs give the flapwise and
+eccentricity. On the Example 29 blade (example 34), 3,105 DOFs give the flapwise and
 edgewise tip deflection within 0.1% of the 54k-DOF curved Quad8 mesh. The tip twist is
 1.4% lower than Quad8's, and converged on both sides; the cause has not been pinned down
 (a four-patch tube and a kinked box agree with Quad8 and beam theory in torsion).

@@ -179,4 +179,4 @@ def test_kernel_blade_matches_the_quad8_blade_in_bending():
     sol = shell.clamp_root().add_traction((0.0, 1000.0, 0.0), kinds=("skin", "cap")).solve()
     corner = [(k, s) for k, p in enumerate(shell.patches) if shell.kinds[shell.names[k]] == "cap" for s in (0.0, 1.0)]
     v = np.mean([sol.displacement(k, s, 1.0)[1] for k, s in corner])
-    assert v == pytest.approx(0.1769, rel=2e-3)  # example 33: the curved Quad8 mesh gives 0.17690
+    assert v == pytest.approx(0.1769, rel=2e-3)  # example 34: the curved Quad8 mesh gives 0.17690
