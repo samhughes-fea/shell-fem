@@ -8,6 +8,11 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Locking test.** `locking_sweep` runs Scordelis-Lo, the pinched cylinder and the
+  pinched hemisphere at R/t = 10, 100 and 1000 against a fine curved Quad8 at the
+  same thickness (the problems take `thickness=`). Example 27 adds the table and
+  `locking_sweep.png`: Quad4 and the curved Quad8 hold on the hemisphere, while Tri3,
+  Tri6 and the flat Quad8 lock (3–14% of converged at R/t = 1000). (#52)
 - The shell obstacle-course problems take a `kinematics=` model (FSDT by default), and
   `tests/test_clpt_curved_shells.py` records how the penalty CLPT holds up on curved
   shells: Quad4 matches FSDT within 1%, the curved Quad8 locks on coarse meshes and is

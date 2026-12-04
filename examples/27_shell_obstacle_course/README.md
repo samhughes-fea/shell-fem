@@ -102,3 +102,48 @@ python examples/27_shell_obstacle_course/shell_obstacle_course.py
    blade surfaces should be run with a larger `drilling_factor`, or the curved
    elements used instead. Tri3 drifts upward on the twisted beam as the mesh is
    refined for the same reason.
+
+## Locking test
+
+A shell element locks when it grows too stiff as the shell thins: membrane or
+shear strains that should vanish cannot, and they take energy from bending.
+`locking_sweep` runs the three curved shells at R/t = 10, 100 and 1000 on an
+8 × 8 mesh and divides each result by a 48 × 48 curved Quad8 at the same
+thickness (that reference agrees with 32 × 32 and with Quad4 at 96 × 96 within
+about 1% at R/t = 1000). A textbook element stays near 1 across the sweep.
+
+![Computed over converged against R/t for every element](figures/locking_sweep.png)
+
+| Problem | Element | R/t = 10 | 100 | 1000 |
+| --- | --- | --- | --- | --- |
+| Scordelis-Lo | Tri3 | 0.784 | 0.461 | 0.068 |
+| | Quad4 | 0.989 | 1.047 | 1.228 |
+| | Quad8 | 1.012 | 1.014 | 1.127 |
+| | Tri6 | 0.997 | 0.865 | 0.301 |
+| | **Curved Quad8** | 1.000 | 1.004 | 0.975 |
+| Pinched cylinder | Tri3 | 0.792 | 0.477 | 0.045 |
+| | Quad4 | 0.865 | 0.744 | 0.382 |
+| | Quad8 | 0.937 | 0.922 | 0.614 |
+| | Tri6 | 0.908 | 0.873 | 0.461 |
+| | **Curved Quad8** | 0.923 | 0.966 | 0.805 |
+| Pinched hemisphere | Tri3 | 0.935 | 0.728 | 0.033 |
+| | Quad4 | 0.980 | 0.986 | 0.991 |
+| | Quad8 | 1.100 | 0.930 | 0.144 |
+| | Tri6 | 0.983 | 0.798 | 0.053 |
+| | **Curved Quad8** | 0.992 | 0.999 | 0.963 |
+
+- **The curved Quad8 and Quad4 hold up best.** On the hemisphere both stay within
+  4% of converged over the whole sweep. The curved Quad8 also holds on the roof.
+- **Tri3, Tri6 and the flat Quad8 lock.** On the thin hemisphere they reach 3–14%
+  of the converged deflection on this mesh. Tri3 and Tri6 lose most on every
+  problem; MITC6 tying for Tri6 is the textbook remedy.
+- **The thin pinched cylinder is hard for every element on 8 × 8.** Its deflection
+  is a local bending pattern under the load that a coarse mesh cannot resolve at
+  R/t = 1000, so part of the drop is resolution, not locking. Quad4 (0.38) falls
+  furthest; the curved Quad8 keeps 0.81.
+- **Quad4 and flat Quad8 read flexible on the thin roof** (1.23 and 1.13). The
+  likely cause is the soft default drilling penalty at the kinks between facets,
+  as on the twisted beam (item 4 above); this sweep does not test that.
+
+New elements are held to this test before they merge.
+
