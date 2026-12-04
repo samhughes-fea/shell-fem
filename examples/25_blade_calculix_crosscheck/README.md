@@ -1,7 +1,7 @@
 # 25 · CalculiX cross-check on a 20 m blade segment
 
 Example 07 checks the native solver against CalculiX on a flat coupon. This one
-does it at blade scale: a 20 m outboard segment of the IEA 15 MW reference blade,
+does it at blade scale: a 20 m outboard segment of the IEA 15 MW published blade,
 with its published layup, under an operating-type load. The same analysis model
 goes to both solvers, once meshed with Quad4 shells and once with curved Quad8.
 

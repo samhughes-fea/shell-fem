@@ -4,7 +4,7 @@ Each example is a folder in [`examples/`](../../examples/) with a script, its fi
 and a README that walks through the model and checks it against a reference. Run them
 all with `python examples/run_all.py` after `pip install -e ".[examples]"`; examples
 07, 25 and 32 need CalculiX, 08 and 18 need Gmsh, and 24 and 25 need the private
-reference-blade data and skip themselves without it. The cards link to each README
+blade data and skip themselves without it. The cards link to each README
 on GitHub.
 
 ## Plates and laminates

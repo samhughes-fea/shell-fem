@@ -127,6 +127,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- Private blade data has generic public names, as the guidelines' data-and-security standard requires: examples find the checkout through `PRIVATE_DATA_DIR` or a git-ignored `private_data/` folder (the old variable and folder names are no longer read), and the loader is `examples/_shared/private_data.py`. No public file names or links the private data repository. A maintainer with a checkout sets `PRIVATE_DATA_DIR` or moves it to `private_data/`.
 - The suite packages CI installs are pinned once, in `requirements/geometry.txt` (the
   kernel) and `requirements/suite.txt` (the constitutive model); `tests.yml` installs both,
   and the geometry kernel's consumer check installs `suite.txt` over its own checkout (#59).
@@ -472,8 +473,8 @@ All notable changes to this project are listed here. The format follows
   the stack's eccentricity is in the laminate. Section stiffness is as before (EI within
   0.3 % on the example 20 section).
 - CI installs laminate-constitutive-model at its v0.2.0 tag.
-- Examples 24 to 26 read the IEA 15 MW section data from the private reference-blades
-  catalogue (`examples/_shared/reference_blades.py`) and skip without it. The
+- Examples 24 to 26 read the IEA 15 MW section data from the private blade data
+  catalogue (`examples/_shared/private_data.py`) and skip without it. The
   committed `iea15mw_sections.json` and its producer script are removed; figures and
   results stay.
 
@@ -493,7 +494,7 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
-- The package is now `composite_laminate_model`, split out of composite-laminate-fea
+- The package is now `composite_laminate_model`, split out of a private predecessor repository
   with its history. The implicit geometry is its own package,
   [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel)
   (formerly `blade_geometry_model`), and thin-walled beam-section theory is
@@ -507,12 +508,12 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
-- `implicit_geometry_kernel` now holds a fork, with history, of blade-structure's
+- `implicit_geometry_kernel` now holds a fork, with history, of a private structural-model repository's
   implicit section geometry: `section_geometry` (signed-distance solids with CSG,
   40 structural layouts, wall midlines and cell-wall loops) with `section_contract`,
   `coordinate_frames`, `area_2d` and `shoelace_integration`, and their 785 tests.
   `src/implicit_geometry_kernel/FORK.md` records the fork point and the files that stayed
-  in blade-structure.
+  in that repository.
 - `BladeGeometry` lofts one of those layouts between `Station`s (chord, twist, pitch
   axis, offset and airfoil interpolated linearly) and `section_at(z)` returns a
   `SectionCut`: wall midlines with thickness and region labels, cell loops and any
@@ -558,9 +559,9 @@ All notable changes to this project are listed here. The format follows
   first release.
 - `tests/test_package_split.py` checks every import against those boundaries.
 
-## composite-laminate-fea 0.1.0 (never released)
+## Predecessor 0.1.0 (never released)
 
-First release of `composite-laminate-fea` (import name `laminate_modelling_package`).
+First release of the predecessor repository (import name `laminate_modelling_package`).
 
 ### Added
 
