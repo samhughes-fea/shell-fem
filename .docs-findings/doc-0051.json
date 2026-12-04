@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0051",
+  "module": "src/shell_fem/simulation_runner/backends/base.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.simulation_runner.backends.base",
+          "shell_fem.simulation_runner.backends.base.AnalysisModel",
+          "shell_fem.simulation_runner.backends.base.FEAKernel",
+          "shell_fem.simulation_runner.backends.base.FEAKernel.is_available",
+          "shell_fem.simulation_runner.backends.base.FEAKernel.run",
+          "shell_fem.simulation_runner.backends.base.KernelResult",
+          "shell_fem.simulation_runner.backends.base.KernelResult.max_abs_displacement",
+          "shell_fem.simulation_runner.backends.base.KernelResult.ok",
+          "shell_fem.simulation_runner.backends.base.KernelResult.profile",
+          "shell_fem.simulation_runner.backends.base.KernelStatus",
+          "shell_fem.simulation_runner.backends.base.ProcessRunner",
+          "shell_fem.simulation_runner.backends.base.ProcessRunner.run",
+          "shell_fem.simulation_runner.backends.base.gauss2_heights",
+          "shell_fem.simulation_runner.backends.base.normalised_shape"
+        ],
+        "coverage": 0.154,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/backends/base.py, max_tokens=8000)",
+    "bundle_hash": "sha256:717ba339be4b4f62678fc8de28d8eb23eba0fd97e3a77668f6a5c5811287d1ec",
+    "tokens": 5788,
+    "summary_source": "docstring"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

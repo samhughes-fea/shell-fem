@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0216",
+  "module": "src/shell_fem/pre_processing/load_library",
+  "domain": "documentation",
+  "subclass": "imbalanced_fanout",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "contains(directory)",
+      "result": {
+        "children": 2,
+        "min": 3,
+        "max": 15
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/load_library, max_tokens=8000)",
+    "bundle_hash": "sha256:a2d6d4a3e79eb98748f45d3872f9122aa532017b498953dbef70cbe82683c53a",
+    "tokens": 6196
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

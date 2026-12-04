@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0255",
+  "module": "src/shell_fem/processing/static/results/containers.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/shell_fem/processing/static/results/containers.py) files",
+      "result": {
+        "files": [
+          "src/shell_fem/__init__.py",
+          "src/shell_fem/pre_processing/containers/mesh.py",
+          "src/shell_fem/pre_processing/load_library/load_case.py",
+          "src/shell_fem/processing/buckling/geometric.py",
+          "src/shell_fem/processing/buckling/results/modes.py",
+          "src/shell_fem/processing/static/results/compute_primary.py",
+          "src/shell_fem/processing/static/results/containers.py",
+          "src/shell_fem/processing/static/results/deflection.py",
+          "src/shell_fem/processing/static/results/equilibrium.py",
+          "src/shell_fem/processing/static/results/outer_ply.py",
+          "src/shell_fem/processing/static/results/ply_failure.py",
+          "src/shell_fem/processing/static/results/results_extractor.py",
+          "src/shell_fem/processing/static/results/section_loads.py",
+          "src/shell_fem/simulation_runner/blade/blade_static_simulation.py",
+          "src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py",
+          "src/shell_fem/simulation_runner/static/linear_static_simulation.py"
+        ],
+        "limit": 12,
+        "fan_in": 13,
+        "fan_out": 2
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 16,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/results/containers.py, max_tokens=8000)",
+    "bundle_hash": "sha256:11b189840aa65a8f02ff6286eaa74ec5d87614898e637446c2fc2e4d16dfd120",
+    "tokens": 6692,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

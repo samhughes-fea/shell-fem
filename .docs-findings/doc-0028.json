@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0028",
+  "module": "src/shell_fem/processing/nonlinear/corotational.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.nonlinear.corotational.CorotationalShell",
+          "shell_fem.processing.nonlinear.corotational.CorotationalShell.force_and_tangent",
+          "shell_fem.processing.nonlinear.corotational.CorotationalShell.from_element",
+          "shell_fem.processing.nonlinear.corotational.CorotationalShell.internal_force",
+          "shell_fem.processing.nonlinear.corotational.CorotationalShellGroup",
+          "shell_fem.processing.nonlinear.corotational.CorotationalShellGroup.force_and_tangent",
+          "shell_fem.processing.nonlinear.corotational.best_fit_rotation",
+          "shell_fem.processing.nonlinear.corotational.element_second_order_operators"
+        ],
+        "coverage": 0.154,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/nonlinear/corotational.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d0225f03d79085647b6ea109e53f5a684b4551a8920e51a077415a93d62ce13e",
+    "tokens": 2017,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

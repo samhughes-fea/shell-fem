@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0046",
+  "module": "src/shell_fem/processing/static/results/results_extractor.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.results.results_extractor",
+          "shell_fem.processing.static.results.results_extractor.ResultsExtractor.elements",
+          "shell_fem.processing.static.results.results_extractor.ResultsExtractor.formulation",
+          "shell_fem.processing.static.results.results_extractor.ResultsExtractor.gauss_points",
+          "shell_fem.processing.static.results.results_extractor.ResultsExtractor.nodal_ply_stress",
+          "shell_fem.processing.static.results.results_extractor.ResultsExtractor.nodes",
+          "shell_fem.processing.static.results.results_extractor.ResultsExtractor.ply_height",
+          "shell_fem.processing.static.results.results_extractor.ResultsExtractor.ply_points",
+          "shell_fem.processing.static.results.results_extractor.ResultsExtractor.solid_points",
+          "shell_fem.processing.static.results.results_extractor.ResultsExtractor.to_csv",
+          "shell_fem.processing.static.results.results_extractor.ResultsExtractor.totals",
+          "shell_fem.processing.static.results.results_extractor.extrapolation_matrix"
+        ],
+        "coverage": 0.154,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/results/results_extractor.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f8495abf7305a0e0432106584e3e6d08ce32f9237af5d447c0f1d21edf28b950",
+    "tokens": 5126,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

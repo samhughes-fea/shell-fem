@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0017",
+  "module": "src/shell_fem/pre_processing/property_library/layup.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.pre_processing.property_library.layup",
+          "shell_fem.pre_processing.property_library.layup.AngleField.angle_offset",
+          "shell_fem.pre_processing.property_library.layup.Layup.apply",
+          "shell_fem.pre_processing.property_library.layup.Layup.check_drops",
+          "shell_fem.pre_processing.property_library.layup.Layup.coverage",
+          "shell_fem.pre_processing.property_library.layup.Layup.drops",
+          "shell_fem.pre_processing.property_library.layup.Layup.laminate_for",
+          "shell_fem.pre_processing.property_library.layup.Layup.plies_on",
+          "shell_fem.pre_processing.property_library.layup.Layup.ply",
+          "shell_fem.pre_processing.property_library.layup.Layup.ply_table",
+          "shell_fem.pre_processing.property_library.layup.Layup.thickness_map",
+          "shell_fem.pre_processing.property_library.layup.PlyDefinition",
+          "shell_fem.pre_processing.property_library.layup.PlyDefinition.angle_on",
+          "shell_fem.pre_processing.property_library.layup.PlyDefinition.covers",
+          "shell_fem.pre_processing.property_library.layup.PlyDrop",
+          "shell_fem.pre_processing.property_library.layup.ReferenceDirection.angle_offset",
+          "shell_fem.pre_processing.property_library.layup.TabulatedDrape.angle_offset"
+        ],
+        "coverage": 0.154,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/property_library/layup.py, max_tokens=8000)",
+    "bundle_hash": "sha256:179447e816cb3fe6f4508c1a1cd7dadb78a535e5f9a634d22472287105415336",
+    "tokens": 2872,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
