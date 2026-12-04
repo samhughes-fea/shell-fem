@@ -1,4 +1,4 @@
-# Verification
+# V1 · Verification against independent references
 
 Every element and analysis is checked against an independent reference: closed-form or
 series solutions, exact 3D elasticity, classical laminate and thin-walled beam theory,
@@ -17,7 +17,7 @@ for simply supported cross-ply plates at a/h = 100 and a/h = 10 (CLPT and FSDT),
 element converges to them; DKQ reaches 1.0003 and DKT 0.9986 of the CLPT solution at
 16 × 16.
 
-**Shell obstacle course** ([Example 27](examples/27_shell_obstacle_course/index.md)),
+**Shell obstacle course** of {cite:t}`macneal1985` ([Example 27](../u/examples/27_shell_obstacle_course.md)),
 ratio to the reference at a 16 × 16 mesh (FSDT, except DKT and DKQ, which take CLPT):
 
 | Element | Scordelis-Lo | Pinched cylinder | Pinched hemisphere | Twisted beam (in-plane) |
@@ -33,9 +33,9 @@ ratio to the reference at a 16 × 16 mesh (FSDT, except DKT and DKQ, which take 
 | Isogeometric KL, degree 3 (16 × 16 spans) | 0.994 | 0.986 | 0.994 | 0.994 |
 
 The same example runs the locking test at R/t = 10, 100 and 1000 (see the
-[element library](guide/elements.md#locking-on-thin-shells)).
+[element library](../u/U3_elements.md#locking-on-thin-shells)).
 
-**Linear buckling** ([Example 28](examples/28_linear_buckling/index.md)), ratio to the
+**Linear buckling** ([Example 28](../u/examples/28_linear_buckling.md)), ratio to the
 closed form at n = 16:
 
 | Problem | Quad4 / MITC4 | Quad8 / curved Quad8 | Tri6 | DKT | DKQ |
@@ -49,7 +49,7 @@ example.
 
 ## Laminates and stresses
 
-- **Pagano's exact 3D solution** ([Example 17](examples/17_pagano_benchmark/index.md)):
+- **The exact 3D solution of {cite:t}`pagano1970`** ([Example 17](../u/examples/17_pagano_benchmark.md)):
   RZT and layerwise centre deflections within 2–3% at a/h = 4 (FSDT is 11% stiff), and
   equilibrium-recovered interlaminar shear and σz within 3–4%.
 - **Layered solids** against Pagano within about 1–2% in deflection and stresses;
@@ -66,7 +66,7 @@ example.
 - **Tube section properties** against closed-form EA, EI and GJ: exact with curved Quad8,
   about 1% with Quad4. RBE2 and RBE3 links against hand calculations.
 - **IEA 15 MW reference blade**
-  ([Example 24](examples/24_iea15mw_section_properties/index.md)): the tension centre
+  ([Example 24](../u/examples/24_iea15mw_section_properties.md)): the tension centre
   agrees with PreComp within 0.1% of the chord at six stations; EA, EI and mass are 0–2%
   below PreComp because the mid-surface mesh takes each wall's mid-line length (on the
   mould line they agree within 0.3%). At the root tube the shell model matches the
@@ -76,10 +76,10 @@ example.
 
 | Model | Elements | Agreement |
 | --- | --- | --- |
-| Benchmark plate ([Example 07](examples/07_calculix_crosscheck/index.md)) | Quad4 / S8R | displacements within about 2%, in-plane ply stresses within about 3% |
+| Benchmark plate ([Example 07](../u/examples/07_calculix_crosscheck.md)) | Quad4 / S8R | displacements within about 2%, in-plane ply stresses within about 3% |
 | Curved panel | curved Quad8 / S8R | within 0.2% |
-| 20 m IEA 15 MW segment ([Example 25](examples/25_blade_calculix_crosscheck/index.md)) | curved Quad8 / S8R | 0.2% in deflection, 1.2% in twist, 6% in spar-cap fibre stress |
-| Full 10 m blade ([Example 32](examples/32_full_blade_calculix/index.md)) | curved Quad8 + Tri6 / S8R + S6, 54k DOFs | see below |
+| 20 m IEA 15 MW segment ([Example 25](../u/examples/25_blade_calculix_crosscheck.md)) | curved Quad8 / S8R | 0.2% in deflection, 1.2% in twist, 6% in spar-cap fibre stress |
+| Full 10 m blade ([Example 32](../u/examples/32_full_blade_calculix.md)) | curved Quad8 + Tri6 / S8R + S6, 54k DOFs | see below |
 
 Full blade, ULS load case:
 
@@ -96,7 +96,7 @@ the four lowest ULS buckling factors within 1% with the same mode shapes.
 
 ## Mesh convergence
 
-[Example 30](examples/30_mesh_convergence/index.md) puts the Example 29 blade on two
+[Example 30](../u/examples/30_mesh_convergence.md) puts the Example 29 blade on two
 ladders of five refined meshes and estimates the discretisation error of each result with
 the ASME grid convergence index (Celik et al. 2008), `grid_convergence_index`:
 

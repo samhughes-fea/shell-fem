@@ -14,7 +14,7 @@ axis at x = 0. Skin nodes lie on the skin mid-surface; skin normals point out of
 section and web normals to the trailing edge.
 
 The station mesher (``BladeBuilder(stations, regions, webs, ...)``) and
-``BladeBuilder.from_geometry`` were removed in 0.3.0 (``docs/conventions/DEPRECATED.md``).
+``BladeBuilder.from_geometry`` were removed in 0.3.0 (``docs/u/U12_stability.md``).
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ class BladeBuilder:
         raise TypeError(
             "BladeBuilder's station mesher was removed in shell-fem 0.3.0: the blade mesh is the geometry "
             "kernel's. Use BladeBuilder.from_shell_mesh(implicit_geometry_kernel.mesh.shell_mesh(geometry, h=...)), "
-            "or quadratic_shell_mesh(...) of it for curved 8-node quads (docs/conventions/DEPRECATED.md)")
+            "or quadratic_shell_mesh(...) of it for curved 8-node quads (docs/u/U12_stability.md)")
 
     @staticmethod
     def from_shell_mesh(shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0),

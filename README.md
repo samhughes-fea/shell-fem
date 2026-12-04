@@ -14,9 +14,10 @@ criteria) is
 whose public names are re-exported here. Both were split out of
 composite-laminate-model.
 
-The documentation site is at **<https://samhughes-fea.github.io/shell-fem/>**: a user
-guide to the elements, laminates, solvers and results, every example with its figures,
-the verification results and an API reference generated from the docstrings.
+The documentation site is at **<https://samhughes-fea.github.io/shell-fem/>**, as four
+manuals: **U** use (installation, the elements, laminates, solvers and results, every
+example with its figures and the API reference), **R** reference theory, **V**
+validation, and **D** development.
 
 - a blade section builder: airfoils, chordwise skin regions, spar caps and shear webs,
   twist, taper and pitch axis, and beam section properties extracted from the shell
@@ -280,7 +281,7 @@ See examples [20](https://github.com/samhughes-fea/shell-fem/tree/main/examples/
 
 The station mesher (`BladeBuilder(stations, regions, webs, ...)`) and
 `BladeBuilder.from_geometry` were removed in 0.3.0; see
-[docs/conventions/DEPRECATED.md](docs/conventions/DEPRECATED.md).
+[U12 · Stability](docs/u/U12_stability.md).
 
 ## Beam-section theory
 

@@ -143,8 +143,8 @@ def _run_stages(mesh: FEAMesh, bcs: BoundaryConditions, load_cases: Sequence[Loa
 class LinearStaticRunner:
     """Linear static analysis of one mesh under one set of boundary conditions.
 
-    >>> results = LinearStaticRunner(mesh, bcs, [dead, wind], [LoadCombination("ULS", {...})]).execute().get_results()
-    >>> results["ULS"].displacements, results.diagnostics.phase_times
+    >>> results = LinearStaticRunner(mesh, bcs, [dead, wind], [LoadCombination("ULS", {...})]).execute().get_results()  # doctest: +SKIP
+    >>> results["ULS"].displacements, results.diagnostics.phase_times  # doctest: +SKIP
 
     One assembly and one factorisation serve every load case; combinations are exact
     superpositions of the basic cases. There is no Newton iteration and no

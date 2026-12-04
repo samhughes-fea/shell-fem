@@ -1,4 +1,4 @@
-# Results and post-processing
+# U8 · Results and post-processing
 
 ## Results at every level
 
@@ -19,7 +19,7 @@ ex.to_csv("results/")
 
 For the bilinear element, moments and stresses are most accurate at element centroids
 (O(h²) convergence); nodal values are smoothed for plotting. See
-[Example 03](../examples/03_result_fidelity/index.md).
+[Example 03](examples/03_result_fidelity.md).
 
 Also on a solution: `deflection_profile` (section translation, rotation and twist along
 one axis), `section_loads` (internal forces and moments at span cuts) and
@@ -44,8 +44,8 @@ ply_stack_stress_strain(result, recoverer=rec)
 
 In-plane strains are smoothed to the nodes by superconvergent patch recovery,
 differentiated twice, and integrated analytically through each ply. See
-[Example 02](../examples/02_through_thickness_stresses/index.md) and
-[Example 17](../examples/17_pagano_benchmark/index.md), which checks it against Pagano's
+[Example 02](examples/02_through_thickness_stresses.md) and
+[Example 17](examples/17_pagano_benchmark.md), which checks it against Pagano's
 3D solution.
 
 ## Failure
@@ -54,7 +54,7 @@ Any failure criterion of the constitutive model can be evaluated per ply:
 `ply_failure_field(solution, criterion)` gives the index of every ply at every point,
 `failure_envelope` the worst over several load cases, and `Layup.ply_failure` the worst
 per named ply. Failure criteria report first-ply failure; there is no progressive
-damage. See [Example 31](../examples/31_ply_failure/index.md).
+damage. See [Example 31](examples/31_ply_failure.md).
 
 ## ParaView
 

@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "shell-fem: layered shell and solid finite elements for composite structures"
+type: software
+authors:
+  - family-names: Hughes
+    given-names: Sam
+version: 0.2.0
+date-released: 2026-11-11
+license: MIT
+repository-code: "https://github.com/samhughes-fea/shell-fem"
+url: "https://samhughes-fea.github.io/shell-fem/"
+abstract: >-
+  Layered shell and solid finite elements for composite structures, blades above
+  all: Kirchhoff-Love and Mindlin-Reissner shells, layered solids, CLPT, FSDT,
+  refined zig-zag and layerwise kinematics, blade shell models with beam section
+  properties, linear statics, buckling and vibration, through-thickness stress
+  recovery and failure, and CalculiX and Nastran comparisons.
+keywords:
+  - composites
+  - finite element method
+  - shell elements
+  - wind turbine blade
+  - stress recovery

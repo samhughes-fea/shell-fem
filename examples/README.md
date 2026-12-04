@@ -33,7 +33,7 @@ and how to read the results.
 | 18 | [Element comparison](18_element_comparison/) | All five shell elements on the open hole, Kt error against DOFs | `Tri3ShellElement`, `Quad8ShellElement`, `GmshPlateBuilder(element=...)` |
 | 19 | [Load combinations](19_load_combinations/) | Body, pressure-field, line and thermal cases on a propped cantilever, solved once and combined | `solve_many`, `LoadCombination`, `add_spring` |
 
-### Blade structures
+## Blade structures
 
 | # | Example | What it shows | Main API |
 |---|---|---|---|

@@ -86,8 +86,8 @@ class LinearBucklingResults:
 class LinearBucklingRunner:
     """Linear (eigenvalue) buckling of one mesh under one reference load case.
 
-    >>> results = LinearBucklingRunner(mesh, bcs, load, n_modes=4).execute().get_results()
-    >>> results.critical_load_factor, results[0].displacement_array()
+    >>> results = LinearBucklingRunner(mesh, bcs, load, n_modes=4).execute().get_results()  # doctest: +SKIP
+    >>> results.critical_load_factor, results[0].displacement_array()  # doctest: +SKIP
 
     The prestress is the field of the linear static solution of ``load_case``
     (membrane resultants on shells, Cauchy stress on layered solids); the

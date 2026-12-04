@@ -1,7 +1,7 @@
-# Limitations
+# U11 · Known limitations
 
 - The analyses are linear and small-deflection; a geometrically nonlinear solver is in
-  progress (see [solvers](guide/solvers.md#geometric-nonlinearity)).
+  progress (see [solvers](U7_solvers.md#geometric-nonlinearity)).
 - There is no progressive damage or stiffness degradation: failure criteria report
   first-ply failure only.
 - Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use

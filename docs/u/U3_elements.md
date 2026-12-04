@@ -1,4 +1,4 @@
-# Element library
+# U3 · Element library
 
 Every shell element sits behind one `ShellElement` interface and is picked by name
 (`element="..."`) everywhere a mesh is built: `RectangularPlateBuilder`,
@@ -11,10 +11,10 @@ The library offers both shell theories, each with a quadrilateral and a triangle
 
 | Name | Class | Theory | Nodes | Geometry | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `tri3_dkt` | `DKTShellElement` | Kirchhoff-Love | 3 | flat | discrete Kirchhoff triangle (Batoz, Bathe and Ho 1980) |
+| `tri3_dkt` | `DKTShellElement` | Kirchhoff-Love | 3 | flat | discrete Kirchhoff triangle {cite:p}`batoz1980` |
 | `quad4_dkq` | `DKQShellElement` | Kirchhoff-Love | 4 | flat | discrete Kirchhoff quad (Batoz and Ben Tahar 1982) |
 | `quad4` | `Quad4ShellElement` | Mindlin-Reissner | 4 | flat facet | MITC4 shear, QM6 incompatible membrane modes |
-| `quad4_curved` | `CurvedQuad4ShellElement` | Mindlin-Reissner | 4 | curved (nodal directors) | degenerated MITC4 (Dvorkin and Bathe 1984) |
+| `quad4_curved` | `CurvedQuad4ShellElement` | Mindlin-Reissner | 4 | curved (nodal directors) | degenerated MITC4 {cite:p}`dvorkin1984` |
 | `quad8_curved` | `CurvedQuad8ShellElement` | Mindlin-Reissner | 8 | curved | degenerated shell, the default |
 | `quad8` | `Quad8ShellElement` | Mindlin-Reissner | 8 | flat | serendipity, selective-reduced shear |
 | `tri3` | `Tri3ShellElement` | Mindlin-Reissner | 3 | flat | constant-strain membrane, MITC3 shear |
@@ -177,7 +177,7 @@ the flat Quad8 lock (3% and 14% of converged at R/t = 1000).
 - `BoundaryConditions.add_spring` adds grounded springs; `fix_direction` gives skew
   supports.
 
-See [Example 18](../examples/18_element_comparison/index.md),
-[Example 22](../examples/22_ply_drop_solid_detail/index.md),
-[Example 27](../examples/27_shell_obstacle_course/index.md) and the
+See [Example 18](examples/18_element_comparison.md),
+[Example 22](examples/22_ply_drop_solid_detail.md),
+[Example 27](examples/27_shell_obstacle_course.md) and the
 [element API](../api/elements.md).

@@ -121,9 +121,9 @@ class MeshConvergenceResults:
 class MeshConvergenceStudy:
     """Run ``analyse(level) -> (mesh, {name: value})`` on each level and estimate the GCI of each value.
 
-    >>> study = MeshConvergenceStudy([8, 12, 18], lambda n: (mesh_of(n), {"tip": tip_of(n)}))
-    >>> results = study.execute().get_results()
-    >>> results.gci("tip").gci, results.gci("tip").extrapolated
+    >>> study = MeshConvergenceStudy([8, 12, 18], lambda n: (mesh_of(n), {"tip": tip_of(n)}))  # doctest: +SKIP
+    >>> results = study.execute().get_results()  # doctest: +SKIP
+    >>> results.gci("tip").gci, results.gci("tip").extrapolated  # doctest: +SKIP
 
     ``size`` maps a mesh to its representative element size (``mesh_size`` by default).
     Levels are sorted coarse to fine by that size. Every level must return the same names.

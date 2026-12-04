@@ -33,13 +33,18 @@ sparse = ["scipy>=1.8"]
 gmsh = ["gmsh>=4.11"]
 plots = ["matplotlib>=3.5"]
 examples = ["scipy>=1.8", "matplotlib>=3.5", "gmsh>=4.11"]
-dev = ["scipy>=1.8", "pytest>=7", "gmsh>=4.11", "matplotlib>=3.5", "build>=1.0", "twine>=5"]
+dev = ["scipy>=1.8", "pytest>=7", "gmsh>=4.11", "matplotlib>=3.5", "build>=1.0", "twine>=5", "interrogate>=1.7"]
+docs = [
+    "sphinx>=7", "myst-parser>=3", "sphinxcontrib-mermaid>=0.9", "furo", "sphinx-copybutton",
+    "sphinx-design", "sphinxcontrib-bibtex>=2.6",
+]
 
 [project.urls]
 Homepage = "https://github.com/samhughes-fea/shell-fem"
 Source = "https://github.com/samhughes-fea/shell-fem"
 Issues = "https://github.com/samhughes-fea/shell-fem/issues"
 Changelog = "https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md"
+Documentation = "https://samhughes-fea.github.io/shell-fem/"
 
 [project.scripts]
 shell-fem-benchmarks = "shell_fem.verification.solver_benchmarks:cli"
@@ -123,3 +128,14 @@ ignore_errors = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
+
+[tool.interrogate]
+# Docstring coverage of public functions, classes and methods. The floor is the
+# coverage when the docs moved to Sphinx (61.8 %, with the ignores below); it only goes up, towards 100 %.
+ignore-private = true
+ignore-semiprivate = true
+ignore-magic = true
+ignore-init-method = true
+ignore-nested-functions = true
+fail-under = 61
+verbose = 1

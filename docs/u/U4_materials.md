@@ -1,4 +1,4 @@
-# Materials and laminates
+# U4 · Materials and laminates
 
 The ply and laminate behaviour is
 [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model).
@@ -26,7 +26,7 @@ offset = laminate.with_offset(laminate.thickness / 2)   # reference surface on t
 Plies are listed bottom to top; z is measured from the reference surface, which is the
 mid-plane unless the laminate has an `offset`. The ply angle is in degrees,
 counter-clockwise about the element normal from the element's material axis (see
-[conventions](conventions.md)).
+[conventions](U10_conventions.md)).
 
 ## Ply books
 
@@ -46,7 +46,7 @@ worst = layup.ply_failure(solution, TsaiWuCriterion())     # per named ply
 Plies are listed from the inside out; each covers an element set, optionally cut by a
 region function. Every element gets the stack of plies over it, `drops` lists the edges
 where plies stop and `ply_table` gives each ply's area and mass. See
-[Example 21](../examples/21_spar_cap_ply_drops/index.md).
+[Example 21](examples/21_spar_cap_ply_drops.md).
 
 ## Material orientation
 
@@ -61,5 +61,5 @@ book.
 `LoadCase.set_hygrothermal(HygrothermalState(...))` applies a uniform temperature change,
 a face-to-face gradient or a moisture change, per element if needed. Free thermal warping
 of unsymmetric laminates matches ABD⁻¹{N_ht; M_ht} exactly. See
-[Example 04](../examples/04_thermal_warping/index.md) and
-[Example 12](../examples/12_temperature_gradient_and_moisture/index.md).
+[Example 04](examples/04_thermal_warping.md) and
+[Example 12](examples/12_temperature_gradient_and_moisture.md).

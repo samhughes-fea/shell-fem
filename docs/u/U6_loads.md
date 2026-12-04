@@ -1,4 +1,4 @@
-# Loads and supports
+# U6 · Loads and supports
 
 ## Load cases
 
@@ -25,7 +25,7 @@ uls = LoadCombination("ULS", {"dead": 1.35, "wind": 1.5, "tip": 1.0})
 
 Positive pressure acts along the element normal (counter-clockwise node order).
 `LoadCombination` factors and sums named cases; a solve with several cases factorises the
-stiffness once. See [Example 19](../examples/19_load_combinations/index.md).
+stiffness once. See [Example 19](examples/19_load_combinations.md).
 
 ## Blade loads
 
@@ -33,7 +33,7 @@ stiffness once. See [Example 19](../examples/19_load_combinations/index.md).
 aeroelastic code into shell loads, per span bay: `add_sectional_force`,
 `add_sectional_torque` and `add_spanwise_pressure`, with `spanwise(z, values)` to
 tabulate a distribution and `clamp_root(blade)` for the root support. See
-[Example 29](../examples/29_full_blade_loading/index.md).
+[Example 29](examples/29_full_blade_loading.md).
 
 ## Supports and constraints
 

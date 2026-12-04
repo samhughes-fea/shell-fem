@@ -33,7 +33,7 @@ from shell_fem.processing.nonlinear.scope import (
 class GeometricNonlinearRunner:
     """Post-buckling and large-deflection analysis (not implemented).
 
-    >>> GeometricNonlinearRunner(mesh, bcs, load).execute()  # raises
+    >>> GeometricNonlinearRunner(mesh, bcs, load).execute()  # doctest: +SKIP
 
     The constructor stores the same objects a linear runner would take so the
     future call shape is visible. ``execute`` always raises

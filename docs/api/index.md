@@ -16,7 +16,17 @@ from the top-level package (`from shell_fem import ...`), together with the name
 
 ## Package overview
 
-::: shell_fem
-    options:
-      show_root_heading: false
-      members: false
+```{automodule} shell_fem
+:no-members:
+```
+
+```{toctree}
+:hidden:
+
+elements
+pre-processing
+processing
+simulation-runner
+post-processing
+verification
+```

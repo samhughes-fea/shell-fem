@@ -1,4 +1,4 @@
-# Currently deprecated
+# U12 · Stability, deprecation and migration
 
 Public names that still work with a `DeprecationWarning`
 ([API stability](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/api-stability.md)).

@@ -1,4 +1,4 @@
-# Meshing and blade models
+# U5 · Meshing and blade models
 
 ## Structured meshes
 
@@ -34,7 +34,7 @@ Tri3, Tri6, Quad4 and Quad8 cells are imported, in any mix. `element=` sets the 
 options (`"quad8_curved"` by default, `"tri3"`, `"quad4"`, `"quad8"`, `"tri6"` or
 `"quad_dominant"`); 8-node quads read from a `.msh` become curved Quad8 unless the
 importer is given `curved=False`. Gmsh is optional: `pip install -e ".[gmsh]"`. See
-[Example 08](../examples/08_open_hole_gmsh/index.md).
+[Example 08](examples/08_open_hole_gmsh.md).
 
 ## Blade models
 
@@ -83,8 +83,8 @@ bcs = BoundaryConditions().clamp(blade.nodes("root"))
 the classical 4 × 4, the Timoshenko 6 × 6 with all its couplings (BeamDyn / windIO
 order), and with `warping=True` the Timoshenko-Vlasov 7 × 7 with EΓ; plus the shear,
 tension and mass centres. `transform_beam_stiffness` moves a 6 × 6 to another point or
-turns its axes. See [Example 20](../examples/20_blade_beam_properties/index.md) and
-[Example 24](../examples/24_iea15mw_section_properties/index.md).
+turns its axes. See [Example 20](examples/20_blade_beam_properties.md) and
+[Example 24](examples/24_iea15mw_section_properties.md).
 
 ## Model checks
 

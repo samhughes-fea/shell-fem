@@ -1,4 +1,4 @@
-# Solvers
+# U7 · Solvers
 
 ## Linear statics
 
@@ -27,7 +27,7 @@ results["uls"].displacements, results.diagnostics.phase_times   # wall time of e
 `StructuralGlobalSolver().solve(...)`, `solve_many` and `solve_combinations` run the same
 stages. The linear system is solved by `SparseLinearSolver` (SciPy) when SciPy is
 installed and `DenseLinearSolver` (Cholesky) otherwise; pass `linear_solver=` to choose.
-See [Example 15](../examples/15_solver_scaling/index.md) for how they scale.
+See [Example 15](examples/15_solver_scaling.md) for how they scale.
 
 ## Linear buckling
 
@@ -45,7 +45,7 @@ results.critical_load_factor, results[0].displacement_array()   # lowest factor,
 
 It returns positive load factors by default, or both signs. Every shell element is
 checked against classical buckling loads in
-[Example 28](../examples/28_linear_buckling/index.md).
+[Example 28](examples/28_linear_buckling.md).
 
 ## Blade analyses
 
@@ -62,8 +62,8 @@ results = BladeStaticRunner(blade, [aero, gravity, rotation], [uls], buckling_mo
 results["ULS"].root_load, results["ULS"].tip_translation, results["ULS"].buckling.critical_load_factor
 ```
 
-See [Example 29](../examples/29_full_blade_loading/index.md) and
-[Example 31](../examples/31_ply_failure/index.md).
+See [Example 29](examples/29_full_blade_loading.md) and
+[Example 31](examples/31_ply_failure.md).
 
 ## Natural frequencies
 
@@ -78,8 +78,8 @@ water.
 meshes and report the observed order, the Richardson extrapolation and the ASME grid
 convergence index (Celik et al. 2008) of every result through
 `processing.diagnostics.grid_convergence_index`. See
-[Example 30](../examples/30_mesh_convergence/index.md) and
-[verification](../verification.md#mesh-convergence).
+[Example 30](examples/30_mesh_convergence.md) and
+[verification](../v/V1_verification.md#mesh-convergence).
 
 ## Geometric nonlinearity
 

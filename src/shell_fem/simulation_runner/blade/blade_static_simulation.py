@@ -101,8 +101,8 @@ class BladeStaticResults:
 class BladeStaticRunner:
     """Linear static analysis of a full blade, with root loads and spanwise deflection for each case.
 
-    >>> results = BladeStaticRunner(blade, [gravity, flap], buckling_modes=3).execute().get_results()
-    >>> results["flap"].root_load, results["flap"].tip_translation, results["flap"].buckling.critical_load_factor
+    >>> results = BladeStaticRunner(blade, [gravity, flap], buckling_modes=3).execute().get_results()  # doctest: +SKIP
+    >>> results["flap"].root_load, results["flap"].tip_translation, results["flap"].buckling.critical_load_factor  # doctest: +SKIP
 
     ``blade`` is a ``BladeMesh`` (anything with ``.mesh``, ``nodes("root")`` and,
     optionally, ``span_positions``). ``root_point`` defaults to the pitch axis at the

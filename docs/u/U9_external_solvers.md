@@ -1,4 +1,4 @@
-# External solvers
+# U9 · External solvers
 
 The same model runs through pluggable solver kernels, so a native result can be checked
 against a commercial or open-source solver:
