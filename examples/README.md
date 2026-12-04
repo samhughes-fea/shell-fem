@@ -42,7 +42,7 @@ and how to read the results.
 | 21 | [Spar cap ply drops](21_spar_cap_ply_drops/) | A tapered, twisted blade whose caps come from a ply book with ply drops, against a thin-walled beam; per-ply failure; ParaView output | `Layup`, `PlyDefinition`, `write_vtu` |
 | 22 | [Ply drop in 3D](22_ply_drop_solid_detail/) | Interlaminar shear and peel at a cap ply drop from layered Hex20 solids inside a shell model; equilibrium checks and a mesh study of the corner singularity | `solid_block`, `merge_coincident_nodes`, `couple_shell_to_solid` |
 | 23 | [Sandwich blade segment](23_blade_segment/) | Foam-cored panels, caps and webs under pressure, gravity and outboard loads; shell against beam | `distributing_link`, `beam_section_properties`, `write_vtu` |
-| 24 | [IEA 15 MW section properties](24_iea15mw_section_properties/) | The published reference blade at six stations on the kernel mesh (PreComp sectors as sub-partitions) against PreComp and the published data; thick-tube torsion on the mid-surface mesh | `build_pcomp`, `beam_section_properties` |
+| 24 | [IEA 15 MW section properties](24_iea15mw_section_properties/) | The published blade at six stations on the kernel mesh (PreComp sectors as sub-partitions) against PreComp and the published data; thick-tube torsion on the mid-surface mesh | `build_pcomp`, `beam_section_properties` |
 | 25 | [CalculiX on a blade segment](25_blade_calculix_crosscheck/) | A 20 m IEA 15 MW segment under operating loads: deflection, twist and ply stresses against CalculiX S8R | `CalculiXKernelAdapter`, `AnalysisModel` |
 | 27 | [Shell obstacle course](27_shell_obstacle_course/) | Every shell element on the standard reference problems (Scordelis-Lo roof, pinched cylinder and hemisphere, twisted beam); the warping correction and drilling stiffness of flat elements | `shell_fem.verification.shell_benchmarks` |
 | 28 | [Linear buckling](28_linear_buckling/) | Every shell element against classical buckling loads: simply supported plates in compression (aluminium and cross-ply), shear and restrained heating, a cantilever column, a cylinder in axial compression | `LinearBucklingRunner`, `shell_fem.verification.buckling_benchmarks` |
@@ -70,8 +70,8 @@ python examples/03_result_fidelity/result_fidelity.py   # or one at a time
 The scripts also run straight from a clone without installing, because they add
 `src/` to the import path. Examples 08 and 18 need Gmsh. Examples 07, 25 and 32 need CalculiX on the `PATH`
 as `ccx` (`apt install calculix-ccx`) and skip themselves without it. Examples 24 and 25
-read the IEA 15 MW blade from the private reference-blades catalogue (clone it to
-`reference_blades/`, git-ignored, or set `REFERENCE_BLADES_DIR`) and skip themselves
+read the IEA 15 MW blade from the private blade data (clone it to
+`private_data/`, git-ignored, or set `PRIVATE_DATA_DIR`) and skip themselves
 without it; blade definitions are never committed here. Example 02
 adds a CalculiX overlay when `ccx` is present.
 
@@ -86,7 +86,7 @@ examples/
 │   ├── analytical.py           Navier series solutions used as references
 │   ├── membrane.py             one-element membrane cell for failure envelopes and sweeps
 │   ├── iea15mw.py              IEA 15 MW blade stations as BladeBuilder regions and laminates
-│   ├── reference_blades.py     finds the private reference-blades checkout
+│   ├── private_data.py     finds the private blade data checkout
 │   └── thin_wall.py            thin-walled beam reference for closed multi-cell sections (examples 20, 21)
 └── NN_<name>/
     ├── README.md               walkthrough with the figures
