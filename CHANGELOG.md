@@ -14,7 +14,7 @@ All notable changes to this project are listed here. The format follows
   rigid-body modes. At R/t = 1000 on 8 × 8 spans, degree 3, the hemisphere goes from 0.72
   to 0.98, Scordelis-Lo from 0.59 to 1.00 and the pinched cylinder from 0.12 to 0.64.
   Golden change: the patch's results move; `membrane="standard"` keeps the displacement
-  form. Resultants use the projected strains. (#61)
+  form. Resultants use the projected strains. (#65)
 - **Isogeometric Kirchhoff-Love patch.** `KirchhoffLovePatch` (Kiendl et al. 2009) in the
   new `shell_fem.processing.isogeometric` package: a B-spline displacement of any degree ≥ 2 over an
   exact surface map (`ParametricSurface`, or the geometry kernel's `PartitionPatch` through
