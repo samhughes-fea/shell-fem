@@ -89,7 +89,7 @@ All notable changes to this project are listed here. The format follows
 
 - The suite packages CI installs are pinned once, in `requirements/geometry.txt` (the
   kernel) and `requirements/suite.txt` (the constitutive model); `tests.yml` installs both,
-  and the geometry kernel's consumer check installs `suite.txt` over its own checkout.
+  and the geometry kernel's consumer check installs `suite.txt` over its own checkout (#59).
 - Ribs and the tip closure of a kernel mesh (`BladeBuilder.from_shell_mesh`) take their
   0-degree ply axis from the geometry kernel's `reference_frames`: the material axis
   projected onto the element, or the kernel's fallback where the axis is normal to it,
