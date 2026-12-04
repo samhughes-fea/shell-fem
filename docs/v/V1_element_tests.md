@@ -34,3 +34,17 @@ correct element must have, independent of any reference solution.
 
 With curved in-plane edges the MITC6 Tri6 reproduces a constant membrane strain only
 approximately, a few percent on strongly curved edges ([R3](../r/R3_curved_shells.md)).
+
+## In CI
+
+"Exact" in the table means to the tolerances the tests assert: six eigenvalues of
+the free stiffness below $10^{-10}$ times the largest, each rigid-body mode giving a
+residual below $10^{-8}$ of $\lVert\mathbf K\rVert\lVert\mathbf u\rVert$ (below
+$10^{-13}$ for DKT), and patch strains and curvatures equal to the imposed ones to
+round-off (NumPy's `allclose`; $10^{-12}$ absolute on the shear strains of the bending
+patch, $10^{-15}$ on the MITC6 membrane patch). Reactions balance the applied pressure
+to a relative $10^{-9}$.
+
+The test: `tests/test_element.py`, `tests/test_dkt.py`, `tests/test_dkq.py`,
+`tests/test_curved_mitc4.py`, `tests/test_tri6_mitc.py`, `tests/test_solver.py`
+(reaction balance). The tangent check is in V5's test.
