@@ -27,7 +27,7 @@ def test_rigid_body_modes_are_exactly_six():
 
 def test_constant_membrane_strain_patch_on_a_distorted_element():
     # exact on straight-sided triangles of any shape; with curved in-plane edges the
-    # covariant tying reproduces a constant strain only approximately (README)
+    # covariant tying reproduces a constant strain only approximately (U7)
     e = element(FLAT)
     a, b, c = 1e-3, -2e-3, 5e-4
     u = np.concatenate([[a * x + c * y, b * y, 0.0, 0.0, 0.0, 0.0] for x, y, _ in FLAT])
