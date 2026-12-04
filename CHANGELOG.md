@@ -14,7 +14,7 @@ All notable changes to this project are listed here. The format follows
   solvers, results, external solvers, conventions), every example with its figures (taken
   from the example READMEs at build time), the verification results and an API reference
   generated from the docstrings with mkdocstrings. `requirements/docs.txt` pins the
-  tools; pull requests build it with `mkdocs build --strict`. (#PR)
+  tools; pull requests build it with `mkdocs build --strict`. (#56)
 - **Curved MITC4 `quad4_curved`.** `CurvedQuad4ShellElement` (Dvorkin and Bathe 1984):
   the four-node degenerated shell with nodal directors, global rotations, MITC4
   transverse shear in covariant components and Quad4's incompatible membrane modes.
