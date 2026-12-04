@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0228",
+  "module": "src/shell_fem/processing/isogeometric",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/processing/isogeometric)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/processing/isogeometric/basis.py",
+            "b": "src/shell_fem/processing/isogeometric/kirchhoff_love.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/isogeometric/basis.py",
+            "b": "src/shell_fem/processing/isogeometric/surface.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/isogeometric/kirchhoff_love.py",
+            "b": "src/shell_fem/processing/isogeometric/surface.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/isogeometric, max_tokens=8000)",
+    "bundle_hash": "sha256:e91120669e4e919bfa422258bd6f2087da3421ef4fd07ca26626ffa6d1e339ed",
+    "tokens": 4319
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

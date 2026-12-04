@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0124",
+  "module": "src/shell_fem/pre_processing/property_library/layup.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/shell_fem/pre_processing/property_library",
+        "siblings_shared": 0,
+        "depends_with": "src/shell_fem",
+        "modules": [
+          "shell_fem"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/property_library/layup.py, max_tokens=8000)",
+    "bundle_hash": "sha256:179447e816cb3fe6f4508c1a1cd7dadb78a535e5f9a634d22472287105415336",
+    "tokens": 2872,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

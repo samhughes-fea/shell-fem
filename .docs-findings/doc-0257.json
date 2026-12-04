@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0257",
+  "module": "src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py) files",
+      "result": {
+        "files": [
+          "src/shell_fem/__init__.py",
+          "src/shell_fem/pre_processing/containers/boundary_conditions.py",
+          "src/shell_fem/pre_processing/containers/mesh.py",
+          "src/shell_fem/pre_processing/load_library/load_case.py",
+          "src/shell_fem/processing/buckling/eigen.py",
+          "src/shell_fem/processing/buckling/geometric.py",
+          "src/shell_fem/processing/buckling/results/modes.py",
+          "src/shell_fem/processing/stage_log.py",
+          "src/shell_fem/processing/static/operations/assembly.py",
+          "src/shell_fem/processing/static/operations/constraints.py",
+          "src/shell_fem/processing/static/operations/linear_solvers.py",
+          "src/shell_fem/processing/static/operations/reconstruction.py",
+          "src/shell_fem/processing/static/operations/reduction.py",
+          "src/shell_fem/processing/static/operations/solution.py",
+          "src/shell_fem/processing/static/results/compute_primary.py",
+          "src/shell_fem/processing/static/results/containers.py",
+          "src/shell_fem/simulation_runner/backends/native.py",
+          "src/shell_fem/simulation_runner/blade/blade_static_simulation.py",
+          "src/shell_fem/simulation_runner/buckling/__init__.py",
+          "src/shell_fem/simulation_runner/buckling/buckling_simulation.py",
+          "src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py",
+          "src/shell_fem/simulation_runner/static/linear_static_simulation.py",
+          "src/shell_fem/verification/buckling_benchmarks.py"
+        ],
+        "limit": 12,
+        "fan_in": 6,
+        "fan_out": 16
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 23,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:56583d80e897c3bfb4d0d078e7226cb5433faa730488f2dff847e8e8fbeea03a",
+    "tokens": 6452,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

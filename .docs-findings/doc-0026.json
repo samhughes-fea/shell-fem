@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0026",
+  "module": "src/shell_fem/processing/isogeometric/kirchhoff_love.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.add_area_load",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.add_edge_load",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.add_point_load",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.add_pressure",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.clamp",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.control_id",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.edge_rows",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.fix",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.fix_point",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.membrane_strains",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.n_control",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.n_dof",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.shape",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.solve",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.stiffness_matrix",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.strain_operators",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.symmetry",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLoveSolution.displacement",
+          "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLoveSolution.resultants"
+        ],
+        "coverage": 0.154,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/isogeometric/kirchhoff_love.py, max_tokens=8000)",
+    "bundle_hash": "sha256:83642d1767bc5d06dff39515e2097ef22c6ffa62f8c9cfd01f99ee483ba3300f",
+    "tokens": 3421,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

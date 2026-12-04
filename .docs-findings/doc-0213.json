@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0213",
+  "module": "src/shell_fem/pre_processing/element_library",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "element_library",
+        "dependency_components": [
+          [
+            "src/shell_fem/pre_processing/element_library/added_mass.py",
+            "src/shell_fem/pre_processing/element_library/curved_shell.py",
+            "src/shell_fem/pre_processing/element_library/kirchhoff_shell.py",
+            "src/shell_fem/pre_processing/element_library/shell.py"
+          ],
+          [
+            "src/shell_fem/pre_processing/element_library/connectors.py"
+          ],
+          [
+            "src/shell_fem/pre_processing/element_library/solid.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/element_library, max_tokens=8000)",
+    "bundle_hash": "sha256:487d33eb97003141267b011ad211dfb226b538bdbb60708da524dc73146342ff",
+    "tokens": 4474
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

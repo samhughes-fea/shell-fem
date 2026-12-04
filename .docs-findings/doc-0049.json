@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0049",
+  "module": "src/shell_fem/processing/vibration/added_mass.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.3.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.vibration.added_mass",
+          "shell_fem.processing.vibration.added_mass.AssembleAddedMassMatrix",
+          "shell_fem.processing.vibration.added_mass.AssembleAddedMassMatrix.run"
+        ],
+        "coverage": 0.154,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/vibration/added_mass.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d14db9962c97953e5cdfc2647bd21f02a1bf53f536d5184443af364592f379c6",
+    "tokens": 1462,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
