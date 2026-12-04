@@ -5,7 +5,8 @@
 The rules are in [RELEASING.md](../../RELEASING.md) and the shared releasing
 standard. A release is a pull request titled `chore(release): prepare X.Y.Z` that sets
 `__version__` in `src/shell_fem/__init__.py` and moves the `## [Unreleased]` notes in
-`CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD`. `release.yml` tags and releases its
+`CHANGELOG.md` under `## [X.Y.Z] - YYYY-MM-DD`, with the version and date in
+`CITATION.cff`. `release.yml` tags and releases its
 squash commit. Nobody pushes or moves a tag by hand.
 
 ## Dependencies

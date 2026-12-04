@@ -76,6 +76,18 @@ Shell elements of both formulations (Kirchhoff-Love and Mindlin-Reissner), the i
 .. autoclass:: KirchhoffLoveSolution
    :members:
 
+.. autoclass:: KirchhoffLoveShell
+   :members:
+
+.. autoclass:: KernelBladeShell
+   :members:
+
+.. autoclass:: shell_fem.processing.isogeometric.multipatch.Seam
+   :members:
+
+.. autoclass:: shell_fem.processing.isogeometric.multipatch.KirchhoffLoveShellSolution
+   :members:
+
 ```
 
 ```{eval-rst}

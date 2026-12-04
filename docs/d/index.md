@@ -17,11 +17,12 @@ and is linked, not restated.
 | [D4](D4_releases.md) | Releases and dependencies | Making a release, the suite pins, history |
 | [D6](D6_bug_log.md) | Bug log | Open defects by area |
 | [D7](D7_feature_log.md) | Feature log | Features since 0.2.0, with their R and V pages |
+| [D8](D8_tracker.md) | Tracker | A snapshot of the open and recently closed issues, written at each build |
 | [D9](D9_roadmap.md) | Roadmap | What is next, later and not planned |
 
-D5 (decision records) and D8 (a tracker snapshot) keep their keys for when this
-repository has them; until then GitHub
-[issues](https://github.com/samhughes-fea/shell-fem/issues) is the live tracker.
+D5 keeps its key for decision records when this repository has them. GitHub
+[issues](https://github.com/samhughes-fea/shell-fem/issues) is the live tracker; D8 is
+its snapshot.
 
 ```{toctree}
 :maxdepth: 1
@@ -33,5 +34,6 @@ D3_testing
 D4_releases
 D6_bug_log
 D7_feature_log
+D8_tracker
 D9_roadmap
 ```

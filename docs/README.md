@@ -10,7 +10,7 @@ folder; it is not part of the site.
 | `u/` | U manual: use (installation, tutorial, how-to recipes, conventions, the element chooser, limitations, the example gallery) |
 | `r/` | R manual: theory of the elements and solvers, notation and the bibliography |
 | `v/` | V manual: validation against closed forms, published solutions and CalculiX |
-| `d/` | D manual: development (architecture, workflow, testing, releases, logs, roadmap) |
+| `d/` | D manual: development (architecture, workflow, testing, releases, logs, the tracker snapshot, roadmap) |
 | `api/` | API reference pages, generated from the docstrings by autodoc |
 | `conventions/` | The deprecation register, included in U6 |
 | `references.bib` | The bibliography, printed once in R0 |
@@ -24,6 +24,8 @@ Build it locally:
 ```bash
 pip install -e ".[docs]"
 sphinx-build -W --keep-going -n -b html docs docs/_build/html
+sphinx-build -W --keep-going -b doctest docs docs/_build/doctest   # the {testcode} blocks
+python scripts/tracker.py                                          # refresh D8 from GitHub issues
 ```
 
 The rules for writing the manual are in the shared

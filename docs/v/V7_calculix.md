@@ -36,6 +36,7 @@ gave wrong and varying results.
 |---|---|---|
 | Plate | UX, UY, UZ | 0.49%, 0.58%, 1.12% of the peak |
 | | $\sigma_{11}$, $\sigma_{22}$ at the centre element | 1.64%, 0.36% |
+| Curved panel, curved Quad8 against S8R | displacement | within 0.2% |
 | Blade segment, Quad4 | tip flap, edge, twist | 0.5%, 0.4%, 0.6% |
 | Blade segment, curved Quad8 | tip flap, twist | 0.6%, 1.2% |
 | | fibre stress in the suction cap | 5.7% of the peak |

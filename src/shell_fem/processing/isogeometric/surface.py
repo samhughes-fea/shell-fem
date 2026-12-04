@@ -59,17 +59,23 @@ class KernelPatchSurface:
     is C2 across and C1 (PCHIP) along the span, so its second span derivative
     jumps at stations; place spline knots there, or use enough spans, for the
     quadrature to see them.
+
+    ``reverse=True`` runs s the other way across the partition (s = 1 - the
+    patch's t), which turns the normal a_3 = x_s x x_t over.
     """
 
-    def __init__(self, patch, z0: Optional[float] = None, z1: Optional[float] = None) -> None:
+    def __init__(self, patch, z0: Optional[float] = None, z1: Optional[float] = None,
+                 reverse: bool = False) -> None:
         self.patch = patch
         self.z0 = float(patch.z[0] if z0 is None else z0)
         self.z1 = float(patch.z[-1] if z1 is None else z1)
         if not self.z1 > self.z0:
             raise ValueError("z1 must be greater than z0")
+        self.reverse = bool(reverse)
 
     def derivatives(self, s: float, t: float) -> Derivatives:
         L = self.z1 - self.z0
-        d = self.patch.derivatives(float(s), self.z0 + float(t) * L)
-        return {"x": d["x"], "x_s": d["x_t"], "x_t": d["x_z"] * L,
-                "x_ss": d["x_tt"], "x_st": d["x_tz"] * L, "x_tt": d["x_zz"] * L * L}
+        sign = -1.0 if self.reverse else 1.0
+        d = self.patch.derivatives(1.0 - float(s) if self.reverse else float(s), self.z0 + float(t) * L)
+        return {"x": d["x"], "x_s": sign * d["x_t"], "x_t": d["x_z"] * L,
+                "x_ss": d["x_tt"], "x_st": sign * d["x_tz"] * L, "x_tt": d["x_zz"] * L * L}

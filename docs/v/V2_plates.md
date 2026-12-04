@@ -33,6 +33,7 @@ interlaminar shear from equilibrium recovery. Drawn by `examples/17_pagano_bench
 | RZT and layerwise centre deflection against Pagano, $a/h = 4$ | within 2–3% (FSDT is 11% stiff) |
 | Equilibrium-recovered interlaminar shear and $\sigma_z$ against Pagano | within 3–4% |
 | Layered Hex8 and Hex20 against Pagano, deflection and stresses | within about 1–2% |
+| A solid region tied into a shell model, against an all-shell model | within 0.1% |
 | Free thermal warping of unsymmetric laminates against $\mathbf{ABD}^{-1}\{\mathbf N^{ht}; \mathbf M^{ht}\}$ | exact |
 | First-ply failure of a $[0/90]_s$ laminate in tension | at the load classical laminate theory predicts |
 
@@ -40,3 +41,20 @@ interlaminar shear from equilibrium recovery. Drawn by `examples/17_pagano_bench
 
 FSDT's shear correction cannot capture the zig-zag of a thick cross-ply; that is the
 theory, not the element. Equilibrium recovery is least accurate at supports and edges.
+
+## In CI
+
+| Check | Tolerance in the test |
+|---|---|
+| CLPT and FSDT centre deflection against Navier | 1% relative (`tests/test_solver.py`) |
+| Quad8, Quad4 and Tri3 converging to the FSDT Navier plate | 0.2%, 1.5% and 6% at n = 6, 12 and 16 (`tests/test_gap_closure.py`) |
+| DKT and DKQ against the CLPT Navier plate | 0.2% relative (`tests/test_dkt.py`, `tests/test_dkq.py`) |
+| Isogeometric patch against Navier | 0.02% relative (`tests/test_isogeometric_kirchhoff_love.py`) |
+| RZT and layerwise against Pagano, $a/h = 4$ | 3.5% and 3% relative (`tests/test_gap_closure.py`) |
+| Pagano reference values themselves | 0.2% relative to the published table (`tests/test_gap_closure.py`) |
+| Equilibrium-recovered $\sigma_z$ and interlaminar shear | 3% and 4% relative (`tests/test_gap_closure.py`) |
+| Layered Hex8 and Hex20 against Pagano | 1.5% on deflection, 3% on stress (`tests/test_generality.py`) |
+| Free thermal warping | $10^{-6}$ relative on strains and curvatures (`tests/test_hygrothermal.py`) |
+| First-ply failure | the failing ply and load against classical laminate theory (`tests/test_ply_failure.py`) |
+
+The example: `examples/17_pagano_benchmark`.

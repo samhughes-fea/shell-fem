@@ -196,16 +196,18 @@ figure counts 3 per control point.
 | | 4 | 0.861 | 0.981 | 0.997 | 1.001 |
 | Pinched hemisphere | 3 | 0.930 | 0.989 | 0.995 | 0.995 |
 | | 4 | 0.978 | 0.994 | 0.995 | 0.995 |
-| Twisted beam, in-plane | 3 | 0.983 | 0.991 | 0.994 | 0.995 |
-| | 4 | 0.988 | 0.993 | 0.995 | 0.995 |
-| Twisted beam, out-of-plane | 3 | 0.958 | 0.979 | 0.989 | 0.994 |
-| | 4 | 0.973 | 0.986 | 0.992 | 0.995 |
+| Twisted beam, in-plane | 3 | 0.989 | 0.992 | 0.994 | 0.995 |
+| | 4 | 0.992 | 0.994 | 0.995 | 0.996 |
+| Twisted beam, out-of-plane | 3 | 0.996 | 0.998 | 0.998 | 0.998 |
+| | 4 | 0.998 | 0.998 | 0.998 | 0.998 |
 
 - **The roof converges to 0.994**, which is the Kirchhoff-Love answer 0.3006 (Kiendl et
   al.) over the Reissner-Mindlin 0.3024 the course quotes: thin-shell theory has no
   transverse shear. The other problems settle at 0.995–1.00 for the same reason.
 - **One patch carries the twisted beam** without warping or drilling terms: within 0.5%
-  at 32 spans, where the flat Quad4 is 26–31% too flexible.
+  at 32 spans, where the flat Quad4 is 26–31% too flexible. The root is clamped by a
+  rotation penalty; holding the second row of control points, as before, froze the
+  membrane strain over the first span (out of plane, 0.958 at n = 4 against 0.996 now).
 - **The locking test** (8 × 8 spans, R/t = 10, 100, 1000): degree 3 gives 0.991 / 0.995 /
   0.998 on the roof, 0.782 / 0.924 / 0.636 on the cylinder and 0.931 / 0.993 / 0.980 on
   the hemisphere; degree 4 gives 0.991 / 0.995 / 0.999, 0.786 / 0.968 / 0.788 and 0.932 /

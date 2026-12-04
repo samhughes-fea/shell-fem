@@ -61,9 +61,9 @@ face conditions; check each interface against a delamination criterion.
 
 ## 5. Implementation
 
-`ExactStressRecoverer` (`processing.static.results.stress_recovery`),
-`EquilibriumStressRecoverer` and `InterfaceCheck` (`processing.static.results.equilibrium`),
-`ply_stack_stress_strain` and `ResultsExtractor`.
+{py:class}`~shell_fem.ExactStressRecoverer` (`processing.static.results.stress_recovery`),
+{py:class}`~shell_fem.EquilibriumStressRecoverer` and {py:class}`~shell_fem.InterfaceCheck` (`processing.static.results.equilibrium`),
+{py:func}`~shell_fem.ply_stack_stress_strain` and {py:class}`~shell_fem.ResultsExtractor`.
 
 ## 6. Limits
 

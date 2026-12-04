@@ -73,7 +73,7 @@ def test_obstacle_course():
     assert scordelis_lo("iga3", 8).ratio == pytest.approx(0.994, abs=0.003)
     assert pinched_hemisphere("iga3", 8).ratio == pytest.approx(0.989, abs=0.003)
     assert twisted_beam("iga3", 12).ratio == pytest.approx(0.993, abs=0.003)
-    assert twisted_beam("iga3", 12, direction="out_of_plane").ratio == pytest.approx(0.986, abs=0.003)
+    assert twisted_beam("iga3", 12, direction="out_of_plane").ratio == pytest.approx(0.998, abs=0.003)
 
 
 def sweep(element, **options):

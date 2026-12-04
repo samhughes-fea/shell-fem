@@ -68,7 +68,12 @@ $\mathbf G = \mathbf I$. The refined zig-zag theory of {cite:t}`tessler2010` add
 $\phi(z)\boldsymbol\psi$ to (R1.1), with the zig-zag function $\phi$ built from the ply
 shear moduli and the amplitudes $\boldsymbol\psi$ as extra nodal DOFs, which appends
 $\boldsymbol\psi$ and its gradients to $\mathbf e$ and $\mathbf s$. The layerwise
-theory does the same with one in-plane displacement per interface.
+theory does the same with one in-plane displacement per interface, optionally with
+sub-layers inside each ply. Both have a condensed form, `condensed=True`, that removes
+the extra DOFs and leaves a six-DOF section on the same mesh as FSDT: the refined
+zig-zag ties $\boldsymbol\psi$ to the mean shear (shear stiffness $A_s = hG$), and the
+layerwise model condenses its interface displacements out. They are the six-DOF
+siblings, not substitutes for independent $\boldsymbol\psi$ on a thick cross-ply.
 
 Substituting (R1.4) in the strain energy of the stack and integrating through the
 thickness ply by ply gives
@@ -130,9 +135,9 @@ with the element's rules; rotate from local to global DOFs.
 
 ## 5. Implementation
 
-`ShellElement` (`shell_fem.pre_processing.element_library.shell`) owns the frame, the
-section, the operators (`strain_operators`, `bending_B`, `shear_B`, `drilling_B`) and
-`stiffness_matrix`; the subclasses give the interpolation. The section matrices come
+{py:class}`~shell_fem.ShellElement` (`shell_fem.pre_processing.element_library.shell`) owns the frame, the
+section, the operators ({py:meth}`~shell_fem.ShellElement.strain_operators`, {py:meth}`~shell_fem.ShellElement.bending_B`, {py:meth}`~shell_fem.ShellElement.shear_B`, {py:meth}`~shell_fem.ShellElement.drilling_B`) and
+{py:meth}`~shell_fem.ShellElement.stiffness_matrix`; the subclasses give the interpolation. The section matrices come
 from the constitutive model's kinematic models (`FSDTModel`, `CLPTModel`,
 `RefinedZigZagModel`, `LayerwiseModel`).
 

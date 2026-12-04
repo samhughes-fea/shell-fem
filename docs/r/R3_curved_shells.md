@@ -93,10 +93,10 @@ rules above. Results are sampled at the 2 × 2 points (quads) or 3 points (trian
 
 ## 5. Implementation
 
-`CurvedShellElement` and its subclasses `CurvedQuad8ShellElement` (`"quad8_curved"`),
-`CurvedQuad4ShellElement` (`"quad4_curved"`, `membrane=`, `directors=`) and
-`Tri6ShellElement` (`"tri6"`, `membrane="mitc"` or `"standard"`) in
-`shell_fem.pre_processing.element_library.curved_shell`. `CurvedShellElement.curvature`
+{py:class}`~shell_fem.CurvedShellElement` and its subclasses {py:class}`~shell_fem.CurvedQuad8ShellElement` (`"quad8_curved"`),
+{py:class}`~shell_fem.CurvedQuad4ShellElement` (`"quad4_curved"`, `membrane=`, `directors=`) and
+{py:class}`~shell_fem.Tri6ShellElement` (`"tri6"`, `membrane="mitc"` or `"standard"`) in
+`shell_fem.pre_processing.element_library.curved_shell`. {py:meth}`~shell_fem.CurvedShellElement.curvature`
 returns the principal curvatures of the element surface.
 
 ## 6. Limits

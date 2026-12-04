@@ -109,8 +109,8 @@ Update positions additively and rotations by the exponential map.
 
 ## 5. Implementation
 
-`GeometricNonlinearRunner` and `NonlinearStaticResults`; the stages `AssembleTangentSystem`
-and `NewtonEquilibrium` in `shell_fem.processing.nonlinear.operations`; the
+{py:class}`~shell_fem.GeometricNonlinearRunner` and {py:class}`~shell_fem.NonlinearStaticResults`; the stages {py:class}`~shell_fem.AssembleTangentSystem`
+and {py:class}`~shell_fem.NewtonEquilibrium` in `shell_fem.processing.nonlinear.operations`; the
 corotational kernel in `shell_fem.processing.nonlinear.corotational` (all elements of one
 type evaluated together); finite rotations in `shell_fem.processing.nonlinear.rotations`.
 

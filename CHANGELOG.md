@@ -10,8 +10,26 @@ All notable changes to this project are listed here. The format follows
 
 - **Sparse solves order the stiffness as a symmetric matrix.** `SparseLinearSolver` now defaults to minimum degree on Kᵀ+K with SuperLU's symmetric mode and a diagonal pivot threshold of 1e-3 (`ordering="MMD_AT_PLUS_A"`, `symmetric=True`, `diag_pivot_thresh=1e-3`), and the vibration eigensolve's shift-invert uses the same factorisation (`splu_stiffness`). The old default ordered KᵀK for an unsymmetric LU. On a 25,007-element blade shell (144,258 free DOF) the factor falls from 241 million to 80 million entries and from 56 s to 11 s, with the same residual (7e-11); at 0.04 m on the same blade the old factorisation needed more than 13 GB. With symmetric elimination the smallest/largest pivot ratio is not a mechanism test (9e-16 on the well-posed refined open-hole plate), so the singularity check compares each pivot with the diagonal entry it started from (1e-14, as before; a mechanism gives 8e-17). `SparseLinearSolver(ordering="MMD_ATA", symmetric=False)` keeps the old factorisation. (#75)
 
+- **Documentation to the shared standard.** Each R document's implementation links into
+  the API reference; V1 and V2 name the tests and tolerances that keep them in CI; the
+  tutorial and U8's example run as doctests in the docs workflow; D8 is a tracker
+  snapshot written from GitHub issues at each build (`scripts/tracker.py`);
+  `CITATION.cff` is added and kept in the release steps; each subpackage has a short
+  README; the README is a signpost to the manual, and the detail it held now lives in
+  U3, U7, R1, V1, V2 and V7.
+
+- The geometry extra pins implicit-geometry-kernel v0.9.8 (was v0.9.7).
+
 ### Added
 
+- **Joined isogeometric patches and the blade.** `KirchhoffLoveShell` couples
+  `KirchhoffLovePatch` objects along shared edges: matched edge control points are
+  merged and the angle across each seam is held by a penalty on the linearised rotation
+  (Herrema et al. 2019), at smooth seams, kinks and web junctions alike; `connect()`
+  finds the seams by geometry. `KernelBladeShell` builds a blade from the geometry
+  kernel's partitions (skin runs, caps stacked at their eccentricity, webs). Example 34:
+  on the Example 29 blade, 3,105 DOFs match the 54k-DOF curved Quad8 tip deflection
+  within 0.1% flapwise and edgewise and the twist within 1.4%. (#66)
 - **Geometrically nonlinear statics.** `GeometricNonlinearRunner` now solves large-displacement,
   small-strain statics by full Newton with load stepping (cut back on failure, grown after easy
   steps), under load control or displacement control (prescribed values scale with the load
@@ -109,6 +127,12 @@ All notable changes to this project are listed here. The format follows
   modes. They agree within 1% in deflection, twist, cap stress and buckling factor. (#48)
 
 ### Fixed
+
+- **Isogeometric clamp.** `KirchhoffLovePatch.clamp` held the whole second row of
+  control points, which also froze the membrane strain over the first knot span and
+  stiffened curved and stretched shells by O(h). It now fixes the edge and holds the
+  rotation about it by a penalty. The twisted beam out of plane goes from 0.986 to 0.998
+  at 12 spans. (#66)
 
 - **CalculiX decks for thick laminates.** ccx 2.21 crashes (segmentation fault) printing
   `*EL PRINT` stresses of composite shells with more than 13 layers. The deck writer merges
