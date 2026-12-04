@@ -14,14 +14,14 @@ All notable changes to this project are listed here. The format follows
   Writing, running and reading other solvers is out of scope: shell-fem is the in-house
   shell solver, and the suite's orchestrator owns the adapters to other codes
   (maintainer's decision 2026-12-04). The names re-exported from `shell_fem` are now
-  loaded on first use, with the warning. See `docs/conventions/DEPRECATED.md`.
+  loaded on first use, with the warning. See `docs/conventions/DEPRECATED.md`. (#71)
 
 ### Changed
 
 - `solve_kernel_pcomp` returns a `PcompCaseResult` per load case (`displacements`,
   `info`, `ok`) instead of the backends' `KernelResult`, so the native solve no longer
   depends on the deprecated backends. Code that read `displacements`, `info` or `ok`
-  is unchanged.
+  is unchanged. (#71)
 
 ### Added
 
