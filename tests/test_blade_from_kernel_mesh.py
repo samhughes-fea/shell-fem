@@ -117,3 +117,25 @@ def test_beam_properties_of_flat_and_curved_kernel_meshes_agree(laminates):
                                      .build(laminates, FSDTModel()))
     for name in ("EA", "EI_x", "EI_y", "GJ"):
         assert getattr(flat, name) == pytest.approx(getattr(curved, name), rel=0.01), name
+
+
+def test_rib_and_tip_zero_degree_axis_is_the_kernels(ribbed):
+    """The span axis is normal to ribs and the tip closure: there the 0-degree axis is the
+    kernel's reference frame (``reference_frames``' fallback: the section's twisted chord
+    from kernel decision 0026, ``+x`` before it), not an element edge."""
+    from implicit_geometry_kernel.mesh.shell.frames import reference_frames
+
+    sm, blade = ribbed
+    by_id = {e.element_id: e for e in blade.mesh.shell_elements}
+    flat = dict.fromkeys(p for p, s in zip(sm.partition, sm.surface) if s in ("rib", "tip_closure"))
+    checked = 0
+    for part in flat:
+        rf = reference_frames(sm, blade.geometry, partition=part, at="centroids")
+        assert rf.fallback.all()
+        for i, e1 in zip(rf.element, rf.frame[:, 0]):
+            for eid in blade.source_elements[int(i)]:
+                assert np.allclose(by_id[eid].frame[0], e1, atol=1e-9), (part, eid)
+                checked += 1
+    assert checked >= len(blade.elements("ribs")) + len(blade.elements("tip_closure"))
+    for eid in blade.elements("skin")[:20]:
+        assert abs(by_id[eid].frame[0][2]) > 0.5  # walls keep the span axis

@@ -15,6 +15,7 @@ import numpy as np
 
 from shell_fem.pre_processing.element_library.shell import DEFAULT_ELEMENTS, STANDARD_DOFS, ElementRegistry, ShellElement
 from shell_fem.pre_processing.element_library import curved_shell as _curved  # noqa: F401  (registers the curved elements)
+from shell_fem.pre_processing.element_library import kirchhoff_shell as _kirchhoff  # noqa: F401  (registers tri3_dkt and quad4_dkq)
 from shell_fem.pre_processing.element_library import solid as _solid
 from laminate_constitutive_model.laminate_hygrothermal import HygrothermalEngine
 from laminate_constitutive_model.laminate_kinematics import KinematicModel

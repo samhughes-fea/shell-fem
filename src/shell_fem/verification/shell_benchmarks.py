@@ -16,32 +16,41 @@ problem                tests                                       reference
 ``twisted_beam``       warped (non-planar) elements                MacNeal & Harder (1985)
 =====================  ==========================================  ==================
 
+The element names ``"iga2"`` to ``"iga9"`` run the same problems on the
+isogeometric Kirchhoff-Love patch of that spline degree, n x n knot spans
+(:mod:`shell_fem.verification.isogeometric_benchmarks`).
+
+``locking_sweep`` runs the three curved shells at R/t = 10, 100 and 1000 against a
+fine curved Quad8 at the same thickness: the test for membrane and shear locking.
+
 References: R. H. MacNeal and R. L. Harder, "A proposed standard set of problems to
 test finite element accuracy", Finite Elements in Analysis and Design 1 (1985) 3-20;
 T. Belytschko et al., "Stress projection for membrane and shear locking in shell
 finite elements", Comput. Methods Appl. Mech. Engrg. 51 (1985) 221-258.
 
-The materials are isotropic single-ply laminates under FSDT; every quantity is in
-the problem's own consistent units. Extra keyword arguments (``drilling_factor``,
+The materials are isotropic single-ply laminates under FSDT (or the ``kinematics``
+model passed in); every quantity is in the problem's own consistent units. Extra keyword arguments (``drilling_factor``,
 ``warping_correction``, ...) are passed to every element.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Sequence
+from functools import lru_cache
+from typing import Callable, Dict, List, Optional, Sequence
 
 import numpy as np
 
 from laminate_constitutive_model import (ElasticProperties3D, HygrothermalProperties, Laminate, MaterialCard,
                                          StrengthProperties3D)
-from laminate_constitutive_model.laminate_kinematics import FSDTModel
+from laminate_constitutive_model.laminate_kinematics import FSDTModel, KinematicModel
 from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
 from shell_fem.pre_processing.containers.mesh import DOF
 from shell_fem.pre_processing.element_library.connectors import add_reference_node, distributing_link
 from shell_fem.pre_processing.load_library.load_case import LoadCase
 from shell_fem.pre_processing.mesh_library.builders import CylindricalPanelBuilder, NamedMesh, _structured
 from shell_fem.simulation_runner.static.linear_static_simulation import StructuralGlobalSolver
+from shell_fem.verification import isogeometric_benchmarks as _iga
 
 ELEMENTS = ("quad4", "tri3", "quad8", "quad8_curved", "tri6")
 
@@ -73,7 +82,8 @@ def _closest(named: NamedMesh, point) -> int:
     return named.mesh.closest_node(point)
 
 
-def scordelis_lo(element: str, n: int, **element_options) -> BenchmarkResult:
+def scordelis_lo(element: str, n: int, kinematics: Optional[KinematicModel] = None, thickness: float = 0.25,
+                 **element_options) -> BenchmarkResult:
     """Barrel vault under its own weight; vertical deflection at the middle of the free edge.
 
     R = 25, L = 50, t = 0.25, 80 degree arc, E = 4.32e8, nu = 0, weight 90 per unit
@@ -82,20 +92,24 @@ def scordelis_lo(element: str, n: int, **element_options) -> BenchmarkResult:
     is the shallow value most element papers quote).
     """
     R, L = 25.0, 50.0
-    lam = isotropic_laminate(4.32e8, 0.0, 0.25)
-    named = CylindricalPanelBuilder(R, L, n, n, 50.0, 130.0, element=element).build_named(lam, FSDTModel(),
+    lam = isotropic_laminate(4.32e8, 0.0, thickness)
+    if (degree := _iga.iga_degree(element)) is not None:
+        value, n_dof = _iga.scordelis_lo(degree, n, lam, **element_options)
+        return BenchmarkResult("scordelis_lo", element, n, n_dof, value, 0.3024)
+    named = CylindricalPanelBuilder(R, L, n, n, 50.0, 130.0, element=element).build_named(lam, kinematics or FSDTModel(),
                                                                                      **element_options)
     mesh = named.mesh
     bcs = BoundaryConditions().fix(named.nodes("x0") + named.nodes("x1"), [DOF.UY, DOF.UZ])
     bcs.fix([_closest(named, (L / 2, 0.0, R))], [DOF.UX])
-    load = LoadCase().add_body_load((0.0, 0.0, -90.0 / 0.25))  # weight per volume = 90 / t
+    load = LoadCase().add_body_load((0.0, 0.0, -90.0 / thickness))  # weight per volume = 90 / t
     sol = StructuralGlobalSolver().solve(mesh, bcs, load)
     phi = np.radians(50.0)
     w = sol.node_displacement(_closest(named, (L / 2, R * np.cos(phi), R * np.sin(phi))))[2]
     return BenchmarkResult("scordelis_lo", element, n, mesh.n_dof, -w, 0.3024)
 
 
-def pinched_cylinder(element: str, n: int, **element_options) -> BenchmarkResult:
+def pinched_cylinder(element: str, n: int, kinematics: Optional[KinematicModel] = None, thickness: float = 3.0,
+                     **element_options) -> BenchmarkResult:
     """Cylinder with rigid end diaphragms pinched by two opposite unit loads; deflection under the load.
 
     R = 300, L = 600, t = 3, E = 3e6, nu = 0.3. One octant is meshed (x from the
@@ -103,8 +117,11 @@ def pinched_cylinder(element: str, n: int, **element_options) -> BenchmarkResult
     and a quarter of the load. Reference 1.8248e-5.
     """
     R, L = 300.0, 600.0
-    lam = isotropic_laminate(3.0e6, 0.3, 3.0)
-    named = CylindricalPanelBuilder(R, L / 2, n, n, 0.0, 90.0, element=element).build_named(lam, FSDTModel(),
+    lam = isotropic_laminate(3.0e6, 0.3, thickness)
+    if (degree := _iga.iga_degree(element)) is not None:
+        value, n_dof = _iga.pinched_cylinder(degree, n, lam, **element_options)
+        return BenchmarkResult("pinched_cylinder", element, n, n_dof, value, 1.8248e-5)
+    named = CylindricalPanelBuilder(R, L / 2, n, n, 0.0, 90.0, element=element).build_named(lam, kinematics or FSDTModel(),
                                                                                          **element_options)
     mesh = named.mesh
     bcs = BoundaryConditions()
@@ -117,7 +134,8 @@ def pinched_cylinder(element: str, n: int, **element_options) -> BenchmarkResult
     return BenchmarkResult("pinched_cylinder", element, n, mesh.n_dof, -sol.node_displacement(top)[2], 1.8248e-5)
 
 
-def pinched_hemisphere(element: str, n: int, **element_options) -> BenchmarkResult:
+def pinched_hemisphere(element: str, n: int, kinematics: Optional[KinematicModel] = None, thickness: float = 0.04,
+                       **element_options) -> BenchmarkResult:
     """Hemisphere with an 18 degree hole at the pole, pinched at the equator; radial deflection under a load.
 
     R = 10, t = 0.04, E = 6.825e7, nu = 0.3, loads of 2 alternating in and out every
@@ -126,7 +144,10 @@ def pinched_hemisphere(element: str, n: int, **element_options) -> BenchmarkResu
     Reference 0.094.
     """
     R = 10.0
-    lam = isotropic_laminate(6.825e7, 0.3, 0.04)
+    lam = isotropic_laminate(6.825e7, 0.3, thickness)
+    if (degree := _iga.iga_degree(element)) is not None:
+        value, n_dof = _iga.pinched_hemisphere(degree, n, lam, **element_options)
+        return BenchmarkResult("pinched_hemisphere", element, n, n_dof, value, 0.094)
     theta0 = np.radians(18.0)
 
     def point(s, t):  # s round the quadrant (azimuth), t from the hole to the equator (polar angle)
@@ -134,7 +155,7 @@ def pinched_hemisphere(element: str, n: int, **element_options) -> BenchmarkResu
         theta = theta0 + (0.5 * np.pi - theta0) * t
         return np.array([R * np.sin(theta) * np.cos(phi), R * np.sin(theta) * np.sin(phi), R * np.cos(theta)])
 
-    named = _structured(n, n, point, lam, FSDTModel(), element, ("phi0", "phi90", "hole", "equator"),
+    named = _structured(n, n, point, lam, kinematics or FSDTModel(), element, ("phi0", "phi90", "hole", "equator"),
                         element_options)
     mesh = named.mesh
     bcs = BoundaryConditions()
@@ -147,7 +168,8 @@ def pinched_hemisphere(element: str, n: int, **element_options) -> BenchmarkResu
     return BenchmarkResult("pinched_hemisphere", element, n, mesh.n_dof, sol.node_displacement(a)[0], 0.094)
 
 
-def twisted_beam(element: str, n: int, direction: str = "in_plane", **element_options) -> BenchmarkResult:
+def twisted_beam(element: str, n: int, direction: str = "in_plane", kinematics: Optional[KinematicModel] = None,
+                 **element_options) -> BenchmarkResult:
     """Cantilever strip twisted through 90 degrees, unit tip load; tip deflection along the load.
 
     L = 12, width 1.1, t = 0.32, E = 29e6, nu = 0.22. The load acts at the tip
@@ -158,13 +180,17 @@ def twisted_beam(element: str, n: int, direction: str = "in_plane", **element_op
     """
     L, width = 12.0, 1.1
     lam = isotropic_laminate(29.0e6, 0.22, 0.32)
+    if (degree := _iga.iga_degree(element)) is not None:
+        reference = 5.424e-3 if direction == "in_plane" else 1.754e-3
+        value, n_dof = _iga.twisted_beam(degree, n, lam, direction, **element_options)
+        return BenchmarkResult(f"twisted_beam_{direction}", element, n, n_dof, value, reference)
 
     def point(s, t):  # s across the width, t along the length
         y = (s - 0.5) * width
         twist = 0.5 * np.pi * t
         return np.array([t * L, y * np.cos(twist), y * np.sin(twist)])
 
-    named = _structured(max(1, n // 6), n, point, lam, FSDTModel(), element, ("e0", "e1", "root", "tip"),
+    named = _structured(max(1, n // 6), n, point, lam, kinematics or FSDTModel(), element, ("e0", "e1", "root", "tip"),
                         element_options)
     mesh = named.mesh
     bcs = BoundaryConditions().clamp(named.nodes("root"))
@@ -185,11 +211,63 @@ PROBLEMS: Dict[str, Callable[..., BenchmarkResult]] = {
 }
 
 
+SLENDERNESS = (10.0, 100.0, 1000.0)
+LOCKING_PROBLEMS: Dict[str, tuple] = {
+    "scordelis_lo": (scordelis_lo, 25.0),
+    "pinched_cylinder": (pinched_cylinder, 300.0),
+    "pinched_hemisphere": (pinched_hemisphere, 10.0),
+}
+
+
+@dataclass(frozen=True)
+class LockingPoint:
+    problem: str
+    element: str
+    n: int
+    slenderness: float  # R / t
+    value: float
+    reference: float
+
+    @property
+    def ratio(self) -> float:
+        return self.value / self.reference
+
+
+@lru_cache(maxsize=None)
+def _locking_reference(problem: str, slenderness: float, reference_n: int) -> float:
+    build, radius = LOCKING_PROBLEMS[problem]
+    return build("quad8_curved", reference_n, thickness=radius / slenderness).value
+
+
+def locking_sweep(problem: str, element: str, n: int = 8, slenderness: Sequence[float] = SLENDERNESS,
+                  kinematics: Optional[KinematicModel] = None, reference_n: int = 48,
+                  **element_options) -> List[LockingPoint]:
+    """One curved problem at falling thickness: the locking test of a shell element.
+
+    The thickness of ``scordelis_lo``, ``pinched_cylinder`` or ``pinched_hemisphere``
+    is set to R / slenderness and the problem solved on an n x n mesh. Each value is
+    divided by the curved Quad8 (FSDT) on a ``reference_n`` mesh at the same
+    thickness, so 1.0 is the converged answer whatever the regime (membrane or
+    bending dominated). An element free of locking keeps its ratio as the shell
+    thins; a locking element stiffens, and its ratio falls towards zero. At R/t up to
+    1000 the 48 x 48 reference agrees with 32 x 32 within about 1% and with Quad4 at
+    96 x 96 within about 1%.
+    """
+    build, radius = LOCKING_PROBLEMS[problem]
+    points = []
+    for ratio in slenderness:
+        value = build(element, n, kinematics=kinematics, thickness=radius / ratio, **element_options).value
+        points.append(LockingPoint(problem, element, n, float(ratio), value,
+                                   _locking_reference(problem, float(ratio), reference_n)))
+    return points
+
+
 def run_obstacle_course(meshes: Sequence[int] = (4, 8, 16), elements: Sequence[str] = ELEMENTS,
                         problems: Sequence[str] = tuple(PROBLEMS), **element_options) -> List[BenchmarkResult]:
     """Every problem with every element on each mesh density (``element_options`` go to every element)."""
     return [PROBLEMS[p](e, n, **element_options) for p in problems for e in elements for n in meshes]
 
 
-__all__ = ["BenchmarkResult", "ELEMENTS", "PROBLEMS", "isotropic_laminate", "pinched_cylinder",
+__all__ = ["BenchmarkResult", "ELEMENTS", "LOCKING_PROBLEMS", "LockingPoint", "PROBLEMS", "SLENDERNESS",
+           "isotropic_laminate", "locking_sweep", "pinched_cylinder",
            "pinched_hemisphere", "run_obstacle_course", "scordelis_lo", "twisted_beam"]

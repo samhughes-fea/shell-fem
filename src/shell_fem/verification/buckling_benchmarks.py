@@ -35,7 +35,7 @@ from typing import Callable, Dict, Optional
 import numpy as np
 
 from laminate_constitutive_model import HygrothermalState, Laminate
-from laminate_constitutive_model.laminate_kinematics import FSDTModel
+from laminate_constitutive_model.laminate_kinematics import FSDTModel, KinematicModel
 from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
 from shell_fem.pre_processing.containers.mesh import DOF
 from shell_fem.pre_processing.load_library.load_case import LoadCase
@@ -66,7 +66,7 @@ def _run(named: NamedMesh, bcs, load, signs: str = "positive", n_modes: int = 1)
 
 
 def plate_compression(element: str, n: int, laminate: Optional[Laminate] = None, aspect: float = 1.0,
-                      **element_options) -> BenchmarkResult:
+                      kinematics: Optional[KinematicModel] = None, **element_options) -> BenchmarkResult:
     """Simply supported a x b plate (b = 0.5, a = aspect b) under uniaxial compression N_x; critical N_x.
 
     The default laminate is 5 mm of aluminium (b/t = 100). Any laminate with
@@ -77,7 +77,7 @@ def plate_compression(element: str, n: int, laminate: Optional[Laminate] = None,
     a = aspect * b
     lam = laminate or isotropic_laminate(E_AL, NU_AL, 0.005)
     named = RectangularPlateBuilder(a, b, max(1, round(n * aspect)), n, element=element).build_named(
-        lam, FSDTModel(), **element_options)
+        lam, kinematics or FSDTModel(), **element_options)
     bcs = _simply_supported(named, BoundaryConditions())
     bcs.fix(named.nodes("left"), [DOF.UX]).fix([named.mesh.closest_node((0.0, 0.0, 0.0))], [DOF.UY])
     load = LoadCase().add_line_load(named.nodes("right"), (-1.0, 0.0, 0.0))
@@ -89,7 +89,7 @@ def plate_compression(element: str, n: int, laminate: Optional[Laminate] = None,
     return BenchmarkResult("plate_compression", element, n, named.mesh.n_dof, result.critical_load_factor, reference)
 
 
-def plate_shear(element: str, n: int, **element_options) -> BenchmarkResult:
+def plate_shear(element: str, n: int, kinematics: Optional[KinematicModel] = None, **element_options) -> BenchmarkResult:
     """Simply supported square aluminium plate (b = 0.5, t = 5 mm) under pure shear N_xy; critical |N_xy|.
 
     Shear buckling has the same load factor for either sign of the shear, so both
@@ -97,7 +97,7 @@ def plate_shear(element: str, n: int, **element_options) -> BenchmarkResult:
     """
     b, t = 0.5, 0.005
     named = RectangularPlateBuilder(b, b, n, n, element=element).build_named(
-        isotropic_laminate(E_AL, NU_AL, t), FSDTModel(), **element_options)
+        isotropic_laminate(E_AL, NU_AL, t), kinematics or FSDTModel(), **element_options)
     bcs = _simply_supported(named, BoundaryConditions())
     mesh = named.mesh
     bcs.fix([mesh.closest_node((0.0, 0.0, 0.0))], [DOF.UX, DOF.UY]).fix([mesh.closest_node((b, 0.0, 0.0))], [DOF.UY])
@@ -111,7 +111,7 @@ def plate_shear(element: str, n: int, **element_options) -> BenchmarkResult:
                            SHEAR_COEFFICIENT * np.pi ** 2 * D / b ** 2)
 
 
-def plate_thermal(element: str, n: int, **element_options) -> BenchmarkResult:
+def plate_thermal(element: str, n: int, kinematics: Optional[KinematicModel] = None, **element_options) -> BenchmarkResult:
     """Simply supported square aluminium plate, edges held in plane, heated uniformly; critical temperature rise.
 
     The restrained expansion gives N_x = N_y = -E alpha t dT / (1 - nu), and the plate
@@ -120,7 +120,7 @@ def plate_thermal(element: str, n: int, **element_options) -> BenchmarkResult:
     """
     b, t = 0.5, 0.005
     named = RectangularPlateBuilder(b, b, n, n, element=element).build_named(
-        isotropic_laminate(E_AL, NU_AL, t, alpha=ALPHA_AL), FSDTModel(), **element_options)
+        isotropic_laminate(E_AL, NU_AL, t, alpha=ALPHA_AL), kinematics or FSDTModel(), **element_options)
     bcs = _simply_supported(named, BoundaryConditions())
     edges = set(named.nodes("left") + named.nodes("right") + named.nodes("bottom") + named.nodes("top"))
     bcs.fix(edges, [DOF.UX, DOF.UY])
@@ -131,7 +131,7 @@ def plate_thermal(element: str, n: int, **element_options) -> BenchmarkResult:
     return BenchmarkResult("plate_thermal", element, n, named.mesh.n_dof, result.critical_load_factor, reference)
 
 
-def column(element: str, n: int, **element_options) -> BenchmarkResult:
+def column(element: str, n: int, kinematics: Optional[KinematicModel] = None, **element_options) -> BenchmarkResult:
     """Cantilever aluminium strip (L = 1, width 0.05, t = 5 mm, nu = 0) under an axial tip load; critical load.
 
     n elements along the length and max(1, n // 8) across. nu = 0 keeps the strip a
@@ -139,7 +139,7 @@ def column(element: str, n: int, **element_options) -> BenchmarkResult:
     """
     L, width, t = 1.0, 0.05, 0.005
     named = RectangularPlateBuilder(L, width, n, max(1, n // 8), element=element).build_named(
-        isotropic_laminate(E_AL, 0.0, t), FSDTModel(), **element_options)
+        isotropic_laminate(E_AL, 0.0, t), kinematics or FSDTModel(), **element_options)
     bcs = BoundaryConditions().clamp(named.nodes("left"))
     load = LoadCase().add_line_load(named.nodes("right"), (-1.0 / width, 0.0, 0.0))
     result = _run(named, bcs, load)
@@ -148,7 +148,7 @@ def column(element: str, n: int, **element_options) -> BenchmarkResult:
                            np.pi ** 2 * EI / (4.0 * L ** 2))
 
 
-def cylinder_axial(element: str, n: int, **element_options) -> BenchmarkResult:
+def cylinder_axial(element: str, n: int, kinematics: Optional[KinematicModel] = None, **element_options) -> BenchmarkResult:
     """Simply supported aluminium cylinder (R = 0.5, L = 0.5, t = 2.5 mm, R/t = 200) under axial compression.
 
     One octant is meshed (90 degrees of arc, half the length) with n x n elements and
@@ -158,7 +158,7 @@ def cylinder_axial(element: str, n: int, **element_options) -> BenchmarkResult:
     """
     R, L, t = 0.5, 0.5, 0.0025
     named = CylindricalPanelBuilder(R, L / 2, n, n, 0.0, 90.0, element=element).build_named(
-        isotropic_laminate(E_AL, NU_AL, t), FSDTModel(), **element_options)
+        isotropic_laminate(E_AL, NU_AL, t), kinematics or FSDTModel(), **element_options)
     bcs = BoundaryConditions()
     bcs.fix(named.nodes("x0"), [DOF.UY, DOF.UZ])                  # end diaphragm, loaded axially
     bcs.fix(named.nodes("x1"), [DOF.UX, DOF.RY, DOF.RZ])          # plane x = L/2

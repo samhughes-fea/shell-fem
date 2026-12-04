@@ -23,6 +23,63 @@ All notable changes to this project are listed here. The format follows
   hemisphere and a hinged roof through snap-through. Curved Quad8 is within 1.5% of every
   reference. (#51)
 
+- **Locking-free membrane for the isogeometric patch.** `KirchhoffLovePatch` now
+  L2-projects its covariant membrane strains on reduced spline spaces (e_ss on degree
+  (p-1, p), e_tt on (p, p-1), e_st on (p-1, p-1)): a B-bar method that keeps exactly the
+  rigid-body modes. At R/t = 1000 on 8 × 8 spans, degree 3, the hemisphere goes from 0.72
+  to 0.98, Scordelis-Lo from 0.59 to 1.00 and the pinched cylinder from 0.12 to 0.64.
+  Golden change: the patch's results move; `membrane="standard"` keeps the displacement
+  form. Resultants use the projected strains. (#65)
+- **Isogeometric Kirchhoff-Love patch.** `KirchhoffLovePatch` (Kiendl et al. 2009) in the
+  new `shell_fem.processing.isogeometric` package: a B-spline displacement of any degree ≥ 2 over an
+  exact surface map (`ParametricSurface`, or the geometry kernel's `PartitionPatch` through
+  `KernelPatchSurface`), with A, B and D sections, edge fixes, clamps and symmetry planes,
+  and point, edge, area and pressure loads. The obstacle course and `locking_sweep` run it
+  as `"iga3"`, `"iga4"`, …, and example 27 adds it beside the finite elements. (#60)
+- **Documentation site.** A MkDocs Material site published to GitHub Pages
+  (<https://samhughes-fea.github.io/shell-fem/>) by the new `docs.yml` workflow: getting
+  started, a user guide (element library, laminates, meshing and blade models, loads,
+  solvers, results, external solvers, conventions), every example with its figures (taken
+  from the example READMEs at build time), the verification results and an API reference
+  generated from the docstrings with mkdocstrings. `requirements/docs.txt` pins the
+  tools; pull requests build it with `mkdocs build --strict`. (#56)
+- **MITC6 membrane for Tri6.** `tri6` now ties its covariant membrane strains along
+  the three edge directions (linear, tied at the edge Gauss points and to their element
+  means), as well as its transverse shear. The membrane locking on thin curved shells is
+  gone: the 8 × 8 pinched hemisphere at R/t = 1000 goes from 0.05 to 0.98, and Scordelis-Lo
+  at 4 × 4 from 0.43 to 0.80. Golden change: Tri6 results on curved shells move (flat,
+  straight-sided triangles are unchanged). `Tri6ShellElement(membrane="standard")` keeps
+  the old displacement-based membrane. (#58)
+- **Curved MITC4 `quad4_curved`.** `CurvedQuad4ShellElement` (Dvorkin and Bathe 1984):
+  the four-node degenerated shell with nodal directors, global rotations, MITC4
+  transverse shear in covariant components and Quad4's incompatible membrane modes.
+  `directors=` gives the nodal normals of the true surface; the structured builders
+  (plate, cylindrical panel, the shell benchmarks) pass them from the exact geometry.
+  Six rigid-body modes on warped and curved elements, no locking on the hemisphere
+  sweep, and the twisted beam within 1.3% at 12 elements where Quad4 is 26–31% too
+  flexible. Examples 27 and 28 run it beside the other elements. (#55)
+- **Kirchhoff-Love quad `quad4_dkq`.** `DKQShellElement` (Batoz and Ben Tahar 1982): Quad4's
+  membrane with discrete Kirchhoff bending on `CLPTModel` sections, sharing the DKT
+  construction. Exact patch test on distorted quads, six rigid-body modes on warped
+  quads, the CLPT Navier plate within 0.03% at 16 × 16, and no locking on the thin
+  hemisphere. The buckling benchmarks take `kinematics=`, and examples 27 and 28 run
+  DKT and DKQ (with CLPT) beside the other elements. (#54)
+- **Kirchhoff-Love triangle `tri3_dkt`.** `DKTShellElement` (Batoz, Bathe and Ho 1980):
+  Tri3's constant-strain membrane and drilling term with discrete Kirchhoff bending and
+  no transverse shear energy, on `CLPTModel` sections. Exact constant-curvature patch
+  test, second-order convergence to the CLPT Navier plate at any thickness, and no
+  locking on the thin pinched hemisphere. The structured mesh builders take
+  `element="tri3_dkt"`. (#53)
+- **Locking test.** `locking_sweep` runs Scordelis-Lo, the pinched cylinder and the
+  pinched hemisphere at R/t = 10, 100 and 1000 against a fine curved Quad8 at the
+  same thickness (the problems take `thickness=`). Example 27 adds the table and
+  `locking_sweep.png`: Quad4 and the curved Quad8 hold on the hemisphere, while Tri3,
+  Tri6 and the flat Quad8 lock (3–14% of converged at R/t = 1000). (#52)
+- The shell obstacle-course problems take a `kinematics=` model (FSDT by default), and
+  `tests/test_clpt_curved_shells.py` records how the penalty CLPT holds up on curved
+  shells: Quad4 matches FSDT within 1%, the curved Quad8 locks on coarse meshes and is
+  9% stiff on the pinched cylinder at 16 × 16, and Tri3 locks badly. The README's CLPT
+  note and Limitations say so. This is the baseline a Kirchhoff-Love element must beat. (#50)
 - **Linear buckling through the kernel adapters.** `AnalysisModel(buckling_modes=n)` asks a
   kernel for the n lowest linear buckling load factors of the load case and their mode
   shapes, returned as `KernelResult.buckling_factors` and `KernelResult.buckling_shapes`
@@ -58,6 +115,16 @@ All notable changes to this project are listed here. The format follows
 
 ### Changed
 
+- The suite packages CI installs are pinned once, in `requirements/geometry.txt` (the
+  kernel) and `requirements/suite.txt` (the constitutive model); `tests.yml` installs both,
+  and the geometry kernel's consumer check installs `suite.txt` over its own checkout (#59).
+- Ribs and the tip closure of a kernel mesh (`BladeBuilder.from_shell_mesh`) take their
+  0-degree ply axis from the geometry kernel's `reference_frames`: the material axis
+  projected onto the element, or the kernel's fallback where the axis is normal to it,
+  as the default span axis is on a rib: the section's twisted chord, leading edge to
+  trailing edge (kernel decision 0026; `+x` with the pinned kernel v0.9.7).
+  They used to fall back to the element's first edge, which varied element by element.
+  Rib and tip-closure ply orientations, and results that depend on them, change (#49).
 - **Examples 29 and 30 run on the kernel's curved mesh.** Example 29 builds its blade on
   `quadratic_shell_mesh` (curved Quad8 and Tri6, h = 0.2 m, 54k DOFs); `blade(curved=False)`
   keeps the flat Quad4 mesh. The ULS buckling factor drops from 1.76 to 1.58, within

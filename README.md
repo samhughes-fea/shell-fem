@@ -1,6 +1,7 @@
 # shell-fem
 
 [![tests](https://github.com/samhughes-fea/shell-fem/actions/workflows/tests.yml/badge.svg)](https://github.com/samhughes-fea/shell-fem/actions/workflows/tests.yml)
+[![docs](https://github.com/samhughes-fea/shell-fem/actions/workflows/docs.yml/badge.svg)](https://samhughes-fea.github.io/shell-fem/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/samhughes-fea/shell-fem/blob/main/LICENSE)
 
 `shell-fem` is a Python package of layered shell and solid finite elements for the
@@ -12,6 +13,10 @@ criteria) is
 [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model),
 whose public names are re-exported here. Both were split out of
 composite-laminate-model.
+
+The documentation site is at **<https://samhughes-fea.github.io/shell-fem/>**: a user
+guide to the elements, laminates, solvers and results, every example with its figures,
+the verification results and an API reference generated from the docstrings.
 
 - a blade section builder: airfoils, chordwise skin regions, spar caps and shear webs,
   twist, taper and pitch axis, and beam section properties extracted from the shell
@@ -394,8 +399,9 @@ results = StructuralGlobalSolver().solve_combinations(
     mesh, bcs, cases, [LoadCombination("ULS", {"dead": 1.35, "wind": 1.5, "tip": 1.0})])
 ```
 
-- **Elements.** The curved `"quad8_curved"` (default) and `"tri6"`, and the flat
-  `"quad4"`, `"tri3"` and `"quad8"`, everywhere a mesh is built (`FEAMesh.rectangular_plate`
+- **Elements.** The curved `"quad8_curved"` (default), `"quad4_curved"` (MITC4) and
+  `"tri6"`, the flat `"quad4"`, `"tri3"` and `"quad8"`, and the Kirchhoff-Love
+  `"tri3_dkt"` and `"quad4_dkq"`, everywhere a mesh is built (`FEAMesh.rectangular_plate`
   stays a Quad4 helper); `FEAMesh.add_element` picks the type from the node count, and new
   element classes plug in through `ElementRegistry`.
 - **Orientation.** `material_axis` (a vector, `CylindricalDirection`, or
@@ -488,7 +494,11 @@ If `ccx` or `nastran` is not on the `PATH`, that kernel still writes its input d
 ## Theory notes
 
 - **Q̄ transform.** `Q̄ = T⁻¹ Q R T R⁻¹`, where R is the Reuter matrix. The tests check it against the Tsai–Pagano invariant form at every angle.
-- **CLPT.** The element is C0, so the Kirchhoff constraint is imposed with a penalty shear stiffness (1000 × Σ Q̄_s h). MITC4 shear keeps this free of locking. Transverse shear stresses are recovered with the parabolic equilibrium profile.
+- **Kirchhoff-Love (DKT and DKQ).** `"tri3_dkt"` (`DKTShellElement`, Batoz, Bathe and Ho 1980) and `"quad4_dkq"` (`DKQShellElement`, Batoz and Ben Tahar 1982) are true Kirchhoff-Love shells: the membrane and drilling term of Tri3 and Quad4 (with its incompatible modes) and discrete Kirchhoff bending, with the Kirchhoff constraint imposed exactly along each edge and no shear energy. They take `CLPTModel()` (A, B and D are used, its penalty shear is not) and refuse shear-deformable kinematics. Both pass the constant-curvature patch test exactly and converge to the CLPT Navier plate at any thickness (DKQ 1.0003 and DKT 0.9986 at 16 × 16), and neither locks on the thin pinched hemisphere (example 27). DKQ is the better of the two: 1.02 on the pinched cylinder at 16 × 16 where Quad4 gives 0.93. DKT's constant-strain membrane makes it weak on membrane-dominated shells (Scordelis-Lo 0.86 at 16 × 16). Build them with `RectangularPlateBuilder(..., element="quad4_dkq")` or `FEAMesh.add_element(..., element_type="quad4_dkq")`.
+- **Curved MITC4.** `"quad4_curved"` (`CurvedQuad4ShellElement`, Dvorkin and Bathe 1984) is the textbook four-node degenerated shell: bilinear geometry, a director at each node, global rotations with the drilling term of the curved elements, covariant transverse shear tied at the edge midpoints (MITC4), and the incompatible membrane modes of Quad4 (`membrane="standard"` turns them off). On a bilinear quad the curvature has to come from the directors, so pass `directors=` (4 × 3 unit normals of the true surface, shared by neighbouring elements); the structured builders do this from their exact geometry, and without them each node takes its own element's normal (a warped facet). Six rigid-body modes on warped and curved elements, the membrane patch test on distorted quads, and within 1% of Quad4 on the roof, cylinder and hemisphere, where it is free of locking. Its gain over Quad4 is the twisted beam (0.995 and 0.987 at 12 elements, where Quad4 is 26–31% too flexible). Like every MITC4 it keeps a mild membrane locking on the thin pinched cylinder at coarse meshes (0.38 at 8 × 8 for R/t = 1000, 0.92 at 32 × 32).
+- **MITC6 Tri6.** `"tri6"` ties both transverse shear (a rotated Raviart-Thomas field of degree 1, tied at two Gauss points per edge and the element means) and membrane strains. The membrane interpolates the covariant strains along the three edge directions (e_rr, e_ss and e_qq along edge 2-3) linearly, tied at the two Gauss points of each edge and to their element means; e_rs = (e_rr + e_ss − e_qq)/2. This keeps six rigid-body modes, treats the three edges alike, passes the membrane patch test on straight-sided triangles, and removes the membrane locking of the quadratic triangle (thin pinched hemisphere 0.98 at 8 × 8, from 0.05).
+- **Isogeometric Kirchhoff-Love.** `KirchhoffLovePatch` (Kiendl et al. 2009) puts the displacement on one B-spline patch of degree p ≥ 2 (three global components per control point, no rotations) over the exact surface map (`ParametricSurface`, or the kernel's `PartitionPatch` through `KernelPatchSurface`). C1 continuity carries the Kirchhoff-Love kinematics, so there is no penalty, discrete constraint or faceting, and A, B and D keep unsymmetric coupling. Exact on the Navier plate at degree 3; Scordelis-Lo converges to the thin-shell 0.3006; hemisphere 0.994 and cylinder 0.986 at 16 spans (degree 3). The membrane strains are L2-projected on reduced spline spaces (B-bar, `membrane="projected"`, the default), which removes most membrane locking: at R/t = 1000 on 8 × 8 spans, degree 3, the hemisphere goes from 0.72 to 0.98 and Scordelis-Lo from 0.59 to 1.00 (example 27). The obstacle-course functions take it as `"iga3"`, `"iga4"`, ….
+- **CLPT.** The element is C0, so the Kirchhoff constraint is imposed with a penalty shear stiffness (1000 × Σ Q̄_s h). MITC4 shear keeps Quad4 free of locking, on flat plates and curved shells alike. Transverse shear stresses are recovered with the parabolic equilibrium profile.
 - **FSDT.** A_s = k Σ Q̄_s h with k = 5/6.
 - **Refined zig-zag (RZT).** u(z) = u0 + z·β + φ(z)·ψ, with the zig-zag function φ built from the ply shear moduli (Tessler, Di Sciuva and Gherlone). The amplitudes ψ are extra nodal DOFs, so the element carries the zig-zag through the thickness and its gradients. `RefinedZigZagModel(condensed=True)` ties ψ to the mean shear instead (6 DOFs per node, shear stiffness A_s = hG), so it sits on the same mesh as FSDT. Exact and equilibrium recovery both run through the full stack via `ply_stack_stress_strain`. This is the 6-DOF sibling, not a substitute for independent ψ on a Pagano plate.
 - **Layerwise.** Each internal interface carries its own in-plane displacement (hat functions in z), optionally with sub-layers inside each ply. `LayerwiseModel(condensed=True)` condenses them out into a 6-DOF section.
@@ -539,7 +549,7 @@ CalculiX, PreComp and the published IEA 15 MW data (see the
 
 - Geometrically nonlinear statics (`GeometricNonlinearRunner`) take large displacements and rotations with small strains, under dead loads: pressure keeps its undeformed direction (follower pressure is not implemented), and hygrothermal and centrifugal loads, layered solids and enriched (full RZT, layerwise) kinematics are rejected. Load control stops at a limit point; trace past it with displacement control on a point that moves one way (arc-length is not implemented). Multi-point constraints (RBE2, RBE3, skew supports) stay linear, so they are exact only while the constrained nodes rotate little. Tri6 locks in nonlinear analyses as in linear ones and needs fine meshes. Every other analysis is linear and small-deflection.
 - There is no progressive damage or stiffness degradation: failure criteria report first-ply failure only.
-- Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use `quad8_curved` or `tri6` where curvature matters. Tri6 still shows some membrane locking on strongly curved shells.
+- Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use `quad8_curved` or `tri6` where curvature matters. Tri6 ties its covariant membrane strains (MITC6-type) and keeps 0.98 on an 8 × 8 pinched hemisphere at R/t = 1000, but with curved in-plane edges it reproduces a constant membrane strain only approximately (a few percent on strongly curved edges); `membrane="standard"` gives the displacement-based membrane, which locks (0.05 at R/t = 1000; the locking test of [example 27](examples/27_shell_obstacle_course/)).
 - Flat facets (Quad4, flat Quad8) with laminates offset from the reference surface under-predict the torsional stiffness of thick-walled closed sections: GJ of a tube is about 7% low at t/R = 0.02, 22% low at 0.04 and 35% low at 0.06 with the skin on its outer surface, and refining the mesh does not help. Bending and axial stiffness are not affected. Curved Quad8 is within 2–3%. The geometry kernel therefore meshes skins on their mid-surface, which brings Quad4 and curved Quad8 to within 0.5% (example 24); this applies to offset laminates on other meshes (Gmsh, plates).
 - Mid-surface blade meshes are inset from the outer mould line by half the skin thickness, so surface pressures act on a slightly smaller perimeter, and the wall area is the mid-wall length × thickness. Thin-wall section tools such as PreComp take the mould-line length × thickness instead, so EA and mass from a mid-surface model are typically 1–2% below PreComp on thick blade sections (example 24).
 - Gmsh cells other than Tri3, Tri6, Quad4 and Quad8 (for example 9-node quads) are rejected with a clear error.
@@ -549,6 +559,7 @@ CalculiX, PreComp and the published IEA 15 MW data (see the
 - The Timoshenko shear stiffness depends on how the section rotation is defined, as shear warps the section. `beam_section_properties` uses the stiffness-weighted rotation (the one that does work with the bending moment). With Poisson's ratio it reads a few percent stiffer than thin-wall theory (the Poisson strain of the bending stress varies along a beam in shear, as in Cowper's shear coefficient): +7% on the glass root tube of the IEA 15 MW blade, where the published 6 × 6 sides with thin-wall theory.
 - Equilibrium recovery assumes the hygrothermal state is constant within each element, and is least accurate right at supports and free edges, where it falls back on the element shear force.
 - Tri3 is markedly stiffer than Quad4 for the same mesh; use it to fill regions that cannot take quads.
+- CLPT is a shear penalty, not a Kirchhoff-Love element, and on curved shells only Quad4 is free of locking with it (within 1% of FSDT on Scordelis-Lo, the pinched cylinder and the pinched hemisphere at 16 × 16). The curved Quad8 locks on coarse meshes (0.36 of the reference on a 4 × 4 hemisphere against 0.81 under FSDT) and is still 9% stiff on the pinched cylinder at 16 × 16; Tri3 reaches only 1–16% of the reference on the pinched cylinder and hemisphere. Use FSDT on curved shells, or Quad4 with CLPT.
 
 ## License
 

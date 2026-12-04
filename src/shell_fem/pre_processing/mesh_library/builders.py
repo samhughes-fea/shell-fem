@@ -5,7 +5,10 @@ sets for the edges, so boundary conditions and line loads can be applied by name
 General geometry is meshed with Gmsh (``laminate_gmsh``).
 
 ``element`` selects the element type: ``"quad8_curved"`` (curved 8-node shell, the
-default), ``"quad4"``, ``"tri3"`` (each cell split along its diagonal), ``"quad8"``
+default), ``"quad4"``, ``"quad4_curved"`` (the MITC4 degenerated shell, its nodal
+directors the normals of the exact surface), ``"tri3"`` (each cell split along its diagonal), ``"tri3_dkt"`` (the same
+triangles as Kirchhoff-Love DKT shells, which need ``CLPTModel``), ``"quad4_dkq"`` (the
+Kirchhoff-Love quad, also ``CLPTModel``), ``"quad8"``
 (flat 8-node) or ``"tri6"`` (curved 6-node triangles). Quadratic elements put their
 mid-side nodes on the exact geometry, so the curved elements follow it.
 """
@@ -47,7 +50,17 @@ class NamedMesh:
             raise KeyError(f"No element set '{name}'. Available: {', '.join(self.element_sets)}") from exc
 
 
-ELEMENT_CHOICES = ("quad4", "tri3", "quad8", "quad8_curved", "tri6")
+ELEMENT_CHOICES = ("quad4", "quad4_curved", "quad4_dkq", "tri3", "tri3_dkt", "quad8", "quad8_curved", "tri6")
+
+
+def _surface_normal(point: Callable[[float, float], np.ndarray], s: float, t: float, h: float = 1e-6) -> np.ndarray:
+    """Unit normal of the mapped surface at (s, t), by differences kept inside [0, 1]^2."""
+    s0, s1 = max(s - h, 0.0), min(s + h, 1.0)
+    t0, t1 = max(t - h, 0.0), min(t + h, 1.0)
+    a_s = (np.asarray(point(s1, t)) - np.asarray(point(s0, t))) / (s1 - s0)
+    a_t = (np.asarray(point(s, t1)) - np.asarray(point(s, t0))) / (t1 - t0)
+    n = np.cross(a_s, a_t)
+    return n / np.linalg.norm(n)
 
 
 def _structured(
@@ -91,7 +104,10 @@ def _structured(
     def g(i, j):
         return grid[(i % imax if periodic_u else i, j)]
 
-    element_type = "quad8_curved" if element == "quad8_curved" else None
+    element_type = element if element in ("quad4_curved", "quad8_curved", "tri3_dkt", "quad4_dkq") else None
+    normals: Dict[Tuple[int, int], np.ndarray] = {}
+    if element == "quad4_curved":  # the curvature lives in nodal directors from the exact surface
+        normals = {(i, j): _surface_normal(point, i / imax, j / jmax) for (i, j) in grid}
     eid = 1
     for j in range(nv):
         for i in range(nu):
@@ -110,12 +126,20 @@ def _structured(
                     eid += 1
                 continue
             n1, n2, n3, n4 = g(i, j), g(i + 1, j), g(i + 1, j + 1), g(i, j + 1)
-            if element == "quad4":
-                mesh.add_element(eid, (n1, n2, n3, n4), laminate, kinematics, **element_options)
+            if element == "quad4_curved":
+                cells = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                directors = [normals[(c % imax if periodic_u else c, d)] for c, d in cells]
+                mesh.add_element(eid, (n1, n2, n3, n4), laminate, kinematics, element_type=element_type,
+                                 directors=directors, **element_options)
+                eid += 1
+            elif element in ("quad4", "quad4_dkq"):
+                mesh.add_element(eid, (n1, n2, n3, n4), laminate, kinematics, element_type=element_type,
+                                 **element_options)
                 eid += 1
             else:
-                mesh.add_element(eid, (n1, n2, n3), laminate, kinematics, **element_options)
-                mesh.add_element(eid + 1, (n1, n3, n4), laminate, kinematics, **element_options)
+                mesh.add_element(eid, (n1, n2, n3), laminate, kinematics, element_type=element_type, **element_options)
+                mesh.add_element(eid + 1, (n1, n3, n4), laminate, kinematics, element_type=element_type,
+                                 **element_options)
                 eid += 2
     sets = {}
     if not periodic_u:

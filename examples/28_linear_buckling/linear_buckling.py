@@ -18,13 +18,16 @@ import numpy as np
 from matplotlib.ticker import NullFormatter
 
 from _shared.plotting import DIVERGING, REFERENCE, SERIES, plt, save
-from shell_fem import (BoundaryConditions, DOF, FSDTModel, Laminate, LinearBucklingRunner, LoadCase,
+from shell_fem import (BoundaryConditions, CLPTModel, DOF, FSDTModel, Laminate, LinearBucklingRunner, LoadCase,
                        RectangularPlateBuilder, SolveBucklingEigenproblem, create_default_library)
 from shell_fem.verification.buckling_benchmarks import PROBLEMS, plate_compression
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 
-ELEMENTS = {"Tri3": "tri3", "Quad4": "quad4", "Quad8": "quad8", "Tri6": "tri6", "Curved Quad8": "quad8_curved"}
-COLOURS = {"Tri3": SERIES[0], "Quad4": SERIES[1], "Quad8": SERIES[2], "Tri6": SERIES[3], "Curved Quad8": SERIES[4]}
+ELEMENTS = {"Tri3": "tri3", "Quad4": "quad4", "Quad8": "quad8", "Tri6": "tri6", "Curved Quad8": "quad8_curved",
+            "Curved Quad4": "quad4_curved", "DKT": "tri3_dkt", "DKQ": "quad4_dkq"}
+COLOURS = {"Tri3": SERIES[0], "Quad4": SERIES[1], "Quad8": SERIES[2], "Tri6": SERIES[3], "Curved Quad8": SERIES[4],
+           "Curved Quad4": SERIES[7], "DKT": SERIES[5], "DKQ": SERIES[6]}
+KIRCHHOFF = {"DKT", "DKQ"}  # Kirchhoff-Love elements, run with CLPT; the others with FSDT
 MESHES = {"plate_compression": (4, 8, 16), "cross_ply": (4, 8, 16), "plate_shear": (4, 8, 16),
           "plate_thermal": (4, 8, 16), "column": (4, 8, 16), "cylinder_axial": (8, 12, 16)}
 TITLES = {
@@ -41,14 +44,15 @@ PANELS = ("plate_compression", "cross_ply", "plate_shear", "column", "cylinder_a
 def main():
     warnings.simplefilter("ignore")
     cross_ply = Laminate.from_angles(create_default_library().get("T300/5208"), [0, 90, 90, 0], 0.25e-3)
-    problems = dict(PROBLEMS, cross_ply=lambda e, n: plate_compression(e, n, cross_ply, aspect=2.0))
+    problems = dict(PROBLEMS, cross_ply=lambda e, n, **k: plate_compression(e, n, cross_ply, aspect=2.0, **k))
     results = {}
     print(f"{'problem':<20}{'element':<14}" + "".join(f"{'n=' + str(n):>18}" for n in (4, 8, 16)))
     for problem in TITLES:
         for name, element in ELEMENTS.items():
             if problem == "cylinder_axial" and name == "Tri3":
                 continue  # far too slow to converge to be worth the run time
-            runs = [problems[problem](element, n) for n in MESHES[problem]]
+            options = dict(kinematics=CLPTModel()) if name in KIRCHHOFF else {}
+            runs = [problems[problem](element, n, **options) for n in MESHES[problem]]
             results[problem, name] = runs
             print(f"{problem:<20}{name:<14}" + "".join(f"{r.ratio:>12.4f} ({r.n:>2d})" for r in runs))
         print(f"{'':<20}{'reference':<14}{runs[0].reference:>18.6g}")
@@ -59,7 +63,7 @@ def main():
             if (problem, name) not in results:
                 continue
             runs = results[problem, name]
-            style = dict(ls=(0, (4, 2)), marker="s", mfc="none") if name in ("Tri6", "Curved Quad8") else dict(marker="o")
+            style = dict(ls=(0, (4, 2)), marker="s", mfc="none") if name in ("Tri6", "Curved Quad8") else (dict(ls=":", marker="^") if name in KIRCHHOFF else dict(marker="o"))
             ax.plot([r.n_dof for r in runs], [r.ratio for r in runs], color=COLOURS[name], label=name, **style)
         ax.axhline(1.0, color=REFERENCE, ls="--", lw=1.0)
         ax.set_xscale("log")

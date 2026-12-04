@@ -50,6 +50,9 @@ import numpy as np
 from laminate_constitutive_model.laminate_kinematics import KinematicModel
 from laminate_constitutive_model.laminate_mechanics import Laminate, Ply
 
+#: kernel surfaces flat in a plane of constant z (the kernel's rib and tip closure)
+_FLAT = ("rib", "tip_closure")
+
 
 def _keys(surface: str, label: str, position: int, n_layers: int) -> Tuple[str, ...]:
     if surface == "tip_closure":
@@ -105,7 +108,12 @@ class KernelMeshBladeBuilder:
         The ``BladeGeometry`` it was meshed from (optional; kept on the result).
     material_axis:
         The 0-degree ply direction, projected onto each element (the span axis by
-        default).
+        default). Ribs and the tip closure are normal to the span axis; there the
+        direction is the kernel's (``implicit_geometry_kernel.mesh.shell.frames.
+        reference_frames``): the axis projected onto the element, or, where the axis
+        is normal to it, the kernel's fallback, the section's twisted chord from the
+        leading edge to the trailing edge (kernel decision 0026; ``+x`` in kernels
+        before it).
     exclude:
         Kernel surfaces to leave out of the model, e.g. ``("tip_closure",)`` for a
         segment whose tip is open, as in thin-walled beam benchmarks. Nodes only those
@@ -202,6 +210,7 @@ class KernelMeshBladeBuilder:
 
 
         sm = self.shell_mesh
+        flat_axes = self._flat_axes() if material_axes is None and "material_axis" not in element_options else {}
         xyz = np.asarray(sm.nodes, dtype=float)
         mesh = FEAMesh()
         for k, p in enumerate(xyz):
@@ -229,7 +238,7 @@ class KernelMeshBladeBuilder:
             sets = list(dict.fromkeys(sets))
             options = dict(element_options)
             if material_axes is None:
-                options.setdefault("material_axis", self.material_axis)
+                options.setdefault("material_axis", flat_axes.get(i, self.material_axis))
             else:
                 options["material_axis"] = material_axes[i]
             tri_options = {k: v for k, v in options.items() if k != "membrane"}
@@ -285,6 +294,31 @@ class KernelMeshBladeBuilder:
         stations = tuple(self.geometry.stations) if self.geometry is not None else ()
         return BladeMesh(mesh, node_sets, elements, stations, np.asarray(sm.stations, dtype=float),
                          geometry=self.geometry, shell_mesh=sm, source_elements=tuple(source))
+
+    def _flat_axes(self) -> Dict[int, np.ndarray]:
+        """The kernel's 0-degree direction on each rib and tip-closure element, by kernel element.
+
+        The kernel's ``reference_frames`` projects the axis onto the element and falls
+        back to the section's twisted chord where the axis is normal to it, as the span
+        axis is on a rib. A
+        direction field (``direction_at`` or a callable) is the caller's own rule and
+        is left as it is.
+        """
+        axis = self.material_axis
+        if axis is None or callable(axis) or hasattr(axis, "direction_at"):
+            return {}
+        from implicit_geometry_kernel.mesh.shell.frames import reference_frames
+
+        sm = self.shell_mesh
+        flat = dict.fromkeys(p for p, surface in zip(sm.partition, sm.surface)
+                             if surface in _FLAT and surface not in self.exclude)
+        out: Dict[int, np.ndarray] = {}
+        for part in flat:
+            rf = reference_frames(sm, self.geometry, partition=part, axis=tuple(np.asarray(axis, dtype=float)),
+                                  at="centroids")
+            for i, e1 in zip(rf.element, rf.frame[:, 0]):
+                out[int(i)] = e1
+        return out
 
     def __repr__(self) -> str:
         sm = self.shell_mesh
