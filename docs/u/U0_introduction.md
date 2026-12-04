@@ -39,7 +39,8 @@ There is no progressive damage, and loads in the nonlinear solver are dead
 
 ## How to cite
 
-Cite the repository and the version you used:
+Cite the repository and the version you used. `CITATION.cff` in the repository root
+holds the same record, and GitHub's "Cite this repository" button reads it:
 
 > Hughes, S. shell-fem: layered shell and solid finite elements for composite
 > structures, version 0.2.0. <https://github.com/samhughes-fea/shell-fem>
