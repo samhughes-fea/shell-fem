@@ -61,6 +61,45 @@ enriched kinematics with a clear error. Transverse shear stresses are recovered 
   0.93. DKT's constant-strain membrane makes it weak on membrane-dominated shells
   (Scordelis-Lo 0.86 at 16 × 16).
 
+## Isogeometric Kirchhoff-Love patch
+
+`KirchhoffLovePatch` (Kiendl, Bletzinger, Linhard and Wüchner 2009) is a thin-shell model
+of a different kind: the displacement is one tensor-product B-spline of degree p ≥ 2
+over a parameter square, with three global components per control point and no
+rotations, and the geometry is the exact surface map, evaluated at every quadrature
+point. The spline's C1 continuity is all Kirchhoff-Love kinematics need, so there is no
+discrete constraint, no director and no faceting. Membrane strains and the linearised
+change of curvature are loaded through the laminate's A, B and D, so unsymmetric
+lay-ups keep their coupling (a [0/90] plate matches DKQ within 0.05%).
+
+```python
+import numpy as np
+from shell_fem import KirchhoffLovePatch, ParametricSurface
+
+roof = ParametricSurface(lambda s, t: [50.0 * t, 25.0 * np.cos(np.radians(50 + 80 * s)),
+                                      25.0 * np.sin(np.radians(50 + 80 * s))])
+patch = KirchhoffLovePatch(roof, laminate, spans=16, degree=3)
+patch.fix("t0", ("y", "z")).fix("t1", ("y", "z")).fix_point(0.0, 0.0, ("x",))
+solution = patch.add_area_load((0.0, 0.0, -90.0)).solve()
+w = solution.displacement(0.0, 0.5)
+```
+
+`ParametricSurface` takes any point function x(s, t) (derivatives by central
+differences unless you give them); `KernelPatchSurface` wraps a geometry-kernel
+`PartitionPatch`, whose derivatives are analytic. Supports act on control points:
+`fix` (an edge's displacement), `clamp` (also its slope), `symmetry` (a symmetry plane
+through an edge) and `fix_point` (a corner). Loads: `add_point_load`, `add_edge_load`,
+`add_area_load` and `add_pressure`. The obstacle-course functions run the patch under
+the element names `"iga2"` … `"iga9"` (the degree).
+
+Kirchhoff-Love theory has no transverse shear, so converged values sit just below the
+Reissner-Mindlin references (Scordelis-Lo 0.3006 against 0.3024). Like every pure
+displacement isogeometric shell, low degrees show membrane locking on thin curved
+shells at coarse spans: at R/t = 1000 on 8 × 8 spans degree 3 keeps 0.72 on the
+hemisphere and 0.12 on the pinched cylinder, degree 4 0.98 and 0.37; at 32 spans both
+are within 2% of converged. One patch only, so far: multi-patch coupling and the blade
+are the next step.
+
 ## Mindlin-Reissner elements
 
 All Mindlin-Reissner elements carry six DOFs per node (plus the zig-zag or interface DOFs

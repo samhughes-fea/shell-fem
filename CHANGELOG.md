@@ -8,6 +8,12 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Isogeometric Kirchhoff-Love patch.** `KirchhoffLovePatch` (Kiendl et al. 2009) in the
+  new `shell_fem.processing.isogeometric` package: a B-spline displacement of any degree ≥ 2 over an
+  exact surface map (`ParametricSurface`, or the geometry kernel's `PartitionPatch` through
+  `KernelPatchSurface`), with A, B and D sections, edge fixes, clamps and symmetry planes,
+  and point, edge, area and pressure loads. The obstacle course and `locking_sweep` run it
+  as `"iga3"`, `"iga4"`, …, and example 27 adds it beside the finite elements. (#60)
 - **Documentation site.** A MkDocs Material site published to GitHub Pages
   (<https://samhughes-fea.github.io/shell-fem/>) by the new `docs.yml` workflow: getting
   started, a user guide (element library, laminates, meshing and blade models, loads,
