@@ -8,6 +8,13 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **MITC6 membrane for Tri6.** `tri6` now ties its covariant membrane strains along
+  the three edge directions (linear, tied at the edge Gauss points and to their element
+  means), as well as its transverse shear. The membrane locking on thin curved shells is
+  gone: the 8 × 8 pinched hemisphere at R/t = 1000 goes from 0.05 to 0.98, and Scordelis-Lo
+  at 4 × 4 from 0.43 to 0.80. Golden change: Tri6 results on curved shells move (flat,
+  straight-sided triangles are unchanged). `Tri6ShellElement(membrane="standard")` keeps
+  the old displacement-based membrane. (#58)
 - **Curved MITC4 `quad4_curved`.** `CurvedQuad4ShellElement` (Dvorkin and Bathe 1984):
   the four-node degenerated shell with nodal directors, global rotations, MITC4
   transverse shear in covariant components and Quad4's incompatible membrane modes.
