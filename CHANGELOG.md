@@ -8,6 +8,13 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Locking-free membrane for the isogeometric patch.** `KirchhoffLovePatch` now
+  L2-projects its covariant membrane strains on reduced spline spaces (e_ss on degree
+  (p-1, p), e_tt on (p, p-1), e_st on (p-1, p-1)): a B-bar method that keeps exactly the
+  rigid-body modes. At R/t = 1000 on 8 × 8 spans, degree 3, the hemisphere goes from 0.72
+  to 0.98, Scordelis-Lo from 0.59 to 1.00 and the pinched cylinder from 0.12 to 0.64.
+  Golden change: the patch's results move; `membrane="standard"` keeps the displacement
+  form. Resultants use the projected strains. (#61)
 - **Isogeometric Kirchhoff-Love patch.** `KirchhoffLovePatch` (Kiendl et al. 2009) in the
   new `shell_fem.processing.isogeometric` package: a B-spline displacement of any degree ≥ 2 over an
   exact surface map (`ParametricSurface`, or the geometry kernel's `PartitionPatch` through
