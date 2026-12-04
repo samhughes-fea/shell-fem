@@ -29,8 +29,6 @@
   and is least accurate right at supports and free edges.
 - The Nastran adapter has not been run against a licensed Nastran install.
 
-- The isogeometric patch is one patch: there is no multi-patch coupling yet, and its
-  projected membrane makes the stiffness dense over the patch.
 
 ## Performance
 
@@ -42,6 +40,10 @@ type together in stacked NumPy arrays.
 
 The [README](../../README.md) has the full list of limitations with the numbers behind
 each item.
-- The isogeometric Kirchhoff-Love patch is a single patch with a dense stiffness and
-  solve. Its projected membrane holds the thin hemisphere and roof on coarse spans, but
-  the thin pinched cylinder still needs about 16 spans (0.64 at 8 × 8, R/t = 1000).
+- The isogeometric Kirchhoff-Love patch has a dense stiffness per patch (joined patches
+  go into one sparse system). Its projected membrane holds the thin hemisphere and roof
+  on coarse spans, but the thin pinched cylinder still needs about 16 spans (0.64 at
+  8 × 8, R/t = 1000). Joined patches need matching splines along each seam, and
+  `KernelBladeShell` takes one laminate per partition (no ply drops along the span), no
+  ribs and no tip closure. Its tip twist on the Example 29 blade is 1.4% below the
+  curved Quad8 mesh, for a reason not yet found ([Example 34](../../examples/34_isogeometric_blade/)).

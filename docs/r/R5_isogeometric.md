@@ -56,32 +56,66 @@ differentiates,
 a B-bar method in the spirit of {cite:t}`bouclier2012`. It keeps exactly the rigid-body
 modes and changes nothing on plates in bending.
 
+### 3.2 Joining patches
+
+Two patches meet along a seam with unit tangent $\boldsymbol\tau$. Where both edges carry
+the same spline (same degree and knot spans along the edge, meeting point by point in
+either direction), their control points are merged, so the displacement is continuous
+exactly. With no rotation unknowns, the angle between the patches is held by a penalty on
+the linearised rotation about the seam,
+
+\begin{equation*}
+\phi = \delta\mathbf a_3 \cdot \mathbf m = -(\mathbf a_3 \cdot \mathbf u_{,\alpha})(\mathbf a^\alpha \cdot \mathbf m),\qquad
+\mathbf m = \boldsymbol\tau \times \mathbf a_3,\qquad
+\Pi_p = \tfrac12\, \frac{\alpha D}{h} \int_{\text{seam}} (\phi_A - \phi_B)^2 \, dl ,
+\tag{R5.4}
+\end{equation*}
+
+after {cite:t}`herrema2019`. For a rigid rotation $\boldsymbol\omega$, $\phi = \boldsymbol\omega
+\cdot \boldsymbol\tau$ whichever way $\mathbf a_3$ points, so smooth seams, kinks and
+T-junctions (a web on a skin seam, each edge coupled to the first) are treated alike.
+$D$ is the larger diagonal bending stiffness of the two laminates and $h$ the smaller
+knot-span length across the seam; $\alpha = 10^3$ by default, and results move by less than
+0.1% between $10^2$ and $10^4$. A clamped edge is the same penalty against $\phi = 0$.
+
 ## 4. Algorithm
 
 Evaluate the surface map and its derivatives at every quadrature point; the spline basis
 and its first and second derivatives; (R5.1) or its projection (R5.3); (R5.2); integrate
 the stiffness over the patch. Boundary conditions act on control points: the first row
 of an edge carries its displacement and the first two rows its slope, so `fix` holds an
-edge, `clamp` also holds the second row and `symmetry` imposes a mirror plane.
+edge, `clamp` also holds its rotation by the penalty (R5.4) and `symmetry` imposes a
+mirror plane. (Holding the whole second row, as `clamp` first did, also froze the
+membrane strain over the first knot span and stiffened curved shells by O(h).) Joined
+patches are assembled into one sparse system with the seam penalties.
 
 ## 5. Implementation
 
 `KirchhoffLovePatch` and `KirchhoffLoveSolution` in
 `shell_fem.processing.isogeometric.kirchhoff_love`; `ParametricSurface` and
 `KernelPatchSurface` (the geometry kernel's partition patch) in
-`shell_fem.processing.isogeometric.surface`.
+`shell_fem.processing.isogeometric.surface`; `KirchhoffLoveShell` and `Seam` in
+`shell_fem.processing.isogeometric.multipatch`; `KernelBladeShell` (one patch per kernel
+partition: skin runs, spar caps stacked at their eccentricity, webs) in
+`shell_fem.processing.isogeometric.blade`.
 
 ## 6. Limits
 
-One patch: no multi-patch coupling yet. The projection is global over the patch, so the
-stiffness is dense. Degree 2 still shows membrane locking on thin curved shells at
+Seams need matching splines along them. `KernelBladeShell` takes one laminate per
+partition (no ply drops along the span), no ribs and no tip closure. The projection is
+global over each patch, so each patch's stiffness is dense. Degree 2 still shows membrane locking on thin curved shells at
 coarse spans; degree 3 is the default.
 
 ## 7. Verification
 
 The Navier plate (exact at degree 3): [V2](../v/V2_plates.md); the obstacle course and
-the locking sweep (`"iga3"`, `"iga4"`): [V3](../v/V3_shell_obstacle_course.md).
+the locking sweep (`"iga3"`, `"iga4"`): [V3](../v/V3_shell_obstacle_course.md). Joined
+patches: a plate split in two, a four-patch tube (bending and torsion against beam theory),
+a kinked box against Bredt and a T-junction's rigid modes in
+`tests/test_isogeometric_multipatch.py`; the blade against the curved Quad8 mesh in
+[Example 34](../../examples/34_isogeometric_blade/): tip deflection within 0.1%, twist 1.4%
+stiffer.
 
 ## 8. References
 
-{cite:t}`kiendl2009`, {cite:t}`bouclier2012`.
+{cite:t}`kiendl2009`, {cite:t}`bouclier2012`, {cite:t}`herrema2019`.

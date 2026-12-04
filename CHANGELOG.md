@@ -12,6 +12,14 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Joined isogeometric patches and the blade.** `KirchhoffLoveShell` couples
+  `KirchhoffLovePatch` objects along shared edges: matched edge control points are
+  merged and the angle across each seam is held by a penalty on the linearised rotation
+  (Herrema et al. 2019), at smooth seams, kinks and web junctions alike; `connect()`
+  finds the seams by geometry. `KernelBladeShell` builds a blade from the geometry
+  kernel's partitions (skin runs, caps stacked at their eccentricity, webs). Example 34:
+  on the Example 29 blade, 3,105 DOFs match the 54k-DOF curved Quad8 tip deflection
+  within 0.1% flapwise and edgewise and the twist within 1.4%. (#66)
 - **Geometrically nonlinear statics.** `GeometricNonlinearRunner` now solves large-displacement,
   small-strain statics by full Newton with load stepping (cut back on failure, grown after easy
   steps), under load control or displacement control (prescribed values scale with the load
@@ -109,6 +117,12 @@ All notable changes to this project are listed here. The format follows
   modes. They agree within 1% in deflection, twist, cap stress and buckling factor. (#48)
 
 ### Fixed
+
+- **Isogeometric clamp.** `KirchhoffLovePatch.clamp` held the whole second row of
+  control points, which also froze the membrane strain over the first knot span and
+  stiffened curved and stretched shells by O(h). It now fixes the edge and holds the
+  rotation about it by a penalty. The twisted beam out of plane goes from 0.986 to 0.998
+  at 12 spans. (#66)
 
 - **CalculiX decks for thick laminates.** ccx 2.21 crashes (segmentation fault) printing
   `*EL PRINT` stresses of composite shells with more than 13 layers. The deck writer merges

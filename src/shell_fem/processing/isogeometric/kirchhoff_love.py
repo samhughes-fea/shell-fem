@@ -35,7 +35,9 @@ an edge's displacement and the first two rows its slope across the edge, so
 
 * ``fix(edge, components)`` holds displacement components along an edge (a hinge
   or a diaphragm);
-* ``clamp(edge)`` also holds the second row, so the slope across the edge vanishes;
+* ``clamp(edge)`` also holds the rotation about the edge, by a penalty on the
+  linearised rotation (:meth:`KirchhoffLovePatch.rotation_operator`), so the
+  membrane strain at the edge stays free;
 * ``symmetry(edge, axis)`` imposes a symmetry plane through the edge whose normal
   is the global ``axis``: u_axis = 0 on the edge and no rotation about it (the
   other two components of the second row follow the first). The parameter lines
@@ -103,6 +105,7 @@ class KirchhoffLovePatch:
         self.abd = integrate_abd(laminate)
         self._fixed: Dict[int, float] = {}
         self._ties: List[Tuple[int, int]] = []
+        self._clamped: List[Tuple[str, float]] = []
         self._K: Optional[np.ndarray] = None
         self._projection: Optional[list] = None
         self._F = np.zeros(self.n_dof)
@@ -217,8 +220,51 @@ class KirchhoffLovePatch:
                 K[np.ix_(dofs, dofs)] += B.T @ C @ B * (w * j)
         else:
             K = self._projected_stiffness()
+        for edge, alpha in self._clamped:
+            K += self._clamp_penalty(edge, alpha)
         self._K = 0.5 * (K + K.T)
         return self._K
+
+    # ------------------------------------------------------------- rotations
+    def rotation_operator(self, s: float, t: float, tau: np.ndarray) -> Tuple[np.ndarray, np.ndarray, float]:
+        """Linearised rotation about the unit tangent ``tau`` at (s, t).
+
+        Returns the row phi over the local DOFs (``phi @ u_local``), their global DOF
+        indices in this patch, and the element size across ``tau``. With m = tau x a_3,
+        phi = da_3 . m = -(a_3 . u,a)(a^a . m): for a rigid rotation omega it is
+        omega . tau, whichever way a_3 points.
+        """
+        p = self._evaluate(s, t)
+        a1, a2 = p.geometry["x_s"], p.geometry["x_t"]
+        n = np.cross(a1, a2)
+        a3 = n / np.linalg.norm(n)
+        metric = np.array([[a1 @ a1, a1 @ a2], [a1 @ a2, a2 @ a2]])
+        contra = np.linalg.solve(metric, np.vstack([a1, a2]))
+        m = np.cross(tau, a3)
+        c1, c2 = float(contra[0] @ m), float(contra[1] @ m)
+        row = -((c1 * p.N[1] + c2 * p.N[2])[:, None] * a3[None, :]).ravel()
+        across = 0 if abs(c1) * np.linalg.norm(a1) >= abs(c2) * np.linalg.norm(a2) else 1
+        h = float(np.linalg.norm(a1 if across == 0 else a2)) / self.basis[across].spans
+        return row, self._gather(p.ids), h
+
+    def _bending_scale(self) -> float:
+        """Largest diagonal term of D: the stiffness scale of the rotation penalties."""
+        return float(np.max(np.diag(self.abd[3:, 3:])))
+
+    def _clamp_penalty(self, edge: str, alpha: float) -> np.ndarray:
+        """alpha D / h int_edge phi^2 dl: no rotation about the edge."""
+        K = np.zeros((self.n_dof, self.n_dof))
+        along = 0 if edge in ("t0", "t1") else 1
+        fixed = {"s0": 0.0, "s1": 1.0, "t0": 0.0, "t1": 1.0}[edge]
+        pts, wts = self.basis[along].gauss()
+        D = self._bending_scale()
+        for u, w in zip(pts, wts):
+            s, t = (u, fixed) if along == 0 else (fixed, u)
+            x_u = self._evaluate(s, t).geometry["x_s" if along == 0 else "x_t"]
+            dl = float(np.linalg.norm(x_u))
+            row, dofs, h = self.rotation_operator(s, t, x_u / dl)
+            K[np.ix_(dofs, dofs)] += alpha * D / h * w * dl * np.outer(row, row)
+        return K
 
     # ------------------------------------------------------ projected membrane
     def _membrane_spaces(self) -> List[Tuple[BSplineBasis, BSplineBasis]]:
@@ -332,6 +378,11 @@ class KirchhoffLovePatch:
                 self._F[3 * cp: 3 * cp + 3] += p.N[0, k] * f * dl
         return self
 
+    def clear_loads(self) -> "KirchhoffLovePatch":
+        """Remove every load (the stiffness is kept, so another load case solves quickly)."""
+        self._F = np.zeros(self.n_dof)
+        return self
+
     def add_pressure(self, pressure: float) -> "KirchhoffLovePatch":
         """A pressure along the surface normal a_3 = x_s x x_t (positive along it)."""
         for s, t, w in self._quadrature():
@@ -361,11 +412,19 @@ class KirchhoffLovePatch:
             self._fixed[3 * self.control_id(i, j) + c] = 0.0
         return self
 
-    def clamp(self, edge: str) -> "KirchhoffLovePatch":
-        for row in (0, 1):
-            for cp in self.edge_rows(edge, row):
-                for c in range(3):
-                    self._fixed[3 * cp + c] = 0.0
+    def clamp(self, edge: str, alpha: float = 1.0e3) -> "KirchhoffLovePatch":
+        """Hold the edge and its rotation about itself.
+
+        The edge's control points are fixed; the rotation about the edge tangent is held
+        by a penalty ``alpha D / h``, as at a seam between joined patches. Holding the whole
+        second row of control points instead would also stop the membrane strain over the
+        first knot span, which stiffens a curved or stretched shell by O(h).
+        """
+        if edge not in EDGES:
+            raise ValueError(f"edge must be one of {EDGES}")
+        self.fix(edge)
+        self._clamped.append((edge, float(alpha)))
+        self._K = None
         return self
 
     def symmetry(self, edge: str, axis: str) -> "KirchhoffLovePatch":

@@ -287,6 +287,20 @@ patch = KirchhoffLovePatch(surface, laminate, spans=8, degree=3)
 The shell benchmarks run it as the element names `"iga2"` to `"iga9"`
 ([V3](../v/V3_shell_obstacle_course.md)).
 
+`KirchhoffLoveShell` joins patches along shared edges (`connect()` finds them by
+geometry), and `KernelBladeShell` builds a whole blade from the kernel's partitions:
+
+```python
+from shell_fem import KernelBladeShell
+
+shell = KernelBladeShell(geometry, {"skin": skin, "cap": cap, "web": web},
+                         zs=np.linspace(0.0, 10.0, 21), spans_along=20, h_around=0.1)
+solution = shell.clamp_root().add_traction((0.0, 1000.0, 0.0), kinds=("skin", "cap")).solve()
+v = solution.displacement(0, 0.5, 1.0)   # patch 0 at (s, t)
+```
+
+[Example 34](../../examples/34_isogeometric_blade/) compares it with the curved Quad8 blade.
+
 
 ## Read results
 
