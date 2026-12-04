@@ -1,8 +1,13 @@
 # shell-fem
 
-[![tests](https://github.com/samhughes-fea/shell-fem/actions/workflows/tests.yml/badge.svg)](https://github.com/samhughes-fea/shell-fem/actions/workflows/tests.yml)
-[![docs](https://github.com/samhughes-fea/shell-fem/actions/workflows/docs.yml/badge.svg)](https://samhughes-fea.github.io/shell-fem/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/samhughes-fea/shell-fem/blob/main/LICENSE)
+[![tests](https://github.com/samhughes-fea/shell-fem/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/shell-fem/actions/workflows/tests.yml)
+[![CodeQL](https://github.com/samhughes-fea/shell-fem/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/shell-fem/actions/workflows/codeql.yml)
+[![docs](https://github.com/samhughes-fea/shell-fem/actions/workflows/docs.yml/badge.svg?branch=main)](https://samhughes-fea.github.io/shell-fem/)
+[![docs audit](https://github.com/samhughes-fea/shell-fem/actions/workflows/doc-audit.yml/badge.svg?branch=main)](https://github.com/samhughes-fea/shell-fem/actions/workflows/doc-audit.yml)
+[![release](https://img.shields.io/github/v/tag/samhughes-fea/shell-fem?label=release&sort=semver)](https://github.com/samhughes-fea/shell-fem/releases)
+[![python](https://img.shields.io/python/required-version-toml?tomlFilePath=https://raw.githubusercontent.com/samhughes-fea/shell-fem/main/pyproject.toml)](pyproject.toml)
+[![licence](https://img.shields.io/github/license/samhughes-fea/shell-fem?label=licence)](LICENSE)
+[![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 `shell-fem` is a Python package of layered shell and solid finite elements for the
 linear static analysis of composite structures, blades above all (wind and tidal
