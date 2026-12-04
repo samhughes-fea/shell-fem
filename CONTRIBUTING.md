@@ -23,3 +23,15 @@ python -m twine check --strict dist/*
 ```
 
 Commit regenerated example figures only when the example's subject changed.
+
+## Documentation
+
+The site in `docs/` is built with MkDocs (`mkdocs.yml`) and published to GitHub Pages
+from `main` by `docs.yml`. The example pages are the READMEs in `examples/`, and the API
+pages come from the docstrings (NumPy style), so edit those rather than copying them into
+`docs/`. A pull request must build without warnings:
+
+```bash
+pip install -r requirements/docs.txt
+mkdocs build --strict   # or: mkdocs serve, for a live preview
+```

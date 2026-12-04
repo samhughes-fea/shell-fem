@@ -1,6 +1,7 @@
 # shell-fem
 
 [![tests](https://github.com/samhughes-fea/shell-fem/actions/workflows/tests.yml/badge.svg)](https://github.com/samhughes-fea/shell-fem/actions/workflows/tests.yml)
+[![docs](https://github.com/samhughes-fea/shell-fem/actions/workflows/docs.yml/badge.svg)](https://samhughes-fea.github.io/shell-fem/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/samhughes-fea/shell-fem/blob/main/LICENSE)
 
 `shell-fem` is a Python package of layered shell and solid finite elements for the
@@ -12,6 +13,10 @@ criteria) is
 [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model),
 whose public names are re-exported here. Both were split out of
 composite-laminate-model.
+
+The documentation site is at **<https://samhughes-fea.github.io/shell-fem/>**: a user
+guide to the elements, laminates, solvers and results, every example with its figures,
+the verification results and an API reference generated from the docstrings.
 
 - a blade section builder: airfoils, chordwise skin regions, spar caps and shear webs,
   twist, taper and pitch axis, and beam section properties extracted from the shell

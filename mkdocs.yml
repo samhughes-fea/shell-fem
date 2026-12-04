@@ -1,0 +1,102 @@
+site_name: shell-fem
+site_description: Layered shell and solid finite elements for composite structures
+site_url: https://samhughes-fea.github.io/shell-fem/
+repo_url: https://github.com/samhughes-fea/shell-fem
+repo_name: samhughes-fea/shell-fem
+edit_uri: edit/main/docs/
+copyright: MIT licence
+
+docs_dir: docs
+exclude_docs: |
+  _hooks/
+hooks:
+  - docs/_hooks/examples.py
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+
+plugins:
+  - search
+  - autorefs
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: numpy
+            show_source: true
+            show_root_heading: true
+            show_root_full_path: false
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+            members_order: source
+            filters: ["!^_"]
+            heading_level: 2
+            merge_init_into_class: true
+            show_if_no_docstring: false
+
+validation:
+  omitted_files: warn
+  absolute_links: info
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - User guide:
+      - Element library: guide/elements.md
+      - Materials and laminates: guide/materials.md
+      - Meshing and blade models: guide/meshing.md
+      - Loads and supports: guide/loads.md
+      - Solvers: guide/solvers.md
+      - Results and post-processing: guide/results.md
+      - External solvers: guide/external-kernels.md
+      - Conventions: guide/conventions.md
+  - Examples: examples/index.md
+  - Verification: verification.md
+  - API reference:
+      - api/index.md
+      - Elements: api/elements.md
+      - Model building: api/pre-processing.md
+      - Solvers: api/processing.md
+      - Runners and backends: api/simulation-runner.md
+      - Post-processing: api/post-processing.md
+      - Verification: api/verification.md
+  - Limitations: limitations.md
+  - Deprecations: conventions/DEPRECATED.md

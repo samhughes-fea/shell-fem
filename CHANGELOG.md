@@ -8,6 +8,13 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Documentation site.** A MkDocs Material site published to GitHub Pages
+  (<https://samhughes-fea.github.io/shell-fem/>) by the new `docs.yml` workflow: getting
+  started, a user guide (element library, laminates, meshing and blade models, loads,
+  solvers, results, external solvers, conventions), every example with its figures (taken
+  from the example READMEs at build time), the verification results and an API reference
+  generated from the docstrings with mkdocstrings. `requirements/docs.txt` pins the
+  tools; pull requests build it with `mkdocs build --strict`. (#56)
 - **MITC6 membrane for Tri6.** `tri6` now ties its covariant membrane strains along
   the three edge directions (linear, tied at the edge Gauss points and to their element
   means), as well as its transverse shear. The membrane locking on thin curved shells is
