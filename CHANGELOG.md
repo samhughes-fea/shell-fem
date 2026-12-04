@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The geometry extra pins implicit-geometry-kernel v0.9.8 (was v0.9.7).
+
 ### Added
 
 - **Geometrically nonlinear statics.** `GeometricNonlinearRunner` now solves large-displacement,
