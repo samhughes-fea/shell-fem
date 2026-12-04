@@ -15,7 +15,7 @@ All notable changes to this project are listed here. The format follows
   finds the seams by geometry. `KernelBladeShell` builds a blade from the geometry
   kernel's partitions (skin runs, caps stacked at their eccentricity, webs). Example 33:
   on the Example 29 blade, 3,105 DOFs match the 54k-DOF curved Quad8 tip deflection
-  within 0.1% flapwise and edgewise and the twist within 1.4%. (#PR)
+  within 0.1% flapwise and edgewise and the twist within 1.4%. (#66)
 
 - **Locking-free membrane for the isogeometric patch.** `KirchhoffLovePatch` now
   L2-projects its covariant membrane strains on reduced spline spaces (e_ss on degree
@@ -92,7 +92,7 @@ All notable changes to this project are listed here. The format follows
   control points, which also froze the membrane strain over the first knot span and
   stiffened curved and stretched shells by O(h). It now fixes the edge and holds the
   rotation about it by a penalty. The twisted beam out of plane goes from 0.986 to 0.998
-  at 12 spans. (#PR)
+  at 12 spans. (#66)
 
 - **CalculiX decks for thick laminates.** ccx 2.21 crashes (segmentation fault) printing
   `*EL PRINT` stresses of composite shells with more than 13 layers. The deck writer merges
