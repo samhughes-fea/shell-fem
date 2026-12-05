@@ -32,7 +32,7 @@ All notable changes to this project are listed here. The format follows
   Weights are given or drawn from a seed; the `Imperfection` record lists modes, load
   factors, weights, scale and seed. `GeometricNonlinearRunner(imperfection=...)` solves
   the perturbed mesh and carries the record in its results. A first-mode imperfection on
-  a compressed plate follows w/w0 = 1/(1 − P/Pcr) within 1.1% up to 0.8 Pcr (#PR).
+  a compressed plate follows w/w0 = 1/(1 − P/Pcr) within 1.1% up to 0.8 Pcr (#82).
 
 - **Joined isogeometric patches and the blade.** `KirchhoffLoveShell` couples
   `KirchhoffLovePatch` objects along shared edges: matched edge control points are
