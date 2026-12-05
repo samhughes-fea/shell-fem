@@ -19,6 +19,10 @@
   against 0.81 under FSDT) and is still 9% stiff on the pinched cylinder at 16 × 16;
   Tri3 reaches only 1–16% of the reference on the cylinder and hemisphere. Use FSDT, or
   DKQ / DKT for Kirchhoff-Love kinematics.
+- DKT and DKQ are flat facets with no shallow-shell (curvature) variant: one was built
+  and dropped because it did not beat flat DKQ at equal DOFs
+  ([R4](../r/R4_discrete_kirchhoff.md)). Curvature inside a DK element is not modelled;
+  refine, or use `quad4_curved` or the isogeometric shell.
 - Tri3 is markedly stiffer than Quad4 on the same mesh; use it to fill regions that
   cannot take quads.
 - Flat facets with laminates offset from the reference surface under-predict the torsional

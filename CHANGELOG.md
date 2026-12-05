@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- Documentation: R4 and U7 record the shallow-shell DKT / DKQ experiment (plan v2 D2): a Marguerre rise off the facet, with the kernel's curvature tensor, did not halve flat DKQ's error on Scordelis-Lo and the hemisphere at 8 × 8 under any of three membrane couplings, so no shallow variant is kept (PR 83, closed).
 - **`apply_operating_temperature` is shell-fem's own** (`shell_fem.pre_processing.property_library.temperature`,
   still `shell_fem.apply_operating_temperature`), built on the laminate model's `laminate_at_temperature`.
   It needs a mesh and a load case, so it belongs here; results are unchanged (checked against the

@@ -74,6 +74,31 @@ Flat facets. DKT's constant-strain membrane makes it weak on membrane-dominated 
 recover transverse shear stresses with `EquilibriumStressRecoverer`
 ([R9](R9_stress_recovery.md)).
 
+**No shallow-shell variant.** A Marguerre shallow-shell DKT and DKQ (plan v2 D2,
+[PR 83](https://github.com/samhughes-fea/shell-fem/pull/83), closed) kept the facet's
+nodes and DOFs and let the element rise $z_0 = q - \sum_i N_i q_i$ off its mean plane,
+with $q = \tfrac12\mathbf{x}^{\mathsf T}\mathbf{b}\,\mathbf{x}$ from the kernel's
+curvature tensor (decision 0029 there) or fitted from nodal normals. It was kept only if,
+at equal DOFs, it halved flat DKQ's error on Scordelis-Lo and the pinched hemisphere at
+8 × 8. No membrane coupling did (ratios to the course references, 486 DOF, CLPT):
+
+| Coupling | Scordelis-Lo | Hemisphere | Rigid-body modes |
+| --- | --- | --- | --- |
+| Flat DKQ | 1.048 | 1.008 | exact |
+| $z_{0,\alpha} w_{,\beta}$ at the centroid | 1.048 | 0.996 | strained |
+| $z_{0,\alpha} w_{,\beta}$ at 2 × 2 | 0.782 | 0.155 | strained |
+| $\boldsymbol\varepsilon \mathrel{+}= z_0\boldsymbol\kappa$ | 1.038 | 1.016 | exact |
+
+Because $z_0$ is zero at the nodes and the in-plane field is linear, the element cannot
+carry the in-plane motion $-\theta z_0$ of a rotating curved element: the slope form
+strains rigid rotations (at one point it vanishes on parallelograms, whose $z_0$ has
+zero slope at the centroid, and at full order it locks), and the only rigid-body-safe
+form stiffens bending once the rise passes the thickness. DKT did worse in every form.
+The facet angles already carry the curvature; a thin element that does better needs
+displacements in nodal-normal (curvilinear) components, which is a curved element,
+not a DK variant. Use DKQ, the curved MITC4 or the isogeometric shell
+([R5](R5_isogeometric.md)) on curved Kirchhoff-Love problems.
+
 ## 7. Verification
 
 The constant-curvature patch test (exact) and the rigid-body modes:
