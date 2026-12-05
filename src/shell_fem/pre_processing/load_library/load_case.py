@@ -124,8 +124,9 @@ class LoadCase:
         """Pressure along each element's undeformed +normal: a number, or a field of position.
 
         Applies to all elements when ``element_ids`` is omitted. The linear
-        solvers keep this as a dead load (the mesh is not updated). Follower
-        pressure is not assembled; see ``shell_fem.processing.nonlinear``.
+        solvers keep this as a dead load (the mesh is not updated). The nonlinear
+        runners take it as dead too, or along the current normal with
+        ``pressure="follower"`` (``AssembleFollowerPressure``).
         """
         if element_ids is None:
             self.global_pressure = _sum_pressures([self.global_pressure, pressure])

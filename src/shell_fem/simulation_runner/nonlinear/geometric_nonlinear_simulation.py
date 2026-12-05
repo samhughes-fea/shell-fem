@@ -11,7 +11,7 @@ Sequence:
 Every shell element is corotational (large displacements and rotations, small
 strains), the quadratic ones with second-order membrane strains inside them. Prescribed values in the boundary conditions scale with the load factor,
 so a load case with no loads and a prescribed displacement is displacement control.
-Loads are dead (fixed direction), pressure included. The solver stops at a limit
+Loads are dead (fixed direction); pressure is dead too unless ``pressure="follower"``. The solver stops at a limit
 point under load control; tracing past it needs displacement control on a point
 that moves monotonically, or ``ArcLengthRunner``.
 """
@@ -29,10 +29,13 @@ from shell_fem.pre_processing.containers.mesh import FEAMesh
 from shell_fem.pre_processing.load_library.load_case import LoadCase
 from shell_fem.processing.nonlinear.imperfections import Imperfection, ModalImperfection
 from shell_fem.processing.nonlinear.operations import (
+    AssembleFollowerPressure,
     AssembleTangentSystem,
     NewtonEquilibrium,
     NonlinearConvergenceError,
     NonlinearState,
+    _with_follower,
+    without_pressure,
 )
 from shell_fem.processing.nonlinear.scope import GeometricNonlinearityNotImplemented
 from shell_fem.processing.static.operations.assembly import AssembleLoadVector
@@ -46,7 +49,7 @@ class NonlinearStep:
 
     load_factor: float
     displacements: np.ndarray  # translations and rotation vectors (global)
-    reactions: np.ndarray  # f_int - lambda F over every DOF
+    reactions: np.ndarray  # f_int - lambda F (follower pressure included) over every DOF
     iterations: int
     residual_norms: List[float]
     positions: np.ndarray  # (n_nodes, 3) current node coordinates, mesh node order
@@ -138,7 +141,10 @@ class GeometricNonlinearRunner:
         newton: Optional[NewtonEquilibrium] = None,
         second_order: Optional[bool] = None,
         imperfection: Optional[ModalImperfection] = None,
+        pressure: str = "dead",
     ):
+        if pressure not in ("dead", "follower"):
+            raise ValueError("pressure must be 'dead' or 'follower'")
         if load_factors is None:
             if n_steps < 1:
                 raise ValueError("n_steps must be at least 1")
@@ -156,6 +162,7 @@ class GeometricNonlinearRunner:
         self.easy_iterations = int(easy_iterations)
         self.second_order = second_order
         self.imperfection = imperfection
+        self.pressure = pressure
         self._results: Optional[NonlinearStaticResults] = None
 
     def _check_loads(self) -> None:
@@ -176,7 +183,12 @@ class GeometricNonlinearRunner:
             mesh, record = self.imperfection.apply(self.mesh)
         with stage("shell_fem", "nonlinear_static") as rec:
             system = AssembleTangentSystem(mesh, self.bcs, second_order=self.second_order)
-            F = AssembleLoadVector(mesh).run(self.load_case)
+            follower = None
+            if self.pressure == "follower":
+                follower = AssembleFollowerPressure(mesh, self.load_case)
+                F = AssembleLoadVector(mesh).run(without_pressure(self.load_case))
+            else:
+                F = AssembleLoadVector(mesh).run(self.load_case)
             T, g = ConstraintEliminator().build(mesh, self.bcs)
             state = NonlinearState.undeformed(mesh)
             rec.set("elements", int(mesh.n_elements))
@@ -191,7 +203,7 @@ class GeometricNonlinearRunner:
                 while lam < target - 1e-12:
                     d_lam = min(d_lam, target - lam)
                     trial = state.copy()
-                    outcome = self.newton.run(system, trial, T, F, g, lam, d_lam)
+                    outcome = self.newton.run(system, trial, T, F, g, lam, d_lam, follower)
                     if not outcome.converged:
                         cutbacks += 1
                         d_lam *= 0.5
@@ -204,7 +216,8 @@ class GeometricNonlinearRunner:
                     state = trial
                     lam = target if abs(lam + d_lam - target) <= 1e-12 else lam + d_lam
                     f, _ = system.run(state, tangent=False)
-                    steps.append(NonlinearStep(lam, state.displacements(mesh.n_dof), f - lam * F,
+                    applied, _ = _with_follower(F, None, follower, state, lam)
+                    steps.append(NonlinearStep(lam, state.displacements(mesh.n_dof), f - applied,
                                                outcome.iterations, outcome.residual_norms, state.x,
                                                state.R.copy()))
                     if outcome.iterations <= self.easy_iterations:

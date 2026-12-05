@@ -72,6 +72,23 @@ Arc length also finds the 12.7 roof's limit load of the displacement-controlled 
 (2226) within 1%, and on a perfect clamped column it reports a bifurcation (one negative
 pivot, no turn in load) at the linear buckling load within 0.01%.
 
+### Follower pressure
+
+- **Tangent.** The load stiffness of every element type matches central differences of
+  the follower force to 1e-10 of its largest entry; on the undeformed mesh the force is
+  the dead pressure's load to round-off (all elements but the flat Quad8, which
+  projects its surface onto a plane).
+- **Ring under external pressure.** A thin ring (R = 1, h = 0.01, ν = 0; curved Quad8
+  24 × 1) followed by arc length reports a bifurcation at 1.0002 × $3EI/R^3$, the
+  hydrostatic closed form ({cite:t}`timoshenko1961`). Held in its undeformed direction
+  the same pressure buckles at 1.09 × $3EI/R^3$, as linear buckling does.
+- **Pressurised ring.** At 2% hoop strain the stretch matches the membrane closed form
+  of each element's strain measure within 0.5%: Quad4 (linear corotational strain)
+  $s - 1 = x/(1-x)$ follower and $x$ dead, with $x = pR/(Eh)$; curved Quad8 (its
+  second-order membrane strains make a St Venant-Kirchhoff membrane) $s^2 = 1 + 2x$
+  follower and $s(s^2-1)/2 = x$ dead. The 3% between the two elements is the strain
+  measure, not an error: strains are small by assumption.
+
 ### Imperfections
 
 A simply supported square plate (a = 1, h = 0.01, E = 70 GPa, ν = 0.3) under uniform
@@ -98,10 +115,9 @@ which is the membrane stretching the amplification formula leaves out.
 
 ## Limits
 
-Loads are dead, so a pressure keeps its undeformed direction; follower pressure is not
-implemented. Strains are small within each element. Tri6 needs fine
+A pressure is dead unless `pressure="follower"`. Strains are small within each element. Tri6 needs fine
 meshes in nonlinear analyses. Multi-point constraints stay linear.
 
 The tests: `tests/test_geometric_nonlinearity.py`, `tests/test_nonlinear_newton.py`,
-`tests/test_imperfections.py`, `tests/test_arc_length.py`.
+`tests/test_imperfections.py`, `tests/test_arc_length.py`, `tests/test_follower_pressure.py`.
 The example: `examples/33_geometric_nonlinearity`.

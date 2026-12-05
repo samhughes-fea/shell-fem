@@ -9,8 +9,8 @@ page says why.
 - **Multi-patch isogeometric shells.** Join kernel partitions into one Kirchhoff-Love
   shell with bending strips or Nitsche coupling, so a whole blade can run on splines
   ([R5](../r/R5_isogeometric.md)).
-- **Follower pressure.** The nonlinear solvers have dead loads, imperfections and arc
-  length; aerodynamic pressure on a buckling skin needs a load that follows it
+- **Blade collapse.** Imperfections, arc length and follower pressure are in; the blade
+  under its ultimate load to collapse, against linear buckling and CalculiX, is next
   ([R8](../r/R8_corotational.md)).
 - **Generated V tables.** Compute the tables of the V manual at each docs build from
   the verification functions, as the constitutive model does, so they cannot drift

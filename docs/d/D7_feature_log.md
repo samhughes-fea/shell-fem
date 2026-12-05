@@ -21,7 +21,8 @@ pull request.
 | FD-012 | Geometrically nonlinear statics: corotational shells and Newton | [R8](../r/R8_corotational.md) | [V5](../v/V5_nonlinear.md) | #51 | Unreleased |
 | FD-013 | Documentation site: the U, R, V and D manuals | – | – | #56, #68 | Unreleased |
 | FD-014 | Imperfections seeded from linear buckling modes | [R8](../r/R8_corotational.md) | [V5](../v/V5_nonlinear.md) | #82 | Unreleased |
-| FD-015 | Arc-length path following with limit-point and bifurcation detection | [R8](../r/R8_corotational.md) | [V5](../v/V5_nonlinear.md) | #PR | Unreleased |
+| FD-015 | Arc-length path following with limit-point and bifurcation detection | [R8](../r/R8_corotational.md) | [V5](../v/V5_nonlinear.md) | #85 | Unreleased |
+| FD-016 | Follower pressure with its load stiffness | [R8](../r/R8_corotational.md) | [V5](../v/V5_nonlinear.md) | #PR3 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under

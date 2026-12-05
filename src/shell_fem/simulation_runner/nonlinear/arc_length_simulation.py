@@ -31,7 +31,13 @@ from shell_fem.pre_processing.containers.mesh import FEAMesh
 from shell_fem.pre_processing.load_library.load_case import LoadCase
 from shell_fem.processing.nonlinear.arc_length import ArcLengthEquilibrium, TangentFactor, factor_tangent
 from shell_fem.processing.nonlinear.imperfections import ModalImperfection
-from shell_fem.processing.nonlinear.operations import AssembleTangentSystem, NonlinearState
+from shell_fem.processing.nonlinear.operations import (
+    AssembleFollowerPressure,
+    AssembleTangentSystem,
+    NonlinearState,
+    _with_follower,
+    without_pressure,
+)
 from shell_fem.processing.static.operations.assembly import AssembleLoadVector
 from shell_fem.processing.static.operations.constraints import ConstraintEliminator
 from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, _spla
@@ -114,6 +120,8 @@ class ArcLengthRunner:
     minima), or when the arc falls below its minimum; ``stop_reason`` says which.
     ``refine_bifurcations`` interpolates the tangent's eigenvalue nearest zero between
     the two steps that bracket a bifurcation (one shift-invert solve on each side).
+    ``pressure="follower"`` makes the load case's pressure follow the deformed surface
+    (``AssembleFollowerPressure``), as in ``GeometricNonlinearRunner``.
     """
 
     def __init__(
@@ -135,7 +143,10 @@ class ArcLengthRunner:
         second_order: Optional[bool] = None,
         imperfection: Optional[ModalImperfection] = None,
         refine_bifurcations: bool = True,
+        pressure: str = "dead",
     ):
+        if pressure not in ("dead", "follower"):
+            raise ValueError("pressure must be 'dead' or 'follower'")
         if initial_load_factor == 0.0:
             raise ValueError("initial_load_factor must not be zero")
         if max_steps < 1:
@@ -158,6 +169,7 @@ class ArcLengthRunner:
         self.second_order = second_order
         self.imperfection = imperfection
         self.refine_bifurcations = refine_bifurcations
+        self.pressure = pressure
         self._results: Optional[ArcLengthResults] = None
 
     def execute(self) -> "ArcLengthRunner":
@@ -174,7 +186,12 @@ class ArcLengthRunner:
         cutbacks = 0
         with stage("shell_fem", "arc_length") as rec:
             system = AssembleTangentSystem(mesh, self.bcs, second_order=self.second_order)
-            F = AssembleLoadVector(mesh).run(self.load_case)
+            follower = None
+            if self.pressure == "follower":
+                follower = AssembleFollowerPressure(mesh, self.load_case)
+                F = AssembleLoadVector(mesh).run(without_pressure(self.load_case))
+            else:
+                F = AssembleLoadVector(mesh).run(self.load_case)
             T, g = ConstraintEliminator().build(mesh, self.bcs)
             state = NonlinearState.undeformed(mesh)
             rec.set("elements", int(mesh.n_elements))
@@ -182,7 +199,7 @@ class ArcLengthRunner:
             _, K = system.run(state)
             factor = factor_tangent(T.T @ K @ T)
             start_sign, start_pivots = factor.determinant_sign, factor.negative_pivots
-            p = np.asarray(T.T @ (F - K @ g)).ravel()
+            p = self.equilibrium._load_vector(T, F, g, K, follower, state)
             first = abs(self.initial_load_factor) * float(np.linalg.norm(factor.solve(p)))
             arc, lam = first, 0.0
             direction: Optional[np.ndarray] = None
@@ -191,7 +208,7 @@ class ArcLengthRunner:
             turns = 0
             while len(steps) < self.max_steps:
                 trial = state.copy()
-                outcome = self.equilibrium.run(system, trial, T, F, g, lam, arc, direction, factor, K)
+                outcome = self.equilibrium.run(system, trial, T, F, g, lam, arc, direction, factor, K, follower)
                 if not outcome.converged:
                     cutbacks += 1
                     arc *= 0.5
@@ -201,12 +218,13 @@ class ArcLengthRunner:
                     continue
                 state, lam = trial, lam + outcome.d_lambda
                 f, K = system.run(state)
+                applied, K = _with_follower(F, K, follower, state, lam)
                 try:
                     factor = factor_tangent(T.T @ K @ T)
                 except np.linalg.LinAlgError:
                     reason = "the tangent at a converged step is exactly singular"
                     break
-                steps.append(NonlinearStep(lam, state.displacements(mesh.n_dof), f - lam * F, outcome.iterations,
+                steps.append(NonlinearStep(lam, state.displacements(mesh.n_dof), f - applied, outcome.iterations,
                                            outcome.residual_norms, state.x, state.R.copy()))
                 signs.append(factor.determinant_sign)
                 pivots.append(factor.negative_pivots)
@@ -235,7 +253,7 @@ class ArcLengthRunner:
             rec.set("increments", len(steps))
         path = np.cumsum(arcs) if arcs else np.zeros(0)
         results = ArcLengthResults(mesh, self.load_case, steps, {}, record, [], reason, path, pivots, signs)
-        results.critical_points = self._critical_points(results, start_sign, start_pivots, system, T)
+        results.critical_points = self._critical_points(results, start_sign, start_pivots, system, T, follower)
         results.diagnostics = {"wall_time": time.perf_counter() - t0, "increments": float(len(steps)),
                                "iterations": float(sum(s.iterations for s in steps)), "cutbacks": float(cutbacks),
                                "first_arc": first}
@@ -245,7 +263,8 @@ class ArcLengthRunner:
         return self
 
     def _critical_points(self, results: ArcLengthResults, start_sign: int, start_pivots: Optional[int],
-                         system: AssembleTangentSystem, T) -> List[CriticalPoint]:
+                         system: AssembleTangentSystem, T,
+                         follower: Optional[AssembleFollowerPressure] = None) -> List[CriticalPoint]:
         lam = np.concatenate([[0.0], results.load_factors])
         s = np.concatenate([[0.0], results.path_length])
         signs = [start_sign] + results.determinant_signs
@@ -265,7 +284,7 @@ class ArcLengthRunner:
                 continue
             estimate = 0.5 * (lam[k - 1] + lam[k])
             if self.refine_bifurcations:
-                mu = [_nearest_eigenvalue(system, results, j, T) for j in (k - 1, k)]
+                mu = [_nearest_eigenvalue(system, results, j, T, follower, lam[j]) for j in (k - 1, k)]
                 if mu[0] is not None and mu[1] is not None and mu[0] * mu[1] < 0.0:
                     estimate = lam[k - 1] + (lam[k] - lam[k - 1]) * mu[0] / (mu[0] - mu[1])
             points.append(CriticalPoint("bifurcation", float(estimate), (float(lam[k - 1]), float(lam[k])), k, False))
@@ -292,13 +311,16 @@ def _vertex(s: np.ndarray, lam: np.ndarray) -> float:
     return float(c - b * b / (4.0 * a))
 
 
-def _nearest_eigenvalue(system: AssembleTangentSystem, results: ArcLengthResults, k: int, T) -> Optional[float]:
+def _nearest_eigenvalue(system: AssembleTangentSystem, results: ArcLengthResults, k: int, T,
+                        follower: Optional[AssembleFollowerPressure] = None,
+                        lam: float = 0.0) -> Optional[float]:
     """Eigenvalue nearest zero of the symmetric part of the reduced tangent at path point k (0: undeformed)."""
     state = NonlinearState.undeformed(results.mesh)
     if k > 0:
         step = results.steps[k - 1]
         state.u, state.R = step.positions - state.X, step.rotations.copy()
     _, K = system.run(state)
+    _, K = _with_follower(np.zeros(K.shape[0]), K, follower, state, lam)
     K_r = T.T @ K @ T
     K_s = 0.5 * (K_r + K_r.T)
     try:

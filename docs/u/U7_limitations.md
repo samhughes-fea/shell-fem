@@ -1,8 +1,8 @@
 # U7 · Known limitations and performance
 
-- The nonlinear solver takes dead loads only: a pressure keeps its undeformed
-  direction (follower pressure is not implemented). Paths through limit points and
-  snap-back need `ArcLengthRunner` ([R8](../r/R8_corotational.md)). Strains are small within each element. It rejects
+- The nonlinear solver takes dead loads, except a pressure under
+  `pressure="follower"`, which follows the deformed surface. Paths through limit
+  points and snap-back need `ArcLengthRunner` ([R8](../r/R8_corotational.md)). Strains are small within each element. It rejects
   hygrothermal and centrifugal loads, layered solids and enriched (full RZT, layerwise)
   kinematics. Multi-point constraints (RBE2, RBE3, skew supports) stay linear, so they
   are exact only while the constrained nodes rotate little, and Tri6 locks as in linear

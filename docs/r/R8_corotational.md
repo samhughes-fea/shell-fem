@@ -154,6 +154,30 @@ parabola through three steps), a bifurcation otherwise (refined by interpolating
 eigenvalue of $\tfrac12(\mathbf K_r + \mathbf K_r^\mathsf{T})$ nearest zero between the two
 steps).
 
+### 3.7 Follower pressure
+
+A pressure that acts along the current normal on the current area does work that
+depends on the displacement. With the element surface interpolated from the current
+node positions, $\mathbf x(\xi,\eta) = \sum_a N_a \mathbf x_a$, the nodal forces and
+their derivative, the load stiffness, are
+
+\begin{equation*}
+\mathbf f_a = \int p\, N_a\, (\mathbf x_{,\xi} \times \mathbf x_{,\eta})\, d\xi\, d\eta,
+\qquad
+\mathbf K_{p,ab} = \frac{\partial \mathbf f_a}{\partial \mathbf x_b}
+= \int p\, N_a \left( N_{b,\eta}\, \mathbf S(\mathbf x_{,\xi}) - N_{b,\xi}\, \mathbf S(\mathbf x_{,\eta}) \right) d\xi\, d\eta ,
+\tag{R8.9}
+\end{equation*}
+
+with $\mathbf S(\mathbf v)$ the cross-product matrix. The residual becomes
+$\mathbf T^\mathsf{T}(\lambda(\mathbf F + \mathbf f_p(\mathbf U)) - \mathbf f_{\mathrm{int}})$ and the
+tangent $\mathbf K_T - \lambda \mathbf K_p$. $\mathbf K_p$ is not symmetric element by
+element (it is for a closed surface or one with held edges, where the pressure is
+conservative), so the solves use a general LU. A pressure field is evaluated at the
+undeformed load points, so it moves with the material. On the undeformed mesh the
+force equals the dead pressure's load for every element with an isoparametric surface;
+the flat Quad8 integrates the dead pressure on its projected plane instead.
+
 ## 4. Algorithm
 
 Step the load factor to each target; at each increment iterate (R8.6) with the
@@ -178,12 +202,14 @@ type evaluated together); finite rotations in `shell_fem.processing.nonlinear.ro
 the runner takes one as `imperfection=` and lists the record in its results. Arc length:
 {py:class}`~shell_fem.ArcLengthRunner`, {py:class}`~shell_fem.ArcLengthResults` and
 {py:class}`~shell_fem.CriticalPoint`, over the stage {py:class}`~shell_fem.ArcLengthEquilibrium`
-in `shell_fem.processing.nonlinear.arc_length`.
+in `shell_fem.processing.nonlinear.arc_length`. Follower pressure:
+{py:class}`~shell_fem.AssembleFollowerPressure` (all elements of one type together),
+switched on in either runner with `pressure="follower"`.
 
 ## 6. Limits
 
-Dead loads only: `AssembleFollowerPressure` is not implemented. Under load control the
-Newton runner stops at a limit point; the arc-length runner follows it. The negative
+Loads are dead except a pressure under `pressure="follower"`, which acts on
+translations only. Under load control the Newton runner stops at a limit point; the arc-length runner follows it. The negative
 pivot count is the tangent's inertia only when SuperLU takes no off-diagonal pivot;
 otherwise critical points come from the determinant sign alone. Hygrothermal and centrifugal
 loads, layered solids and enriched kinematics are refused with a clear error.
