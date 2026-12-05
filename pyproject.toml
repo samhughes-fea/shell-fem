@@ -69,12 +69,9 @@ select = ["E9", "F"]
 
 [tool.mypy]
 # Typing levels: https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/typing.md
-# This repository: level 1 (annotated functions) with a baseline of modules that
-# do not pass yet; a module leaves the baseline once it passes.
-# Next 1: Empty the baseline, starting with `pre_processing.containers.mesh` (an
-#   element type covering shells and layered solids clears errors in five other
-#   modules).
-# Next 2: Then the whole package to level 2.
+# Which subpackage is at which level, and the next steps: docs/d/D3_testing.md#typing.
+# Level 1 (annotated functions) by default; the subpackages below are at level 2, and
+# the baseline further down lists the modules that do not pass yet.
 # 3.12, not 3.11: NumPy 2.5's stubs reject ndarray.min() with no arguments under 3.11.
 python_version = "3.12"
 files = ["src/shell_fem"]
@@ -87,6 +84,18 @@ warn_unused_ignores = true
 [[tool.mypy.overrides]]
 module = ["implicit_geometry_kernel", "implicit_geometry_kernel.*"]
 follow_imports = "skip"
+
+# Level 2: bodies of unannotated functions are checked too. A subpackage moves here
+# in the pull request that makes it pass, and never moves back.
+[[tool.mypy.overrides]]
+module = [
+    "shell_fem",
+    "shell_fem.post_processing", "shell_fem.post_processing.*",
+    "shell_fem.processing", "shell_fem.processing.*",
+    "shell_fem.simulation_runner", "shell_fem.simulation_runner.*",
+    "shell_fem.verification", "shell_fem.verification.*",
+]
+check_untyped_defs = true
 
 # Baseline: modules with errors when typechecking started. A module leaves the
 # list in the PR that makes it pass. Common fixes: annotate array-taking

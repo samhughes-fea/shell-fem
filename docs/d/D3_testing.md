@@ -8,6 +8,7 @@ pip install -r requirements/lint.txt
 ruff check .
 mypy
 pytest -q
+python scripts/snapshots.py   # the public-API snapshot (--update after a deliberate change)
 shell-fem-benchmarks --n 6 --work-dir benchmark_runs
 ```
 
@@ -35,6 +36,47 @@ sphinx-build -W --keep-going -n -b html docs docs/_build/html
 | `test_kernels.py` | [V7](../v/V7_calculix.md) |
 | `test_mesh_convergence.py` | [V8](../v/V8_mesh_convergence.md) |
 | `test_import_boundary.py`, `test_layout.py` | the rules of [D1](D1_architecture.md) |
+| `test_api_snapshot.py` | the public API against `tests/golden/api.json` (below) |
+
+## Public-API snapshot
+
+`tests/golden/api.json` lists every public name with its call signature and its
+public methods' signatures: the package's `__all__`, `processing.nonlinear`'s, and the
+public classes and functions of each module the [API reference](../api/index.md)
+documents in full (`API_MODULES` in `scripts/snapshots.py`). `test_api_snapshot.py`
+compares the package with it. Adding a name or an optional parameter after the
+existing ones passes; removing or changing one fails until it has been deprecated for
+a release
+([API stability](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/api-stability.md)).
+A new public name goes into the snapshot in the pull request that adds it. After a
+deliberate change, run `python scripts/snapshots.py --update`, label the pull request
+`golden-change` and say why in `CHANGELOG.md`.
+
+## Typing
+
+mypy checks the whole package in the `lint` job, at the levels of the shared
+[typing standard](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/typing.md),
+set in `pyproject.toml`. A subpackage moves up in the pull request that makes it pass,
+and never moves down.
+
+| Level | mypy settings | Subpackages |
+|-------|---------------|-------------|
+| 3, strict | `disallow_untyped_defs`, `disallow_incomplete_defs`, `check_untyped_defs` | none yet |
+| 2, checked bodies | `check_untyped_defs`, `warn_unused_ignores` | the package root, `post_processing`, `processing`, `simulation_runner`, `verification` |
+| 1, default | annotated functions only | `pre_processing` |
+
+Twenty-eight modules, listed as the baseline in `pyproject.toml`, are not checked yet;
+a module leaves the baseline in the pull request that makes it pass at its
+subpackage's level.
+
+### Next
+
+1. `pre_processing` to level 2: six errors, in `element_library.kirchhoff_shell`,
+   `element_library.curved_shell` and `mesh_library.blade_kernel_mesh` (element
+   types passed where a narrower one is declared, and NumPy integers where `int` is).
+2. Empty the baseline, starting with `pre_processing.containers.mesh`: an element
+   type covering shells and layered solids clears errors in five other modules.
+3. `post_processing` to level 3 (seven unannotated signatures), then `simulation_runner` (15).
 
 ## The workflows
 
