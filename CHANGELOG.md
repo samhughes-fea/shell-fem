@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- `SCOPE.md`: laminates come from a ply book tool through laminate maps; ply books and design load cases are out of scope (#80).
 - Documentation: `ARCHITECTURE.md` at the root holds the architecture, as the guidelines' architecture standard asks, and D1 includes it; it now also states the layers inside the package and the two imports that still point up. `docs/decisions/` (D5) starts with two records of earlier choices: no progressive damage (0001) and the blade mesh comes from the geometry kernel (0002) (#92).
 - Example 36 (plan v2 D3): the Example 29 blade's load cases on curved Quad8 (FSDT), CalculiX, flat DKQ facets and the isogeometric spline blade, open tip. Kirchhoff-Love deflections are within 1% of Quad8 in flap and twist (twist 0.5–0.8% lower, the transverse shear through the offset caps), cap fibre stress within 3%; flat DKQ's buckling factor is 1.67 at h = 0.05 m against 1.585. `BladeBuilder.from_shell_mesh(..., kirchhoff=True)` builds the kernel's linear mesh as `quad4_dkq` and `tri3_dkt`.
 - Documentation: R4 and U7 record the shallow-shell DKT / DKQ experiment (plan v2 D2): a Marguerre rise off the facet, with the kernel's curvature tensor, did not halve flat DKQ's error on Scordelis-Lo and the hemisphere at 8 × 8 under any of three membrane couplings, so no shallow variant is kept (PR 83, closed).
