@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- CI: tests run on the shared test workflow (`tests.yml` calls the guidelines' `reusable-tests.yml`): lint and type check, the suite on 3.11 and 3.12, the wheel alone and the examples, with one required check, `tests / result`. A pull request runs the tests not marked slow; `main`, the nightly run and the `full-ci` label run everything. The solver benchmark CLI, which only this repository needs, moves to `benchmarks.yml`, from the editable install and from the wheel alone. `requirements/lint.txt` pins NumPy for mypy (#76).
 - Labels follow the shared standard's single source: the `area:` labels come from this repository's scopes in the guidelines' `repos.yml`, so `.github/labels.yml` is removed; `label-sync` also runs weekly and deletes labels made by hand; the PR check asks for exactly one type label; the gap form sets `consumer-gap` (#74).
 ### Changed
 
