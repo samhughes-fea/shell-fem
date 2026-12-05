@@ -1,5 +1,9 @@
 # Scope
 
+**Type: tool** ([repository types](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/repo-types.md)),
+layer 4 of the suite: it imports implicit-geometry-kernel and
+laminate-constitutive-model.
+
 `shell-fem` is layered shell and solid finite elements for composite
 structures, blades above all: the high-fidelity reference model of the suite.
 
