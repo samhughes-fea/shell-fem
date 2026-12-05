@@ -27,6 +27,7 @@ import numpy as np
 from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
 from shell_fem.pre_processing.containers.mesh import FEAMesh
 from shell_fem.pre_processing.load_library.load_case import LoadCase
+from shell_fem.processing.nonlinear.imperfections import Imperfection, ModalImperfection
 from shell_fem.processing.nonlinear.operations import (
     AssembleTangentSystem,
     NewtonEquilibrium,
@@ -54,12 +55,17 @@ class NonlinearStep:
 
 @dataclass
 class NonlinearStaticResults:
-    """Converged increments of a nonlinear static solve, in order of load factor."""
+    """Converged increments of a nonlinear static solve, in order of load factor.
+
+    ``mesh`` is the mesh that was solved: with an imperfection, the perturbed one,
+    and displacements are measured from it. ``imperfection`` records what was added.
+    """
 
     mesh: FEAMesh
     load_case: LoadCase
     steps: List[NonlinearStep]
     diagnostics: Dict[str, float] = field(default_factory=dict)
+    imperfection: Optional[Imperfection] = None
 
     def __len__(self) -> int:
         return len(self.steps)
@@ -113,6 +119,9 @@ class GeometricNonlinearRunner:
     take ``easy_iterations`` or fewer, up to the next target. ``second_order`` adds
     second-order membrane strains within each element; by default the quadratic
     elements take them and Tri3 and Quad4 do not (see ``AssembleTangentSystem``).
+    ``imperfection`` (a ``ModalImperfection``) moves the nodes of ``mesh`` by scaled
+    buckling modes before the solve; the results carry the perturbed mesh and the
+    record of what was added.
     """
 
     def __init__(
@@ -128,6 +137,7 @@ class GeometricNonlinearRunner:
         easy_iterations: int = 4,
         newton: Optional[NewtonEquilibrium] = None,
         second_order: Optional[bool] = None,
+        imperfection: Optional[ModalImperfection] = None,
     ):
         if load_factors is None:
             if n_steps < 1:
@@ -145,6 +155,7 @@ class GeometricNonlinearRunner:
         self.min_increment = float(min_increment)
         self.easy_iterations = int(easy_iterations)
         self.second_order = second_order
+        self.imperfection = imperfection
         self._results: Optional[NonlinearStaticResults] = None
 
     def _check_loads(self) -> None:
@@ -160,12 +171,15 @@ class GeometricNonlinearRunner:
     def execute(self) -> "GeometricNonlinearRunner":
         self._check_loads()
         t0 = time.perf_counter()
+        mesh, record = self.mesh, None
+        if self.imperfection is not None:
+            mesh, record = self.imperfection.apply(self.mesh)
         with stage("shell_fem", "nonlinear_static") as rec:
-            system = AssembleTangentSystem(self.mesh, self.bcs, second_order=self.second_order)
-            F = AssembleLoadVector(self.mesh).run(self.load_case)
-            T, g = ConstraintEliminator().build(self.mesh, self.bcs)
-            state = NonlinearState.undeformed(self.mesh)
-            rec.set("elements", int(self.mesh.n_elements))
+            system = AssembleTangentSystem(mesh, self.bcs, second_order=self.second_order)
+            F = AssembleLoadVector(mesh).run(self.load_case)
+            T, g = ConstraintEliminator().build(mesh, self.bcs)
+            state = NonlinearState.undeformed(mesh)
+            rec.set("elements", int(mesh.n_elements))
             rec.set("free_dof", int(T.shape[1]))
             steps: List[NonlinearStep] = []
             lam = 0.0
@@ -190,7 +204,7 @@ class GeometricNonlinearRunner:
                     state = trial
                     lam = target if abs(lam + d_lam - target) <= 1e-12 else lam + d_lam
                     f, _ = system.run(state, tangent=False)
-                    steps.append(NonlinearStep(lam, state.displacements(self.mesh.n_dof), f - lam * F,
+                    steps.append(NonlinearStep(lam, state.displacements(mesh.n_dof), f - lam * F,
                                                outcome.iterations, outcome.residual_norms, state.x,
                                                state.R.copy()))
                     if outcome.iterations <= self.easy_iterations:
@@ -198,7 +212,9 @@ class GeometricNonlinearRunner:
             rec.set("increments", len(steps))
         diagnostics = {"wall_time": time.perf_counter() - t0, "increments": float(len(steps)),
                        "iterations": float(sum(s.iterations for s in steps)), "cutbacks": float(cutbacks)}
-        self._results = NonlinearStaticResults(self.mesh, self.load_case, steps, diagnostics)
+        if record is not None:
+            diagnostics["imperfection_peak"] = record.peak
+        self._results = NonlinearStaticResults(mesh, self.load_case, steps, diagnostics, record)
         return self
 
     def get_results(self) -> NonlinearStaticResults:

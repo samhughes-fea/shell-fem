@@ -20,6 +20,7 @@ pull request.
 | FD-011 | Isogeometric Kirchhoff-Love patch, with B-bar membrane projection | [R5](../r/R5_isogeometric.md) | [V2](../v/V2_plates.md), [V3](../v/V3_shell_obstacle_course.md) | #60, #65 | Unreleased |
 | FD-012 | Geometrically nonlinear statics: corotational shells and Newton | [R8](../r/R8_corotational.md) | [V5](../v/V5_nonlinear.md) | #51 | Unreleased |
 | FD-013 | Documentation site: the U, R, V and D manuals | – | – | #56, #68 | Unreleased |
+| FD-014 | Imperfections seeded from linear buckling modes | [R8](../r/R8_corotational.md) | [V5](../v/V5_nonlinear.md) | #82 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under

@@ -5,9 +5,11 @@ with the internal force and consistent tangent of ``AssembleTangentSystem``
 (element-independent corotational shells: large displacements and rotations,
 small strains). ``GeometricNonlinearRunner`` steps the load. Follower pressure and
 arc-length are not implemented; ``geometric_nonlinearity_scope`` lists the gap.
+``ModalImperfection`` seeds a geometric imperfection from linear buckling modes.
 """
 
 from shell_fem.processing.nonlinear.corotational import CorotationalShell, best_fit_rotation
+from shell_fem.processing.nonlinear.imperfections import Imperfection, ModalImperfection, perturbed_mesh
 from shell_fem.processing.nonlinear.operations import (
     AssembleFollowerPressure,
     AssembleTangentSystem,
@@ -28,10 +30,13 @@ __all__ = [
     "CorotationalShell",
     "GeometricNonlinearityNotImplemented",
     "GeometricNonlinearityScope",
+    "Imperfection",
+    "ModalImperfection",
     "NewtonEquilibrium",
     "NewtonIncrement",
     "NonlinearConvergenceError",
     "NonlinearState",
     "best_fit_rotation",
     "geometric_nonlinearity_scope",
+    "perturbed_mesh",
 ]
