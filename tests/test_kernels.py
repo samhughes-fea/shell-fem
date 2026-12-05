@@ -1,5 +1,7 @@
+import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -211,6 +213,7 @@ def test_calculix_deck_writes_gravity_as_a_body_load(cfrp, tmp_path):
     assert f"\n{root}, 1, 1, 0" in text and f"\n{root}, 4, 4, 0" in text  # rotations stay fixed, or ccx hinges the edge
 
 
+@pytest.mark.external
 @pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) is not installed")
 def test_calculix_runs_a_clamped_offset_blade_under_gravity(cfrp, tmp_path):
     blade, model, tip = _clamped_blade_with_gravity(cfrp)
@@ -278,11 +281,13 @@ def test_kernel_failures_are_captured(model):
     assert result.status is KernelStatus.FAILED and "KeyError" in result.message
 
 
+@pytest.mark.external
 @pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) is not installed")
 def test_calculix_agrees_with_native_solver(model, tmp_path):
     native = NativePythonKernelAdapter().run(model)
     ccx = CalculiXKernelAdapter(work_dir=tmp_path).run(model)
     assert ccx.ok, ccx.message
+    assert ccx.program_version and native.program_version == ""
     verifier = StressDistributionVerifier()
     stats = verifier.compare_displacements(native.displacements, ccx.displacements)
     assert stats["UZ"].normalized_max_error < 0.05
@@ -348,6 +353,7 @@ def test_nastran_kernel_rejects_buckling(tmp_path):
     assert result.status is KernelStatus.FAILED and "UnsupportedFeatureError" in result.message
 
 
+@pytest.mark.external
 @pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) is not installed")
 def test_calculix_buckling_agrees_with_native_solver(tmp_path):
     model = _plate_in_compression()
@@ -372,6 +378,7 @@ def test_calculix_deck_merges_identical_plies_of_thick_laminates(cfrp, tmp_path)
     assert np.allclose(deck.layer_heights[1], expected)  # two Gauss heights in each merged layer
 
 
+@pytest.mark.external
 @pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) is not installed")
 def test_calculix_prints_stresses_of_a_laminate_with_many_plies(cfrp, tmp_path):
     lam = Laminate.from_angles(cfrp, [0] * 20, 0.5e-3)
@@ -383,3 +390,44 @@ def test_calculix_prints_stresses_of_a_laminate_with_many_plies(cfrp, tmp_path):
     assert ccx.ok, ccx.message
     assert native.max_abs_displacement(2) == pytest.approx(ccx.max_abs_displacement(2), rel=0.05)
     assert len(ccx.profile(6, "material").z) == 2
+
+
+# ----------------------------------------------------------------- adapter shape
+
+
+def test_importing_shell_fem_does_not_load_the_external_adapters():
+    code = ("import sys, shell_fem; "
+            "assert not [m for m in sys.modules if m.startswith('shell_fem.simulation_runner.backends')]; "
+            "assert shell_fem.CalculiXKernelAdapter.__name__ == 'CalculiXKernelAdapter'; "
+            "assert 'CalculiXKernelAdapter' in shell_fem.__all__")
+    subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_program_version_reads_the_first_version_number():
+    from shell_fem.simulation_runner.backends import program_version
+
+    assert program_version("\n************************************************************\n\nCalculiX Version 2.21, Copyright(C)") == "2.21"
+    assert program_version("This is Version 2.22.1\n") == "2.22.1"
+    assert program_version("MYSTRAN Version 15.2.1 Jan 2024") == "15.2.1"
+    assert program_version("no number here") == ""
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX process groups")
+def test_process_runner_kills_the_whole_tree_on_timeout(tmp_path):
+    import time
+
+    marker = tmp_path / "child_pid"
+    # A parent that starts a long-lived child and waits on it, as a solver driver might.
+    script = (f"import subprocess, sys; p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)']); "
+              f"open({str(marker)!r}, 'w').write(str(p.pid)); p.wait()")
+    with pytest.raises(subprocess.TimeoutExpired):
+        ProcessRunner().run([sys.executable, "-c", script], tmp_path, timeout=2.0)
+    child = int(marker.read_text())
+    for _ in range(50):
+        try:
+            os.kill(child, 0)
+        except ProcessLookupError:
+            break
+        time.sleep(0.1)
+    else:
+        pytest.fail(f"child process {child} outlived the timeout")

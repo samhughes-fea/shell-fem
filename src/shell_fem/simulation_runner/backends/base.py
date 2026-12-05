@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 import os
+import re
+import signal
 import subprocess
 import time
 from abc import ABC, abstractmethod
@@ -61,6 +63,8 @@ class KernelResult:
     message: str = ""
     files: Dict[str, Path] = field(default_factory=dict)
     info: Dict[str, object] = field(default_factory=dict)
+    program_version: str = ""
+    """The external program's version as it reported it (``""`` for the native solver or when unread)."""
     buckling_factors: np.ndarray = field(default_factory=lambda: np.zeros(0))
     buckling_shapes: List[Dict[int, np.ndarray]] = field(default_factory=list)
     """Per buckling mode, the translations (ux, uy, uz) of each node, scaled so the largest is 1."""
@@ -100,15 +104,45 @@ class FEAKernel(ABC):
 
 
 class ProcessRunner:
-    """Thin wrapper over subprocess so external execution can be substituted in tests."""
+    """Thin wrapper over subprocess so external execution can be substituted in tests.
+
+    The program runs in its own process group (a new session on POSIX). On timeout the
+    whole group is killed, so a solver that starts helper processes leaves none behind,
+    and ``subprocess.TimeoutExpired`` is raised for the caller to report.
+    """
 
     def run(self, args: Sequence[str], cwd: Path, timeout: float,
             env: Optional[Mapping[str, str]] = None) -> subprocess.CompletedProcess:
         """Run ``args`` in ``cwd``; ``env`` (if given) is added to the inherited environment."""
         full_env = None if env is None else {**os.environ, **env}
-        return subprocess.run(
-            list(args), cwd=str(cwd), capture_output=True, text=True, timeout=timeout, check=False, env=full_env
-        )
+        group = ({"creationflags": getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)} if os.name == "nt"
+                 else {"start_new_session": True})
+        with subprocess.Popen(list(args), cwd=str(cwd), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              text=True, env=full_env, **group) as process:
+            try:
+                stdout, stderr = process.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                kill_process_tree(process)
+                stdout, stderr = process.communicate()
+                raise subprocess.TimeoutExpired(process.args, timeout, output=stdout, stderr=stderr) from None
+        return subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr)
+
+
+def kill_process_tree(process: subprocess.Popen) -> None:
+    """Kill ``process`` and every process it started (its process group)."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True, check=False)
+        return
+    try:
+        os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        process.kill()
+
+
+def program_version(text: str, pattern: str = r"version\s*:?\s*([0-9][0-9A-Za-z.\-]*)") -> str:
+    """The first version number ``pattern`` finds in a program's output (case-insensitive), or ``""``."""
+    match = re.search(pattern, text or "", flags=re.IGNORECASE)
+    return match.group(1).rstrip(".,") if match else ""
 
 
 def normalised_shape(translations: Mapping[int, np.ndarray]) -> Dict[int, np.ndarray]:
