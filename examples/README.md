@@ -52,6 +52,7 @@ and how to read the results.
 | 32 | [Full blade against CalculiX](32_full_blade_calculix/) | The Example 29 blade on its curved Quad8/Tri6 mesh through the native solver and CalculiX S8R/S6 for every load case: deflection, twist, nodal displacements, spar-cap fibre stress and the ULS linear buckling factors and modes | `CalculiXKernelAdapter`, `AnalysisModel(buckling_modes=...)` |
 | 33 | [Geometric nonlinearity](33_geometric_nonlinearity/) | Newton with corotational shells on the Sze, Liu and Lo (2004) benchmarks: a cantilever rolled into a ring, a cantilever under a large end force, a slit annular plate, a pinched hemisphere and the snap-through of a hinged roof | `GeometricNonlinearRunner`, `shell_fem.verification.nonlinear_benchmarks` |
 | 34 | [Isogeometric blade](34_isogeometric_blade/) | The Example 29 blade (open tip) as eight joined isogeometric Kirchhoff-Love patches on the kernel's partitions, against its curved Quad8/Tri6 mesh under flap, edge and torsion tractions | `KernelBladeShell`, `KirchhoffLoveShell` |
+| 35 | [Blade collapse](35_blade_collapse/) | The Example 29 blade under ULS past linear buckling to collapse by arc length, from first-mode imperfections of 0.1 to 1 skin thickness, on a mesh ladder and against CalculiX NLGEOM | `ArcLengthRunner`, `ModalImperfection` |
 
 Examples 01–27 are linear static analyses. Example 28 is linear buckling and example 33
 geometrically nonlinear statics. Each one compares its results with a

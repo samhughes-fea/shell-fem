@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import List, Optional
+from typing import Callable, List, Optional
 
 import numpy as np
 
@@ -121,7 +121,8 @@ class ArcLengthRunner:
     ``refine_bifurcations`` interpolates the tangent's eigenvalue nearest zero between
     the two steps that bracket a bifurcation (one shift-invert solve on each side).
     ``pressure="follower"`` makes the load case's pressure follow the deformed surface
-    (``AssembleFollowerPressure``), as in ``GeometricNonlinearRunner``.
+    (``AssembleFollowerPressure``), as in ``GeometricNonlinearRunner``. ``on_step(k, step)``
+    is called after each converged step (k from 1), for progress reports on long runs.
     """
 
     def __init__(
@@ -144,6 +145,7 @@ class ArcLengthRunner:
         imperfection: Optional[ModalImperfection] = None,
         refine_bifurcations: bool = True,
         pressure: str = "dead",
+        on_step: Optional[Callable[[int, NonlinearStep], None]] = None,
     ):
         if pressure not in ("dead", "follower"):
             raise ValueError("pressure must be 'dead' or 'follower'")
@@ -170,6 +172,7 @@ class ArcLengthRunner:
         self.imperfection = imperfection
         self.refine_bifurcations = refine_bifurcations
         self.pressure = pressure
+        self.on_step = on_step
         self._results: Optional[ArcLengthResults] = None
 
     def execute(self) -> "ArcLengthRunner":
@@ -229,6 +232,8 @@ class ArcLengthRunner:
                 signs.append(factor.determinant_sign)
                 pivots.append(factor.negative_pivots)
                 arcs.append(arc)
+                if self.on_step is not None:
+                    self.on_step(len(steps), steps[-1])
                 if direction is not None and len(steps) >= 2:
                     previous = steps[-2].load_factor - (steps[-3].load_factor if len(steps) >= 3 else 0.0)
                     if previous * outcome.d_lambda < 0.0:

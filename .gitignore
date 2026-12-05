@@ -10,6 +10,7 @@ benchmark_runs/
 build/
 dist/
 examples/**/calculix_run/
+examples/**/runs/
 examples/**/vtk/
 spooles.out
 
