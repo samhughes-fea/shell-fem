@@ -23,6 +23,7 @@ from .base import (
     KernelStatus,
     ProcessRunner,
     UnsupportedFeatureError,
+    program_version,
     normalised_shape,
 )
 from .decks import DeckCatalogue, equivalent_alphas, equivalent_nodal_forces, equivalent_thermal_load
@@ -399,6 +400,7 @@ class CalculiXKernelAdapter(FEAKernel):
             tail = "\n".join((completed.stdout or "").splitlines()[-15:])
             return KernelResult(self.name, KernelStatus.FAILED, files=files,
                                 message=f"ccx exited with code {completed.returncode}:\n{tail}")
+        version = program_version(completed.stdout or "")
         displacements, stresses = self.reader.read(dat)
         nodal = {}
         for nid in deck.corner_nodes:
@@ -413,7 +415,8 @@ class CalculiXKernelAdapter(FEAKernel):
         }
         result = KernelResult(self.name, KernelStatus.SUCCESS, nodal, profiles, files=files,
                               info={"solve_time": solve_time,
-                                    "n_nodes_s8r": len(deck.corner_nodes) + len(deck.midside_nodes)})
+                                    "n_nodes_s8r": len(deck.corner_nodes) + len(deck.midside_nodes)},
+                              program_version=version)
         if model.buckling_modes > 0:
             self._buckling(model, directory, f"{jobname}_buckle", deck.corner_nodes, result)
         return result

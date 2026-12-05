@@ -128,6 +128,12 @@ ignore_errors = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
+addopts = ["--strict-markers"]
+markers = [
+    "slow: over about 5 s; left out of the pull request fast lane",
+    "private_data: needs a checkout of a private database repository; skipped without it",
+    "external: runs an external program (ccx, nastran); skipped when it is not installed",
+]
 
 [tool.interrogate]
 # Docstring coverage of public functions, classes and methods. The floor is the

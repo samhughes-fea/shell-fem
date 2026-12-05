@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- **External solvers follow the shared V&V standard.** The CalculiX and Nastran adapters stay here as local verification (the deprecation of #71 is withdrawn). Importing `shell_fem` no longer loads them: the backend names are re-exported and loaded on first use. `KernelResult.program_version` carries the version the program reported; `ProcessRunner` starts the program in its own process group and kills the whole group on timeout. `solve_kernel_pcomp` returns its own `PcompCaseResult`, so the native solve no longer touches the backends. `tests/golden/calculix_plate.json` records CalculiX's numbers for the example 07 plate, with provenance, written by `scripts/record_calculix_reference.py`; `tests/test_recorded_references.py` checks the native solver against them without CalculiX. The `slow`, `private_data` and `external` markers are registered with `--strict-markers`, and the CalculiX tests are marked `external`. `SCOPE.md` states the repository type (#PRNUM).
 - Labels follow the shared standard's single source: the `area:` labels come from this repository's scopes in the guidelines' `repos.yml`, so `.github/labels.yml` is removed; `label-sync` also runs weekly and deletes labels made by hand; the PR check asks for exactly one type label; the gap form sets `consumer-gap` (#74).
 ### Changed
 

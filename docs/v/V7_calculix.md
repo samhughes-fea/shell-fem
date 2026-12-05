@@ -57,5 +57,27 @@ The comparison needs a local CalculiX; the tests that run it are skipped without
 CalculiX segfaults printing element results for composite shells with more than 13
 layers; the writer merges identical neighbouring plies to stay under it.
 
-The test: `tests/test_kernels.py`. The examples: `examples/07_calculix_crosscheck`,
+## Recorded numbers
+
+Public CI also checks the plate without CalculiX. `tests/golden/calculix_plate.json`
+holds what CalculiX 2.21 printed for it (every node's translations and the centre
+element's ply stresses), with the program version, the date, the command and the
+SHA-256 of the deck the adapter wrote; only these numbers are kept, never CalculiX's own
+files. `tests/test_recorded_references.py` compares the native solver with them (UX,
+UY, UZ within 2 % of the peak; $\sigma_{11}$ and $\sigma_{22}$ within 3 %), fails if the
+deck writer no longer writes the recorded deck, and, where `ccx` is installed, reruns
+CalculiX and checks it reproduces the file. `scripts/record_calculix_reference.py` is
+the only way the file changes (`golden-change`).
+
+## The adapters
+
+The CalculiX and Nastran adapters are this repository's local verification against
+proven codes on the same model, kept here under the shared
+[external-codes](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/verification_and_validation/external-codes.md)
+rule: `ccx` and `nastran` are found on `PATH`, never bundled; each result carries the
+program's version (`KernelResult.program_version`); a run that times out is killed with
+every process it started; and importing `shell_fem` does not load them. An orchestrator
+imports them rather than copying them.
+
+The tests: `tests/test_kernels.py`, `tests/test_recorded_references.py`. The examples: `examples/07_calculix_crosscheck`,
 `examples/25_blade_calculix_crosscheck`, `examples/32_full_blade_calculix`.

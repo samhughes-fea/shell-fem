@@ -247,6 +247,7 @@ def test_curved_elements_are_written_to_both_decks(cfrp, element, tmp_path):
     assert not ccx.count("** midside")  # quadratic elements are written without inserted nodes
 
 
+@pytest.mark.external
 @pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) is not installed")
 def test_curved_quad8_agrees_with_calculix_on_a_clamped_panel(cfrp, tmp_path):
     lam = Laminate.from_angles(cfrp, [0, 90, 90, 0], 0.25e-3)
