@@ -25,6 +25,12 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Follower pressure.** `AssembleFollowerPressure` integrates a pressure along the
+  current normal on the current area of every shell element, with its unsymmetric load
+  stiffness (finite-difference check to 1e-10), and both nonlinear runners take
+  `pressure="follower"`. A ring under external follower pressure bifurcates at
+  1.0002 × 3EI/R³, and a pressurised ring matches the membrane closed forms (#86).
+
 - **Arc-length path following.** `ArcLengthRunner` traces a load path with Crisfield's
   cylindrical arc-length method (stage `ArcLengthEquilibrium`, Feng's predictor sign),
   through limit points, snap-through and snap-back, with arc control from the Newton
@@ -33,7 +39,7 @@ All notable changes to this project are listed here. The format follows
   (refined by a parabola) and bifurcations (refined by the eigenvalue nearest zero).
   The thin hinged roof (h = 6.35, Sze et al. Table 9d) follows the published path within
   0.8% and its first limit load within 0.3%; a perfect column reports a bifurcation at
-  its linear buckling load (`hinged_roof_arc_length`, `path_distances`) (#PR).
+  its linear buckling load (`hinged_roof_arc_length`, `path_distances`) (#85).
 
 - **Imperfections from buckling modes.** `ModalImperfection` moves the nodes of a shell
   mesh by a weighted sum of linear buckling modes, scaled so the largest node offset is

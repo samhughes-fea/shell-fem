@@ -10,7 +10,9 @@ reduced coordinates ``q`` of the constraint elimination (``U = T q + lambda g``)
 Crisfield's cylindrical form (no load term in the constraint). Each iteration solves
 the tangent twice with one factorisation,
 
-    K_r dq_r = r,    K_r dq_F = p = T^T (F - K_T g),
+    K_r dq_r = r,    K_r dq_F = p = T^T (F + f_p - K_T g),
+
+(``f_p`` a follower pressure at unit load factor, when there is one),
 
 and takes ``d lambda`` from the quadratic ``|Delta q + dq_r + d lambda dq_F|^2 = Delta s^2``,
 choosing the root whose new increment turns least from the current one. The predictor
@@ -36,7 +38,12 @@ from typing import Callable, List, Optional, Tuple
 
 import numpy as np
 
-from shell_fem.processing.nonlinear.operations import AssembleTangentSystem, NonlinearState
+from shell_fem.processing.nonlinear.operations import (
+    AssembleFollowerPressure,
+    AssembleTangentSystem,
+    NonlinearState,
+    _with_follower,
+)
 from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, splu_stiffness
 
 
@@ -119,13 +126,16 @@ class ArcLengthEquilibrium:
 
     def run(self, system: AssembleTangentSystem, state: NonlinearState, T, F: np.ndarray, g: np.ndarray,
             lam: float, arc: float, direction: Optional[np.ndarray] = None,
-            factor: Optional[TangentFactor] = None, K=None) -> ArcLengthIncrement:
-        """``factor`` and ``K`` (the tangent at ``state``, global) can be passed in when already known."""
-        has_g = bool(np.any(g))
+            factor: Optional[TangentFactor] = None, K=None,
+            follower: Optional[AssembleFollowerPressure] = None) -> ArcLengthIncrement:
+        """One step. ``factor`` and ``K`` (the tangent at ``state``, global, follower
+        stiffness included) can be passed in when already known. ``follower`` adds a
+        pressure along the current normal to the reference load."""
         if factor is None or K is None:
             _, K = system.run(state)
+            _, K = _with_follower(F, K, follower, state, lam)
             factor = factor_tangent(T.T @ K @ T)
-        p = np.asarray(T.T @ (F - K @ g)).ravel() if has_g else np.asarray(T.T @ F).ravel()
+        p = self._load_vector(T, F, g, K, follower, state)
         dq_F = factor.solve(p)
         size = float(np.linalg.norm(dq_F))
         if not np.isfinite(size) or size == 0.0:
@@ -137,8 +147,9 @@ class ArcLengthEquilibrium:
         norms: List[float] = []
         for iteration in range(1, self.max_iterations + 1):
             f, K = system.run(state)
-            r = np.asarray(T.T @ ((lam + d_lam) * F - f)).ravel()
-            ref = max(float(np.linalg.norm(T.T @ ((lam + d_lam) * F))), float(np.linalg.norm(f)), 1e-300)
+            F_now, K = _with_follower(F, K, follower, state, lam + d_lam)
+            r = np.asarray(T.T @ (F_now - f)).ravel()
+            ref = max(float(np.linalg.norm(T.T @ F_now)), float(np.linalg.norm(f)), 1e-300)
             norms.append(float(np.linalg.norm(r) / ref))
             if norms[-1] <= max(self.tolerance, system.force_noise / ref):
                 return ArcLengthIncrement(True, d_lam, iteration - 1, norms, Dq)
@@ -148,7 +159,7 @@ class ArcLengthEquilibrium:
                 fac = factor_tangent(T.T @ K @ T)
             except np.linalg.LinAlgError:
                 return ArcLengthIncrement(False, d_lam, iteration, norms, reason="the tangent is singular")
-            p = np.asarray(T.T @ (F - K @ g)).ravel() if has_g else np.asarray(T.T @ F).ravel()
+            p = self._load_vector(T, F, g, K, follower, state)
             dq_r, dq_F = fac.solve(r), fac.solve(p)
             dd_lam = self._load_step(Dq, dq_r, dq_F, arc)
             if dd_lam is None:
@@ -160,12 +171,24 @@ class ArcLengthEquilibrium:
             d_lam += dd_lam
             state.apply(np.asarray(T @ dq).ravel() + dd_lam * g)
         f, _ = system.run(state, tangent=False)
-        r = np.asarray(T.T @ ((lam + d_lam) * F - f)).ravel()
-        ref = max(float(np.linalg.norm(T.T @ ((lam + d_lam) * F))), float(np.linalg.norm(f)), 1e-300)
+        F_now, _ = _with_follower(F, None, follower, state, lam + d_lam)
+        r = np.asarray(T.T @ (F_now - f)).ravel()
+        ref = max(float(np.linalg.norm(T.T @ F_now)), float(np.linalg.norm(f)), 1e-300)
         norms.append(float(np.linalg.norm(r) / ref))
         ok = norms[-1] <= max(self.tolerance, system.force_noise / ref)
         return ArcLengthIncrement(ok, d_lam, self.max_iterations, norms, Dq,
                                   "" if ok else "no convergence in max_iterations")
+
+    @staticmethod
+    def _load_vector(T, F: np.ndarray, g: np.ndarray, K, follower: Optional[AssembleFollowerPressure],
+                     state: NonlinearState) -> np.ndarray:
+        """dr/dlambda = T^T (F + f_p(u) - K_T g): the reference load, any follower pressure, and prescribed values."""
+        load = F
+        if follower is not None and follower.active:
+            load = F + follower.run(state, tangent=False)[0]
+        if np.any(g):
+            load = load - K @ g
+        return np.asarray(T.T @ load).ravel()
 
     @staticmethod
     def _load_step(Dq: np.ndarray, dq_r: np.ndarray, dq_F: np.ndarray, arc: float) -> Optional[float]:
