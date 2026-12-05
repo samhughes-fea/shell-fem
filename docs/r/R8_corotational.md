@@ -100,6 +100,84 @@ Each load increment is iterated to equilibrium on the constraint elimination of 
 with the tangent (R8.4) assembled over all elements. Prescribed values scale with the
 load factor, which gives displacement control.
 
+### 3.5 Imperfections from buckling modes
+
+A perfect shell stays on its fundamental path through a bifurcation, so a collapse
+analysis starts from a slightly imperfect one. The imperfection is a weighted sum of
+linear buckling modes $\boldsymbol\phi_k$ [R7](R7_linear_buckling.md), scaled so that
+the largest node offset is a fraction $\alpha$ of the wall thickness $t$:
+
+\begin{equation*}
+\mathbf x_a = \mathbf X_a + s \sum_k w_k \boldsymbol\phi_k(a),\qquad
+s = \frac{\alpha\, t}{\max_a \left| \sum_k w_k \boldsymbol\phi_k(a) \right|} .
+\tag{R8.7}
+\end{equation*}
+
+The elements are rebuilt on the moved nodes, so the imperfection carries no stress;
+nodal directors turn by the same scaled mode rotations. The weights are given or drawn
+from a seeded normal generator, so a perturbation is reproducible. Without a stated
+$t$, the thickness is the thinnest laminate round the node where the offset peaks.
+For a first-mode imperfection of amplitude $w_0$ on a plate whose prebuckling state is
+pure membrane, the deflection grows as $w / w_0 = 1/(1 - P/P_{cr})$ while membrane
+stretching is small ({cite:t}`timoshenko1961`).
+
+### 3.6 Arc length
+
+Load control fails at a limit point, where $\mathbf K_T$ turns singular, and
+displacement control fails where the controlled displacement turns back (snap-back).
+The arc-length method makes $\lambda$ an unknown and bounds the size of each
+increment instead ({cite:t}`crisfield1981`). On the reduced coordinates, with Crisfield's
+cylindrical constraint,
+
+\begin{equation*}
+\mathbf r(\mathbf q, \lambda) = \mathbf T^\mathsf{T}\left(\lambda \mathbf F - \mathbf f_{\mathrm{int}}\right) = \mathbf 0,
+\qquad
+\Delta\mathbf q^\mathsf{T} \Delta\mathbf q = \Delta s^2 .
+\tag{R8.8}
+\end{equation*}
+
+Each iteration solves the reduced tangent twice with one factorisation,
+$\mathbf K_r \delta\mathbf q_r = \mathbf r$ and
+$\mathbf K_r \delta\mathbf q_F = \mathbf p$ with
+$\mathbf p = \mathbf T^\mathsf{T}(\mathbf F - \mathbf K_T \mathbf g)$ (prescribed values
+scale with $\lambda$), and takes $\delta\lambda$ from the quadratic
+$|\Delta\mathbf q + \delta\mathbf q_r + \delta\lambda\, \delta\mathbf q_F|^2 = \Delta s^2$,
+choosing the root whose new increment turns least from the current one. The predictor
+moves along $\delta\mathbf q_F$ with the sign of its projection on the previous
+increment ({cite:t}`feng1995`), which follows snap-back as well as snap-through.
+
+After each converged step the factorisation of $\mathbf K_r$ gives the sign of its
+determinant and, when no off-diagonal pivot was taken, its number of negative pivots,
+which for a symmetric tangent is its number of negative eigenvalues. A change between
+two steps is a critical point: a limit point if $\lambda$ turns there (refined by a
+parabola through three steps), a bifurcation otherwise (refined by interpolating the
+eigenvalue of $\tfrac12(\mathbf K_r + \mathbf K_r^\mathsf{T})$ nearest zero between the two
+steps).
+
+### 3.7 Follower pressure
+
+A pressure that acts along the current normal on the current area does work that
+depends on the displacement. With the element surface interpolated from the current
+node positions, $\mathbf x(\xi,\eta) = \sum_a N_a \mathbf x_a$, the nodal forces and
+their derivative, the load stiffness, are
+
+\begin{equation*}
+\mathbf f_a = \int p\, N_a\, (\mathbf x_{,\xi} \times \mathbf x_{,\eta})\, d\xi\, d\eta,
+\qquad
+\mathbf K_{p,ab} = \frac{\partial \mathbf f_a}{\partial \mathbf x_b}
+= \int p\, N_a \left( N_{b,\eta}\, \mathbf S(\mathbf x_{,\xi}) - N_{b,\xi}\, \mathbf S(\mathbf x_{,\eta}) \right) d\xi\, d\eta ,
+\tag{R8.9}
+\end{equation*}
+
+with $\mathbf S(\mathbf v)$ the cross-product matrix. The residual becomes
+$\mathbf T^\mathsf{T}(\lambda(\mathbf F + \mathbf f_p(\mathbf U)) - \mathbf f_{\mathrm{int}})$ and the
+tangent $\mathbf K_T - \lambda \mathbf K_p$. $\mathbf K_p$ is not symmetric element by
+element (it is for a closed surface or one with held edges, where the pressure is
+conservative), so the solves use a general LU. A pressure field is evaluated at the
+undeformed load points, so it moves with the material. On the undeformed mesh the
+force equals the dead pressure's load for every element with an isoparametric surface;
+the flat Quad8 integrates the dead pressure on its projected plane instead.
+
 ## 4. Algorithm
 
 Step the load factor to each target; at each increment iterate (R8.6) with the
@@ -107,17 +185,33 @@ consistent tangent; on failure to converge in `max_iterations`, cut the incremen
 (down to `min_increment` of the first step); after easy steps grow it again by 1.5.
 Update positions additively and rotations by the exponential map.
 
+Arc length: size the first arc so that the predictor gives `initial_load_factor`; step
+with (R8.8); halve the arc after a failure, otherwise scale it by
+$\sqrt{N_{\mathrm{target}}/N}$ (between 0.5 and 2) within `min_arc` and `max_arc` times
+the first; stop at `max_steps`, a load-factor or displacement bound, or after
+`stop_after_limits` turns in load.
+
 ## 5. Implementation
 
 {py:class}`~shell_fem.GeometricNonlinearRunner` and {py:class}`~shell_fem.NonlinearStaticResults`; the stages {py:class}`~shell_fem.AssembleTangentSystem`
 and {py:class}`~shell_fem.NewtonEquilibrium` in `shell_fem.processing.nonlinear.operations`; the
 corotational kernel in `shell_fem.processing.nonlinear.corotational` (all elements of one
-type evaluated together); finite rotations in `shell_fem.processing.nonlinear.rotations`.
+type evaluated together); finite rotations in `shell_fem.processing.nonlinear.rotations`. Imperfections:
+{py:class}`~shell_fem.ModalImperfection` (a stage that returns the perturbed mesh and an
+{py:class}`~shell_fem.Imperfection` record) in `shell_fem.processing.nonlinear.imperfections`;
+the runner takes one as `imperfection=` and lists the record in its results. Arc length:
+{py:class}`~shell_fem.ArcLengthRunner`, {py:class}`~shell_fem.ArcLengthResults` and
+{py:class}`~shell_fem.CriticalPoint`, over the stage {py:class}`~shell_fem.ArcLengthEquilibrium`
+in `shell_fem.processing.nonlinear.arc_length`. Follower pressure:
+{py:class}`~shell_fem.AssembleFollowerPressure` (all elements of one type together),
+switched on in either runner with `pressure="follower"`.
 
 ## 6. Limits
 
-Dead loads only: `AssembleFollowerPressure` is not implemented. No arc-length method:
-under load control the solver stops at a limit point. Hygrothermal and centrifugal
+Loads are dead except a pressure under `pressure="follower"`, which acts on
+translations only. Under load control the Newton runner stops at a limit point; the arc-length runner follows it. The negative
+pivot count is the tangent's inertia only when SuperLU takes no off-diagonal pivot;
+otherwise critical points come from the determinant sign alone. Hygrothermal and centrifugal
 loads, layered solids and enriched kinematics are refused with a clear error.
 
 ## 7. Verification
@@ -127,4 +221,5 @@ closed forms and published paths: [V5](../v/V5_nonlinear.md).
 
 ## 8. References
 
-{cite:t}`rankin1986`, {cite:t}`felippa2005`.
+{cite:t}`rankin1986`, {cite:t}`felippa2005`, {cite:t}`crisfield1981`, {cite:t}`feng1995`,
+{cite:t}`timoshenko1961`.

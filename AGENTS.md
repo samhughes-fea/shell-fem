@@ -43,18 +43,18 @@ agents alike. [SCOPE.md](SCOPE.md) says what belongs here;
 
 These are this repository's own rules, numbered on from the shared ones above.
 
-13. **Imports point down.** shell-fem builds on implicit-geometry-kernel and
+14. **Imports point down.** shell-fem builds on implicit-geometry-kernel and
     laminate-constitutive-model, and never imports anisotropic-section-model,
     1d-fem or the old package names. `tests/test_import_boundary.py` checks every
     import, including ones inside functions.
-14. **Geometry comes from the kernel.** Blade and section geometry, and the shell
+15. **Geometry comes from the kernel.** Blade and section geometry, and the shell
     mesh of a lofted blade, are the kernel's. A geometry gap found here is a kernel
     to-do, not a local workaround. Gmsh meshing stays optional (`[gmsh]`) and is
     used for comparison and refinement studies.
-15. **Layout.** Code lives under `pre_processing/`, `processing/`,
+16. **Layout.** Code lives under `pre_processing/`, `processing/`,
     `post_processing/`, `simulation_runner/` and `verification/`, one class per
     process step.
-16. **Pinned dependencies.** The kernel and the constitutive model are installed by
+17. **Pinned dependencies.** The kernel and the constitutive model are installed by
     tag in `tests.yml`; bump both pins in the same PR as the code that needs them.
 
 ## Working conventions

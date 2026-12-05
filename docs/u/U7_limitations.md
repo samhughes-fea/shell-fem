@@ -1,9 +1,8 @@
 # U7 · Known limitations and performance
 
-- The nonlinear solver takes dead loads only: a pressure keeps its undeformed
-  direction (follower pressure is not implemented), and there is no arc-length
-  method, so a path through a limit point needs displacement control
-  ([R8](../r/R8_corotational.md)). Strains are small within each element. It rejects
+- The nonlinear solver takes dead loads, except a pressure under
+  `pressure="follower"`, which follows the deformed surface. Paths through limit
+  points and snap-back need `ArcLengthRunner` ([R8](../r/R8_corotational.md)). Strains are small within each element. It rejects
   hygrothermal and centrifugal loads, layered solids and enriched (full RZT, layerwise)
   kinematics. Multi-point constraints (RBE2, RBE3, skew supports) stay linear, so they
   are exact only while the constrained nodes rotate little, and Tri6 locks as in linear
@@ -20,6 +19,10 @@
   against 0.81 under FSDT) and is still 9% stiff on the pinched cylinder at 16 × 16;
   Tri3 reaches only 1–16% of the reference on the cylinder and hemisphere. Use FSDT, or
   DKQ / DKT for Kirchhoff-Love kinematics.
+- DKT and DKQ are flat facets with no shallow-shell (curvature) variant: one was built
+  and dropped because it did not beat flat DKQ at equal DOFs
+  ([R4](../r/R4_discrete_kirchhoff.md)). Curvature inside a DK element is not modelled;
+  refine, or use `quad4_curved` or the isogeometric shell.
 - Tri3 is markedly stiffer than Quad4 on the same mesh; use it to fill regions that
   cannot take quads.
 - Flat facets with laminates offset from the reference surface under-predict the torsional
@@ -61,7 +64,9 @@
   8 × 8, R/t = 1000). Joined patches need matching splines along each seam, and
   `KernelBladeShell` takes one laminate per partition (no ply drops along the span), no
   ribs and no tip closure. Its tip twist on the Example 29 blade is 1.4% below the
-  curved Quad8 mesh, for a reason not yet found ([Example 34](../../examples/34_isogeometric_blade/)).
+  curved Quad8 mesh: Kirchhoff-Love has no transverse shear, and the thick spar caps,
+  offset from the skin mid-surface, make that shear matter in torsion (0.14% with the
+  caps centred; [Example 34](../../examples/34_isogeometric_blade/)).
 
 ## Performance
 

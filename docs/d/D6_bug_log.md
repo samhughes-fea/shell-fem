@@ -9,7 +9,7 @@ deleted. GitHub issues stays the live tracker.
 |---|---|---|---|---|
 | [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Open | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Open | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
-| [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Open | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
+| [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 
 Areas: `PR` pre-processing, `SO` solvers, `PO` post-processing, `EX` examples, `PK`
 packaging.
@@ -30,8 +30,10 @@ the issue.
 
 ### PK-001
 
-**Status:** Open. A helper that belongs to this package's load path lives in the
-constitutive model. See the issue.
+**Status:** Fixed (#81). shell-fem now defines its own
+`apply_operating_temperature` (`pre_processing.property_library.temperature`), built on
+the constitutive model's `laminate_at_temperature`; the import-boundary test checks that
+no module imports the constitutive model's copy, which that package can now deprecate.
 
 ## Fixed
 

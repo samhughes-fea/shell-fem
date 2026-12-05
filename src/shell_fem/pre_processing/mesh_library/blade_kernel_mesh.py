@@ -118,9 +118,13 @@ class KernelMeshBladeBuilder:
         Kernel surfaces to leave out of the model, e.g. ``("tip_closure",)`` for a
         segment whose tip is open, as in thin-walled beam benchmarks. Nodes only those
         elements use are left out too.
+    kirchhoff:
+        Take the linear mesh as Kirchhoff-Love discrete-Kirchhoff elements: quads as
+        ``quad4_dkq`` and triangles (and polygon fans) as ``tri3_dkt``. They need
+        ``CLPTModel()``. Refused on the curved second-order mesh.
     """
 
-    def __init__(self, shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0), exclude=()):
+    def __init__(self, shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0), exclude=(), kirchhoff=False):
         if not len(shell_mesh.elements):
             raise ValueError("the shell mesh has no elements")
         exclude = tuple(exclude)
@@ -133,6 +137,9 @@ class KernelMeshBladeBuilder:
         self.geometry = geometry
         self.material_axis = material_axis
         self.exclude = exclude
+        self.kirchhoff = bool(kirchhoff)
+        if self.kirchhoff and any(len(c) > 4 for c in shell_mesh.elements):
+            raise ValueError("kirchhoff=True takes the kernel's linear shell mesh, not its curved second-order mesh")
 
     def build(self, laminates, kinematics: KinematicModel, thickness_tol: float = 0.01, **element_options):
         """The ``BladeMesh``. ``laminates`` maps labels, regions or kinds to laminates (or functions of z)."""
@@ -242,10 +249,11 @@ class KernelMeshBladeBuilder:
             else:
                 options["material_axis"] = material_axes[i]
             tri_options = {k: v for k, v in options.items() if k != "membrane"}
+            quad4, tri3 = ("quad4_dkq", "tri3_dkt") if self.kirchhoff else ("quad4", "tri3")
             ids = [k + 1 for k in conn]
             if len(ids) == 4:
                 new = [eid]
-                mesh.add_element(eid, ids, lam, kinematics, element_type="quad4", **options)
+                mesh.add_element(eid, ids, lam, kinematics, element_type=quad4, **options)
                 eid += 1
             elif len(ids) == 8:
                 # the kernel's curved mesh: corners then mid-sides, the S8R order
@@ -259,7 +267,7 @@ class KernelMeshBladeBuilder:
             elif len(ids) == 3:
                 # kernel 0.9.3 meshes rib and tip cells as triangles: take them as they are
                 new = [eid]
-                mesh.add_element(eid, ids, lam, kinematics, element_type="tri3", **tri_options)
+                mesh.add_element(eid, ids, lam, kinematics, element_type=tri3, **tri_options)
                 eid += 1
             else:
                 centre = next_node
@@ -267,7 +275,7 @@ class KernelMeshBladeBuilder:
                 next_node += 1
                 new = []
                 for a, b in zip(ids, ids[1:] + ids[:1]):
-                    mesh.add_element(eid, [centre, a, b], lam, kinematics, element_type="tri3", **tri_options)
+                    mesh.add_element(eid, [centre, a, b], lam, kinematics, element_type=tri3, **tri_options)
                     new.append(eid)
                     eid += 1
             source.append(tuple(new))

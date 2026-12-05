@@ -114,7 +114,9 @@ patches: a plate split in two, a four-patch tube (bending and torsion against be
 a kinked box against Bredt and a T-junction's rigid modes in
 `tests/test_isogeometric_multipatch.py`; the blade against the curved Quad8 mesh in
 [Example 34](../../examples/34_isogeometric_blade/): tip deflection within 0.1%, twist 1.4%
-stiffer.
+stiffer, which is the transverse shear Kirchhoff-Love leaves out, acting through the
+offset spar caps. With the caps centred the gap is 0.14%, and with the transverse
+shear stiffened 100 times in the Quad8 model it is 0.3%.
 
 ## 8. References
 

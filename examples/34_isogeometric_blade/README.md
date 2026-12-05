@@ -51,11 +51,24 @@ Tip motion of the spar box: the mean of its four corners, and their rigid twist.
   53,760. The Quad8 model at h = 0.1 m (132k DOFs) moves by less than 0.1%.
 - **The twist is 1.4% lower** than Quad8's (0.444° against 0.451°). Both sides are
   converged: splines at 40 spans along give 0.4435°, degree 4 0.4426°, the standard
-  membrane 0.4453°, and Quad8 at h = 0.1 m 0.4506°. The cause is not pinned down: a
+  membrane 0.4453°, and Quad8 at h = 0.1 m 0.4506°. The gap is the transverse shear that
+  FSDT carries and Kirchhoff-Love leaves out, acting through the spar caps' offset (the
+  11 mm cap-and-skin stack sits 4 mm inside the skin mid-surface). It is not the seams: a
   four-patch tube and a kinked box beam match beam theory and Quad8 in torsion within
-  0.1%, so the seams are not it on their own. Candidates are the transverse shear that
-  FSDT has and Kirchhoff-Love does not, in the distortion of an open-tipped section under
-  a load with normal components, and the cap eccentricity.
+  0.1%. Isolating runs (torsion case, the 20-span splines against Quad8 at h = 0.2 m):
+
+  | Change, in both models | Splines (°) | Quad8 (°) | Ratio |
+  |---|---|---|---|
+  | none | 0.4440 | 0.4512 | 0.984 |
+  | cap eccentricity set to zero | 0.4215 | 0.4220 | 0.9986 |
+  | transverse shear moduli G13, G23 × 100 | 0.4440 | 0.4454 | 0.9968 |
+  | both | 0.4215 | 0.4227 | 0.9971 |
+
+  Stiffening the transverse shear moves Quad8 by 1.3% and leaves the splines unchanged,
+  which is 1.3 points of the 1.6-point gap. With the caps centred, the gap is 0.14%.
+  The offset itself moves the twist by 5% in both models alike, so it is modelled
+  consistently. The rest (0.3% or less) is discretisation. Where the caps are thick and
+  offset, a Mindlin-Reissner element is the better torsion model.
 
 ## Limits
 
