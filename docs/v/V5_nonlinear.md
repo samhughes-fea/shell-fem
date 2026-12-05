@@ -104,6 +104,24 @@ $P_{cr}$ from linear buckling on the same mesh:
 At 0.1 h the plate stiffens as it bends (0.8 $P_{cr}$ gives 4.3 rather than 5 on Quad4),
 which is the membrane stretching the amplification formula leaves out.
 
+### Blade collapse
+
+[Example 35](../../examples/35_blade_collapse/) takes the Example 29 blade under ULS (dead
+nodal loads) past linear buckling (1.585) with {py:class}`~shell_fem.ArcLengthRunner`,
+from a first-mode imperfection, on curved Quad8/Tri6 meshes:
+
+| Mesh | DOF | Collapse at 0.5 t | CalculiX NLGEOM |
+|---|---|---|---|
+| Example 29 (`shell_mesh(h=0.2)`) | 54,132 | 1.487 | no collapse up to 1.600 |
+| ladder k = 1 | 27,432 | 1.566 | |
+| ladder k = 1.5 | 46,338 | 1.369 | last converged 1.431 (+4.5%) |
+| ladder k = 2.25 | 81,192 | 1.309 | |
+| extrapolated (order 2.9, GCI 2.5%) | | 1.283 | |
+
+The blade collapses by buckling of the shear webs at 1.1 to 1.6 m span. Tip deflections
+agree with CalculiX within 2% up to 1.2 × ULS. The two finest meshes differ by 4.6%,
+so the collapse load is not yet converged to 3% between two meshes.
+
 ## Findings
 
 - **The second-order membrane strains matter for quadratic elements.** Without them
@@ -120,4 +138,4 @@ meshes in nonlinear analyses. Multi-point constraints stay linear.
 
 The tests: `tests/test_geometric_nonlinearity.py`, `tests/test_nonlinear_newton.py`,
 `tests/test_imperfections.py`, `tests/test_arc_length.py`, `tests/test_follower_pressure.py`.
-The example: `examples/33_geometric_nonlinearity`.
+The examples: `examples/33_geometric_nonlinearity`, `examples/35_blade_collapse`.

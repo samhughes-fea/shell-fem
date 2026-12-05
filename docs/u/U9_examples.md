@@ -208,6 +208,13 @@ Two mesh ladders of the blade with the grid convergence index.
 The Tsai-Wu index of every ply of the blade under every load case.
 :::
 
+:::{grid-item-card} 35 · Blade collapse
+:link: https://github.com/samhughes-fea/shell-fem/tree/main/examples/35_blade_collapse
+:img-top: ../../examples/35_blade_collapse/figures/blade_collapse.png
+
+The blade under ULS past linear buckling to collapse, on a mesh ladder and against CalculiX.
+:::
+
 ::::
 
 ## Cross-checks against CalculiX
