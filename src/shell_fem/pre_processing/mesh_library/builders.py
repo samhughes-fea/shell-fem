@@ -50,7 +50,9 @@ class NamedMesh:
             raise KeyError(f"No element set '{name}'. Available: {', '.join(self.element_sets)}") from exc
 
 
-ELEMENT_CHOICES = ("quad4", "quad4_curved", "quad4_dkq", "tri3", "tri3_dkt", "quad8", "quad8_curved", "tri6")
+ELEMENT_CHOICES = ("quad4", "quad4_curved", "quad4_dkq", "quad4_dkq_shallow", "tri3", "tri3_dkt", "tri3_dkt_shallow",
+                   "quad8", "quad8_curved", "tri6")
+_DIRECTED = ("quad4_curved", "quad4_dkq_shallow", "tri3_dkt_shallow")  # take the exact surface normals at the nodes
 
 
 def _surface_normal(point: Callable[[float, float], np.ndarray], s: float, t: float, h: float = 1e-6) -> np.ndarray:
@@ -104,9 +106,10 @@ def _structured(
     def g(i, j):
         return grid[(i % imax if periodic_u else i, j)]
 
-    element_type = element if element in ("quad4_curved", "quad8_curved", "tri3_dkt", "quad4_dkq") else None
+    element_type = element if element in ("quad4_curved", "quad8_curved", "tri3_dkt", "quad4_dkq", "quad4_dkq_shallow",
+                                          "tri3_dkt_shallow") else None
     normals: Dict[Tuple[int, int], np.ndarray] = {}
-    if element == "quad4_curved":  # the curvature lives in nodal directors from the exact surface
+    if element in _DIRECTED:  # the curvature lives in nodal directors from the exact surface
         normals = {(i, j): _surface_normal(point, i / imax, j / jmax) for (i, j) in grid}
     eid = 1
     for j in range(nv):
@@ -126,12 +129,18 @@ def _structured(
                     eid += 1
                 continue
             n1, n2, n3, n4 = g(i, j), g(i + 1, j), g(i + 1, j + 1), g(i, j + 1)
-            if element == "quad4_curved":
-                cells = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
-                directors = [normals[(c % imax if periodic_u else c, d)] for c, d in cells]
+            cells = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            director = [normals.get((c % imax if periodic_u else c, d)) for c, d in cells]
+            if element in ("quad4_curved", "quad4_dkq_shallow"):
                 mesh.add_element(eid, (n1, n2, n3, n4), laminate, kinematics, element_type=element_type,
-                                 directors=directors, **element_options)
+                                 directors=director, **element_options)
                 eid += 1
+            elif element == "tri3_dkt_shallow":
+                mesh.add_element(eid, (n1, n2, n3), laminate, kinematics, element_type=element_type,
+                                 directors=[director[0], director[1], director[2]], **element_options)
+                mesh.add_element(eid + 1, (n1, n3, n4), laminate, kinematics, element_type=element_type,
+                                 directors=[director[0], director[2], director[3]], **element_options)
+                eid += 2
             elif element in ("quad4", "quad4_dkq"):
                 mesh.add_element(eid, (n1, n2, n3, n4), laminate, kinematics, element_type=element_type,
                                  **element_options)
