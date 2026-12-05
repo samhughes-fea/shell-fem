@@ -53,6 +53,7 @@ and how to read the results.
 | 33 | [Geometric nonlinearity](33_geometric_nonlinearity/) | Newton with corotational shells on the Sze, Liu and Lo (2004) benchmarks: a cantilever rolled into a ring, a cantilever under a large end force, a slit annular plate, a pinched hemisphere and the snap-through of a hinged roof | `GeometricNonlinearRunner`, `shell_fem.verification.nonlinear_benchmarks` |
 | 34 | [Isogeometric blade](34_isogeometric_blade/) | The Example 29 blade (open tip) as eight joined isogeometric Kirchhoff-Love patches on the kernel's partitions, against its curved Quad8/Tri6 mesh under flap, edge and torsion tractions | `KernelBladeShell`, `KirchhoffLoveShell` |
 | 35 | [Blade collapse](35_blade_collapse/) | The Example 29 blade under ULS past linear buckling to collapse by arc length, from first-mode imperfections of 0.1 to 1 skin thickness, on a mesh ladder and against CalculiX NLGEOM | `ArcLengthRunner`, `ModalImperfection` |
+| 36 | [Blade element comparison](36_blade_element_comparison/) | The Example 29 load cases (open tip) on curved Quad8 (FSDT), CalculiX, flat DKQ facets and the isogeometric spline blade: tip motion, twist, cap fibre stress, buckling, DOFs and run time | `BladeBuilder.from_shell_mesh(kirchhoff=True)`, `KernelBladeShell`, `CalculiXKernelAdapter` |
 
 Examples 01–27 are linear static analyses. Example 28 is linear buckling and example 33
 geometrically nonlinear statics. Each one compares its results with a

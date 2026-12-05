@@ -4,7 +4,8 @@
 
 shell-fem builds on the geometry kernel and the constitutive model. It never imports
 the section model (anisotropic_section_model, which stays independent of shell
-models) or the old package names. Every import is checked, including ones inside
+models), the tools in higher layers of the suite (``layer`` in the guidelines'
+repos.yml) or the old package names. Every import is checked, including ones inside
 functions.
 """
 
@@ -15,7 +16,8 @@ from pathlib import Path
 
 PACKAGE = "shell_fem"
 ROOT = Path(__file__).resolve().parents[1] / "src" / PACKAGE
-FORBIDDEN = {"anisotropic_section_model", "laminate_modelling_package", "composite_laminate_model", "onedfem"}
+FORBIDDEN = {"anisotropic_section_model", "laminate_modelling_package", "composite_laminate_model", "onedfem",
+             "rotor_dynamics"}
 
 
 def _imports(path):

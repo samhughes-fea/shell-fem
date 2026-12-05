@@ -6,11 +6,19 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- Tests: a public-API snapshot. `tests/golden/api.json` holds every public name and signature, `tests/test_api_snapshot.py` fails when one is removed or changed without a deprecation, and `python scripts/snapshots.py --update` rewrites it after a deliberate change (#93).
+- Tests: `test_import_boundary.py` also forbids `rotor_dynamics`, which sits in a higher layer of the suite (#93).
+- A typing table in D3 (which subpackage is at which mypy level, and what is next). The root, `post_processing`, `processing`, `simulation_runner` and `verification` already passed level 2 and are now checked at it, so they cannot slip back (#93).
+- Documentation: `ARCHITECTURE.md` at the root holds the architecture, as the guidelines' architecture standard asks, and D1 includes it; it now also states the layers inside the package and the two imports that still point up. `docs/decisions/` (D5) starts with two records of earlier choices: no progressive damage (0001) and the blade mesh comes from the geometry kernel (0002) (#92).
+- Example 36 (plan v2 D3): the Example 29 blade's load cases on curved Quad8 (FSDT), CalculiX, flat DKQ facets and the isogeometric spline blade, open tip. Kirchhoff-Love deflections are within 1% of Quad8 in flap and twist (twist 0.5–0.8% lower, the transverse shear through the offset caps), cap fibre stress within 3%; flat DKQ's buckling factor is 1.67 at h = 0.05 m against 1.585. `BladeBuilder.from_shell_mesh(..., kirchhoff=True)` builds the kernel's linear mesh as `quad4_dkq` and `tri3_dkt`.
 - Documentation: R4 and U7 record the shallow-shell DKT / DKQ experiment (plan v2 D2): a Marguerre rise off the facet, with the kernel's curvature tensor, did not halve flat DKQ's error on Scordelis-Lo and the hemisphere at 8 × 8 under any of three membrane couplings, so no shallow variant is kept (PR 83, closed).
 - **`apply_operating_temperature` is shell-fem's own** (`shell_fem.pre_processing.property_library.temperature`,
   still `shell_fem.apply_operating_temperature`), built on the laminate model's `laminate_at_temperature`.
   It needs a mesh and a load case, so it belongs here; results are unchanged (checked against the
   laminate model's copy to 1e-12), and the laminate model can now deprecate its copy (#81, closes #57).
+- Documentation: the joined isogeometric shell (`KirchhoffLoveShell`, `KernelBladeShell`) is in U8's element table and
+  D7's feature log, and the spline blade's 1.4% stiffer tip twist (Example 34) is explained in R5, U7 and V6: it is the
+  transverse shear Kirchhoff-Love leaves out, acting through the offset spar caps (0.14% with the caps centred) (#87).
 - Documentation: `SCOPE.md` opens with the repository's type (tool) and its layer in the suite, as the guidelines' repository-types standard asks (#78).
 - Labels follow the shared standard's single source: the `area:` labels come from this repository's scopes in the guidelines' `repos.yml`, so `.github/labels.yml` is removed; `label-sync` also runs weekly and deletes labels made by hand; the PR check asks for exactly one type label; the gap form sets `consumer-gap` (#74).
 ### Changed

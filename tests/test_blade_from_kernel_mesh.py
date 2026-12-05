@@ -139,3 +139,17 @@ def test_rib_and_tip_zero_degree_axis_is_the_kernels(ribbed):
     assert checked >= len(blade.elements("ribs")) + len(blade.elements("tip_closure"))
     for eid in blade.elements("skin")[:20]:
         assert abs(by_id[eid].frame[0][2]) > 0.5  # walls keep the span axis
+
+
+def test_kirchhoff_takes_the_linear_mesh_as_discrete_kirchhoff_elements(laminates):
+    from shell_fem import CLPTModel, DKQShellElement, DKTShellElement
+
+    geo = _geometry("2D-F-LC-0R")
+    sm = kernel_mesh.shell_mesh(geo, h=0.25)
+    blade = BladeBuilder.from_shell_mesh(sm, geo, kirchhoff=True).build(laminates, CLPTModel())
+    kinds = {type(blade.mesh.element(e)) for e in blade.mesh.element_ids}
+    assert DKQShellElement in kinds and kinds <= {DKQShellElement, DKTShellElement}
+    with pytest.raises(ValueError, match="CLPTModel"):
+        BladeBuilder.from_shell_mesh(sm, geo, kirchhoff=True).build(laminates, FSDTModel())
+    with pytest.raises(ValueError, match="linear"):
+        BladeBuilder.from_shell_mesh(kernel_mesh.quadratic_shell_mesh(sm, geo), geo, kirchhoff=True)
