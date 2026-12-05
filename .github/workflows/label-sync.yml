@@ -19,9 +19,9 @@ permissions:
 
 jobs:
   sync:
-    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-label-sync.yml@5d7d888bdd1fcffcb06874bae637726dede64d8f # pinned by the sync
+    uses: samhughes-fea/repository-guidelines/.github/workflows/reusable-label-sync.yml@6240e635a774c59584977baf3383ef7cbeb0e2e1 # pinned by the sync
     with:
-      guidelines-ref: "5d7d888bdd1fcffcb06874bae637726dede64d8f"
+      guidelines-ref: "6240e635a774c59584977baf3383ef7cbeb0e2e1"
       areas: |
         {
           "pre-processing": "Model building, meshing, blade builder (pre_processing/)",
