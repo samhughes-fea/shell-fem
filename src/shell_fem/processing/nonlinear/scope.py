@@ -6,8 +6,9 @@ the current configuration with an element-independent corotational formulation o
 every shell element (large displacements and rotations, small strains), under load
 or displacement control with dead loads.
 
+Imperfections are seeded from linear buckling modes (``ModalImperfection``).
 Post-buckling of blade panels and shear webs still needs path following through
-limit points (arc-length) and imperfections, and pressure that follows the
+limit points (arc-length), and pressure that follows the
 deformed surface. Those gaps are named here so they stay testable.
 """
 
@@ -47,12 +48,12 @@ _EXISTS = (
     "shell Kg of membrane prestress Nx, Ny, Nxy (bending and shear do not enter)",
     "solid Kg of Cauchy stress (layered Hex8/Hex20)",
     "dead pressure along the undeformed element +e3",
+    "imperfections seeded from linear buckling modes (scaled to a fraction of the wall thickness, seeded weights)",
 )
 
 _MISSING = (
     "follower pressure (load stiffness; force along the current normal)",
     "path following (arc-length) for post-buckling of panels and webs, through limit points",
-    "imperfections seeded from linear buckling modes",
     "large strains, layered solids and enriched (full RZT, layerwise) kinematics in the nonlinear solve",
 )
 

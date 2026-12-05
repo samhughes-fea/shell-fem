@@ -100,6 +100,27 @@ Each load increment is iterated to equilibrium on the constraint elimination of 
 with the tangent (R8.4) assembled over all elements. Prescribed values scale with the
 load factor, which gives displacement control.
 
+### 3.5 Imperfections from buckling modes
+
+A perfect shell stays on its fundamental path through a bifurcation, so a collapse
+analysis starts from a slightly imperfect one. The imperfection is a weighted sum of
+linear buckling modes $\boldsymbol\phi_k$ [R7](R7_linear_buckling.md), scaled so that
+the largest node offset is a fraction $\alpha$ of the wall thickness $t$:
+
+\begin{equation*}
+\mathbf x_a = \mathbf X_a + s \sum_k w_k \boldsymbol\phi_k(a),\qquad
+s = \frac{\alpha\, t}{\max_a \left| \sum_k w_k \boldsymbol\phi_k(a) \right|} .
+\tag{R8.7}
+\end{equation*}
+
+The elements are rebuilt on the moved nodes, so the imperfection carries no stress;
+nodal directors turn by the same scaled mode rotations. The weights are given or drawn
+from a seeded normal generator, so a perturbation is reproducible. Without a stated
+$t$, the thickness is the thinnest laminate round the node where the offset peaks.
+For a first-mode imperfection of amplitude $w_0$ on a plate whose prebuckling state is
+pure membrane, the deflection grows as $w / w_0 = 1/(1 - P/P_{cr})$ while membrane
+stretching is small ({cite:t}`timoshenko1961`).
+
 ## 4. Algorithm
 
 Step the load factor to each target; at each increment iterate (R8.6) with the
@@ -112,7 +133,10 @@ Update positions additively and rotations by the exponential map.
 {py:class}`~shell_fem.GeometricNonlinearRunner` and {py:class}`~shell_fem.NonlinearStaticResults`; the stages {py:class}`~shell_fem.AssembleTangentSystem`
 and {py:class}`~shell_fem.NewtonEquilibrium` in `shell_fem.processing.nonlinear.operations`; the
 corotational kernel in `shell_fem.processing.nonlinear.corotational` (all elements of one
-type evaluated together); finite rotations in `shell_fem.processing.nonlinear.rotations`.
+type evaluated together); finite rotations in `shell_fem.processing.nonlinear.rotations`. Imperfections:
+{py:class}`~shell_fem.ModalImperfection` (a stage that returns the perturbed mesh and an
+{py:class}`~shell_fem.Imperfection` record) in `shell_fem.processing.nonlinear.imperfections`;
+the runner takes one as `imperfection=` and lists the record in its results.
 
 ## 6. Limits
 

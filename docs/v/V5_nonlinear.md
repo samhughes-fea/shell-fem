@@ -53,6 +53,21 @@ reference deflection):
 | Hinged roof | Quad4 16 × 16 | 1734 | 60 | 137 | 0.87% |
 | | Curved Quad8 8 × 8 | 1350 | 60 | 138 | 1.3% |
 
+### Imperfections
+
+A simply supported square plate (a = 1, h = 0.01, E = 70 GPa, ν = 0.3) under uniform
+uniaxial compression, with a first-mode imperfection of 0.01 h from
+{py:class}`~shell_fem.ModalImperfection`, against $w/w_0 = 1/(1 - P/P_{cr})$ with
+$P_{cr}$ from linear buckling on the same mesh:
+
+| Element and mesh | $P_{cr}$ / closed form | Worst error in $w/w_0$, P ≤ 0.8 $P_{cr}$ |
+|---|---|---|
+| Curved Quad8 8 × 8 | 0.989 | 0.18% |
+| Quad4 12 × 12 | 1.008 | 1.1% |
+
+At 0.1 h the plate stiffens as it bends (0.8 $P_{cr}$ gives 4.3 rather than 5 on Quad4),
+which is the membrane stretching the amplification formula leaves out.
+
 ## Findings
 
 - **The second-order membrane strains matter for quadratic elements.** Without them
@@ -68,5 +83,6 @@ Loads are dead, so a pressure keeps its undeformed direction; follower pressure 
 arc-length are not implemented. Strains are small within each element. Tri6 needs fine
 meshes in nonlinear analyses. Multi-point constraints stay linear.
 
-The tests: `tests/test_geometric_nonlinearity.py`, `tests/test_nonlinear_newton.py`.
+The tests: `tests/test_geometric_nonlinearity.py`, `tests/test_nonlinear_newton.py`,
+`tests/test_imperfections.py`.
 The example: `examples/33_geometric_nonlinearity`.

@@ -182,6 +182,8 @@ from shell_fem.processing.nonlinear import (
     AssembleTangentSystem,
     GeometricNonlinearityNotImplemented,
     GeometricNonlinearityScope,
+    Imperfection,
+    ModalImperfection,
     NewtonEquilibrium,
     NonlinearConvergenceError,
     geometric_nonlinearity_scope,

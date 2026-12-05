@@ -72,6 +72,14 @@ Linear buckling, the Newton solver with corotational shells, and natural frequen
 .. autoclass:: NonlinearConvergenceError
    :members:
 
+.. autoclass:: ModalImperfection
+   :members:
+
+.. autoclass:: Imperfection
+   :members:
+
+.. autofunction:: shell_fem.processing.nonlinear.perturbed_mesh
+
 ```
 
 ```{eval-rst}

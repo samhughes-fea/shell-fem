@@ -25,6 +25,15 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Imperfections from buckling modes.** `ModalImperfection` moves the nodes of a shell
+  mesh by a weighted sum of linear buckling modes, scaled so the largest node offset is
+  a fraction of the wall thickness (the local laminate thickness unless one is given),
+  and rebuilds the elements there (nodal directors turn with the mode rotations).
+  Weights are given or drawn from a seed; the `Imperfection` record lists modes, load
+  factors, weights, scale and seed. `GeometricNonlinearRunner(imperfection=...)` solves
+  the perturbed mesh and carries the record in its results. A first-mode imperfection on
+  a compressed plate follows w/w0 = 1/(1 − P/Pcr) within 1.1% up to 0.8 Pcr (#PR).
+
 - **Joined isogeometric patches and the blade.** `KirchhoffLoveShell` couples
   `KirchhoffLovePatch` objects along shared edges: matched edge control points are
   merged and the angle across each seam is held by a penalty on the linearised rotation
