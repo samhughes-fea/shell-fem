@@ -121,12 +121,51 @@ For a first-mode imperfection of amplitude $w_0$ on a plate whose prebuckling st
 pure membrane, the deflection grows as $w / w_0 = 1/(1 - P/P_{cr})$ while membrane
 stretching is small ({cite:t}`timoshenko1961`).
 
+### 3.6 Arc length
+
+Load control fails at a limit point, where $\mathbf K_T$ turns singular, and
+displacement control fails where the controlled displacement turns back (snap-back).
+The arc-length method makes $\lambda$ an unknown and bounds the size of each
+increment instead ({cite:t}`crisfield1981`). On the reduced coordinates, with Crisfield's
+cylindrical constraint,
+
+\begin{equation*}
+\mathbf r(\mathbf q, \lambda) = \mathbf T^\mathsf{T}\left(\lambda \mathbf F - \mathbf f_{\mathrm{int}}\right) = \mathbf 0,
+\qquad
+\Delta\mathbf q^\mathsf{T} \Delta\mathbf q = \Delta s^2 .
+\tag{R8.8}
+\end{equation*}
+
+Each iteration solves the reduced tangent twice with one factorisation,
+$\mathbf K_r \delta\mathbf q_r = \mathbf r$ and
+$\mathbf K_r \delta\mathbf q_F = \mathbf p$ with
+$\mathbf p = \mathbf T^\mathsf{T}(\mathbf F - \mathbf K_T \mathbf g)$ (prescribed values
+scale with $\lambda$), and takes $\delta\lambda$ from the quadratic
+$|\Delta\mathbf q + \delta\mathbf q_r + \delta\lambda\, \delta\mathbf q_F|^2 = \Delta s^2$,
+choosing the root whose new increment turns least from the current one. The predictor
+moves along $\delta\mathbf q_F$ with the sign of its projection on the previous
+increment ({cite:t}`feng1995`), which follows snap-back as well as snap-through.
+
+After each converged step the factorisation of $\mathbf K_r$ gives the sign of its
+determinant and, when no off-diagonal pivot was taken, its number of negative pivots,
+which for a symmetric tangent is its number of negative eigenvalues. A change between
+two steps is a critical point: a limit point if $\lambda$ turns there (refined by a
+parabola through three steps), a bifurcation otherwise (refined by interpolating the
+eigenvalue of $\tfrac12(\mathbf K_r + \mathbf K_r^\mathsf{T})$ nearest zero between the two
+steps).
+
 ## 4. Algorithm
 
 Step the load factor to each target; at each increment iterate (R8.6) with the
 consistent tangent; on failure to converge in `max_iterations`, cut the increment back
 (down to `min_increment` of the first step); after easy steps grow it again by 1.5.
 Update positions additively and rotations by the exponential map.
+
+Arc length: size the first arc so that the predictor gives `initial_load_factor`; step
+with (R8.8); halve the arc after a failure, otherwise scale it by
+$\sqrt{N_{\mathrm{target}}/N}$ (between 0.5 and 2) within `min_arc` and `max_arc` times
+the first; stop at `max_steps`, a load-factor or displacement bound, or after
+`stop_after_limits` turns in load.
 
 ## 5. Implementation
 
@@ -136,12 +175,17 @@ corotational kernel in `shell_fem.processing.nonlinear.corotational` (all elemen
 type evaluated together); finite rotations in `shell_fem.processing.nonlinear.rotations`. Imperfections:
 {py:class}`~shell_fem.ModalImperfection` (a stage that returns the perturbed mesh and an
 {py:class}`~shell_fem.Imperfection` record) in `shell_fem.processing.nonlinear.imperfections`;
-the runner takes one as `imperfection=` and lists the record in its results.
+the runner takes one as `imperfection=` and lists the record in its results. Arc length:
+{py:class}`~shell_fem.ArcLengthRunner`, {py:class}`~shell_fem.ArcLengthResults` and
+{py:class}`~shell_fem.CriticalPoint`, over the stage {py:class}`~shell_fem.ArcLengthEquilibrium`
+in `shell_fem.processing.nonlinear.arc_length`.
 
 ## 6. Limits
 
-Dead loads only: `AssembleFollowerPressure` is not implemented. No arc-length method:
-under load control the solver stops at a limit point. Hygrothermal and centrifugal
+Dead loads only: `AssembleFollowerPressure` is not implemented. Under load control the
+Newton runner stops at a limit point; the arc-length runner follows it. The negative
+pivot count is the tangent's inertia only when SuperLU takes no off-diagonal pivot;
+otherwise critical points come from the determinant sign alone. Hygrothermal and centrifugal
 loads, layered solids and enriched kinematics are refused with a clear error.
 
 ## 7. Verification
@@ -151,4 +195,5 @@ closed forms and published paths: [V5](../v/V5_nonlinear.md).
 
 ## 8. References
 
-{cite:t}`rankin1986`, {cite:t}`felippa2005`.
+{cite:t}`rankin1986`, {cite:t}`felippa2005`, {cite:t}`crisfield1981`, {cite:t}`feng1995`,
+{cite:t}`timoshenko1961`.

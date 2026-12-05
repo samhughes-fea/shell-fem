@@ -33,7 +33,8 @@ Results         ResultsExtractor (Gauss point, element, node, ply, solid and glo
                 Lanczos eigen-solve, positive factors or both signs, BucklingMode shapes);
                 linear_buckling (a call over that runner: positive factors, modes and
                 per-element mode energy);
-                GeometricNonlinearRunner (scoped post-buckling / large deflection; not a solver);
+                GeometricNonlinearRunner (Newton with load or displacement control) and
+                ArcLengthRunner (Crisfield arc length through limit points and snap-back);
                 vibration_modes (natural frequencies and mass-normalised blade modes;
                 optional labelled strip-heave added mass);
                 write_vtu, write_pvd, VTKExporter (ParaView output, per-ply cells)
@@ -178,6 +179,7 @@ from shell_fem.processing.buckling.results import BucklingMode, ComputeBucklingM
 from shell_fem.simulation_runner.buckling.buckling_simulation import BucklingResult, linear_buckling
 from shell_fem.simulation_runner.buckling.linear_buckling_simulation import LinearBucklingResults, LinearBucklingRunner
 from shell_fem.processing.nonlinear import (
+    ArcLengthEquilibrium,
     AssembleFollowerPressure,
     AssembleTangentSystem,
     GeometricNonlinearityNotImplemented,
@@ -188,7 +190,13 @@ from shell_fem.processing.nonlinear import (
     NonlinearConvergenceError,
     geometric_nonlinearity_scope,
 )
-from shell_fem.simulation_runner.nonlinear import GeometricNonlinearRunner, NonlinearStaticResults
+from shell_fem.simulation_runner.nonlinear import (
+    ArcLengthResults,
+    ArcLengthRunner,
+    CriticalPoint,
+    GeometricNonlinearRunner,
+    NonlinearStaticResults,
+)
 from shell_fem.pre_processing.element_library.added_mass import (
     STRIP_HEAVE_FORMULA,
     STRIP_HEAVE_SOURCE,

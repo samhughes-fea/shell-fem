@@ -13,7 +13,7 @@ strains), the quadratic ones with second-order membrane strains inside them. Pre
 so a load case with no loads and a prescribed displacement is displacement control.
 Loads are dead (fixed direction), pressure included. The solver stops at a limit
 point under load control; tracing past it needs displacement control on a point
-that moves monotonically, or arc-length (not implemented).
+that moves monotonically, or ``ArcLengthRunner``.
 """
 
 from __future__ import annotations
