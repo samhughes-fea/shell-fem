@@ -1,0 +1,88 @@
+# 36 · The blade on three shell formulations
+
+The blade of [Example 29](../29_full_blade_loading/) under its four load cases on
+Reissner-Mindlin curved Quad8, CalculiX, flat Kirchhoff-Love DKQ facets and the
+isogeometric Kirchhoff-Love spline blade of [Example 34](../34_isogeometric_blade/):
+tip deflection and twist, spar-cap fibre stress, buckling factors, DOFs and run time.
+
+![ULS flapwise and edgewise deflection, twist and suction-cap fibre stress along the span for every model](figures/blade_element_comparison.png)
+
+## The models
+
+The tip is left open in every model, because the spline blade has no tip closure.
+Each model is clamped at the root.
+
+| Model | Mesh | Theory | DOFs |
+|---|---|---|---|
+| Curved Quad8/Tri6 (the reference) | kernel curved second-order mesh, h = 0.2 m | FSDT | 53,760 |
+| CalculiX S8R/S6 | the same mesh, node for node (threads = 1) | shell expanded to bricks | 53,760 |
+| Flat DKQ/DKT | kernel linear mesh, h = 0.1 m and 0.05 m (`from_shell_mesh(..., kirchhoff=True)`) | CLPT | 43,416 and 91,332 |
+| Spline blade | one degree-3 patch per kernel partition, 20 spans along, 0.1 m across | Kirchhoff-Love | 3,105 |
+
+The loads are Example 29's: aero (a flapwise force, edgewise drag and a nose-down
+pitching moment per unit span, spread over the skin of each span bay), gravity
+(edgewise), rotation (2 rad/s) and ULS = 1.35 aero + 1.1 gravity + 1.0 rotation. The
+spline blade takes the same tractions: it reads the reference blade's traction for
+each span bay, and its gravity and centrifugal loads are the laminate's mass per area
+times the acceleration at each point.
+
+```bash
+apt install calculix-ccx    # optional: ccx on the PATH adds the CalculiX row
+python examples/36_blade_element_comparison/blade_element_comparison.py
+```
+
+It takes about 11 minutes. Without `ccx` the CalculiX row is left out.
+
+## Results
+
+Tip of the spar box (the mean of its four corners) and its twist, ULS:
+
+| Model | DOFs | Time | Flap v (mm) | Edge u (mm) | Twist (°) | Buckling λ1, λ2 |
+|---|---|---|---|---|---|---|
+| Curved Quad8/Tri6 | 53,760 | 88 s | 337.2 | 4.13 | −0.4125 | 1.585, 1.598 |
+| CalculiX | 53,760 | 75 s | 339.1 (+0.6%) | 4.25 (+2.8%) | −0.4030 (−2.3%) | 1.569, 1.583 |
+| Flat DKQ, h = 0.1 m | 43,416 | 77 s | 339.7 (+0.7%) | 4.45 (+7.8%) | −0.4106 (−0.5%) | 1.770, 1.784 |
+| Flat DKQ, h = 0.05 m | 91,332 | 193 s | 338.2 (+0.3%) | 4.25 (+2.9%) | −0.4101 (−0.6%) | 1.670, 1.684 |
+| Spline blade | 3,105 | 34 s | 337.1 (−0.0%) | 4.13 (−0.1%) | −0.4092 (−0.8%) | – |
+
+Aero alone: flap 251.3 mm on Quad8, 252.0 on DKQ at 0.05 m, 251.2 on the splines;
+edge 11.68, 11.77 and 11.67 mm; twist −0.306°, −0.304° and −0.303°. Gravity moves the
+tip edgewise by 10.57 mm in every model within 0.1%.
+
+ULS carbon fibre stress in the caps (mean through the carbon), peak and the largest
+difference from Quad8 along the span:
+
+| Model | Suction cap (MPa) | Pressure cap (MPa) |
+|---|---|---|
+| Curved Quad8/Tri6 | −139.9 | 138.9 |
+| CalculiX | −140.5 (0.4%) | 139.3 (0.3%) |
+| Flat DKQ, h = 0.1 m | −139.2 (1.2%) | 139.9 (1.2%) |
+| Flat DKQ, h = 0.05 m | −142.3 (2.5%) | 139.7 (0.8%) |
+| Spline blade | −141.6 (2.8%) | 138.1 (1.3%) |
+
+Times include building the model and every load case, on one core.
+
+## Findings
+
+- **The Kirchhoff-Love models agree with Quad8 within 1% in flap and twist.** The spline
+  blade matches the flap and edge deflection to 0.1% with 17 times fewer DOFs, and runs
+  in a third of the time.
+- **Twist is 0.5–0.8% lower in Kirchhoff-Love.** This is the transverse shear that
+  FSDT carries through the 4 mm offset of the spar-cap stack and Kirchhoff-Love leaves
+  out (the tip-twist study of plan v2 B1, Example 34): with the cap offset set to zero, or
+  the transverse shear moduli raised a hundredfold, the spline blade and Quad8 agree
+  within 0.3%. CalculiX reads the twist 2.3% lower than Quad8 here, with the tip open;
+  with the tip closure ([Example 32](../32_full_blade_calculix/)) the two agree within
+  0.5%. The open-tip difference has not been traced.
+- **Flat DKQ converges from above in edge bending** (+7.8% and +2.9% at 0.1 m and
+  0.05 m on a 4 mm tip motion, a small quantity in the ULS case), as flat facets do on
+  the curved leading edge.
+- **Fibre stress agrees within 3%.** The largest differences sit at the root, where the
+  clamp's local bending differs between the theories.
+- **Flat DKQ overstates the buckling factor**: 1.77 at 0.1 m and 1.67 at 0.05 m against
+  1.585 on Quad8 and 1.569 in CalculiX. The skin panels buckle in a short wave that
+  flat facets resolve slowly. The spline blade has no geometric stiffness yet, so no
+  buckling factor.
+
+The comparison is linear and static. The spline blade's tractions follow the reference
+blade's span bays, so a coarser reference changes its loads too.

@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- Example 36 (plan v2 D3): the Example 29 blade's load cases on curved Quad8 (FSDT), CalculiX, flat DKQ facets and the isogeometric spline blade, open tip. Kirchhoff-Love deflections are within 1% of Quad8 in flap and twist (twist 0.5–0.8% lower, the transverse shear through the offset caps), cap fibre stress within 3%; flat DKQ's buckling factor is 1.67 at h = 0.05 m against 1.585. `BladeBuilder.from_shell_mesh(..., kirchhoff=True)` builds the kernel's linear mesh as `quad4_dkq` and `tri3_dkt`.
 - Documentation: R4 and U7 record the shallow-shell DKT / DKQ experiment (plan v2 D2): a Marguerre rise off the facet, with the kernel's curvature tensor, did not halve flat DKQ's error on Scordelis-Lo and the hemisphere at 8 × 8 under any of three membrane couplings, so no shallow variant is kept (PR 83, closed).
 - **`apply_operating_temperature` is shell-fem's own** (`shell_fem.pre_processing.property_library.temperature`,
   still `shell_fem.apply_operating_temperature`), built on the laminate model's `laminate_at_temperature`.

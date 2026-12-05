@@ -86,7 +86,7 @@ class BladeBuilder:
 
     @staticmethod
     def from_shell_mesh(shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0),
-                        exclude=()) -> "KernelMeshBladeBuilder":  # noqa: F821
+                        exclude=(), kirchhoff=False) -> "KernelMeshBladeBuilder":  # noqa: F821
         """Use the geometry kernel's own ``ShellMesh`` (``implicit_geometry_kernel.mesh.shell_mesh``).
 
         See ``KernelMeshBladeBuilder``: kernel quads become ``quad4`` elements and rib and
@@ -96,11 +96,12 @@ class BladeBuilder:
         ``build`` looks laminates up by label. ``build_pcomp`` takes one PCOMP per kernel
         element, including the cap offset ``eccentricity / thickness``.
         ``exclude=("tip_closure",)`` leaves the kernel's tip closure out, for an
-        open-ended segment.
+        open-ended segment. ``kirchhoff=True`` takes the linear mesh as ``quad4_dkq`` and
+        ``tri3_dkt`` elements (with ``CLPTModel()``).
         """
         from shell_fem.pre_processing.mesh_library.blade_kernel_mesh import KernelMeshBladeBuilder
 
-        return KernelMeshBladeBuilder(shell_mesh, geometry, material_axis, exclude)
+        return KernelMeshBladeBuilder(shell_mesh, geometry, material_axis, exclude, kirchhoff)
 
 
 __all__ = ["Airfoil", "Station", "BladeBuilder", "BladeMesh"]
