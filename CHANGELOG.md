@@ -6,6 +6,10 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- **`apply_operating_temperature` is shell-fem's own** (`shell_fem.pre_processing.property_library.temperature`,
+  still `shell_fem.apply_operating_temperature`), built on the laminate model's `laminate_at_temperature`.
+  It needs a mesh and a load case, so it belongs here; results are unchanged (checked against the
+  laminate model's copy to 1e-12), and the laminate model can now deprecate its copy (#81, closes #57).
 - Documentation: `SCOPE.md` opens with the repository's type (tool) and its layer in the suite, as the guidelines' repository-types standard asks (#78).
 - Labels follow the shared standard's single source: the `area:` labels come from this repository's scopes in the guidelines' `repos.yml`, so `.github/labels.yml` is removed; `label-sync` also runs weekly and deletes labels made by hand; the PR check asks for exactly one type label; the gap form sets `consumer-gap` (#74).
 ### Changed
