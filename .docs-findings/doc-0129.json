@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0129",
+  "module": "src/shell_fem/simulation_runner/convergence/mesh_convergence_study.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceResults.gci",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/convergence/mesh_convergence_study.py, max_tokens=8000)",
+    "bundle_hash": "sha256:50b689d4ca2f7c9da0af7eb3af1655af58c4ed9ed379e2840776dc426bc89cf5",
+    "tokens": 2578,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

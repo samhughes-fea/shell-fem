@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0147",
+  "module": "src/shell_fem/pre_processing/element_library/kirchhoff_shell.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/shell_fem/pre_processing/element_library/test_kirchhoff_shell.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/element_library/kirchhoff_shell.py, max_tokens=8000)",
+    "bundle_hash": "sha256:65cdc11b4c65dfa244cfa1a347bb2d12c19b45798116658fe6132902cc43101d",
+    "tokens": 2250,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0072",
+  "module": "src/shell_fem/verification/benchmark_stress.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.benchmark_stress",
+          "shell_fem.verification.benchmark_stress.DistributionErrorStatistics",
+          "shell_fem.verification.benchmark_stress.DistributionErrorStatistics.as_row",
+          "shell_fem.verification.benchmark_stress.StressDistributionVerifier",
+          "shell_fem.verification.benchmark_stress.StressDistributionVerifier.compare_arrays",
+          "shell_fem.verification.benchmark_stress.StressDistributionVerifier.compare_displacements",
+          "shell_fem.verification.benchmark_stress.StressDistributionVerifier.compare_profiles",
+          "shell_fem.verification.benchmark_stress.StressDistributionVerifier.format_table",
+          "shell_fem.verification.benchmark_stress.StressDistributionVerifier.profile_delta",
+          "shell_fem.verification.benchmark_stress.ThicknessProfile",
+          "shell_fem.verification.benchmark_stress.ThicknessProfile.component"
+        ],
+        "coverage": 0.137,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/benchmark_stress.py, max_tokens=8000)",
+    "bundle_hash": "sha256:fe041b784ef1941df4e4f9f8a0502c29696da617359609ff78600197bf443d9b",
+    "tokens": 1884,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

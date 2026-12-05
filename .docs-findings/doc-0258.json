@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0258",
+  "module": "src/shell_fem/simulation_runner/backends",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/simulation_runner/backends)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/simulation_runner/backends/base.py",
+            "b": "src/shell_fem/simulation_runner/backends/calculix.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/base.py",
+            "b": "src/shell_fem/simulation_runner/backends/decks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/base.py",
+            "b": "src/shell_fem/simulation_runner/backends/nastran.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/base.py",
+            "b": "src/shell_fem/simulation_runner/backends/native.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/base.py",
+            "b": "src/shell_fem/simulation_runner/backends/registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/calculix.py",
+            "b": "src/shell_fem/simulation_runner/backends/decks.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/calculix.py",
+            "b": "src/shell_fem/simulation_runner/backends/nastran.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/calculix.py",
+            "b": "src/shell_fem/simulation_runner/backends/native.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/calculix.py",
+            "b": "src/shell_fem/simulation_runner/backends/registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/decks.py",
+            "b": "src/shell_fem/simulation_runner/backends/nastran.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/decks.py",
+            "b": "src/shell_fem/simulation_runner/backends/native.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/decks.py",
+            "b": "src/shell_fem/simulation_runner/backends/registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/nastran.py",
+            "b": "src/shell_fem/simulation_runner/backends/native.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/nastran.py",
+            "b": "src/shell_fem/simulation_runner/backends/registry.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends/native.py",
+            "b": "src/shell_fem/simulation_runner/backends/registry.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/backends, max_tokens=8000)",
+    "bundle_hash": "sha256:54c55ab799e21894c5383f8e27b21579ea71df61ab9626b5ed7e911245df1199",
+    "tokens": 7858
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

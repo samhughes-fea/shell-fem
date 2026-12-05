@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0228",
+  "module": "src/shell_fem/post_processing",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 3,
+        "dependency_components": 3,
+        "units": [
+          "src/shell_fem/post_processing/beam_section_properties.py",
+          "src/shell_fem/post_processing/plots.py",
+          "src/shell_fem/post_processing/vtk.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/post_processing, max_tokens=8000)",
+    "bundle_hash": "sha256:edcb7cfcccd06201068a968d6c77210f58253de80097cb5dcf25b9621efeee9a",
+    "tokens": 4275
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

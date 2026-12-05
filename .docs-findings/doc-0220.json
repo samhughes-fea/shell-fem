@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0220",
+  "module": "src/shell_fem/processing/nonlinear/arc_length.py",
+  "domain": "documentation",
+  "subclass": "boundary_leak",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "hierarchy_conformance() where leak",
+      "result": [
+        {
+          "from": "shell_fem.processing.nonlinear.arc_length",
+          "to": "shell_fem.processing.nonlinear.operations",
+          "distance": 0,
+          "up": 0,
+          "down": 0,
+          "leak": true,
+          "symbol": "shell_fem.processing.nonlinear.operations._with_follower"
+        }
+      ],
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/nonlinear/arc_length.py, max_tokens=8000)",
+    "bundle_hash": "sha256:008e0c6b8d9b1dd6e04773047cd46c738a30ed3ca2e870d5b90401a604869518",
+    "tokens": 2458,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

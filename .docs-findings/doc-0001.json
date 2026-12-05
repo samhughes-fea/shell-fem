@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0001",
+  "module": "src/shell_fem/post_processing/beam_section_properties.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties",
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties.EA",
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties.EGamma",
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties.EI_x",
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties.EI_y",
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties.GA",
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties.GJ",
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties.at",
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties.bend_twist_coupling",
+          "shell_fem.post_processing.beam_section_properties.BeamSectionProperties.compliance_6x6",
+          "shell_fem.post_processing.beam_section_properties.transform_beam_stiffness"
+        ],
+        "coverage": 0.137,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/post_processing/beam_section_properties.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1cb4b49eeae3f2089a0f0e0b6f12be242cb2a240359298211e665aa1e92ef038",
+    "tokens": 2038,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

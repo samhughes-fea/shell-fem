@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0112",
+  "module": "src/shell_fem/processing/nonlinear/imperfections.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "shell_fem.processing.nonlinear.imperfections.ModalImperfection.run",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/nonlinear/imperfections.py, max_tokens=8000)",
+    "bundle_hash": "sha256:51a46b29a70e10335cf2d826a838a087c1dd9d1a02d9da44890d6d238846da3c",
+    "tokens": 2267,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

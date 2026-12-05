@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0231",
+  "module": "src/shell_fem/pre_processing",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/pre_processing)",
+      "result": {
+        "cohesion": 0.031,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/pre_processing/containers",
+            "b": "src/shell_fem/pre_processing/element_library",
+            "jaccard": 0.25
+          },
+          {
+            "a": "src/shell_fem/pre_processing/containers",
+            "b": "src/shell_fem/pre_processing/load_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/containers",
+            "b": "src/shell_fem/pre_processing/mesh_library",
+            "jaccard": 0.125
+          },
+          {
+            "a": "src/shell_fem/pre_processing/containers",
+            "b": "src/shell_fem/pre_processing/model_check.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/containers",
+            "b": "src/shell_fem/pre_processing/property_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library",
+            "b": "src/shell_fem/pre_processing/load_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library",
+            "b": "src/shell_fem/pre_processing/mesh_library",
+            "jaccard": 0.09090909090909091
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library",
+            "b": "src/shell_fem/pre_processing/model_check.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library",
+            "b": "src/shell_fem/pre_processing/property_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/load_library",
+            "b": "src/shell_fem/pre_processing/mesh_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/load_library",
+            "b": "src/shell_fem/pre_processing/model_check.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/load_library",
+            "b": "src/shell_fem/pre_processing/property_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library",
+            "b": "src/shell_fem/pre_processing/model_check.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library",
+            "b": "src/shell_fem/pre_processing/property_library",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/model_check.py",
+            "b": "src/shell_fem/pre_processing/property_library",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing, max_tokens=8000)",
+    "bundle_hash": "sha256:00b434d0b0c433c524f790d9f4b9aadd59b4336c8eb40e485c47b794c9e3329b",
+    "tokens": 7344
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

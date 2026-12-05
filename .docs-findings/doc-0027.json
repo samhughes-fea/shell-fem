@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0027",
+  "module": "src/shell_fem/processing/isogeometric/blade.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.isogeometric.blade.KernelBladeShell.add_traction",
+          "shell_fem.processing.isogeometric.blade.KernelBladeShell.clamp_root",
+          "shell_fem.processing.isogeometric.blade.KernelBladeShell.patch"
+        ],
+        "coverage": 0.137,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/isogeometric/blade.py, max_tokens=8000)",
+    "bundle_hash": "sha256:0383f16c646586895541d9c04899093f29af92156b464c5b6a1b1578d606956a",
+    "tokens": 1531,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

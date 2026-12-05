@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0113",
+  "module": "src/shell_fem/processing/nonlinear/operations.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "shell_fem.processing.nonlinear.operations.AssembleFollowerPressure.run",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "shell_fem.processing.nonlinear.operations.AssembleTangentSystem.run",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "shell_fem.processing.nonlinear.operations.NewtonEquilibrium.run",
+            "summary_source": "docstring"
+          },
+          {
+            "id": "shell_fem.processing.nonlinear.operations.NonlinearState.x",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/nonlinear/operations.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e4913380720c1b1263999b2b1e392e81a72242e96268f55cefc92cc6d96c4ab1",
+    "tokens": 7182,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

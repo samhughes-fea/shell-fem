@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0265",
+  "module": "src/shell_fem/simulation_runner/static",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "static",
+        "dependency_components": [
+          [
+            "src/shell_fem/simulation_runner/static/kernel_pcomp.py"
+          ],
+          [
+            "src/shell_fem/simulation_runner/static/linear_static_simulation.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/static, max_tokens=8000)",
+    "bundle_hash": "sha256:ab91ccc09217a182d670a0d0a66ce78dff28e92d1932c358de269bc04bad02c5",
+    "tokens": 4382
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

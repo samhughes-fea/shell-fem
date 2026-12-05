@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0076",
+  "module": "src/shell_fem/verification/nonlinear_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.nonlinear_benchmarks.ArcLengthBenchmark",
+          "shell_fem.verification.nonlinear_benchmarks.ArcLengthBenchmark.distances",
+          "shell_fem.verification.nonlinear_benchmarks.NonlinearBenchmark",
+          "shell_fem.verification.nonlinear_benchmarks.NonlinearBenchmark.errors",
+          "shell_fem.verification.nonlinear_benchmarks.NonlinearBenchmark.value_at",
+          "shell_fem.verification.nonlinear_benchmarks.cantilever_end_moment",
+          "shell_fem.verification.nonlinear_benchmarks.cantilever_end_shear",
+          "shell_fem.verification.nonlinear_benchmarks.elastica_tip",
+          "shell_fem.verification.nonlinear_benchmarks.hinged_roof",
+          "shell_fem.verification.nonlinear_benchmarks.hinged_roof_arc_length",
+          "shell_fem.verification.nonlinear_benchmarks.path_distances",
+          "shell_fem.verification.nonlinear_benchmarks.pinched_hemisphere",
+          "shell_fem.verification.nonlinear_benchmarks.roof_load_at",
+          "shell_fem.verification.nonlinear_benchmarks.slit_annular_plate"
+        ],
+        "coverage": 0.137,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/nonlinear_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:04f2e4485cc40521a74e8da5f495ce68347fc18540e37a044fb9c472f8b324bc",
+    "tokens": 4556,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

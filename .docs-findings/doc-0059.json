@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0059",
+  "module": "src/shell_fem/simulation_runner/backends/nastran.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.simulation_runner.backends.nastran.NastranDeck",
+          "shell_fem.simulation_runner.backends.nastran.NastranDeckWriter",
+          "shell_fem.simulation_runner.backends.nastran.NastranDeckWriter.write",
+          "shell_fem.simulation_runner.backends.nastran.NastranF06Reader",
+          "shell_fem.simulation_runner.backends.nastran.NastranF06Reader.read",
+          "shell_fem.simulation_runner.backends.nastran.NastranF06Reader.thickness_profile",
+          "shell_fem.simulation_runner.backends.nastran.NastranFieldFormatter",
+          "shell_fem.simulation_runner.backends.nastran.NastranFieldFormatter.card",
+          "shell_fem.simulation_runner.backends.nastran.NastranFieldFormatter.field",
+          "shell_fem.simulation_runner.backends.nastran.NastranFieldFormatter.parse_real",
+          "shell_fem.simulation_runner.backends.nastran.NastranFieldFormatter.real",
+          "shell_fem.simulation_runner.backends.nastran.NastranKernelAdapter.executable_path",
+          "shell_fem.simulation_runner.backends.nastran.NastranKernelAdapter.is_available"
+        ],
+        "coverage": 0.137,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/backends/nastran.py, max_tokens=8000)",
+    "bundle_hash": "sha256:18514b7739c6193e5441e73b017c9ec2e3c9200c3b84ff929c8c6206a040fbf1",
+    "tokens": 4067,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

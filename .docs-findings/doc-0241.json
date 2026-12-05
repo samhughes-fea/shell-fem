@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0241",
+  "module": "src/shell_fem/pre_processing/property_library",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/pre_processing/property_library)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/pre_processing/property_library/layup.py",
+            "b": "src/shell_fem/pre_processing/property_library/orientation.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/property_library/layup.py",
+            "b": "src/shell_fem/pre_processing/property_library/temperature.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/property_library/orientation.py",
+            "b": "src/shell_fem/pre_processing/property_library/temperature.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/property_library, max_tokens=8000)",
+    "bundle_hash": "sha256:3d80f51891edaefb92cef96facd94c1e9f7fdaecebffa55b72342fd2fc866bcf",
+    "tokens": 4013
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

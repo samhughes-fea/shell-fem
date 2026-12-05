@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0084",
+  "module": "src/shell_fem/post_processing/__init__.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/d/D3_testing.md)",
+      "result": {
+        "doc": "docs/d/D3_testing.md",
+        "broken": [
+          {
+            "ref": "processing.nonlinear",
+            "line": 44
+          },
+          {
+            "ref": "element_library.kirchhoff_shell",
+            "line": 74
+          },
+          {
+            "ref": "element_library.curved_shell",
+            "line": 75
+          },
+          {
+            "ref": "mesh_library.blade_kernel_mesh",
+            "line": 75
+          },
+          {
+            "ref": "pre_processing.containers.mesh",
+            "line": 77
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/d/D3_testing.md#L44"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/post_processing/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f46a19412c49f4c7f4113d8e96a49e03820c87da03f7d957b5bab06471d92525",
+    "tokens": 251,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

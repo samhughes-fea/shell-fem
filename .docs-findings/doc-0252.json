@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0252",
+  "module": "src/shell_fem/processing/static/results",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/processing/static/results)",
+      "result": {
+        "cohesion": 0.028,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/processing/static/results/compute_primary.py",
+            "b": "src/shell_fem/processing/static/results/containers.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/compute_primary.py",
+            "b": "src/shell_fem/processing/static/results/deflection.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/compute_primary.py",
+            "b": "src/shell_fem/processing/static/results/equilibrium.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/compute_primary.py",
+            "b": "src/shell_fem/processing/static/results/outer_ply.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/compute_primary.py",
+            "b": "src/shell_fem/processing/static/results/ply_failure.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/compute_primary.py",
+            "b": "src/shell_fem/processing/static/results/results_extractor.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/compute_primary.py",
+            "b": "src/shell_fem/processing/static/results/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/compute_primary.py",
+            "b": "src/shell_fem/processing/static/results/stress_recovery.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/containers.py",
+            "b": "src/shell_fem/processing/static/results/deflection.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/containers.py",
+            "b": "src/shell_fem/processing/static/results/equilibrium.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/containers.py",
+            "b": "src/shell_fem/processing/static/results/outer_ply.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/containers.py",
+            "b": "src/shell_fem/processing/static/results/ply_failure.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/containers.py",
+            "b": "src/shell_fem/processing/static/results/results_extractor.py",
+            "jaccard": 1
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/containers.py",
+            "b": "src/shell_fem/processing/static/results/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/containers.py",
+            "b": "src/shell_fem/processing/static/results/stress_recovery.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/deflection.py",
+            "b": "src/shell_fem/processing/static/results/equilibrium.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/deflection.py",
+            "b": "src/shell_fem/processing/static/results/outer_ply.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/deflection.py",
+            "b": "src/shell_fem/processing/static/results/ply_failure.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/deflection.py",
+            "b": "src/shell_fem/processing/static/results/results_extractor.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/deflection.py",
+            "b": "src/shell_fem/processing/static/results/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/deflection.py",
+            "b": "src/shell_fem/processing/static/results/stress_recovery.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/equilibrium.py",
+            "b": "src/shell_fem/processing/static/results/outer_ply.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/equilibrium.py",
+            "b": "src/shell_fem/processing/static/results/ply_failure.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/equilibrium.py",
+            "b": "src/shell_fem/processing/static/results/results_extractor.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/equilibrium.py",
+            "b": "src/shell_fem/processing/static/results/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/equilibrium.py",
+            "b": "src/shell_fem/processing/static/results/stress_recovery.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/outer_ply.py",
+            "b": "src/shell_fem/processing/static/results/ply_failure.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/outer_ply.py",
+            "b": "src/shell_fem/processing/static/results/results_extractor.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/outer_ply.py",
+            "b": "src/shell_fem/processing/static/results/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/outer_ply.py",
+            "b": "src/shell_fem/processing/static/results/stress_recovery.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/ply_failure.py",
+            "b": "src/shell_fem/processing/static/results/results_extractor.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/ply_failure.py",
+            "b": "src/shell_fem/processing/static/results/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/ply_failure.py",
+            "b": "src/shell_fem/processing/static/results/stress_recovery.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/results_extractor.py",
+            "b": "src/shell_fem/processing/static/results/section_loads.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/results_extractor.py",
+            "b": "src/shell_fem/processing/static/results/stress_recovery.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static/results/section_loads.py",
+            "b": "src/shell_fem/processing/static/results/stress_recovery.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/results, max_tokens=8000)",
+    "bundle_hash": "sha256:6b18796ee8df87b619f8695241df7558deae9e83c7a0a93f71e374d04e4b0baa",
+    "tokens": 5562
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

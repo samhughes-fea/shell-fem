@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0011",
+  "module": "src/shell_fem/pre_processing/load_library/load_case.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.pre_processing.load_library.load_case",
+          "shell_fem.pre_processing.load_library.load_case.BodyLoad",
+          "shell_fem.pre_processing.load_library.load_case.BodyLoad.applies_to",
+          "shell_fem.pre_processing.load_library.load_case.BodyLoad.scaled",
+          "shell_fem.pre_processing.load_library.load_case.CentrifugalLoad",
+          "shell_fem.pre_processing.load_library.load_case.CentrifugalLoad.applies_to",
+          "shell_fem.pre_processing.load_library.load_case.CentrifugalLoad.scaled",
+          "shell_fem.pre_processing.load_library.load_case.LineLoad",
+          "shell_fem.pre_processing.load_library.load_case.LineLoad.scaled",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.add_body_load",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.add_centrifugal",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.add_line_load",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.add_nodal_load",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.add_pressure",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.add_traction",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.combine",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.has_pressure",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.pressure_on",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.pressure_value",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.scaled",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.set_hygrothermal",
+          "shell_fem.pre_processing.load_library.load_case.LoadCase.state_for",
+          "shell_fem.pre_processing.load_library.load_case.LoadCombination.terms",
+          "shell_fem.pre_processing.load_library.load_case.SurfaceTraction",
+          "shell_fem.pre_processing.load_library.load_case.SurfaceTraction.applies_to",
+          "shell_fem.pre_processing.load_library.load_case.SurfaceTraction.scaled"
+        ],
+        "coverage": 0.137,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/load_library/load_case.py, max_tokens=8000)",
+    "bundle_hash": "sha256:9c23d4324723ba08921c7dfbf9184c3360e1145d54e396e2db1a13a629c0e158",
+    "tokens": 4756,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

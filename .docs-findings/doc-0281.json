@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0281",
+  "module": "src/shell_fem/simulation_runner/nonlinear/geometric_nonlinear_simulation.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/shell_fem/simulation_runner/nonlinear/geometric_nonlinear_simulation.py) files",
+      "result": {
+        "files": [
+          "src/shell_fem/pre_processing/containers/boundary_conditions.py",
+          "src/shell_fem/pre_processing/containers/mesh.py",
+          "src/shell_fem/pre_processing/load_library/load_case.py",
+          "src/shell_fem/processing/nonlinear/imperfections.py",
+          "src/shell_fem/processing/nonlinear/operations.py",
+          "src/shell_fem/processing/nonlinear/scope.py",
+          "src/shell_fem/processing/stage_log.py",
+          "src/shell_fem/processing/static/operations/assembly.py",
+          "src/shell_fem/processing/static/operations/constraints.py",
+          "src/shell_fem/simulation_runner/nonlinear/__init__.py",
+          "src/shell_fem/simulation_runner/nonlinear/arc_length_simulation.py",
+          "src/shell_fem/simulation_runner/nonlinear/geometric_nonlinear_simulation.py",
+          "src/shell_fem/verification/nonlinear_benchmarks.py"
+        ],
+        "limit": 12,
+        "fan_in": 3,
+        "fan_out": 9
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 13,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/nonlinear/geometric_nonlinear_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:0001eb35b139eae4c1d2d936fe960f84550e4e5d45efc8a9743b07d347002e35",
+    "tokens": 5673,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}
