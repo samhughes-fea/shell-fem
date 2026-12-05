@@ -11,7 +11,7 @@ rotations are exact, and that load paths match the benchmark set of
 
 - **Tangent.** The assembled tangent of every element is compared with central finite
   differences of the internal force at a deformed state.
-- **Benchmarks.** Five problems in {py:mod}`shell_fem.verification.nonlinear_benchmarks`,
+- **Benchmarks.** Six problems in {py:mod}`shell_fem.verification.nonlinear_benchmarks`,
   each returning the whole load path and the relative error at each reference load.
 
 | Problem | Model | Reference |
@@ -21,6 +21,7 @@ rotations are exact, and that load paths match the benchmark set of
 | Slit annular plate | $R_i = 6$, $R_o = 10$, h = 0.03; line force lifting one slit edge | Table 4a |
 | Pinched hemisphere | R = 10, h = 0.04, 18° hole; forces up to 400 | Table 5a |
 | Hinged cylindrical roof | R = 2540, h = 12.7; centre pushed down by displacement control through snap-through | Table 9a |
+| Thin hinged roof | the same at h = 6.35; point load traced by arc length through snap-through and snap-back | Table 9d |
 
 ```{figure} ../../examples/33_geometric_nonlinearity/figures/geometric_nonlinearity.png
 :width: 100%
@@ -53,6 +54,74 @@ reference deflection):
 | Hinged roof | Quad4 16 × 16 | 1734 | 60 | 137 | 0.87% |
 | | Curved Quad8 8 × 8 | 1350 | 60 | 138 | 1.3% |
 
+### Arc length
+
+The hinged roof at h = 6.35 (Sze et al. Table 9d, S4R 24 × 24) snaps through and then
+back in the centre deflection, so neither load nor displacement control can follow it.
+{py:func}`~shell_fem.verification.nonlinear_benchmarks.hinged_roof_arc_length` traces it
+with {py:class}`~shell_fem.ArcLengthRunner` under a point load to a centre deflection of
+40. The error is each reference point's distance from the computed path, with the load
+divided by the first limit load (585.9) and the deflection by 38.45:
+
+| Element and mesh | DOF | Steps | Newton iterations | Worst distance | First limit load (585.9) | Load minimum (−386.4) |
+|---|---|---|---|---|---|---|
+| Curved Quad8 8 × 8 | 1350 | 43 | 91 | 0.80% | 584.4 (−0.25%) | −384.7 |
+| Quad4 16 × 16 | 1734 | 44 | 91 | 0.55% | 587.6 (+0.29%) | −385.9 |
+
+Arc length also finds the 12.7 roof's limit load of the displacement-controlled run
+(2226) within 1%, and on a perfect clamped column it reports a bifurcation (one negative
+pivot, no turn in load) at the linear buckling load within 0.01%.
+
+### Follower pressure
+
+- **Tangent.** The load stiffness of every element type matches central differences of
+  the follower force to 1e-10 of its largest entry; on the undeformed mesh the force is
+  the dead pressure's load to round-off (all elements but the flat Quad8, which
+  projects its surface onto a plane).
+- **Ring under external pressure.** A thin ring (R = 1, h = 0.01, ν = 0; curved Quad8
+  24 × 1) followed by arc length reports a bifurcation at 1.0002 × $3EI/R^3$, the
+  hydrostatic closed form ({cite:t}`timoshenko1961`). Held in its undeformed direction
+  the same pressure buckles at 1.09 × $3EI/R^3$, as linear buckling does.
+- **Pressurised ring.** At 2% hoop strain the stretch matches the membrane closed form
+  of each element's strain measure within 0.5%: Quad4 (linear corotational strain)
+  $s - 1 = x/(1-x)$ follower and $x$ dead, with $x = pR/(Eh)$; curved Quad8 (its
+  second-order membrane strains make a St Venant-Kirchhoff membrane) $s^2 = 1 + 2x$
+  follower and $s(s^2-1)/2 = x$ dead. The 3% between the two elements is the strain
+  measure, not an error: strains are small by assumption.
+
+### Imperfections
+
+A simply supported square plate (a = 1, h = 0.01, E = 70 GPa, ν = 0.3) under uniform
+uniaxial compression, with a first-mode imperfection of 0.01 h from
+{py:class}`~shell_fem.ModalImperfection`, against $w/w_0 = 1/(1 - P/P_{cr})$ with
+$P_{cr}$ from linear buckling on the same mesh:
+
+| Element and mesh | $P_{cr}$ / closed form | Worst error in $w/w_0$, P ≤ 0.8 $P_{cr}$ |
+|---|---|---|
+| Curved Quad8 8 × 8 | 0.989 | 0.18% |
+| Quad4 12 × 12 | 1.008 | 1.1% |
+
+At 0.1 h the plate stiffens as it bends (0.8 $P_{cr}$ gives 4.3 rather than 5 on Quad4),
+which is the membrane stretching the amplification formula leaves out.
+
+### Blade collapse
+
+[Example 35](../../examples/35_blade_collapse/) takes the Example 29 blade under ULS (dead
+nodal loads) past linear buckling (1.585) with {py:class}`~shell_fem.ArcLengthRunner`,
+from a first-mode imperfection, on curved Quad8/Tri6 meshes:
+
+| Mesh | DOF | Collapse at 0.5 t | CalculiX NLGEOM |
+|---|---|---|---|
+| Example 29 (`shell_mesh(h=0.2)`) | 54,132 | 1.487 | no collapse up to 1.600 |
+| ladder k = 1 | 27,432 | 1.566 | |
+| ladder k = 1.5 | 46,338 | 1.369 | last converged 1.431 (+4.5%) |
+| ladder k = 2.25 | 81,192 | 1.309 | |
+| extrapolated (order 2.9, GCI 2.5%) | | 1.283 | |
+
+The blade collapses by buckling of the shear webs at 1.1 to 1.6 m span. Tip deflections
+agree with CalculiX within 2% up to 1.2 × ULS. The two finest meshes differ by 4.6%,
+so the collapse load is not yet converged to 3% between two meshes.
+
 ## Findings
 
 - **The second-order membrane strains matter for quadratic elements.** Without them
@@ -64,9 +133,9 @@ reference deflection):
 
 ## Limits
 
-Loads are dead, so a pressure keeps its undeformed direction; follower pressure and
-arc-length are not implemented. Strains are small within each element. Tri6 needs fine
+A pressure is dead unless `pressure="follower"`. Strains are small within each element. Tri6 needs fine
 meshes in nonlinear analyses. Multi-point constraints stay linear.
 
-The tests: `tests/test_geometric_nonlinearity.py`, `tests/test_nonlinear_newton.py`.
-The example: `examples/33_geometric_nonlinearity`.
+The tests: `tests/test_geometric_nonlinearity.py`, `tests/test_nonlinear_newton.py`,
+`tests/test_imperfections.py`, `tests/test_arc_length.py`, `tests/test_follower_pressure.py`.
+The examples: `examples/33_geometric_nonlinearity`, `examples/35_blade_collapse`.

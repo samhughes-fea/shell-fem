@@ -1,7 +1,9 @@
 """The scope of geometric nonlinearity: what exists and what post-buckling still needs.
 
 Linear statics, linear buckling and Newton equilibrium with corotational shells
-exist (see ``test_nonlinear_newton``). Follower pressure and arc-length do not.
+exist (see ``test_nonlinear_newton``), and so do arc length and imperfections
+(``test_arc_length``, ``test_imperfections``), and follower pressure
+(``test_follower_pressure``). Large strains are still missing.
 """
 
 import inspect
@@ -15,7 +17,6 @@ from shell_fem import (
     DOF,
     FEAMesh,
     FSDTModel,
-    GeometricNonlinearityNotImplemented,
     GeometricNonlinearRunner,
     GeometricNonlinearityScope,
     Laminate,
@@ -46,17 +47,20 @@ def test_scope_lists_the_solvers_and_the_post_buckling_gap():
     assert "Newton" in joined_exists and "corotational" in joined_exists
     assert "displacement control" in joined_exists
     assert "dead pressure" in joined_exists
-    assert "follower pressure" in joined_missing
-    assert "arc-length" in joined_missing
+    assert "follower pressure" in joined_exists and "follower" not in joined_missing
+    assert "arc-length" in joined_exists and "arc-length" not in joined_missing
+    assert "imperfections" in joined_exists
     assert "Newton" not in joined_missing
     assert "post-buckling" in joined_uses
     assert "large deflection" in joined_uses
 
 
-def test_follower_pressure_still_raises_and_newton_runs(aluminium):
+def test_follower_pressure_is_an_option_and_newton_runs(aluminium):
     mesh, bcs, _ = _supported_plate(aluminium, n=2)
-    with pytest.raises(GeometricNonlinearityNotImplemented, match="Follower"):
-        AssembleFollowerPressure().run()
+    assert AssembleFollowerPressure(mesh, LoadCase().add_pressure(1.0)).active
+    assert not AssembleFollowerPressure(mesh, LoadCase()).active
+    with pytest.raises(ValueError, match="pressure must be"):
+        GeometricNonlinearRunner(mesh, bcs, LoadCase(), pressure="wind")
     runner = GeometricNonlinearRunner(mesh, bcs, LoadCase().add_pressure(1.0e3), n_steps=2)
     with pytest.raises(RuntimeError, match="execute"):
         runner.get_results()
