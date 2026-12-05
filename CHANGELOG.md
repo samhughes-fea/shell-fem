@@ -29,7 +29,7 @@ All notable changes to this project are listed here. The format follows
   current normal on the current area of every shell element, with its unsymmetric load
   stiffness (finite-difference check to 1e-10), and both nonlinear runners take
   `pressure="follower"`. A ring under external follower pressure bifurcates at
-  1.0002 × 3EI/R³, and a pressurised ring matches the membrane closed forms (#PR3).
+  1.0002 × 3EI/R³, and a pressurised ring matches the membrane closed forms (#86).
 
 - **Arc-length path following.** `ArcLengthRunner` traces a load path with Crisfield's
   cylindrical arc-length method (stage `ArcLengthEquilibrium`, Feng's predictor sign),
