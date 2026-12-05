@@ -21,6 +21,7 @@ classes plug in through `ElementRegistry`.
 | `quad4_dkq` | `DKQShellElement` | Kirchhoff-Love | 4 | flat facet | not on the hemisphere; milder than Quad4 on the thin cylinder (0.63 against 0.38 at 8 × 8, R/t = 1000) | thin plates and shells with CLPT sections | [R4](../r/R4_discrete_kirchhoff.md) | [V1](../v/V1_element_tests.md), [V3](../v/V3_shell_obstacle_course.md) |
 | `tri3_dkt` | `DKTShellElement` | Kirchhoff-Love | 3 | flat facet | no, but a weak membrane (Scordelis-Lo 0.86 at 16 × 16) | thin plates; triangles with CLPT | [R4](../r/R4_discrete_kirchhoff.md) | [V1](../v/V1_element_tests.md), [V3](../v/V3_shell_obstacle_course.md) |
 | `iga3`, ... | `KirchhoffLovePatch` | Kirchhoff-Love, isogeometric | – | exact surface | no (projected membrane) | one smooth patch, exact geometry, thin shells | [R5](../r/R5_isogeometric.md) | [V3](../v/V3_shell_obstacle_course.md) |
+| – | `KirchhoffLoveShell`, `KernelBladeShell` | Kirchhoff-Love, isogeometric, joined patches | – | exact surface | no (projected membrane) | a blade or other multi-surface thin shell with few DOFs: one patch per kernel partition | [R5](../r/R5_isogeometric.md) | [V6](../v/V6_blades.md) |
 
 The isogeometric patch is a separate model, not a mesh element: the shell benchmarks
 accept its names, but the mesh builders do not.
@@ -36,7 +37,11 @@ accept its names, but the mesh builders do not.
    `quad8` lock on thin curved shells.
 3. **Thin shell and Kirchhoff-Love kinematics wanted?** `quad4_dkq` is the better of
    the two discrete Kirchhoff elements; `tri3_dkt` where triangles are needed. For one
-   smooth surface with exact geometry, the isogeometric patch.
+   smooth surface with exact geometry, the isogeometric patch; for a whole blade,
+   `KernelBladeShell`, which joins one patch per kernel partition (about 3,000 DOFs
+   against 54,000 for curved Quad8, with the same bending deflection). Its torsion is
+   1.4% stiffer where thick spar caps sit off the skin mid-surface, because it has no
+   transverse shear.
 4. **Penalty CLPT on a Mindlin-Reissner element** (`CLPTModel()` on `quad4` and the
    others) is a shear penalty, not a Kirchhoff-Love element: it holds up on `quad4`
    only. Use FSDT on curved shells, or a Kirchhoff-Love element.

@@ -60,7 +60,9 @@
   8 × 8, R/t = 1000). Joined patches need matching splines along each seam, and
   `KernelBladeShell` takes one laminate per partition (no ply drops along the span), no
   ribs and no tip closure. Its tip twist on the Example 29 blade is 1.4% below the
-  curved Quad8 mesh, for a reason not yet found ([Example 34](../../examples/34_isogeometric_blade/)).
+  curved Quad8 mesh: Kirchhoff-Love has no transverse shear, and the thick spar caps,
+  offset from the skin mid-surface, make that shear matter in torsion (0.14% with the
+  caps centred; [Example 34](../../examples/34_isogeometric_blade/)).
 
 ## Performance
 

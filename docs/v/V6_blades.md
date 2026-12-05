@@ -69,6 +69,11 @@ IEA 15 MW, shell model over PreComp:
   theory on the NACA segment, and falls below half the published GJ outboard on the
   IEA blade. On the IEA root tube the shell model is within 0.1% of the published GJ.
   The coupling from off-axis caps agrees with thin-walled theory within 3–5%.
+- **The joined spline blade (`KernelBladeShell`, Example 34) matches the curved Quad8
+  blade within 0.1% in flap and edge bending with about 3,000 DOFs against 54,000.**
+  Its tip twist is 1.4% stiffer. The difference is the transverse shear that the
+  Kirchhoff-Love shell leaves out, acting through the thick spar caps stacked inside
+  the skin: with the caps centred on the skin the two agree within 0.14%.
 
 ## Limits
 
@@ -77,6 +82,6 @@ section properties come from a prismatic segment of each station, measured away 
 its ends.
 
 The tests: `tests/test_blade.py`, `tests/test_blade_loads.py`,
-`tests/test_blade_from_kernel_mesh.py`. The examples:
+`tests/test_blade_from_kernel_mesh.py`, `tests/test_isogeometric_multipatch.py`. The examples:
 `examples/20_blade_beam_properties`, `examples/24_iea15mw_section_properties`,
-`examples/29_full_blade_loading`.
+`examples/29_full_blade_loading`, `examples/34_isogeometric_blade`.
