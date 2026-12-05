@@ -139,122 +139,13 @@ class DKQShellElement(_DiscreteKirchhoff, Quad4ShellElement):
         return Quad8ShellElement.shape_functions(self, xi, eta)[1]
 
 
-class _ShallowShell:
-    """Marguerre shallow-shell membrane coupling for the discrete-Kirchhoff facets.
-
-    The element keeps its nodes and degrees of freedom but is read as a shallow
-    shell over its mean plane: its mid-surface rises ``z0(x, y)`` off the facet,
-    with ``z0 = q - sum_i N_i q_i`` and ``q = 1/2 x^T b x`` in the local frame
-    (``b`` the curvature tensor, positive where the surface bends towards the
-    element normal ``e3``). ``z0`` is zero at the nodes, so a mesh of these
-    elements has the same nodes as the flat one; only the inside of each element
-    is curved. The linear Marguerre membrane strain adds the slope coupling
-
-        eps_x += z0,x w,x    eps_y += z0,y w,y    gamma_xy += z0,x w,y + z0,y w,x
-
-    with ``w,a`` from the nodal w (the gradient ``geometric_stiffness_matrix``
-    uses). A rigid translation along e3 strains nothing, and a flat element
-    (``b = 0``) is the flat DKT or DKQ exactly. ``shallow_rule="centroid"``
-    evaluates the coupling once, at the centroid, against membrane locking;
-    ``"full"`` uses every stiffness point.
-
-    ``curvature`` is a 3 x 3 tensor in global components (the kernel's
-    ``element_curvature(..., orient="mesh")["b"]``), signed against the element
-    normal from the right-hand rule on the node order. ``directors`` (unit
-    normals at the nodes, any sign) give it instead, fitted as
-    ``b = -sym(grad n)`` over the element.
-    """
-
-    N_NODES: int
-    _shallow_b: np.ndarray
-
-    def _init_shallow(self, curvature, directors, shallow_rule: str) -> None:
-        if shallow_rule not in ("centroid", "full", "rise"):
-            raise ValueError("shallow_rule must be 'centroid', 'full' or 'rise'")
-        self.shallow_rule = shallow_rule
-        self._given_curvature = None if curvature is None else np.asarray(curvature, float)
-        self._given_directors = None if directors is None else np.asarray(directors, float)
-        frame = self.frame  # type: ignore[attr-defined]
-        if self._given_curvature is not None:
-            if self._given_curvature.shape != (3, 3):
-                raise ValueError("curvature must be a 3 x 3 tensor in global components")
-            b = frame[:2] @ self._given_curvature @ frame[:2].T
-        elif self._given_directors is not None:
-            n = self._given_directors
-            if n.shape != (self.N_NODES, 3):
-                raise ValueError(f"directors must have shape ({self.N_NODES}, 3)")
-            n = n / np.linalg.norm(n, axis=1, keepdims=True)
-            n = n * np.where(n @ frame[2] < 0.0, -1.0, 1.0)[:, None]
-            _, _, dNdx = self.jacobian(*self.NATURAL_CENTROID)  # type: ignore[attr-defined]
-            grad = dNdx @ (n @ frame[:2].T)  # grad[a, b] = d n_b / d x_a
-            b = -grad
-        else:
-            raise ValueError(f"{self.TOPOLOGY} needs curvature= (3 x 3) or directors= (unit normals at the nodes)")  # type: ignore[attr-defined]
-        self.curvature_local = 0.5 * (b + b.T)
-        xy = self.local_xy  # type: ignore[attr-defined]
-        self._q = 0.5 * np.einsum("ia,ab,ib->i", xy, self.curvature_local, xy)
-
-    def rise(self, xi: float, eta: float) -> float:
-        """z0 at (xi, eta): the shallow mid-surface's height off the facet (zero at the nodes)."""
-        N, _ = self.shape_functions(xi, eta)  # type: ignore[attr-defined]
-        x = N @ self.local_xy  # type: ignore[attr-defined]
-        return float(0.5 * x @ self.curvature_local @ x - N @ self._q)
-
-    def _marguerre_rows(self, xi: float, eta: float) -> np.ndarray:
-        """3 x 6n rows added to the membrane strain [eps_x, eps_y, gamma_xy]."""
-        if self.shallow_rule == "rise":
-            return self.rise(xi, eta) * self._dk_bending(xi, eta)  # type: ignore[attr-defined]
-        if self.shallow_rule == "centroid":
-            xi, eta = self.NATURAL_CENTROID  # type: ignore[attr-defined]
-        N, _ = self.shape_functions(xi, eta)  # type: ignore[attr-defined]
-        _, _, dNdx = self.jacobian(xi, eta)  # type: ignore[attr-defined]
-        x = N @ self.local_xy  # type: ignore[attr-defined]
-        slope = self.curvature_local @ x - dNdx @ self._q  # (z0,x, z0,y)
-        dw = np.zeros((2, 6 * self.N_NODES))
-        dw[:, 2::6] = dNdx
-        return np.vstack([slope[0] * dw[0], slope[1] * dw[1], slope[0] * dw[1] + slope[1] * dw[0]])
-
-    def in_plane_operator(self, xi: float, eta: float) -> np.ndarray:
-        B = super().in_plane_operator(xi, eta)  # type: ignore[misc]
-        B[0:3] += self._expand_standard(self._marguerre_rows(xi, eta))  # type: ignore[attr-defined]
-        return B
-
-    def _options(self) -> dict:
-        return {**super()._options(), "curvature": self._given_curvature,  # type: ignore[misc]
-                "directors": self._given_directors, "shallow_rule": self.shallow_rule}
-
-
-class ShallowDKTShellElement(_ShallowShell, DKTShellElement):
-    """DKT with the Marguerre shallow-shell membrane (``"tri3_dkt_shallow"``): see :class:`_ShallowShell`."""
-
-    TOPOLOGY = "tri3_dkt_shallow"
-
-    def __init__(self, *args, curvature=None, directors=None, shallow_rule: str = "centroid", **kwargs):
-        self.shallow_rule = shallow_rule
-        self._given_curvature = self._given_directors = None
-        super().__init__(*args, **kwargs)
-        self._init_shallow(curvature, directors, shallow_rule)
-
-
-class ShallowDKQShellElement(_ShallowShell, DKQShellElement):
-    """DKQ with the Marguerre shallow-shell membrane (``"quad4_dkq_shallow"``): see :class:`_ShallowShell`."""
-
-    TOPOLOGY = "quad4_dkq_shallow"
-
-    def __init__(self, *args, curvature=None, directors=None, shallow_rule: str = "centroid", **kwargs):
-        self.shallow_rule = shallow_rule
-        self._given_curvature = self._given_directors = None
-        super().__init__(*args, **kwargs)
-        self._init_shallow(curvature, directors, shallow_rule)
-
-
-__all__ = ["DKQShellElement", "DKTShellElement", "ShallowDKQShellElement", "ShallowDKTShellElement"]
+__all__ = ["DKQShellElement", "DKTShellElement"]
 
 
 def _register() -> None:
     from shell_fem.pre_processing.element_library.shell import DEFAULT_ELEMENTS
 
-    for cls in (DKTShellElement, DKQShellElement, ShallowDKTShellElement, ShallowDKQShellElement):
+    for cls in (DKTShellElement, DKQShellElement):
         if cls.TOPOLOGY not in DEFAULT_ELEMENTS.names():
             DEFAULT_ELEMENTS.register(cls)
 
