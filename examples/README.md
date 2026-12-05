@@ -68,6 +68,10 @@ python examples/run_all.py       # every example, figures into each folder
 python examples/03_result_fidelity/result_fidelity.py   # or one at a time
 ```
 
+CI runs them all on `main` and nightly. A pull request runs all but the slow ones
+(`SLOW` in `run_all.py`, each over about a minute); `EXAMPLES_LANE=fast python
+examples/run_all.py` does the same locally.
+
 The scripts also run straight from a clone without installing, because they add
 `src/` to the import path. Examples 08 and 18 need Gmsh. Examples 07, 25 and 32 need CalculiX on the `PATH`
 as `ccx` (`apt install calculix-ccx`) and skip themselves without it. Examples 24 and 25
