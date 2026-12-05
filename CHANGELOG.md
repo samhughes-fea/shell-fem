@@ -25,6 +25,16 @@ All notable changes to this project are listed here. The format follows
 
 ### Added
 
+- **Arc-length path following.** `ArcLengthRunner` traces a load path with Crisfield's
+  cylindrical arc-length method (stage `ArcLengthEquilibrium`, Feng's predictor sign),
+  through limit points, snap-through and snap-back, with arc control from the Newton
+  iteration count. After each step the tangent's factorisation gives its determinant
+  sign and negative pivots; `ArcLengthResults.critical_points` lists limit points
+  (refined by a parabola) and bifurcations (refined by the eigenvalue nearest zero).
+  The thin hinged roof (h = 6.35, Sze et al. Table 9d) follows the published path within
+  0.8% and its first limit load within 0.3%; a perfect column reports a bifurcation at
+  its linear buckling load (`hinged_roof_arc_length`, `path_distances`) (#PR).
+
 - **Imperfections from buckling modes.** `ModalImperfection` moves the nodes of a shell
   mesh by a weighted sum of linear buckling modes, scaled so the largest node offset is
   a fraction of the wall thickness (the local laminate thickness unless one is given),

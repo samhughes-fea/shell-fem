@@ -55,6 +55,15 @@ Linear buckling, the Newton solver with corotational shells, and natural frequen
 .. autoclass:: NonlinearStaticResults
    :members:
 
+.. autoclass:: ArcLengthRunner
+   :members:
+
+.. autoclass:: ArcLengthResults
+   :members:
+
+.. autoclass:: CriticalPoint
+   :members:
+
 ```
 
 ```{eval-rst}
@@ -71,6 +80,17 @@ Linear buckling, the Newton solver with corotational shells, and natural frequen
 
 .. autoclass:: NonlinearConvergenceError
    :members:
+
+.. autoclass:: ArcLengthEquilibrium
+   :members:
+
+.. autoclass:: shell_fem.processing.nonlinear.arc_length.ArcLengthIncrement
+   :members:
+
+.. autoclass:: shell_fem.processing.nonlinear.arc_length.TangentFactor
+   :members:
+
+.. autofunction:: shell_fem.processing.nonlinear.factor_tangent
 
 .. autoclass:: ModalImperfection
    :members:

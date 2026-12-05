@@ -3,11 +3,18 @@
 ``NewtonEquilibrium`` iterates one load increment on the current configuration,
 with the internal force and consistent tangent of ``AssembleTangentSystem``
 (element-independent corotational shells: large displacements and rotations,
-small strains). ``GeometricNonlinearRunner`` steps the load. Follower pressure and
-arc-length are not implemented; ``geometric_nonlinearity_scope`` lists the gap.
+small strains). ``GeometricNonlinearRunner`` steps the load; ``ArcLengthEquilibrium``
+takes one Crisfield arc-length step for ``ArcLengthRunner``. Follower pressure is not
+implemented; ``geometric_nonlinearity_scope`` lists the gap.
 ``ModalImperfection`` seeds a geometric imperfection from linear buckling modes.
 """
 
+from shell_fem.processing.nonlinear.arc_length import (
+    ArcLengthEquilibrium,
+    ArcLengthIncrement,
+    TangentFactor,
+    factor_tangent,
+)
 from shell_fem.processing.nonlinear.corotational import CorotationalShell, best_fit_rotation
 from shell_fem.processing.nonlinear.imperfections import Imperfection, ModalImperfection, perturbed_mesh
 from shell_fem.processing.nonlinear.operations import (
@@ -25,6 +32,8 @@ from shell_fem.processing.nonlinear.scope import (
 )
 
 __all__ = [
+    "ArcLengthEquilibrium",
+    "ArcLengthIncrement",
     "AssembleFollowerPressure",
     "AssembleTangentSystem",
     "CorotationalShell",
@@ -36,7 +45,9 @@ __all__ = [
     "NewtonIncrement",
     "NonlinearConvergenceError",
     "NonlinearState",
+    "TangentFactor",
     "best_fit_rotation",
+    "factor_tangent",
     "geometric_nonlinearity_scope",
     "perturbed_mesh",
 ]

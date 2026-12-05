@@ -1,7 +1,8 @@
 """The scope of geometric nonlinearity: what exists and what post-buckling still needs.
 
 Linear statics, linear buckling and Newton equilibrium with corotational shells
-exist (see ``test_nonlinear_newton``). Follower pressure and arc-length do not.
+exist (see ``test_nonlinear_newton``), and so do arc length and imperfections
+(``test_arc_length``, ``test_imperfections``). Follower pressure does not.
 """
 
 import inspect
@@ -47,7 +48,8 @@ def test_scope_lists_the_solvers_and_the_post_buckling_gap():
     assert "displacement control" in joined_exists
     assert "dead pressure" in joined_exists
     assert "follower pressure" in joined_missing
-    assert "arc-length" in joined_missing
+    assert "arc-length" in joined_exists and "arc-length" not in joined_missing
+    assert "imperfections" in joined_exists
     assert "Newton" not in joined_missing
     assert "post-buckling" in joined_uses
     assert "large deflection" in joined_uses

@@ -11,7 +11,7 @@ rotations are exact, and that load paths match the benchmark set of
 
 - **Tangent.** The assembled tangent of every element is compared with central finite
   differences of the internal force at a deformed state.
-- **Benchmarks.** Five problems in {py:mod}`shell_fem.verification.nonlinear_benchmarks`,
+- **Benchmarks.** Six problems in {py:mod}`shell_fem.verification.nonlinear_benchmarks`,
   each returning the whole load path and the relative error at each reference load.
 
 | Problem | Model | Reference |
@@ -21,6 +21,7 @@ rotations are exact, and that load paths match the benchmark set of
 | Slit annular plate | $R_i = 6$, $R_o = 10$, h = 0.03; line force lifting one slit edge | Table 4a |
 | Pinched hemisphere | R = 10, h = 0.04, 18° hole; forces up to 400 | Table 5a |
 | Hinged cylindrical roof | R = 2540, h = 12.7; centre pushed down by displacement control through snap-through | Table 9a |
+| Thin hinged roof | the same at h = 6.35; point load traced by arc length through snap-through and snap-back | Table 9d |
 
 ```{figure} ../../examples/33_geometric_nonlinearity/figures/geometric_nonlinearity.png
 :width: 100%
@@ -53,6 +54,24 @@ reference deflection):
 | Hinged roof | Quad4 16 × 16 | 1734 | 60 | 137 | 0.87% |
 | | Curved Quad8 8 × 8 | 1350 | 60 | 138 | 1.3% |
 
+### Arc length
+
+The hinged roof at h = 6.35 (Sze et al. Table 9d, S4R 24 × 24) snaps through and then
+back in the centre deflection, so neither load nor displacement control can follow it.
+{py:func}`~shell_fem.verification.nonlinear_benchmarks.hinged_roof_arc_length` traces it
+with {py:class}`~shell_fem.ArcLengthRunner` under a point load to a centre deflection of
+40. The error is each reference point's distance from the computed path, with the load
+divided by the first limit load (585.9) and the deflection by 38.45:
+
+| Element and mesh | DOF | Steps | Newton iterations | Worst distance | First limit load (585.9) | Load minimum (−386.4) |
+|---|---|---|---|---|---|---|
+| Curved Quad8 8 × 8 | 1350 | 43 | 91 | 0.80% | 584.4 (−0.25%) | −384.7 |
+| Quad4 16 × 16 | 1734 | 44 | 91 | 0.55% | 587.6 (+0.29%) | −385.9 |
+
+Arc length also finds the 12.7 roof's limit load of the displacement-controlled run
+(2226) within 1%, and on a perfect clamped column it reports a bifurcation (one negative
+pivot, no turn in load) at the linear buckling load within 0.01%.
+
 ### Imperfections
 
 A simply supported square plate (a = 1, h = 0.01, E = 70 GPa, ν = 0.3) under uniform
@@ -79,10 +98,10 @@ which is the membrane stretching the amplification formula leaves out.
 
 ## Limits
 
-Loads are dead, so a pressure keeps its undeformed direction; follower pressure and
-arc-length are not implemented. Strains are small within each element. Tri6 needs fine
+Loads are dead, so a pressure keeps its undeformed direction; follower pressure is not
+implemented. Strains are small within each element. Tri6 needs fine
 meshes in nonlinear analyses. Multi-point constraints stay linear.
 
 The tests: `tests/test_geometric_nonlinearity.py`, `tests/test_nonlinear_newton.py`,
-`tests/test_imperfections.py`.
+`tests/test_imperfections.py`, `tests/test_arc_length.py`.
 The example: `examples/33_geometric_nonlinearity`.
