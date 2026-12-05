@@ -75,6 +75,13 @@ IEA 15 MW, shell model over PreComp:
   Kirchhoff-Love shell leaves out, acting through the thick spar caps stacked inside
   the skin: with the caps centred on the skin the two agree within 0.14%.
 
+- **Kirchhoff-Love blades agree with the curved Quad8 within 1%** in flap and twist
+  under the Example 29 loads (example 36): the spline blade within 0.1% in flap with 3,105
+  DOFs against 53,760, flat DKQ within 0.3% at h = 0.05 m. Twist is 0.5–0.8% lower in
+  Kirchhoff-Love, the transverse shear FSDT carries through the offset cap stack. Cap
+  fibre stress agrees within 3%. Flat DKQ overstates the ULS buckling factor (1.67 at
+  h = 0.05 m against 1.585).
+
 ## Limits
 
 The trailing-edge closure is the largest source of difference on real blades. The
