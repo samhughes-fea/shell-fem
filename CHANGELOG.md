@@ -35,7 +35,7 @@ All notable changes to this project are listed here. The format follows
   mode: at 0.5 t the collapse load is 1.566, 1.369 and 1.309 on a three-level mesh ladder
   (extrapolated 1.283, GCI 2.5%) against linear buckling at 1.58. CalculiX NLGEOM agrees
   within 2% on displacements to 1.2 × ULS and within 5% on the load factor on the
-  46k-DOF mesh. `ArcLengthRunner` takes `on_step` for progress reports (#PR).
+  46k-DOF mesh. `ArcLengthRunner` takes `on_step` for progress reports (#88).
 
 - **Follower pressure.** `AssembleFollowerPressure` integrates a pressure along the
   current normal on the current area of every shell element, with its unsymmetric load
