@@ -2,7 +2,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Documentation
-    url: https://github.com/samhughes-fea/shell-fem#readme
+    url: https://samhughes-fea.github.io/shell-fem/
     about: Manual and API reference.
   - name: Security report
     url: https://github.com/samhughes-fea/shell-fem/security/advisories/new
