@@ -11,6 +11,9 @@ All notable changes to this project are listed here. The format follows
   still `shell_fem.apply_operating_temperature`), built on the laminate model's `laminate_at_temperature`.
   It needs a mesh and a load case, so it belongs here; results are unchanged (checked against the
   laminate model's copy to 1e-12), and the laminate model can now deprecate its copy (#81, closes #57).
+- Documentation: the joined isogeometric shell (`KirchhoffLoveShell`, `KernelBladeShell`) is in U8's element table and
+  D7's feature log, and the spline blade's 1.4% stiffer tip twist (Example 34) is explained in R5, U7 and V6: it is the
+  transverse shear Kirchhoff-Love leaves out, acting through the offset spar caps (0.14% with the caps centred) (#87).
 - Documentation: `SCOPE.md` opens with the repository's type (tool) and its layer in the suite, as the guidelines' repository-types standard asks (#78).
 - Labels follow the shared standard's single source: the `area:` labels come from this repository's scopes in the guidelines' `repos.yml`, so `.github/labels.yml` is removed; `label-sync` also runs weekly and deletes labels made by hand; the PR check asks for exactly one type label; the gap form sets `consumer-gap` (#74).
 ### Changed
