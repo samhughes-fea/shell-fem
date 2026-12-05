@@ -41,9 +41,24 @@ def test_imports_without_the_section_model():
     assert out.stdout.strip() == "[]"
 
 
+# names shell-fem defines itself because they need its mesh or load case (issue 57)
+OWNED = {"apply_operating_temperature"}
+
+
 def test_reexports_the_constitutive_model():
     import laminate_constitutive_model
     import shell_fem
 
     assert all(getattr(shell_fem, name) is getattr(laminate_constitutive_model, name)
-               for name in laminate_constitutive_model.__all__)
+               for name in laminate_constitutive_model.__all__ if name not in OWNED)
+
+
+def test_owns_the_mesh_level_names():
+    import shell_fem
+
+    assert all(getattr(shell_fem, name).__module__.startswith("shell_fem.") for name in OWNED)
+    uses = [f"{p.relative_to(ROOT.parent)}:{line}" for p in sorted(ROOT.rglob("*.py"))
+            for node in ast.walk(ast.parse(p.read_text())) if isinstance(node, ast.ImportFrom)
+            and (node.module or "").startswith("laminate_constitutive_model")
+            for line, alias in ((node.lineno, a) for a in node.names) if alias.name in OWNED]
+    assert uses == []

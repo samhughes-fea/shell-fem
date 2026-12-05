@@ -46,7 +46,8 @@ Verification    StressDistributionVerifier, ModelChecker (pre-solve checks)
 The ply and laminate behaviour (materials, Ply, Laminate, ABD, the kinematic
 theories CLPTModel / FSDTModel / RefinedZigZagModel / LayerwiseModel, hygrothermal
 states, failure criteria, PaganoPlate) is ``laminate_constitutive_model``; its public
-names are re-exported here, so a model can be built from this package alone.
+names are re-exported here, so a model can be built from this package alone, except
+``apply_operating_temperature``, which shell-fem owns because it works on a mesh and a load case.
 Package layout: ``pre_processing`` prepares the model (mesh, elements, properties,
 loads), ``processing`` computes (one class per solve stage, one folder per analysis
 type), ``simulation_runner`` sequences the stages and owns the results, and
@@ -58,6 +59,7 @@ Section theory (thin-wall sections, torsion, GBT) lives in
 """
 
 from laminate_constitutive_model import *  # noqa: F401,F403  (materials, laminates, kinematics, failure)
+from shell_fem.pre_processing.property_library.temperature import apply_operating_temperature  # shell-fem's own (needs the mesh and load case)
 from shell_fem.verification.benchmark_stress import DistributionErrorStatistics, StressDistributionVerifier, ThicknessProfile
 from shell_fem.processing.static.results.equilibrium import EquilibriumStressRecoverer, InterfaceCheck
 from shell_fem.pre_processing.model_check import ModelChecker, ModelIssue, ModelReport
