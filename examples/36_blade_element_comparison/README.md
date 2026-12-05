@@ -69,7 +69,7 @@ Times include building the model and every load case, on one core.
   in a third of the time.
 - **Twist is 0.5–0.8% lower in Kirchhoff-Love.** This is the transverse shear that
   FSDT carries through the 4 mm offset of the spar-cap stack and Kirchhoff-Love leaves
-  out (the tip-twist study of plan v2 B1, Example 34): with the cap offset set to zero, or
+  out (the tip-twist study of plan v2 B1, [PR 87](https://github.com/samhughes-fea/shell-fem/pull/87)): with the cap offset set to zero, or
   the transverse shear moduli raised a hundredfold, the spline blade and Quad8 agree
   within 0.3%. CalculiX reads the twist 2.3% lower than Quad8 here, with the tip open;
   with the tip closure ([Example 32](../32_full_blade_calculix/)) the two agree within
