@@ -7,7 +7,10 @@ All notable changes to this project are listed here. The format follows
 ## [Unreleased]
 
 - Documentation: R4 and U7 record the shallow-shell DKT / DKQ experiment (plan v2 D2): a Marguerre rise off the facet, with the kernel's curvature tensor, did not halve flat DKQ's error on Scordelis-Lo and the hemisphere at 8 × 8 under any of three membrane couplings, so no shallow variant is kept (PR 83, closed).
-
+- **`apply_operating_temperature` is shell-fem's own** (`shell_fem.pre_processing.property_library.temperature`,
+  still `shell_fem.apply_operating_temperature`), built on the laminate model's `laminate_at_temperature`.
+  It needs a mesh and a load case, so it belongs here; results are unchanged (checked against the
+  laminate model's copy to 1e-12), and the laminate model can now deprecate its copy (#81, closes #57).
 - Documentation: `SCOPE.md` opens with the repository's type (tool) and its layer in the suite, as the guidelines' repository-types standard asks (#78).
 - Labels follow the shared standard's single source: the `area:` labels come from this repository's scopes in the guidelines' `repos.yml`, so `.github/labels.yml` is removed; `label-sync` also runs weekly and deletes labels made by hand; the PR check asks for exactly one type label; the gap form sets `consumer-gap` (#74).
 ### Changed
@@ -26,6 +29,39 @@ All notable changes to this project are listed here. The format follows
 - The geometry extra pins implicit-geometry-kernel v0.9.8 (was v0.9.7).
 
 ### Added
+
+- **Blade collapse (Example 35).** The Example 29 blade under ULS, from first-mode
+  imperfections of 0.1, 0.5 and 1 skin thickness, traced to collapse with
+  `ArcLengthRunner`. It collapses by shear-web buckling, not in the linear buckling
+  mode: at 0.5 t the collapse load is 1.566, 1.369 and 1.309 on a three-level mesh ladder
+  (extrapolated 1.283, GCI 2.5%) against linear buckling at 1.58. CalculiX NLGEOM agrees
+  within 2% on displacements to 1.2 × ULS and within 5% on the load factor on the
+  46k-DOF mesh. `ArcLengthRunner` takes `on_step` for progress reports (#88).
+
+- **Follower pressure.** `AssembleFollowerPressure` integrates a pressure along the
+  current normal on the current area of every shell element, with its unsymmetric load
+  stiffness (finite-difference check to 1e-10), and both nonlinear runners take
+  `pressure="follower"`. A ring under external follower pressure bifurcates at
+  1.0002 × 3EI/R³, and a pressurised ring matches the membrane closed forms (#86).
+
+- **Arc-length path following.** `ArcLengthRunner` traces a load path with Crisfield's
+  cylindrical arc-length method (stage `ArcLengthEquilibrium`, Feng's predictor sign),
+  through limit points, snap-through and snap-back, with arc control from the Newton
+  iteration count. After each step the tangent's factorisation gives its determinant
+  sign and negative pivots; `ArcLengthResults.critical_points` lists limit points
+  (refined by a parabola) and bifurcations (refined by the eigenvalue nearest zero).
+  The thin hinged roof (h = 6.35, Sze et al. Table 9d) follows the published path within
+  0.8% and its first limit load within 0.3%; a perfect column reports a bifurcation at
+  its linear buckling load (`hinged_roof_arc_length`, `path_distances`) (#85).
+
+- **Imperfections from buckling modes.** `ModalImperfection` moves the nodes of a shell
+  mesh by a weighted sum of linear buckling modes, scaled so the largest node offset is
+  a fraction of the wall thickness (the local laminate thickness unless one is given),
+  and rebuilds the elements there (nodal directors turn with the mode rotations).
+  Weights are given or drawn from a seed; the `Imperfection` record lists modes, load
+  factors, weights, scale and seed. `GeometricNonlinearRunner(imperfection=...)` solves
+  the perturbed mesh and carries the record in its results. A first-mode imperfection on
+  a compressed plate follows w/w0 = 1/(1 − P/Pcr) within 1.1% up to 0.8 Pcr (#82).
 
 - **Joined isogeometric patches and the blade.** `KirchhoffLoveShell` couples
   `KirchhoffLovePatch` objects along shared edges: matched edge control points are

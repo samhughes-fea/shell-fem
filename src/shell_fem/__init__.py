@@ -33,7 +33,8 @@ Results         ResultsExtractor (Gauss point, element, node, ply, solid and glo
                 Lanczos eigen-solve, positive factors or both signs, BucklingMode shapes);
                 linear_buckling (a call over that runner: positive factors, modes and
                 per-element mode energy);
-                GeometricNonlinearRunner (scoped post-buckling / large deflection; not a solver);
+                GeometricNonlinearRunner (Newton with load or displacement control) and
+                ArcLengthRunner (Crisfield arc length through limit points and snap-back);
                 vibration_modes (natural frequencies and mass-normalised blade modes;
                 optional labelled strip-heave added mass);
                 write_vtu, write_pvd, VTKExporter (ParaView output, per-ply cells)
@@ -45,7 +46,8 @@ Verification    StressDistributionVerifier, ModelChecker (pre-solve checks)
 The ply and laminate behaviour (materials, Ply, Laminate, ABD, the kinematic
 theories CLPTModel / FSDTModel / RefinedZigZagModel / LayerwiseModel, hygrothermal
 states, failure criteria, PaganoPlate) is ``laminate_constitutive_model``; its public
-names are re-exported here, so a model can be built from this package alone.
+names are re-exported here, so a model can be built from this package alone, except
+``apply_operating_temperature``, which shell-fem owns because it works on a mesh and a load case.
 Package layout: ``pre_processing`` prepares the model (mesh, elements, properties,
 loads), ``processing`` computes (one class per solve stage, one folder per analysis
 type), ``simulation_runner`` sequences the stages and owns the results, and
@@ -57,6 +59,7 @@ Section theory (thin-wall sections, torsion, GBT) lives in
 """
 
 from laminate_constitutive_model import *  # noqa: F401,F403  (materials, laminates, kinematics, failure)
+from shell_fem.pre_processing.property_library.temperature import apply_operating_temperature  # shell-fem's own (needs the mesh and load case)
 from shell_fem.verification.benchmark_stress import DistributionErrorStatistics, StressDistributionVerifier, ThicknessProfile
 from shell_fem.processing.static.results.equilibrium import EquilibriumStressRecoverer, InterfaceCheck
 from shell_fem.pre_processing.model_check import ModelChecker, ModelIssue, ModelReport
@@ -178,15 +181,24 @@ from shell_fem.processing.buckling.results import BucklingMode, ComputeBucklingM
 from shell_fem.simulation_runner.buckling.buckling_simulation import BucklingResult, linear_buckling
 from shell_fem.simulation_runner.buckling.linear_buckling_simulation import LinearBucklingResults, LinearBucklingRunner
 from shell_fem.processing.nonlinear import (
+    ArcLengthEquilibrium,
     AssembleFollowerPressure,
     AssembleTangentSystem,
     GeometricNonlinearityNotImplemented,
     GeometricNonlinearityScope,
+    Imperfection,
+    ModalImperfection,
     NewtonEquilibrium,
     NonlinearConvergenceError,
     geometric_nonlinearity_scope,
 )
-from shell_fem.simulation_runner.nonlinear import GeometricNonlinearRunner, NonlinearStaticResults
+from shell_fem.simulation_runner.nonlinear import (
+    ArcLengthResults,
+    ArcLengthRunner,
+    CriticalPoint,
+    GeometricNonlinearRunner,
+    NonlinearStaticResults,
+)
 from shell_fem.pre_processing.element_library.added_mass import (
     STRIP_HEAVE_FORMULA,
     STRIP_HEAVE_SOURCE,

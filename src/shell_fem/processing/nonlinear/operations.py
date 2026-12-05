@@ -10,9 +10,9 @@ springs. ``NewtonEquilibrium`` iterates one load increment to equilibrium,
 
 on the same constraint elimination as the linear solver (supports, prescribed
 values, multi-point constraints). Prescribed values scale with the load factor,
-which gives displacement control. Loads are dead: they keep their undeformed
-direction and size. ``AssembleFollowerPressure`` (pressure along the current
-normal) is not implemented yet.
+which gives displacement control. Loads are dead (they keep their undeformed
+direction and size) except a pressure assembled by ``AssembleFollowerPressure``,
+which acts along the current normal and adds its load stiffness to the tangent.
 """
 
 from __future__ import annotations
@@ -26,8 +26,9 @@ from shell_fem.pre_processing.containers.boundary_conditions import BoundaryCond
 from shell_fem.pre_processing.containers.mesh import FEAMesh
 from shell_fem.pre_processing.element_library.shell import STANDARD_DOFS
 from shell_fem.processing.nonlinear.corotational import CorotationalShellGroup, element_second_order_operators
-from shell_fem.processing.nonlinear.rotations import rotation_matrix, rotation_vector
-from shell_fem.processing.nonlinear.scope import GeometricNonlinearityNotImplemented, geometric_nonlinearity_scope
+from shell_fem.pre_processing.load_library.load_case import LoadCase
+from shell_fem.processing.nonlinear.rotations import batch_skew, rotation_matrix, rotation_vector
+from shell_fem.processing.nonlinear.scope import GeometricNonlinearityNotImplemented
 from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, SingularStiffnessError, _sp, _spla
 
 
@@ -190,13 +191,18 @@ class NewtonEquilibrium:
         self.max_iterations = int(max_iterations)
 
     def run(self, system: AssembleTangentSystem, state: NonlinearState, T, F: np.ndarray, g: np.ndarray,
-            lam: float, d_lam: float) -> NewtonIncrement:
-        """Advance ``state`` (modified in place) from load factor ``lam`` to ``lam + d_lam``."""
-        F_target = (lam + d_lam) * F
+            lam: float, d_lam: float, follower: Optional["AssembleFollowerPressure"] = None) -> NewtonIncrement:
+        """Advance ``state`` (modified in place) from load factor ``lam`` to ``lam + d_lam``.
+
+        ``follower`` adds a pressure along the current normal: ``lambda f_p(u)`` joins the
+        load and ``-lambda K_p`` the tangent.
+        """
+        lam_end = lam + d_lam
         dg = d_lam * g
         norms: List[float] = []
         for iteration in range(1, self.max_iterations + 1):
             f, K = system.run(state)
+            F_target, K = _with_follower(F, K, follower, state, lam_end)
             r = np.asarray(T.T @ (F_target - f)).ravel()
             if iteration == 1 and np.any(dg):
                 r -= np.asarray(T.T @ (K @ dg)).ravel()
@@ -219,23 +225,122 @@ class NewtonEquilibrium:
                 return NewtonIncrement(False, iteration, norms)
             state.apply(dU)
         f, _ = system.run(state, tangent=False)
+        F_target, _ = _with_follower(F, None, follower, state, lam_end)
         r = np.asarray(T.T @ (F_target - f)).ravel()
         ref = max(np.linalg.norm(T.T @ F_target), np.linalg.norm(f), 1e-300)
         norms.append(float(np.linalg.norm(r) / ref))
         return NewtonIncrement(norms[-1] <= max(self.tolerance, system.force_noise / ref), self.max_iterations, norms)
 
 
-class AssembleFollowerPressure:
-    """Pressure along the current normal, plus load stiffness. Not implemented.
+def _with_follower(F: np.ndarray, K, follower: Optional["AssembleFollowerPressure"], state: "NonlinearState",
+                   lam: float):
+    """(lambda (F + f_p), K - lambda K_p); without a follower, (lambda F, K)."""
+    if follower is None or not follower.active:
+        return lam * F, K
+    f_p, K_p = follower.run(state, tangent=K is not None)
+    return lam * (F + f_p), (None if K is None else K - lam * K_p)
 
-    ``ShellElement.pressure_load_vector`` integrates ``p`` along undeformed
-    ``+e3`` and does not take a displacement. That is a dead pressure, and the
-    Newton solver applies it as such. A follower load would rebuild the normal
-    (and the surface area) on the displaced mesh and add the corresponding
-    load-stiffness contribution to the tangent.
+
+class AssembleFollowerPressure:
+    """Stage: pressure along the current normal, and its load stiffness.
+
+    On each shell element the surface is interpolated from the current node positions
+    ``x_a`` with the element's shape functions, and the pressure acts along its
+    current normal on its current area:
+
+        f_a = integral p N_a (x,xi x x,eta) dxi deta,
+        K_p[a, b] = d f_a / d x_b = integral p N_a (N_b,eta S(x,xi) - N_b,xi S(x,eta)) dxi deta,
+
+    with ``S(v)`` the cross-product matrix, on each element's load rule. The force acts
+    on translations only. ``K_p`` is not symmetric element by element (it is for a
+    closed surface, or one whose edges are held), so the solvers subtract
+    ``lambda K_p`` from the tangent and solve the general system. The pressure is the
+    load case's (``add_pressure``, mesh-wide and per element, numbers or fields of
+    position); a field is evaluated at the undeformed load points, so it moves with
+    the material. Its sign follows the element normal, as for the dead pressure: on
+    the undeformed mesh a flat or isoparametric element gets the dead pressure's load.
+
+    ``run(state)`` returns ``(f_p, K_p)`` for unit load factor; ``active`` is False
+    when the load case has no pressure.
     """
 
-    def run(self, *args, **kwargs):
-        scope = geometric_nonlinearity_scope()
-        raise GeometricNonlinearityNotImplemented(
-            f"Follower pressure is not implemented. Still missing: {'; '.join(scope.missing)}.")
+    def __init__(self, mesh: FEAMesh, load_case: LoadCase):
+        check_nonlinear_mesh(mesh)
+        self.n_dof = mesh.n_dof
+        self.sparse = HAVE_SCIPY
+        row = {n: i for i, n in enumerate(mesh.node_ids)}
+        by_type: dict = {}
+        for element in mesh.elements:
+            if load_case.has_pressure(element.element_id):
+                by_type.setdefault(type(element), []).append(element)
+        self._groups = []
+        rows, cols = [], []
+        for elements in by_type.values():
+            rule = elements[0].load_rule()
+            shapes = [elements[0].shape_functions(xi, eta) for xi, eta, _ in rule]
+            N = np.array([sh[0] for sh in shapes])  # (g, n)
+            dN = np.array([sh[1] for sh in shapes])  # (g, 2, n)
+            w = np.array([wt for _, _, wt in rule])
+            X = np.array([e.coordinates for e in elements])  # (E, n, 3)
+            pressures = []
+            for e in elements:
+                p = load_case.pressure_on(e.element_id)
+                points = N @ e.coordinates
+                pressures.append([float(p(x)) for x in points] if callable(p) else [float(p)] * len(rule))
+            P = np.array(pressures) * w[None, :]  # (E, g) pressure times weight
+            normal = np.cross(np.einsum("n,enk->ek", dN[0, 0], X), np.einsum("n,enk->ek", dN[0, 1], X))
+            e3 = np.array([_reference_normal(e) for e in elements])
+            sign = np.where(np.einsum("ek,ek->e", normal, e3) < 0.0, -1.0, 1.0)
+            nodes = np.array([[row[n] for n in e.node_ids] for e in elements], dtype=int)
+            dofs = np.array([[mesh.dof_index(n, k) for n in e.node_ids for k in range(3)] for e in elements],
+                            dtype=int)
+            self._groups.append((nodes, dofs, N, dN, P * sign[:, None]))
+            size = dofs.shape[1]
+            rows.append(np.repeat(dofs, size, axis=1).ravel())
+            cols.append(np.tile(dofs, (1, size)).ravel())
+        self.active = bool(self._groups)
+        self._rows = np.concatenate(rows) if rows else np.zeros(0, dtype=int)
+        self._cols = np.concatenate(cols) if cols else np.zeros(0, dtype=int)
+
+    def run(self, state: NonlinearState, tangent: bool = True):
+        """(f_p, K_p) at unit load factor on the current configuration; K_p is None when ``tangent`` is False."""
+        f = np.zeros(self.n_dof)
+        vals = []
+        for nodes, dofs, N, dN, P in self._groups:
+            x = state.x[nodes]  # (E, n, 3)
+            g1 = np.einsum("gn,enk->egk", dN[:, 0], x)
+            g2 = np.einsum("gn,enk->egk", dN[:, 1], x)
+            area = np.cross(g1, g2)  # (E, g, 3), normal times the area element
+            f_e = np.einsum("eg,ga,egk->eak", P, N, area)
+            np.add.at(f, dofs, f_e.reshape(len(dofs), -1))
+            if tangent:
+                S1, S2 = batch_skew(g1), batch_skew(g2)  # (E, g, 3, 3)
+                K_e = (np.einsum("eg,ga,gb,egij->eaibj", P, N, dN[:, 1], S1)
+                       - np.einsum("eg,ga,gb,egij->eaibj", P, N, dN[:, 0], S2))
+                vals.append(K_e.reshape(len(dofs), -1))
+        if not tangent:
+            return f, None
+        v = np.concatenate(vals) if vals else np.zeros(0)
+        v = v.ravel()
+        if self.sparse:
+            return f, _sp.csr_matrix((v, (self._rows, self._cols)), shape=(self.n_dof, self.n_dof))
+        K = np.zeros((self.n_dof, self.n_dof))
+        np.add.at(K, (self._rows, self._cols), v)
+        return f, K
+
+
+def _reference_normal(element) -> np.ndarray:
+    """The element's undeformed +normal at its centre (the direction a positive dead pressure acts)."""
+    point = getattr(element, "_point", None)
+    if point is not None:
+        return np.asarray(point(*element.NATURAL_CENTROID)["frame"][2], dtype=float)
+    return np.asarray(element.frame[2], dtype=float)
+
+
+def without_pressure(load_case: LoadCase) -> LoadCase:
+    """A copy of ``load_case`` with its pressures removed (they are assembled as follower loads)."""
+    out = load_case.scaled(1.0)
+    out.name = load_case.name
+    out.global_pressure = 0.0
+    out.element_pressures = {}
+    return out

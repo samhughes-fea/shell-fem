@@ -84,6 +84,8 @@ The mesh and its DOFs, supports and constraints, loads, lay-ups and material dir
 .. autoclass:: TabulatedDrape
    :members:
 
+.. autofunction:: apply_operating_temperature
+
 ```
 
 ```{eval-rst}

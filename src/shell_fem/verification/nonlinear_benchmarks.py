@@ -17,6 +17,8 @@ problem                     what it tests                              reference
                             curved shell with rigid-body rotations
 ``hinged_roof``             snap-through of a shallow cylindrical      Sze et al. Table 9a
                             roof, traced by displacement control
+``hinged_roof_arc_length``  the same roof at h = 6.35: snap-through    Sze et al. Table 9d
+                            and snap-back, traced by arc length
 ==========================  =========================================  ==============================
 
 The materials are isotropic single-ply laminates under FSDT, in each problem's own
@@ -32,7 +34,7 @@ geometric nonlinear analysis of shells", Finite Elements in Analysis and Design 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, Mapping, Sequence, Tuple
+from typing import TYPE_CHECKING, Any, Dict, Mapping, Sequence, Tuple
 
 import numpy as np
 
@@ -46,6 +48,9 @@ from shell_fem.simulation_runner.nonlinear.geometric_nonlinear_simulation import
     NonlinearStaticResults,
 )
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
+
+if TYPE_CHECKING:
+    from shell_fem.simulation_runner.nonlinear.arc_length_simulation import ArcLengthResults
 
 # Sze, Liu and Lo (2004): (fraction of the maximum load, monitored displacements)
 SZE_END_SHEAR = {0.25: (0.563, 3.015), 0.5: (1.604, 4.933), 1.0: (3.286, 6.698)}  # Table 2a: -U_tip, W_tip
@@ -310,3 +315,87 @@ def hinged_roof(element: str = "quad8_curved", n: int = 8, w_max: float = 30.0, 
 def roof_load_at(bench: NonlinearBenchmark, deflection: float) -> float:
     """Total roof load P at a centre deflection -W_C, interpolated along the computed path."""
     return float(np.interp(deflection, bench.load, bench.values[:, 0]))
+
+
+# Sze et al. Table 9d (h = 6.35, S4R 24 x 24): (total load P, centre deflection -W_C), in path order.
+SZE_ROOF_THIN = (
+    (155.1, 1.846), (354.6, 5.271), (474.9, 8.257), (551.1, 10.799), (574.2, 11.904), (585.9, 12.892),
+    (585.0, 13.752), (570.3, 14.472), (541.8, 15.050), (501.3, 15.501), (396.9, 16.145), (276.9, 16.602),
+    (151.2, 16.915), (24.9, 17.008), (-93.6, 16.697), (-186.6, 15.780), (-221.7, 15.206), (-258.3, 14.767),
+    (-300.3, 14.520), (-342.6, 14.451), (-374.1, 14.862), (-386.4, 15.778), (-381.3, 16.961), (-358.8, 18.320),
+    (-316.5, 19.817), (-247.5, 21.420), (-145.2, 23.100), (-1.8, 24.824), (187.8, 26.565), (428.1, 28.302),
+    (720.9, 30.023), (1067.7, 31.720), (1469.4, 33.388), (1925.1, 35.024), (2434.2, 36.626), (3093.9, 38.450),
+)
+
+
+@dataclass
+class ArcLengthBenchmark:
+    """A computed path that may turn in load and in deflection, and reference points along it.
+
+    ``path`` (n, 2) and ``reference`` (m, 2) hold (load, deflection) pairs in path
+    order. ``scale`` is the (load, deflection) pair that normalises distances.
+    """
+
+    problem: str
+    element: str
+    n_dof: int
+    path: np.ndarray
+    reference: np.ndarray
+    scale: Tuple[float, float]
+    results: "ArcLengthResults" = field(repr=False)
+
+    def distances(self) -> np.ndarray:
+        """Distance of each reference point from the computed path, in units of ``scale``."""
+        return path_distances(self.path, self.reference, self.scale)
+
+
+def path_distances(path: np.ndarray, points: np.ndarray, scale: Tuple[float, float]) -> np.ndarray:
+    """Shortest distance from each point to a polyline, with both axes divided by ``scale``."""
+    P = np.asarray(path, dtype=float) / np.asarray(scale, dtype=float)
+    Q = np.asarray(points, dtype=float) / np.asarray(scale, dtype=float)
+    a, b = P[:-1], P[1:]
+    ab = b - a
+    length2 = np.maximum(np.einsum("ij,ij->i", ab, ab), 1e-300)
+    out = np.empty(len(Q))
+    for i, q in enumerate(Q):
+        t = np.clip(np.einsum("ij,ij->i", q - a, ab) / length2, 0.0, 1.0)
+        out[i] = np.sqrt(np.min(np.sum((a + t[:, None] * ab - q) ** 2, axis=1)))
+    return out
+
+
+def hinged_roof_arc_length(element: str = "quad8_curved", n: int = 12, thickness: float = 6.35,
+                           max_deflection: float = 40.0, max_steps: int = 200,
+                           **runner_options) -> ArcLengthBenchmark:
+    """The hinged roof of ``hinged_roof`` at h = 6.35 under a point load, traced by arc length.
+
+    The thin roof snaps through and then back in the centre deflection, so neither load
+    nor displacement control can follow it. The reference load is 1000 on the whole
+    roof (the quadrant takes a quarter); the path is followed until the centre has
+    moved ``max_deflection``. ``path`` holds (P, -W_C) with P the total load;
+    ``reference`` is Sze et al. Table 9d; distances are scaled by the first limit load
+    of the table and its largest deflection.
+    """
+    from shell_fem.simulation_runner.nonlinear.arc_length_simulation import ArcLengthRunner
+
+    R, half_angle, half_length, E, nu, P_ref = 2540.0, 0.1, 254.0, 3102.75, 0.3, 1000.0
+    lam = isotropic_laminate(E, nu, thickness)
+
+    def point(s, t):
+        phi = half_angle * s
+        return np.array([t * half_length, R * np.sin(phi), R * np.cos(phi) - R])
+
+    named = _structured(n, n, point, lam, FSDTModel(), element, ("crown", "hinged", "middle", "free"), {})
+    bcs = BoundaryConditions()
+    bcs.fix(named.nodes("hinged"), [DOF.UX, DOF.UY, DOF.UZ])
+    bcs.fix(named.nodes("crown"), [DOF.UY, DOF.RX, DOF.RZ])
+    bcs.fix(named.nodes("middle"), [DOF.UX, DOF.RY, DOF.RZ])
+    centre = named.mesh.closest_node((0.0, 0.0, 0.0))
+    load = LoadCase("point load").add_nodal_load(centre, DOF.UZ, -0.25 * P_ref)
+    options: Dict[str, Any] = {"initial_load_factor": 0.05, "max_steps": max_steps, "max_displacement": max_deflection}
+    options.update(runner_options)
+    results = ArcLengthRunner(named.mesh, bcs, load, **options).execute().get_results()
+    lam_, w = results.node_path(centre, DOF.UZ)
+    path = np.column_stack([lam_ * P_ref, -w])
+    reference = np.array(SZE_ROOF_THIN)
+    scale = (max(p for p, _ in SZE_ROOF_THIN[:8]), max(w for _, w in SZE_ROOF_THIN))
+    return ArcLengthBenchmark("hinged_roof_arc_length", element, named.mesh.n_dof, path, reference, scale, results)

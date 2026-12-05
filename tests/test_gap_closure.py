@@ -380,6 +380,34 @@ def test_temperature_dependent_material_interpolates(cfrp):
     assert mesh.element(4).laminate.plies[0].material.elastic.E2 == pytest.approx(cfrp.elastic.E2)
 
 
+def test_operating_temperature_is_shell_fems_own_and_matches_the_laminate_model(cfrp):
+    """shell-fem owns apply_operating_temperature (issue 57); it gives what the laminate model's copy gave."""
+    import warnings
+
+    import laminate_constitutive_model as lcm
+
+    hot = MaterialCard(cfrp.name, ElasticProperties3D(**{**cfrp.elastic.as_dict(), "E2": 0.5 * cfrp.elastic.E2}),
+                       cfrp.strength, cfrp.hygrothermal, cfrp.density)
+    table = TemperatureDependentMaterial({20.0: cfrp, 120.0: hot})
+    lam = Laminate.from_angles(cfrp, [0, 45, 90], 0.25e-3)
+    loads = LoadCase().set_hygrothermal(HygrothermalState(30.0)).set_hygrothermal(HygrothermalState(80.0), element_ids=[2])
+    ours = RectangularPlateBuilder(0.1, 0.1, 2, 2).build(lam, FSDTModel())
+    theirs = RectangularPlateBuilder(0.1, 0.1, 2, 2).build(lam, FSDTModel())
+    apply_operating_temperature(ours, loads, {cfrp.name: table}, reference_temperature=20.0)
+    assert apply_operating_temperature.__module__ == "shell_fem.pre_processing.property_library.temperature"
+    if hasattr(lcm, "apply_operating_temperature"):  # until the laminate model removes its copy
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            lcm.apply_operating_temperature(theirs, loads, {cfrp.name: table}, reference_temperature=20.0)
+        for eid in ours.element_ids:
+            a, b = ours.element(eid).laminate, theirs.element(eid).laminate
+            assert [p.material.name for p in a.plies] == [p.material.name for p in b.plies]
+            assert np.allclose([list(p.material.elastic.as_dict().values()) for p in a.plies],
+                               [list(p.material.elastic.as_dict().values()) for p in b.plies], rtol=1e-12, atol=0.0)
+    assert ours.element(2).laminate.plies[0].material.elastic.E2 == pytest.approx(0.6 * cfrp.elastic.E2)  # 100 degrees
+    assert ours.element(1).laminate.plies[0].material.elastic.E2 == pytest.approx(0.85 * cfrp.elastic.E2)  # 50 degrees
+
+
 # ------------------------------------------------------------- model checks
 def test_model_checker_flags_common_mistakes(cfrp):
     lam = Laminate.from_angles(cfrp, [0, 90, 90, 0], 0.25e-3)
