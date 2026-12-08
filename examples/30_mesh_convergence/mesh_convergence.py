@@ -4,12 +4,12 @@ The blade and loads are those of example 29 (a 10 m NACA blade from the kernel's
 mesh under aero, gravity and rotation, and ULS = 1.35 aero + 1.1 gravity + 1.0 rotation).
 It is meshed on two ladders of refined kernel meshes:
 
-- flat Quad4 facets on the kernel's linear mesh: level k has 10k span bays and 2k
-  elements across every chordwise region (``shell_mesh(n_span=10k + 1, n_chord=2k + 1)``),
-  so every element shrinks by the same ratio from one level to the next;
+- flat Quad4 facets on the kernel's linear partition mesh: level k has 50k span bays and
+  an edge of at most 0.2/k m across each partition (``shell_mesh(h=0.2 / k, zs=...)``),
+  k = 1.5^n from 1 to 81/16;
 - curved Quad8 on the kernel's curved second-order mesh (``quadratic_shell_mesh``) of its
   partition mesh: level k has 50k span bays and an edge of at most 0.2/k m across each
-  partition (``shell_mesh(h=0.2 / k, zs=..., method="partition")``), k = 1.5^n.
+  partition (``shell_mesh(h=0.2 / k, zs=...)``), k = 1.5^n.
 
 ``blade_convergence_study`` solves ULS on each and reports, for the tip flap and
 edge deflection, the tip twist, the root bending moments and the ULS buckling load factor,
@@ -37,21 +37,26 @@ from shell_fem.pre_processing.load_library.blade_loads import add_sectional_forc
 from shell_fem.simulation_runner.convergence import blade_convergence_study
 from shell_fem.verification.blade_benchmarks import E, L, NU, R, T, tube_blade
 
-LEVELS = (2, 3, 4, 6, 8)
+LEVELS = (1.0, 3 / 2, 9 / 4, 27 / 8, 81 / 16)
 CURVED_LEVELS = (4 / 9, 2 / 3, 1.0, 3 / 2, 9 / 4)
 LADDERS = (("Quad4", SERIES[0], "o"), ("curved Quad8", SERIES[2], "s"))
 TRACKED = (("tip_flap", "tip flap deflection (mm)", 1e3), ("tip_twist", "tip twist (degrees)", np.degrees(1.0)),
            ("buckling", "ULS buckling load factor", 1.0))
 
 
+def span_stations(k):
+    """The 50k + 1 span stations of level ``k`` (fixed, so every element shrinks by the same ratio)."""
+    return list(np.linspace(0.0, L_BLADE, int(round(50 * k)) + 1))
+
+
 def kernel_blade(k):
-    """Level ``k`` of the Quad4 ladder: flat facets on the kernel's linear mesh."""
-    return blade(curved=False, n_span=10 * k + 1, n_chord=2 * k + 1)
+    """Level ``k`` of the Quad4 ladder: flat facets on the kernel's linear partition mesh."""
+    return blade(h=0.2 / k, zs=span_stations(k), curved=False)
 
 
 def curved_blade(k):
     """Level ``k`` of the curved Quad8 ladder: the kernel's curved mesh of its partition mesh."""
-    return blade(h=0.2 / k, zs=list(np.linspace(0.0, L_BLADE, int(round(50 * k)) + 1)), method="partition")
+    return blade(h=0.2 / k, zs=span_stations(k))
 
 
 def tube_study():
