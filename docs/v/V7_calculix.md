@@ -59,7 +59,7 @@ every node where a web meets a cap, and offsets with knots deform too stiffly; a
 0.7% of the gap is the transverse shear that the native FSDT shells carry through the
 offset. Example 32's tip twist agrees within 0.5% only because it fits a rotation to
 every node of the tip section, which the tip closure holds rigid
-([bug log EX-001](../d/D6_bug_log.md#ex-001)).
+([bug log EX-002](../d/D6_bug_log.md#ex-002)).
 
 ## Limits
 

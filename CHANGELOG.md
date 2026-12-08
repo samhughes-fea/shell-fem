@@ -6,7 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
-- Documentation: Example 36 and V7 give the cause of CalculiX's 2.3% lower blade twist: the 4 mm spar-cap offset at CalculiX's rigid knots where the webs meet the caps (within 0.1% under pure torque with the caps centred), not the open tip; Example 32's 0.5% fits every node of the tip section, which the closure holds rigid. Logged as EX-001 in the D6 bug log (#103).
+- Documentation: Example 36 and V7 give the cause of CalculiX's 2.3% lower blade twist: the 4 mm spar-cap offset at CalculiX's rigid knots where the webs meet the caps (within 0.1% under pure torque with the caps centred), not the open tip; Example 32's 0.5% fits every node of the tip section, which the closure holds rigid. Logged as EX-002 in the D6 bug log (#103).
 - **Text files are read and written as UTF-8 on every platform.** 50 `read_text`, `write_text` and `open` calls (deck writers, the CalculiX `.dat` reader, VTK and CSV writers, tests, examples, `docs/conf.py`) named no encoding, so on Windows the tests failed to decode UTF-8 source and files were written in cp1252; `tests/test_text_encoding.py` now fails on any text-mode call without one (PK-002, #97).
 - `SCOPE.md`: laminates come from a ply book tool through laminate maps; ply books and design load cases are out of scope (#80).
 - Tests: a public-API snapshot. `tests/golden/api.json` holds every public name and signature, `tests/test_api_snapshot.py` fails when one is removed or changed without a deprecation, and `python scripts/snapshots.py --update` rewrites it after a deliberate change (#93).

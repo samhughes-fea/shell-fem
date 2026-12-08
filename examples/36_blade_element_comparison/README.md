@@ -78,7 +78,7 @@ Times include building the model and every load case, on one core.
   section, which the closure holds rigid. Under pure torque CalculiX is 1.7% stiffer with
   the 4 mm cap offset and within 0.1% with the caps centred. CalculiX makes every node
   where a web meets a cap a rigid knot, and offsets with knots deform too stiffly; about
-  0.7% of the gap is the FSDT shear above. See bug log entry EX-001 in the D manual.
+  0.7% of the gap is the FSDT shear above. See bug log entry EX-002 in the D manual.
 - **Flat DKQ converges from above in edge bending** (+7.8% and +2.9% at 0.1 m and
   0.05 m on a 4 mm tip motion, a small quantity in the ULS case), as flat facets do on
   the curved leading edge.
