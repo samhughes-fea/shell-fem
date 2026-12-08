@@ -10,7 +10,7 @@ deleted. GitHub issues stays the live tracker.
 | [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Open | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Open | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
-| [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#PR) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
+| [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 
 Areas: `PR` pre-processing, `SO` solvers, `PO` post-processing, `EX` examples, `PK`
 packaging.
@@ -47,7 +47,7 @@ no module imports the constitutive model's copy, which that package can now depr
 writers, the CalculiX `.dat` reader and the VTK and CSV writers, so their files also
 depended on the platform.
 
-**Status:** Fixed (#PR). Every such call names `encoding="utf-8"`.
+**Status:** Fixed (#97). Every such call names `encoding="utf-8"`.
 `tests/test_text_encoding.py` walks the repository's Python and fails on any text-mode
 call without an encoding; it failed with the 50 calls before the fix.
 

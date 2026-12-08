@@ -6,7 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
-- **Text files are read and written as UTF-8 on every platform.** 50 `read_text`, `write_text` and `open` calls (deck writers, the CalculiX `.dat` reader, VTK and CSV writers, tests, examples, `docs/conf.py`) named no encoding, so on Windows the tests failed to decode UTF-8 source and files were written in cp1252; `tests/test_text_encoding.py` now fails on any text-mode call without one (PK-002, #PR).
+- **Text files are read and written as UTF-8 on every platform.** 50 `read_text`, `write_text` and `open` calls (deck writers, the CalculiX `.dat` reader, VTK and CSV writers, tests, examples, `docs/conf.py`) named no encoding, so on Windows the tests failed to decode UTF-8 source and files were written in cp1252; `tests/test_text_encoding.py` now fails on any text-mode call without one (PK-002, #97).
 - `SCOPE.md`: laminates come from a ply book tool through laminate maps; ply books and design load cases are out of scope (#80).
 - Tests: a public-API snapshot. `tests/golden/api.json` holds every public name and signature, `tests/test_api_snapshot.py` fails when one is removed or changed without a deprecation, and `python scripts/snapshots.py --update` rewrites it after a deliberate change (#93).
 - Tests: `test_import_boundary.py` also forbids `rotor_dynamics`, which sits in a higher layer of the suite (#93).
