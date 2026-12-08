@@ -1,0 +1,2230 @@
+{
+ "shell_fem.Airfoil": {
+  "kind": "class",
+  "members": {
+   "blend": "(cls, a: \"'Airfoil'\", b: \"'Airfoil'\", s: 'float', n: 'int' = 161, name: 'str | None' = None, spacing: 'str | None' = None) -> \"'Airfoil'\"",
+   "contour_points": "(self, n: 'int' = 161, spacing: 'str | None' = None) -> 'np.ndarray'",
+   "cst": "(cls, upper, lower, n: 'int' = 81, te_thickness: 'float' = 0.0, name: 'str' = 'CST') -> \"'Airfoil'\"",
+   "cylinder_to_airfoil": "(cls, airfoil: \"'Airfoil'\", s: 'float', n: 'int' = 161, spacing: 'str | None' = None) -> \"'Airfoil'\"",
+   "ellipse": "(cls, thickness_ratio: 'float' = 1.0, n: 'int' = 81) -> \"'Airfoil'\"",
+   "from_lednicer": "(cls, source, name: 'str | None' = None) -> \"'Airfoil'\"",
+   "from_selig": "(cls, source, name: 'str | None' = None) -> \"'Airfoil'\"",
+   "interpolate_by_thickness": "(cls, a: \"'Airfoil'\", b: \"'Airfoil'\", t_c: 'float', n: 'int' = 161, spacing: 'str | None' = None) -> \"'Airfoil'\"",
+   "max_thickness": "",
+   "naca4": "(cls, code: 'str', n: 'int' = 81, closed_te: 'bool' = True) -> \"'Airfoil'\"",
+   "naca5": "(cls, code: 'str', n: 'int' = 81, closed_te: 'bool' = True) -> \"'Airfoil'\"",
+   "naca6": "(cls, family: 'int', t_percent: 'float', n: 'int' = 81, closed_te: 'bool' = True) -> \"'Airfoil'\"",
+   "surface": "(self, side: 'str', x_c: 'Union[float, np.ndarray]') -> 'np.ndarray'",
+   "thickness": "(self, x_c) -> 'np.ndarray'",
+   "to_sdf": "(self, *, chord: 'float' = 1.0, n: 'int' = 161, spacing: 'str | None' = None)",
+   "with_te_thickness": "(self, te: 'float', n: 'int' = 161, spacing: 'str | None' = None) -> \"'Airfoil'\"",
+   "with_thickness": "(self, t_c: 'float', n: 'int' = 161, spacing: 'str | None' = None) -> \"'Airfoil'\""
+  },
+  "signature": "(points: 'Sequence[Sequence[float]] | np.ndarray', name: 'str' = 'airfoil')"
+ },
+ "shell_fem.AnalysisModel": {
+  "kind": "class",
+  "members": {},
+  "signature": "(mesh: 'FEAMesh', boundary_conditions: 'BoundaryConditions', load_case: 'LoadCase', title: 'str' = 'laminate_model', monitor_elements: 'Tuple[int, ...]' = (), buckling_modes: 'int' = 0) -> None"
+ },
+ "shell_fem.AngleField": {
+  "kind": "class",
+  "members": {
+   "angle_offset": "(self, element) -> 'float'"
+  },
+  "signature": "(function: 'Callable[[np.ndarray], float]')"
+ },
+ "shell_fem.ArcLengthEquilibrium": {
+  "kind": "class",
+  "members": {
+   "run": "(self, system: 'AssembleTangentSystem', state: 'NonlinearState', T, F: 'np.ndarray', g: 'np.ndarray', lam: 'float', arc: 'float', direction: 'Optional[np.ndarray]' = None, factor: 'Optional[TangentFactor]' = None, K=None, follower: 'Optional[AssembleFollowerPressure]' = None) -> 'ArcLengthIncrement'"
+  },
+  "signature": "(tolerance: 'float' = 1e-06, max_iterations: 'int' = 25)"
+ },
+ "shell_fem.ArcLengthResults": {
+  "kind": "class",
+  "members": {
+   "bifurcations": "",
+   "first_limit_load_factor": "",
+   "limit_points": "",
+   "peak_load_factor": ""
+  },
+  "signature": "(mesh: 'FEAMesh', load_case: 'LoadCase', steps: 'List[NonlinearStep]', diagnostics: 'Dict[str, float]' = <factory>, imperfection: 'Optional[Imperfection]' = None, critical_points: 'List[CriticalPoint]' = <factory>, stop_reason: 'str' = '', path_length: 'np.ndarray' = <factory>, negative_pivots: 'List[Optional[int]]' = <factory>, determinant_signs: 'List[int]' = <factory>) -> None"
+ },
+ "shell_fem.ArcLengthRunner": {
+  "kind": "class",
+  "members": {
+   "execute": "(self) -> \"'ArcLengthRunner'\"",
+   "get_results": "(self) -> 'ArcLengthResults'"
+  },
+  "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', load_case: 'LoadCase', initial_load_factor: 'float' = 0.1, max_steps: 'int' = 100, max_load_factor: 'Optional[float]' = None, min_load_factor: 'Optional[float]' = None, max_displacement: 'Optional[float]' = None, stop_after_limits: 'Optional[int]' = None, target_iterations: 'int' = 5, min_arc: 'float' = 0.0001, max_arc: 'float' = 4.0, tolerance: 'float' = 1e-06, max_iterations: 'int' = 25, second_order: 'Optional[bool]' = None, imperfection: 'Optional[ModalImperfection]' = None, refine_bifurcations: 'bool' = True, pressure: 'str' = 'dead', on_step: 'Optional[Callable[[int, NonlinearStep], None]]' = None)"
+ },
+ "shell_fem.AssembleAddedMassMatrix": {
+  "kind": "class",
+  "members": {
+   "run": "(self)"
+  },
+  "signature": "(mesh: 'FEAMesh', model: 'StripHeaveAddedMass', assembler: 'Optional[GlobalAssembler]' = None)"
+ },
+ "shell_fem.AssembleFollowerPressure": {
+  "kind": "class",
+  "members": {
+   "run": "(self, state: 'NonlinearState', tangent: 'bool' = True)"
+  },
+  "signature": "(mesh: 'FEAMesh', load_case: 'LoadCase')"
+ },
+ "shell_fem.AssembleGlobalSystem": {
+  "kind": "class",
+  "members": {
+   "run": "(self) -> 'GlobalSystem'"
+  },
+  "signature": "(mesh: 'FEAMesh', bcs: 'Optional[BoundaryConditions]' = None, assembler: 'Optional[GlobalAssembler]' = None)"
+ },
+ "shell_fem.AssembleLoadVector": {
+  "kind": "class",
+  "members": {
+   "run": "(self, load_case: 'LoadCase') -> 'np.ndarray'"
+  },
+  "signature": "(mesh: 'FEAMesh', assembler: 'Optional[GlobalAssembler]' = None)"
+ },
+ "shell_fem.AssembleTangentSystem": {
+  "kind": "class",
+  "members": {
+   "run": "(self, state: 'NonlinearState', tangent: 'bool' = True)"
+  },
+  "signature": "(mesh: 'FEAMesh', bcs: 'Optional[BoundaryConditions]' = None, sparse: 'Optional[bool]' = None, second_order: 'Optional[bool]' = None)"
+ },
+ "shell_fem.BeamSectionProperties": {
+  "kind": "class",
+  "members": {
+   "EA": "",
+   "EGamma": "",
+   "EI_x": "",
+   "EI_y": "",
+   "GA": "",
+   "GJ": "",
+   "at": "(self, point: 'Tuple[float, float]') -> 'np.ndarray'",
+   "bend_twist_coupling": "",
+   "compliance_6x6": ""
+  },
+  "signature": "(z_range: 'Tuple[float, float]', reference: 'Tuple[float, float]', stiffness: 'np.ndarray', tension_centre: 'Tuple[float, float]', shear_centre: 'Tuple[float, float]', mass_per_length: 'float', mass_centre: 'Tuple[float, float]', stiffness_6x6: 'Optional[np.ndarray]' = None, stiffness_7x7: 'Optional[np.ndarray]' = None, warping_shear_stiffness: 'Optional[float]' = None) -> None"
+ },
+ "shell_fem.BladeBuilder": {
+  "kind": "class",
+  "members": {
+   "from_shell_mesh": "(shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0), exclude=()) -> \"'KernelMeshBladeBuilder'\""
+  },
+  "signature": "(*args, **kwargs)"
+ },
+ "shell_fem.BladeMesh": {
+  "kind": "class",
+  "members": {
+   "elements": "(self, name: 'str') -> 'List[int]'",
+   "nodes": "(self, name: 'str') -> 'List[int]'",
+   "section_nodes": "(self, z: 'float', tol: 'float' = 1e-09) -> 'List[int]'",
+   "surface": ""
+  },
+  "signature": "(mesh: \"'FEAMesh'\", node_sets: 'Dict[str, List[int]]' = <factory>, element_sets: 'Dict[str, List[int]]' = <factory>, stations: 'Tuple[Station, ...]' = (), span_positions: 'np.ndarray' = <factory>, geometry: 'Optional[object]' = None, shell_mesh: 'Optional[object]' = None, source_elements: 'Tuple[Tuple[int, ...], ...]' = ()) -> None"
+ },
+ "shell_fem.BodyLoad": {
+  "kind": "class",
+  "members": {
+   "applies_to": "(self, element_id: 'int') -> 'bool'",
+   "scaled": "(self, factor: 'float') -> \"'BodyLoad'\""
+  },
+  "signature": "(acceleration: 'Tuple[float, float, float]', element_ids: 'Optional[frozenset]' = None) -> None"
+ },
+ "shell_fem.BoundaryConditions": {
+  "kind": "class",
+  "members": {
+   "add_constraint": "(self, slave: 'DofKey', masters: 'Sequence[Tuple[DofKey, float]]', constant: 'float' = 0.0) -> \"'BoundaryConditions'\"",
+   "add_spring": "(self, node_ids: 'Iterable[int]', dofs: 'Iterable[int]', stiffness: 'float') -> \"'BoundaryConditions'\"",
+   "clamp": "(self, node_ids: 'Iterable[int]') -> \"'BoundaryConditions'\"",
+   "constrained_keys": "(self) -> 'set'",
+   "fix": "(self, node_ids: 'Iterable[int]', dofs: 'Iterable[DofLike]' = (<DOF.UX: 0>, <DOF.UY: 1>, <DOF.UZ: 2>, <DOF.RX: 3>, <DOF.RY: 4>, <DOF.RZ: 5>), value: 'float' = 0.0) -> \"'BoundaryConditions'\"",
+   "fix_direction": "(self, node_ids: 'Iterable[int]', direction: 'Sequence[float]', rotation: 'bool' = False, value: 'float' = 0.0) -> \"'BoundaryConditions'\"",
+   "numeric_prescribed": "(self) -> 'Dict[Tuple[int, int], float]'",
+   "tie": "(self, slave: 'DofKey', master: 'DofKey') -> \"'BoundaryConditions'\""
+  },
+  "signature": "()"
+ },
+ "shell_fem.BucklingMode": {
+  "kind": "class",
+  "members": {
+   "as_solution": "(self) -> 'SolutionResult'",
+   "displacement_array": "(self) -> 'np.ndarray'",
+   "node_displacement": "(self, node_id: 'int') -> 'np.ndarray'"
+  },
+  "signature": "(index: 'int', load_factor: 'float', mesh: 'FEAMesh', displacements: 'np.ndarray') -> None"
+ },
+ "shell_fem.BucklingResult": {
+  "kind": "class",
+  "members": {},
+  "signature": "(load_factors: 'np.ndarray', modes: 'np.ndarray', load_case: 'str', element_ids: 'np.ndarray', element_energy: 'np.ndarray') -> None"
+ },
+ "shell_fem.CLPTModel": {
+  "kind": "class",
+  "members": {
+   "abd_matrix": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "transverse_shear_matrix": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "transverse_shear_stress": "(self, laminate, z, gamma0, side='above')"
+  },
+  "signature": "(penalty: 'float' = 1000.0)"
+ },
+ "shell_fem.CalculiXDeckWriter": {
+  "kind": "class",
+  "members": {
+   "write": "(self, model: 'AnalysisModel', directory: 'Path', jobname: 'str', buckling_modes: 'int' = 0) -> 'CalculiXDeck'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.CalculiXKernelAdapter": {
+  "kind": "class",
+  "members": {
+   "executable_path": "(self) -> 'Optional[str]'",
+   "is_available": "(self) -> 'bool'"
+  },
+  "signature": "(executable: 'str' = 'ccx', work_dir: 'Optional[os.PathLike]' = None, timeout: 'float' = 600.0, writer: 'Optional[CalculiXDeckWriter]' = None, reader: 'Optional[CalculiXResultReader]' = None, runner: 'Optional[ProcessRunner]' = None, threads: 'int' = 1)"
+ },
+ "shell_fem.CalculiXResultReader": {
+  "kind": "class",
+  "members": {
+   "read": "(self, dat_path: 'Path') -> 'Tuple[Dict[int, np.ndarray], Dict[int, List[Tuple[int, np.ndarray]]]]'",
+   "read_buckling": "(self, dat_path: 'Path') -> 'Tuple[np.ndarray, List[Dict[int, np.ndarray]]]'",
+   "thickness_profile": "(element_id: 'int', rows: 'List[Tuple[int, np.ndarray]]', heights: 'np.ndarray') -> 'ThicknessProfile'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.CentrifugalLoad": {
+  "kind": "class",
+  "members": {
+   "applies_to": "(self, element_id: 'int') -> 'bool'",
+   "scaled": "(self, factor: 'float') -> \"'CentrifugalLoad'\""
+  },
+  "signature": "(omega: 'float', origin: 'Tuple[float, float, float]', axis: 'Tuple[float, float, float]', element_ids: 'Optional[frozenset]' = None, factor: 'float' = 1.0) -> None"
+ },
+ "shell_fem.CircularHole": {
+  "kind": "class",
+  "members": {},
+  "signature": "(x: 'float', y: 'float', radius: 'float') -> None"
+ },
+ "shell_fem.CompositePlateElement": {
+  "kind": "class",
+  "members": {
+   "recovery_basis": "(self, xi, eta)",
+   "shape_functions": "(self, xi, eta)",
+   "stiffness_rule": "(self)"
+  },
+  "signature": "(*args, membrane: 'str' = 'incompatible', **kwargs)"
+ },
+ "shell_fem.ComputeBucklingModes": {
+  "kind": "class",
+  "members": {
+   "run": "(self, reduced: 'ReducedSystem', state: 'BucklingEigenState') -> 'List[BucklingMode]'"
+  },
+  "signature": "(mesh: 'FEAMesh')"
+ },
+ "shell_fem.ComputePrimaryResults": {
+  "kind": "class",
+  "members": {
+   "run": "(self, U: 'np.ndarray', F: 'np.ndarray', load_case: 'Optional[LoadCase]' = None, solve_time: 'float' = 0.0, info: 'Optional[Dict[str, object]]' = None) -> 'SolutionResult'"
+  },
+  "signature": "(mesh: 'FEAMesh', system: 'GlobalSystem')"
+ },
+ "shell_fem.ConstrainGlobalSystem": {
+  "kind": "class",
+  "members": {
+   "run": "(self, system: 'GlobalSystem') -> 'ConstrainedSystem'"
+  },
+  "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', eliminator: 'Optional[ConstraintEliminator]' = None)"
+ },
+ "shell_fem.ConstrainedSystem": {
+  "kind": "class",
+  "members": {
+   "n_dof": "",
+   "n_free": ""
+  },
+  "signature": "(K: 'object', T: 'object', g: 'np.ndarray') -> None"
+ },
+ "shell_fem.ConstraintEliminator": {
+  "kind": "class",
+  "members": {
+   "build": "(self, mesh: 'FEAMesh', bcs: 'BoundaryConditions')"
+  },
+  "signature": "()"
+ },
+ "shell_fem.CriticalPoint": {
+  "kind": "class",
+  "members": {},
+  "signature": "(kind: 'str', load_factor: 'float', bracket: 'tuple', step: 'int', maximum: 'bool' = True) -> None"
+ },
+ "shell_fem.CurvedQuad4ShellElement": {
+  "kind": "class",
+  "members": {
+   "load_rule": "(self)",
+   "recovery_basis": "(self, xi, eta)",
+   "recovery_rule": "(self)",
+   "shape_functions": "(self, xi, eta)",
+   "shear_rule": "(self)",
+   "stiffness_rule": "(self)"
+  },
+  "signature": "(*args, directors: 'Optional[np.ndarray]' = None, membrane: 'str' = 'incompatible', **kwargs)"
+ },
+ "shell_fem.CurvedQuad8ShellElement": {
+  "kind": "class",
+  "members": {
+   "load_rule": "(self)",
+   "membrane_rule": "(self)",
+   "recovery_basis": "(self, xi, eta)",
+   "recovery_rule": "(self)",
+   "shape_functions": "(self, xi, eta)",
+   "shear_rule": "(self)",
+   "stiffness_rule": "(self)"
+  },
+  "signature": "(*args, integration: 'str' = 'selective', **kwargs)"
+ },
+ "shell_fem.CurvedShellElement": {
+  "kind": "class",
+  "members": {
+   "body_load_vector": "(self, acceleration) -> 'np.ndarray'",
+   "curvature": "(self, xi: 'float | None' = None, eta: 'float | None' = None) -> 'np.ndarray'",
+   "drilling_B": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
+   "in_plane_operator": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
+   "jacobian": "(self, xi: 'float', eta: 'float')",
+   "local_stiffness_matrix": "(self) -> 'np.ndarray'",
+   "membrane_rule": "(self)",
+   "point_frame": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
+   "pressure_load_vector": "(self, pressure) -> 'np.ndarray'",
+   "quality": "(self) -> 'Dict[str, float]'",
+   "shear_operator": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
+   "transformation": ""
+  },
+  "signature": "(element_id: 'int', node_ids: 'Sequence[int]', coordinates: 'np.ndarray', laminate: 'Laminate', kinematics: 'KinematicModel', integration_order: 'Optional[int]' = None, drilling_factor: 'float' = 0.001, hygrothermal_engine: 'Optional[HygrothermalEngine]' = None, material_axis=None, warn_warping: 'bool' = True, warping_correction: 'bool' = True)"
+ },
+ "shell_fem.CylindricalDirection": {
+  "kind": "class",
+  "members": {
+   "direction_at": "(self, xyz: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(axis_point: 'Sequence[float]' = (0.0, 0.0, 0.0), axis_direction: 'Sequence[float]' = (1.0, 0.0, 0.0), reference: 'str' = 'axial') -> None"
+ },
+ "shell_fem.CylindricalPanelBuilder": {
+  "kind": "class",
+  "members": {
+   "build": "(self, laminate: 'Laminate', kinematics: 'KinematicModel', **element_options)",
+   "build_named": "(self, laminate: 'Laminate', kinematics: 'KinematicModel', **element_options) -> 'NamedMesh'"
+  },
+  "signature": "(radius: 'float', length: 'float', n_axial: 'int', n_hoop: 'int', phi_start: 'float' = 0.0, phi_end: 'float' = 90.0, element: 'str' = 'quad8_curved') -> None"
+ },
+ "shell_fem.DEFAULT_ELEMENTS": {
+  "kind": "ElementRegistry",
+  "signature": ""
+ },
+ "shell_fem.DEFAULT_SOLIDS": {
+  "kind": "SolidRegistry",
+  "signature": ""
+ },
+ "shell_fem.DKQShellElement": {
+  "kind": "class",
+  "members": {},
+  "signature": "(*args, **kwargs)"
+ },
+ "shell_fem.DKTShellElement": {
+  "kind": "class",
+  "members": {},
+  "signature": "(*args, **kwargs)"
+ },
+ "shell_fem.DOF": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.DeflectionProfile": {
+  "kind": "class",
+  "members": {},
+  "signature": "(axis: 'int', stations: 'np.ndarray', translation: 'np.ndarray', rotation: 'np.ndarray', twist: 'np.ndarray') -> None"
+ },
+ "shell_fem.DelaminationOnsetCriterion": {
+  "kind": "class",
+  "members": {
+   "evaluate": "(self, stress, strength)"
+  },
+  "signature": "(compression_factor: 'float' = 0.0)"
+ },
+ "shell_fem.DenseLinearSolver": {
+  "kind": "class",
+  "members": {
+   "factorize": "(self, K)"
+  },
+  "signature": "(pivot_tolerance: 'float' = 1e-14)"
+ },
+ "shell_fem.DistributionErrorStatistics": {
+  "kind": "class",
+  "members": {
+   "as_row": "(self) -> 'List[str]'"
+  },
+  "signature": "(label: 'str', n_points: 'int', mean_absolute_error: 'float', max_absolute_error: 'float', rms_error: 'float', reference_peak: 'float', normalized_max_error: 'float') -> None"
+ },
+ "shell_fem.DuplicateMaterialError": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.ElasticProperties3D": {
+  "kind": "class",
+  "members": {
+   "as_dict": "(self) -> 'dict'",
+   "compliance_matrix": "(self) -> 'np.ndarray'",
+   "isotropic": "(cls, E: 'float', nu: 'float') -> \"'ElasticProperties3D'\"",
+   "reduced_stiffness": "(self) -> 'np.ndarray'",
+   "stiffness_matrix": "(self) -> 'np.ndarray'",
+   "transverse_shear_stiffness": "(self) -> 'np.ndarray'",
+   "transversely_isotropic": "(cls, E1: 'float', E2: 'float', v12: 'float', G12: 'float', v23: 'float') -> \"'ElasticProperties3D'\"",
+   "v21": "",
+   "v31": "",
+   "v32": "",
+   "with_updates": "(self, **changes: 'float') -> \"'ElasticProperties3D'\""
+  },
+  "signature": "(E1: 'float', E2: 'float', E3: 'float', v12: 'float', v23: 'float', v13: 'float', G12: 'float', G23: 'float', G13: 'float') -> None"
+ },
+ "shell_fem.ElementField": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_ids: 'np.ndarray', centroid: 'np.ndarray', area: 'np.ndarray', N: 'np.ndarray', M: 'np.ndarray', Q: 'np.ndarray', energy_membrane: 'np.ndarray', energy_bending: 'np.ndarray', energy_coupling: 'np.ndarray', energy_enrichment: 'np.ndarray', energy_shear: 'np.ndarray', energy_drilling: 'np.ndarray', energy_total: 'np.ndarray', max_failure_index: 'np.ndarray', critical_ply: 'np.ndarray') -> None"
+ },
+ "shell_fem.ElementRegistry": {
+  "kind": "class",
+  "members": {
+   "create": "(self, element_id: 'int', node_ids: 'Sequence[int]', coordinates: 'np.ndarray', laminate: 'Laminate', kinematics: 'KinematicModel', element_type: 'Optional[str]' = None, **options) -> 'ShellElement'",
+   "names": "(self) -> 'List[str]'",
+   "register": "(self, element_class: 'Type[ShellElement]', name: 'Optional[str]' = None) -> 'None'",
+   "resolve": "(self, n_nodes: 'int', element_type: 'Optional[str]' = None) -> 'Type[ShellElement]'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.EnrichedDOF": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.EquilibriumStressRecoverer": {
+  "kind": "class",
+  "members": {
+   "critical_interface": "(self, criterion: 'Optional[FailureCriterion]' = None, points=None) -> 'InterfaceCheck'",
+   "interface_checks": "(self, element: 'ShellElement', xi: 'float' = 0.0, eta: 'float' = 0.0, criterion: 'Optional[FailureCriterion]' = None) -> 'List[InterfaceCheck]'",
+   "recover": "(self, element: 'ShellElement', u_elem: 'np.ndarray', z: 'float', xi: 'float' = 0.0, eta: 'float' = 0.0, state: 'HygrothermalState' = HygrothermalState(delta_temperature=0.0, delta_moisture=0.0, temperature_gradient=0.0, moisture_gradient=0.0), side: 'str' = 'above') -> 'PointStressState'",
+   "strain_derivatives": "(self, element: 'ShellElement', xi: 'float', eta: 'float')",
+   "transverse_stresses": "(self, element: 'ShellElement', xi: 'float', eta: 'float', z: 'float') -> 'Tuple[float, float, float]'"
+  },
+  "signature": "(solution: 'SolutionResult', load_case: 'Optional[LoadCase]' = None, base: 'Optional[ExactStressRecoverer]' = None, pressure_face: 'str' = 'top', scale_to_shear_force: 'Optional[bool]' = None)"
+ },
+ "shell_fem.ExactStressRecoverer": {
+  "kind": "class",
+  "members": {
+   "recover": "(self, element: 'ShellElement', u_elem: 'np.ndarray', z: 'float', xi: 'float' = 0.0, eta: 'float' = 0.0, state: 'HygrothermalState' = HygrothermalState(delta_temperature=0.0, delta_moisture=0.0, temperature_gradient=0.0, moisture_gradient=0.0), side: 'str' = 'above') -> 'PointStressState'",
+   "recover_at_heights": "(self, element: 'ShellElement', u_elem: 'np.ndarray', heights: 'Sequence[Tuple[float, str]]', xi: 'float' = 0.0, eta: 'float' = 0.0, state: 'HygrothermalState' = HygrothermalState(delta_temperature=0.0, delta_moisture=0.0, temperature_gradient=0.0, moisture_gradient=0.0)) -> 'List[PointStressState]'",
+   "recover_from_strains": "(self, element: 'ShellElement', e: 'np.ndarray', s: 'np.ndarray', z: 'float', xi: 'float', eta: 'float', state: 'HygrothermalState' = HygrothermalState(delta_temperature=0.0, delta_moisture=0.0, temperature_gradient=0.0, moisture_gradient=0.0), side: 'str' = 'above') -> 'PointStressState'"
+  },
+  "signature": "(hygrothermal_engine: 'Optional[HygrothermalEngine]' = None)"
+ },
+ "shell_fem.FEAKernel": {
+  "kind": "class",
+  "members": {
+   "is_available": "(self) -> 'bool'",
+   "run": "(self, model: 'AnalysisModel') -> 'KernelResult'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.FEAMesh": {
+  "kind": "class",
+  "members": {
+   "add_element": "(self, element_id: 'int', node_ids: 'Sequence[int]', laminate: 'Laminate', kinematics: 'KinematicModel', element_type: 'Optional[str]' = None, **element_options) -> 'ShellElement'",
+   "add_node": "(self, node_id: 'int', xyz: 'Sequence[float]') -> 'None'",
+   "add_solid": "(self, element_id: 'int', node_ids: 'Sequence[int]', laminate: 'Laminate', element_type: 'Optional[str]' = None, material_axis=None, gradient_origin: 'Optional[float]' = None)",
+   "closest_node": "(self, point: 'Sequence[float]') -> 'int'",
+   "coordinates_array": "(self) -> 'np.ndarray'",
+   "copy": "(self) -> \"'FEAMesh'\"",
+   "covered_solids": "(self) -> 'set'",
+   "dof_index": "(self, node_id: 'int', dof: 'int') -> 'int'",
+   "element": "(self, element_id: 'int') -> 'ShellElement'",
+   "element_dofs": "(self, element: 'Union[int, ShellElement]') -> 'np.ndarray'",
+   "element_free_nodes": "(self) -> 'List[int]'",
+   "element_ids": "",
+   "elements": "",
+   "expand_dof": "(self, node_id: 'int', dof: 'DofLike') -> 'List[int]'",
+   "has_solids": "",
+   "insert_element": "(self, element: 'ShellElement') -> 'ShellElement'",
+   "n_dof": "",
+   "n_elements": "",
+   "n_nodes": "",
+   "node_coordinates": "(self, node_id: 'int') -> 'np.ndarray'",
+   "node_dof_count": "(self, node_id: 'int') -> 'int'",
+   "node_ids": "",
+   "nodes_on_line": "(self, axis: 'int', value: 'float', tol: 'float' = 1e-09) -> 'List[int]'",
+   "nodes_where": "(self, predicate: 'Callable[[np.ndarray], bool]') -> 'List[int]'",
+   "rectangular_plate": "(cls, length_x: 'float', length_y: 'float', nx: 'int', ny: 'int', laminate: 'Laminate', kinematics: 'KinematicModel', origin: 'Sequence[float]' = (0.0, 0.0, 0.0), **element_options) -> \"'FEAMesh'\"",
+   "remove_nodes": "(self, node_ids: 'Sequence[int]') -> 'None'",
+   "replace_element": "(self, element: 'ShellElement') -> 'None'",
+   "set_element_laminate": "(self, element_id: 'int', laminate: 'Laminate') -> 'None'",
+   "set_kinematics": "(self, kinematics: 'KinematicModel') -> 'None'",
+   "set_material_axis": "(self, material_axis, element_ids: 'Optional[Iterable[int]]' = None) -> 'None'",
+   "shell_elements": "",
+   "solid_elements": "",
+   "solid_only_nodes": "(self) -> 'List[int]'",
+   "standard_array": "(self, vector: 'np.ndarray') -> 'np.ndarray'",
+   "standard_dof_indices": "(self) -> 'np.ndarray'"
+  },
+  "signature": "(hygrothermal_engine: 'Optional[HygrothermalEngine]' = None, element_registry: 'Optional[ElementRegistry]' = None, solid_registry=None)"
+ },
+ "shell_fem.FSDTModel": {
+  "kind": "class",
+  "members": {
+   "abd_matrix": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "transverse_shear_matrix": "(self, laminate: 'Laminate') -> 'np.ndarray'"
+  },
+  "signature": "(shear_correction: 'float' = 0.8333333333333334)"
+ },
+ "shell_fem.FactorisedSystem": {
+  "kind": "class",
+  "members": {},
+  "signature": "(reduced: 'ReducedSystem', solve: 'Callable[[np.ndarray], np.ndarray]', solver_name: 'str') -> None"
+ },
+ "shell_fem.FailureCriterion": {
+  "kind": "class",
+  "members": {
+   "evaluate": "(self, stress, strength: 'StrengthProperties3D') -> 'FailureResult'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.FailureMode": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.FailureResult": {
+  "kind": "class",
+  "members": {
+   "active_modes": "(self) -> 'set'",
+   "failed": ""
+  },
+  "signature": "(criterion: 'str', index: 'float', strength_ratio: 'float', mode: 'FailureMode', mode_indices: 'Dict[str, float]' = <factory>) -> None"
+ },
+ "shell_fem.FieldDirection": {
+  "kind": "class",
+  "members": {
+   "direction_at": "(self, xyz: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(function: 'Callable[[np.ndarray], Sequence[float]]') -> None"
+ },
+ "shell_fem.FixedDirection": {
+  "kind": "class",
+  "members": {
+   "direction_at": "(self, xyz: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(vector: 'Sequence[float]' = (1.0, 0.0, 0.0)) -> None"
+ },
+ "shell_fem.FormulationField": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_ids: 'np.ndarray', point_index: 'np.ndarray', natural: 'np.ndarray', xyz: 'np.ndarray', weight: 'np.ndarray', detJ: 'np.ndarray', jacobian: 'np.ndarray', n_dof: 'np.ndarray', N: 'np.ndarray', B_membrane: 'np.ndarray', B_bending: 'np.ndarray', B_shear: 'np.ndarray', C_ee: 'np.ndarray', C_ss: 'np.ndarray') -> None"
+ },
+ "shell_fem.GaussPointField": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_ids: 'np.ndarray', point_index: 'np.ndarray', natural: 'np.ndarray', xyz: 'np.ndarray', weight: 'np.ndarray', eps0: 'np.ndarray', kappa: 'np.ndarray', gamma0: 'np.ndarray', N: 'np.ndarray', M: 'np.ndarray', Q: 'np.ndarray') -> None"
+ },
+ "shell_fem.GeneralizedSection": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "B": "",
+   "D": "",
+   "abd": "",
+   "model_name": "",
+   "n_extra_dofs": "",
+   "n_functions": "",
+   "shear": ""
+  },
+  "signature": "(C_ee: 'np.ndarray', C_ss: 'np.ndarray', basis: 'Optional[ThroughThicknessBasis]', condensed: 'SectionStiffness') -> None"
+ },
+ "shell_fem.GeometricNonlinearRunner": {
+  "kind": "class",
+  "members": {
+   "execute": "(self) -> \"'GeometricNonlinearRunner'\"",
+   "get_results": "(self) -> 'NonlinearStaticResults'"
+  },
+  "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', load_case: 'LoadCase', n_steps: 'int' = 10, load_factors: 'Optional[Sequence[float]]' = None, tolerance: 'float' = 1e-06, max_iterations: 'int' = 25, min_increment: 'float' = 0.001, easy_iterations: 'int' = 4, newton: 'Optional[NewtonEquilibrium]' = None, second_order: 'Optional[bool]' = None, imperfection: 'Optional[ModalImperfection]' = None, pressure: 'str' = 'dead')"
+ },
+ "shell_fem.GeometricNonlinearityNotImplemented": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.GeometricNonlinearityScope": {
+  "kind": "class",
+  "members": {},
+  "signature": "(exists: 'tuple[str, ...]', missing: 'tuple[str, ...]', intended_uses: 'tuple[str, ...]') -> None"
+ },
+ "shell_fem.GlobalAssembler": {
+  "kind": "class",
+  "members": {
+   "assemble_loads": "(self, mesh: 'FEAMesh', load_case: 'LoadCase') -> 'np.ndarray'",
+   "assemble_stiffness": "(self, mesh: 'FEAMesh', bcs: 'Optional[BoundaryConditions]' = None)",
+   "element_load_vector": "(self, element: 'ShellElement', load_case: 'LoadCase', exposed: 'bool' = True) -> 'np.ndarray'",
+   "line_load_vector": "(self, mesh: 'FEAMesh', load_case: 'LoadCase') -> 'np.ndarray'",
+   "scatter_element_matrices": "(self, mesh: 'FEAMesh', element_matrix)",
+   "surface_load_vector": "(element, load_case: 'LoadCase') -> 'np.ndarray'"
+  },
+  "signature": "(sparse: 'Optional[bool]' = None)"
+ },
+ "shell_fem.GlobalSystem": {
+  "kind": "class",
+  "members": {},
+  "signature": "(K: 'object', n_dof: 'int') -> None"
+ },
+ "shell_fem.GlobalTotals": {
+  "kind": "class",
+  "members": {},
+  "signature": "(strain_energy: 'float', energy_split: 'Dict[str, float]', external_work: 'float', mass: 'float', applied_resultant: 'np.ndarray', reaction_resultant: 'np.ndarray', equilibrium_residual: 'float', max_displacement: 'Dict[str, Tuple[float, int]]', max_failure: 'Optional[Tuple[float, int, int, str]]') -> None"
+ },
+ "shell_fem.GmshMesh": {
+  "kind": "class",
+  "members": {
+   "elements": "(self, name: 'str') -> 'List[int]'",
+   "nodes": "(self, name: 'str') -> 'List[int]'"
+  },
+  "signature": "(mesh: 'FEAMesh', node_sets: 'Dict[str, List[int]]' = <factory>, element_sets: 'Dict[str, List[int]]' = <factory>) -> None"
+ },
+ "shell_fem.GmshMeshImporter": {
+  "kind": "class",
+  "members": {
+   "from_file": "(self, path: 'Union[str, Path]', mesh_options: 'Optional[Mapping[str, float]]' = None, element: 'Optional[str]' = None) -> 'GmshMesh'",
+   "from_model": "(self, curved: 'Optional[bool]' = None) -> 'GmshMesh'"
+  },
+  "signature": "(laminates: 'Union[Laminate, Mapping[str, Laminate]]', kinematics: 'KinematicModel', default_laminate: 'Optional[Laminate]' = None, reference_normal: 'Optional[Sequence[float]]' = (0.0, 0.0, 1.0), curved: 'bool' = True, **element_options)"
+ },
+ "shell_fem.GmshPlateBuilder": {
+  "kind": "class",
+  "members": {
+   "build": "(self, importer: 'GmshMeshImporter', save_msh: 'Optional[Union[str, Path]]' = None) -> 'GmshMesh'"
+  },
+  "signature": "(length: 'float', width: 'float', holes: 'Sequence[CircularHole]' = (), size: 'Optional[float]' = None, hole_size: 'Optional[float]' = None, transition: 'float' = 3.0, element: 'str' = 'quad8_curved')"
+ },
+ "shell_fem.GmshSession": {
+  "kind": "class",
+  "members": {},
+  "signature": "(verbose: 'bool' = False)"
+ },
+ "shell_fem.GmshUnavailableError": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.HashinCriterion": {
+  "kind": "class",
+  "members": {
+   "evaluate": "(self, stress, strength)"
+  },
+  "signature": "(variant: 'str' = '3d')"
+ },
+ "shell_fem.HygrothermalEngine": {
+  "kind": "class",
+  "members": {
+   "global_expansion_coefficients": "(self, ply: \"'Ply'\") -> 'Tuple[np.ndarray, np.ndarray]'",
+   "global_free_strain": "(self, ply: \"'Ply'\", state: 'HygrothermalState', z: 'float', mid_plane: 'float' = 0.0) -> 'np.ndarray'",
+   "global_free_strain_3d": "(self, ply: \"'Ply'\", state: 'HygrothermalState', z: 'float', mid_plane: 'float' = 0.0) -> 'np.ndarray'",
+   "material_free_strain": "(props: 'HygrothermalProperties', delta_temperature: 'float', delta_moisture: 'float') -> 'np.ndarray'",
+   "properties_of": "(ply: \"'Ply'\") -> 'HygrothermalProperties'",
+   "resultant_vector": "(self, laminate: \"'Laminate'\", state: 'HygrothermalState') -> 'np.ndarray'",
+   "resultants": "(self, laminate: \"'Laminate'\", state: 'HygrothermalState') -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.HygrothermalProperties": {
+  "kind": "class",
+  "members": {
+   "alpha_vector": "(self) -> 'np.ndarray'",
+   "beta_vector": "(self) -> 'np.ndarray'"
+  },
+  "signature": "(alpha1: 'float', alpha2: 'float', alpha3: 'Optional[float]' = None, beta1: 'float' = 0.0, beta2: 'float' = 0.0, beta3: 'Optional[float]' = None, reference_temperature: 'float' = 0.0) -> None"
+ },
+ "shell_fem.HygrothermalState": {
+  "kind": "class",
+  "members": {
+   "is_null": "",
+   "is_uniform": "",
+   "moisture_at": "(self, z: 'float') -> 'float'",
+   "scaled": "(self, factor: 'float') -> \"'HygrothermalState'\"",
+   "temperature_at": "(self, z: 'float') -> 'float'"
+  },
+  "signature": "(delta_temperature: 'float' = 0.0, delta_moisture: 'float' = 0.0, temperature_gradient: 'float' = 0.0, moisture_gradient: 'float' = 0.0) -> None"
+ },
+ "shell_fem.Imperfection": {
+  "kind": "class",
+  "members": {
+   "summary": "(self) -> 'dict'"
+  },
+  "signature": "(modes: 'Tuple[int, ...]', load_factors: 'Tuple[float, ...]', weights: 'Tuple[float, ...]', amplitude: 'float', thickness: 'float', scale: 'float', peak: 'float', peak_node: 'int', seed: 'Optional[int]', offsets: 'np.ndarray') -> None"
+ },
+ "shell_fem.InterfaceCheck": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_id: 'int', interface: 'int', z: 'float', sigma_z: 'float', tau_xz: 'float', tau_yz: 'float', result: 'FailureResult', governing_ply: 'int') -> None"
+ },
+ "shell_fem.KernelBladeShell": {
+  "kind": "class",
+  "members": {
+   "add_traction": "(self, traction, kinds: 'Optional[Sequence[str]]' = None) -> \"'KernelBladeShell'\"",
+   "clamp_root": "(self) -> \"'KernelBladeShell'\"",
+   "patch": "(self, name: 'str') -> 'KirchhoffLovePatch'"
+  },
+  "signature": "(geometry, laminates: 'Mapping[str, Laminate]', zs: 'Sequence[float]', spans_along: 'int', h_around: 'float', degree: 'int' = 3, membrane: 'str' = 'projected', alpha: 'float' = 1000.0, material_axis: 'Sequence[float]' = (0.0, 0.0, 1.0), min_around: 'int' = 2) -> 'None'"
+ },
+ "shell_fem.KernelPatchSurface": {
+  "kind": "class",
+  "members": {
+   "derivatives": "(self, s: 'float', t: 'float') -> 'Derivatives'"
+  },
+  "signature": "(patch, z0: 'Optional[float]' = None, z1: 'Optional[float]' = None, reverse: 'bool' = False) -> 'None'"
+ },
+ "shell_fem.KernelRegistry": {
+  "kind": "class",
+  "members": {
+   "create": "(self, name: 'str', **options) -> 'FEAKernel'",
+   "names": "(self) -> 'List[str]'",
+   "register": "(self, name: 'str', factory: 'Callable[..., FEAKernel]') -> 'None'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.KernelResult": {
+  "kind": "class",
+  "members": {
+   "max_abs_displacement": "(self, dof: 'int') -> 'float'",
+   "ok": "",
+   "profile": "(self, element_id: 'int', frame: 'str') -> 'Optional[ThicknessProfile]'"
+  },
+  "signature": "(kernel: 'str', status: 'KernelStatus', displacements: 'Dict[int, np.ndarray]' = <factory>, stress_profiles: 'Dict[int, Dict[str, ThicknessProfile]]' = <factory>, runtime: 'float' = 0.0, message: 'str' = '', files: 'Dict[str, Path]' = <factory>, info: 'Dict[str, object]' = <factory>, buckling_factors: 'np.ndarray' = <factory>, buckling_shapes: 'List[Dict[int, np.ndarray]]' = <factory>) -> None"
+ },
+ "shell_fem.KernelStatus": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.KinematicModel": {
+  "kind": "class",
+  "members": {},
+  "signature": "()"
+ },
+ "shell_fem.KirchhoffLovePatch": {
+  "kind": "class",
+  "members": {
+   "add_area_load": "(self, traction) -> \"'KirchhoffLovePatch'\"",
+   "add_edge_load": "(self, edge: 'str', force: 'Sequence[float]') -> \"'KirchhoffLovePatch'\"",
+   "add_point_load": "(self, s: 'float', t: 'float', force: 'Sequence[float]') -> \"'KirchhoffLovePatch'\"",
+   "add_pressure": "(self, pressure: 'float') -> \"'KirchhoffLovePatch'\"",
+   "clamp": "(self, edge: 'str', alpha: 'float' = 1000.0) -> \"'KirchhoffLovePatch'\"",
+   "clear_loads": "(self) -> \"'KirchhoffLovePatch'\"",
+   "control_id": "(self, i: 'int', j: 'int') -> 'int'",
+   "edge_rows": "(self, edge: 'str', row: 'int' = 0) -> 'List[int]'",
+   "fix": "(self, edge: 'str', components=('x', 'y', 'z')) -> \"'KirchhoffLovePatch'\"",
+   "fix_point": "(self, s: 'float', t: 'float', components=('x', 'y', 'z')) -> \"'KirchhoffLovePatch'\"",
+   "membrane_strains": "(self, u: 'np.ndarray', s: 'float', t: 'float') -> 'np.ndarray'",
+   "n_control": "",
+   "n_dof": "",
+   "rotation_operator": "(self, s: 'float', t: 'float', tau: 'np.ndarray') -> 'Tuple[np.ndarray, np.ndarray, float]'",
+   "shape": "",
+   "solve": "(self) -> \"'KirchhoffLoveSolution'\"",
+   "stiffness_matrix": "(self) -> 'np.ndarray'",
+   "strain_operators": "(self, point: '_Point') -> 'Tuple[np.ndarray, np.ndarray, float, np.ndarray]'",
+   "symmetry": "(self, edge: 'str', axis: 'str') -> \"'KirchhoffLovePatch'\""
+  },
+  "signature": "(surface, laminate: 'Laminate', spans=8, degree: 'int' = 3, material_axis: 'Sequence[float]' = (1.0, 0.0, 0.0), membrane: 'str' = 'projected') -> 'None'"
+ },
+ "shell_fem.KirchhoffLoveShell": {
+  "kind": "class",
+  "members": {
+   "clear_loads": "(self) -> \"'KirchhoffLoveShell'\"",
+   "connect": "(self, tol: 'float' = 1e-06) -> \"'KirchhoffLoveShell'\"",
+   "couple": "(self, a: 'int', edge_a: 'str', b: 'int', edge_b: 'str', reversed: 'bool' = False, tol: 'float' = 1e-06) -> \"'KirchhoffLoveShell'\"",
+   "load_vector": "(self) -> 'np.ndarray'",
+   "n_control": "",
+   "n_dof": "",
+   "solve": "(self) -> \"'KirchhoffLoveShellSolution'\"",
+   "stiffness_triplets": "(self)"
+  },
+  "signature": "(patches: 'Sequence[KirchhoffLovePatch]', seams: 'Sequence[Seam]' = (), alpha: 'float' = 1000.0) -> 'None'"
+ },
+ "shell_fem.KirchhoffLoveSolution": {
+  "kind": "class",
+  "members": {
+   "displacement": "(self, s: 'float', t: 'float') -> 'np.ndarray'",
+   "resultants": "(self, s: 'float', t: 'float') -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'"
+  },
+  "signature": "(patch: 'KirchhoffLovePatch', control_displacements: 'np.ndarray') -> 'None'"
+ },
+ "shell_fem.Laminate": {
+  "kind": "class",
+  "members": {
+   "areal_density": "(self) -> 'float'",
+   "from_angles": "(cls, material: 'MaterialCard', angles: 'Iterable[float]', ply_thickness: 'float', name: 'str' = '', offset: 'float' = 0.0) -> \"'Laminate'\"",
+   "is_balanced": "(self, tol: 'float' = 1e-06) -> 'bool'",
+   "is_symmetric": "(self, tol: 'float' = 1e-09) -> 'bool'",
+   "mid_plane": "",
+   "n_plies": "",
+   "name": "",
+   "offset": "",
+   "plies": "",
+   "ply_bounds": "(self) -> 'List[Tuple[float, float]]'",
+   "ply_index_at": "(self, z: 'float', side: 'str' = 'above') -> 'int'",
+   "ply_midplanes": "(self) -> 'np.ndarray'",
+   "replace_ply": "(self, index: 'int', ply: 'Ply') -> \"'Laminate'\"",
+   "stacking_sequence": "",
+   "thickness": "",
+   "with_offset": "(self, offset: 'float') -> \"'Laminate'\"",
+   "with_plies": "(self, plies: 'Sequence[Ply]') -> \"'Laminate'\"",
+   "z_interfaces": ""
+  },
+  "signature": "(plies: 'Sequence[Ply]', name: 'str' = '', offset: 'float' = 0.0)"
+ },
+ "shell_fem.LayeredHex20Element": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_id: 'int', node_ids: 'Sequence[int]', coordinates: 'np.ndarray', laminate: 'Laminate', kinematics=None, material_axis=None, hygrothermal_engine: 'Optional[HygrothermalEngine]' = None, gradient_origin: 'Optional[float]' = None, **_ignored)"
+ },
+ "shell_fem.LayeredHex8Element": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_id: 'int', node_ids: 'Sequence[int]', coordinates: 'np.ndarray', laminate: 'Laminate', kinematics=None, material_axis=None, hygrothermal_engine: 'Optional[HygrothermalEngine]' = None, gradient_origin: 'Optional[float]' = None, **_ignored)"
+ },
+ "shell_fem.LayeredSolidElement": {
+  "kind": "class",
+  "members": {
+   "area": "",
+   "body_load_vector": "(self, acceleration) -> 'np.ndarray'",
+   "centroid": "",
+   "characteristic_length": "",
+   "edge_index": "(self, node_ids) -> 'List[int]'",
+   "edge_load_vector": "(self, edge, force_per_length)",
+   "geometric_stiffness_matrix": "(self, u_elem: 'Optional[np.ndarray]' = None, state=None, stress: 'Optional[Sequence[float]]' = None) -> 'np.ndarray'",
+   "global_coordinates": "(self, xi: 'float', eta: 'float', zeta: 'float') -> 'np.ndarray'",
+   "hygrothermal_engine": "",
+   "hygrothermal_load_vector": "(self, state: 'HygrothermalState') -> 'np.ndarray'",
+   "integration_points": "(self) -> 'List[Tuple[float, float, float, float, int]]'",
+   "jacobian": "(self, xi: 'float', eta: 'float', zeta: 'float')",
+   "kinematics": "",
+   "laminate": "",
+   "local_stiffness_matrix": "(self) -> 'np.ndarray'",
+   "mass_matrix": "(self) -> 'np.ndarray'",
+   "n_dof": "",
+   "ply_at": "(self, zeta: 'float') -> 'int'",
+   "ply_midplane_stresses": "(self, u_elem, xi: 'float' = 0.0, eta: 'float' = 0.0, state=HygrothermalState(delta_temperature=0.0, delta_moisture=0.0, temperature_gradient=0.0, moisture_gradient=0.0)) -> 'List[SolidPoint]'",
+   "ply_stiffness": "(self, k: 'int') -> 'np.ndarray'",
+   "ply_zeta_bounds": "(self) -> 'List[Tuple[float, float]]'",
+   "point_frame": "(self, xi: 'float', eta: 'float', zeta: 'float') -> 'np.ndarray'",
+   "pressure_load_vector": "(self, pressure) -> 'np.ndarray'",
+   "quality": "(self) -> 'Dict[str, float]'",
+   "shape_functions": "(self, xi: 'float', eta: 'float', zeta: 'float') -> 'Tuple[np.ndarray, np.ndarray]'",
+   "stiffness_matrix": "(self) -> 'np.ndarray'",
+   "strain_B": "(self, xi: 'float', eta: 'float', zeta: 'float') -> 'Tuple[np.ndarray, np.ndarray, float]'",
+   "strain_at": "(self, u_elem: 'np.ndarray', xi: 'float', eta: 'float', zeta: 'float', state: 'HygrothermalState' = HygrothermalState(delta_temperature=0.0, delta_moisture=0.0, temperature_gradient=0.0, moisture_gradient=0.0)) -> 'Tuple[np.ndarray, np.ndarray]'",
+   "strain_energy": "(self, u_elem) -> 'float'",
+   "stress_at": "(self, u_elem: 'np.ndarray', xi: 'float', eta: 'float', zeta: 'float', state: 'HygrothermalState' = HygrothermalState(delta_temperature=0.0, delta_moisture=0.0, temperature_gradient=0.0, moisture_gradient=0.0)) -> 'SolidPoint'",
+   "thickness": "",
+   "through_thickness": "(self, u_elem, xi: 'float' = 0.0, eta: 'float' = 0.0, points_per_ply: 'int' = 5, state=HygrothermalState(delta_temperature=0.0, delta_moisture=0.0, temperature_gradient=0.0, moisture_gradient=0.0)) -> 'List[SolidPoint]'",
+   "volume": "",
+   "with_kinematics": "(self, kinematics)",
+   "with_laminate": "(self, laminate: 'Laminate')",
+   "with_material_axis": "(self, material_axis)"
+  },
+  "signature": "(element_id: 'int', node_ids: 'Sequence[int]', coordinates: 'np.ndarray', laminate: 'Laminate', kinematics=None, material_axis=None, hygrothermal_engine: 'Optional[HygrothermalEngine]' = None, gradient_origin: 'Optional[float]' = None, **_ignored)"
+ },
+ "shell_fem.LayerwiseModel": {
+  "kind": "class",
+  "members": {
+   "abd_matrix": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "enrichment": "(self, laminate: 'Laminate') -> 'Optional[ThroughThicknessBasis]'",
+   "layer_heights": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "shear_strain_operator": "(self, laminate, z, side='above')",
+   "thickness_matrices": "(self, laminate: 'Laminate') -> 'LayerwiseThicknessMatrices'",
+   "transverse_shear_matrix": "(self, laminate: 'Laminate') -> 'np.ndarray'"
+  },
+  "signature": "(condensed: 'bool' = False, sublayers: 'int' = 1)"
+ },
+ "shell_fem.LayerwiseThicknessMatrices": {
+  "kind": "class",
+  "members": {},
+  "signature": "(membrane: 'np.ndarray', shear: 'np.ndarray', projection: 'np.ndarray', z_interfaces: 'np.ndarray') -> None"
+ },
+ "shell_fem.Layup": {
+  "kind": "class",
+  "members": {
+   "apply": "(self, mesh, element_sets: 'Optional[Mapping[str, Sequence[int]]]' = None, element_ids: 'Optional[Iterable[int]]' = None, uncovered: 'str' = 'error') -> 'None'",
+   "check_drops": "(self, mesh, max_per_step: 'int' = 2, element_sets: 'Optional[Mapping[str, Sequence[int]]]' = None) -> 'List[str]'",
+   "coverage": "(self, mesh, element_sets: 'Optional[Mapping[str, Sequence[int]]]' = None) -> 'Dict[str, List[int]]'",
+   "drops": "(self, mesh, element_sets: 'Optional[Mapping[str, Sequence[int]]]' = None) -> 'List[PlyDrop]'",
+   "laminate_for": "(self, element, element_sets: 'Optional[Mapping[str, Sequence[int]]]' = None) -> 'Optional[Laminate]'",
+   "plies_on": "(self, element, element_sets: 'Optional[Mapping[str, Sequence[int]]]' = None) -> 'List[PlyDefinition]'",
+   "ply": "(self, name: 'str') -> 'PlyDefinition'",
+   "ply_failure": "(self, solution, criterion, load_case=None, recoverer=None) -> 'Dict[str, dict]'",
+   "ply_table": "(self, mesh, element_sets: 'Optional[Mapping[str, Sequence[int]]]' = None) -> 'List[dict]'",
+   "thickness_map": "(self, mesh, element_sets: 'Optional[Mapping[str, Sequence[int]]]' = None) -> 'Dict[int, float]'"
+  },
+  "signature": "(plies: 'Sequence[PlyDefinition]', name: 'str' = 'layup', reference: 'str' = 'mid')"
+ },
+ "shell_fem.LineLoad": {
+  "kind": "class",
+  "members": {
+   "scaled": "(self, factor: 'float') -> \"'LineLoad'\""
+  },
+  "signature": "(node_ids: 'frozenset', force_per_length: 'Union[Tuple[float, ...], Callable[[np.ndarray], Sequence[float]]]') -> None"
+ },
+ "shell_fem.LinearBucklingResults": {
+  "kind": "class",
+  "members": {
+   "critical_load_factor": "",
+   "load_factors": ""
+  },
+  "signature": "(modes: 'List[BucklingMode]', reference: 'SolutionResult', diagnostics: 'StaticDiagnostics', eigen_method: 'str' = '') -> None"
+ },
+ "shell_fem.LinearBucklingRunner": {
+  "kind": "class",
+  "members": {
+   "execute": "(self) -> \"'LinearBucklingRunner'\"",
+   "get_results": "(self) -> 'LinearBucklingResults'"
+  },
+  "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', load_case: 'LoadCase', n_modes: 'int' = 5, eigensolver: 'Optional[SolveBucklingEigenproblem]' = None, linear_solver: 'Optional[LinearSystemSolver]' = None, assembler: 'Optional[GlobalAssembler]' = None, eliminator: 'Optional[ConstraintEliminator]' = None)"
+ },
+ "shell_fem.LinearConstraint": {
+  "kind": "class",
+  "members": {},
+  "signature": "(slave: 'DofKey', masters: 'Tuple[Tuple[DofKey, float], ...]', constant: 'float' = 0.0) -> None"
+ },
+ "shell_fem.LinearStaticResults": {
+  "kind": "class",
+  "members": {},
+  "signature": "(cases: 'Dict[str, SolutionResult]', diagnostics: 'StaticDiagnostics') -> None"
+ },
+ "shell_fem.LinearStaticRunner": {
+  "kind": "class",
+  "members": {
+   "execute": "(self) -> \"'LinearStaticRunner'\"",
+   "get_results": "(self) -> 'LinearStaticResults'"
+  },
+  "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', load_cases: 'Sequence[LoadCase]', combinations: 'Sequence[LoadCombination]' = (), linear_solver: 'Optional[LinearSystemSolver]' = None, assembler: 'Optional[GlobalAssembler]' = None, eliminator: 'Optional[ConstraintEliminator]' = None)"
+ },
+ "shell_fem.LinearSystemSolver": {
+  "kind": "class",
+  "members": {
+   "factorize": "(self, K) -> 'Callable[[np.ndarray], np.ndarray]'",
+   "solve": "(self, K, F: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(pivot_tolerance: 'float' = 1e-14)"
+ },
+ "shell_fem.LoadCase": {
+  "kind": "class",
+  "members": {
+   "add_body_load": "(self, acceleration: 'Sequence[float]', element_ids: 'Optional[Iterable[int]]' = None) -> \"'LoadCase'\"",
+   "add_centrifugal": "(self, omega: 'float', origin: 'Sequence[float]' = (0.0, 0.0, 0.0), axis: 'Sequence[float]' = (0.0, 1.0, 0.0), element_ids: 'Optional[Iterable[int]]' = None) -> \"'LoadCase'\"",
+   "add_line_load": "(self, node_ids: 'Iterable[int]', force_per_length: 'Union[Sequence[float], Callable[[np.ndarray], Sequence[float]]]') -> \"'LoadCase'\"",
+   "add_nodal_load": "(self, node_id: 'int', dof: 'int', value: 'float') -> \"'LoadCase'\"",
+   "add_pressure": "(self, pressure: 'PressureLike', element_ids: 'Optional[Iterable[int]]' = None) -> \"'LoadCase'\"",
+   "add_traction": "(self, traction, element_ids: 'Optional[Iterable[int]]' = None) -> \"'LoadCase'\"",
+   "combine": "(cls, terms: \"Sequence[Tuple['LoadCase', float]]\", name: 'str' = 'combination') -> \"'LoadCase'\"",
+   "has_pressure": "(self, element_id: 'int') -> 'bool'",
+   "pressure_on": "(self, element_id: 'int') -> 'PressureLike'",
+   "pressure_value": "(self, element: 'ShellElement') -> 'float'",
+   "scaled": "(self, factor: 'float', scale_hygrothermal: 'bool' = True) -> \"'LoadCase'\"",
+   "set_hygrothermal": "(self, state: 'HygrothermalState', element_ids: 'Optional[Iterable[int]]' = None) -> \"'LoadCase'\"",
+   "state_for": "(self, element_id: 'int') -> 'HygrothermalState'"
+  },
+  "signature": "(name: 'str' = 'LC1')"
+ },
+ "shell_fem.LoadCombination": {
+  "kind": "class",
+  "members": {
+   "terms": "(self, cases: 'Mapping[str, LoadCase]') -> 'List[Tuple[LoadCase, float]]'"
+  },
+  "signature": "(name: 'str', factors: 'Mapping[str, float]') -> None"
+ },
+ "shell_fem.MaterialCard": {
+  "kind": "class",
+  "members": {
+   "with_elastic": "(self, elastic: 'ElasticProperties3D', suffix: 'str' = '') -> \"'MaterialCard'\""
+  },
+  "signature": "(name: 'str', elastic: 'ElasticProperties3D', strength: 'StrengthProperties3D', hygrothermal: 'Optional[HygrothermalProperties]' = None, density: 'float' = 0.0, description: 'str' = '') -> None"
+ },
+ "shell_fem.MaterialLibrary": {
+  "kind": "class",
+  "members": {
+   "contains": "(self, name: 'str') -> 'bool'",
+   "get": "(self, name: 'str') -> 'MaterialCard'",
+   "names": "(self) -> 'List[str]'",
+   "register": "(self, card: 'MaterialCard', overwrite: 'bool' = False) -> 'None'",
+   "remove": "(self, name: 'str') -> 'None'"
+  },
+  "signature": "(cards: 'Optional[List[MaterialCard]]' = None) -> 'None'"
+ },
+ "shell_fem.MaterialNotFoundError": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.MaterialRepository": {
+  "kind": "class",
+  "members": {
+   "contains": "(self, name: 'str') -> 'bool'",
+   "get": "(self, name: 'str') -> 'MaterialCard'",
+   "names": "(self) -> 'List[str]'",
+   "register": "(self, card: 'MaterialCard', overwrite: 'bool' = False) -> 'None'",
+   "remove": "(self, name: 'str') -> 'None'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.MaximumStressCriterion": {
+  "kind": "class",
+  "members": {
+   "evaluate": "(self, stress, strength)"
+  },
+  "signature": "()"
+ },
+ "shell_fem.ModalImperfection": {
+  "kind": "class",
+  "members": {
+   "apply": "(self, mesh: 'FEAMesh') -> 'Tuple[FEAMesh, Imperfection]'",
+   "run": "(self, mesh: 'FEAMesh') -> 'Imperfection'",
+   "shape": "(self, mesh: 'FEAMesh') -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "signature": "(modes: 'Sequence[BucklingMode]', amplitude: 'float' = 0.1, thickness: 'Optional[float]' = None, weights: 'Optional[Sequence[float]]' = None, seed: 'Optional[int]' = None)"
+ },
+ "shell_fem.ModelChecker": {
+  "kind": "class",
+  "members": {
+   "check": "(self, mesh, bcs=None) -> 'ModelReport'"
+  },
+  "signature": "(aspect_ratio: 'float' = 5.0, warping: 'float' = 0.05, jacobian: 'float' = 0.2, element_to_thickness: 'float' = 0.5, clpt_slenderness: 'float' = 20.0)"
+ },
+ "shell_fem.ModelIssue": {
+  "kind": "class",
+  "members": {},
+  "signature": "(severity: 'str', code: 'str', message: 'str', element_ids: 'Sequence[int]' = ()) -> None"
+ },
+ "shell_fem.ModelReport": {
+  "kind": "class",
+  "members": {
+   "codes": "(self) -> 'set'",
+   "errors": "",
+   "ok": "",
+   "warnings": ""
+  },
+  "signature": "(issues: 'List[ModelIssue]' = <factory>) -> None"
+ },
+ "shell_fem.NamedMesh": {
+  "kind": "class",
+  "members": {
+   "elements": "(self, name: 'str') -> 'List[int]'",
+   "nodes": "(self, name: 'str') -> 'List[int]'"
+  },
+  "signature": "(mesh: \"'FEAMesh'\", node_sets: 'Dict[str, List[int]]' = <factory>, element_sets: 'Dict[str, List[int]]' = <factory>) -> None"
+ },
+ "shell_fem.NastranDeckWriter": {
+  "kind": "class",
+  "members": {
+   "write": "(self, model: 'AnalysisModel', directory: 'Path', jobname: 'str') -> 'NastranDeck'"
+  },
+  "signature": "(formatter: 'type' = <class 'shell_fem.simulation_runner.backends.nastran.NastranFieldFormatter'>)"
+ },
+ "shell_fem.NastranF06Reader": {
+  "kind": "class",
+  "members": {
+   "read": "(self, f06_path: 'Path') -> 'Tuple[Dict[int, np.ndarray], Dict[int, Dict[int, np.ndarray]], List[str]]'",
+   "thickness_profile": "(element_id: 'int', plies: 'Dict[int, np.ndarray]', heights: 'np.ndarray') -> 'ThicknessProfile'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.NastranFieldFormatter": {
+  "kind": "class",
+  "members": {
+   "card": "(cls, name: 'str', values: 'Sequence') -> 'List[str]'",
+   "field": "(cls, value) -> 'str'",
+   "parse_real": "(text: 'str') -> 'float'",
+   "real": "(cls, value: 'float') -> 'str'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.NastranKernelAdapter": {
+  "kind": "class",
+  "members": {
+   "executable_path": "(self) -> 'Optional[str]'",
+   "is_available": "(self) -> 'bool'"
+  },
+  "signature": "(executable: 'str' = 'nastran', work_dir: 'Optional[os.PathLike]' = None, timeout: 'float' = 1800.0, writer: 'Optional[NastranDeckWriter]' = None, reader: 'Optional[NastranF06Reader]' = None, runner: 'Optional[ProcessRunner]' = None, extra_arguments: 'Sequence[str]' = ('batch=no', 'scr=yes'))"
+ },
+ "shell_fem.NativePythonKernelAdapter": {
+  "kind": "class",
+  "members": {},
+  "signature": "(solver: 'Optional[StructuralGlobalSolver]' = None, recoverer: 'Optional[StressRecoverer]' = None)"
+ },
+ "shell_fem.NewtonEquilibrium": {
+  "kind": "class",
+  "members": {
+   "run": "(self, system: 'AssembleTangentSystem', state: 'NonlinearState', T, F: 'np.ndarray', g: 'np.ndarray', lam: 'float', d_lam: 'float', follower: \"Optional['AssembleFollowerPressure']\" = None) -> 'NewtonIncrement'"
+  },
+  "signature": "(tolerance: 'float' = 1e-06, max_iterations: 'int' = 25)"
+ },
+ "shell_fem.NodalField": {
+  "kind": "class",
+  "members": {},
+  "signature": "(node_ids: 'np.ndarray', xyz: 'np.ndarray', displacement: 'np.ndarray', reaction: 'np.ndarray', N: 'np.ndarray', M: 'np.ndarray', Q: 'np.ndarray', element_count: 'np.ndarray') -> None"
+ },
+ "shell_fem.NonlinearConvergenceError": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.NonlinearStaticResults": {
+  "kind": "class",
+  "members": {
+   "at": "(self, load_factor: 'float', tol: 'float' = 1e-09) -> 'NonlinearStep'",
+   "final": "",
+   "load_factors": "",
+   "node_path": "(self, node_id: 'int', dof: 'int') -> 'Tuple[np.ndarray, np.ndarray]'",
+   "reaction_path": "(self, node_id: 'int', dof: 'int') -> 'Tuple[np.ndarray, np.ndarray]'",
+   "total_iterations": ""
+  },
+  "signature": "(mesh: 'FEAMesh', load_case: 'LoadCase', steps: 'List[NonlinearStep]', diagnostics: 'Dict[str, float]' = <factory>, imperfection: 'Optional[Imperfection]' = None) -> None"
+ },
+ "shell_fem.OuterPlyField": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_ids: 'np.ndarray', face: 'np.ndarray', ply_index: 'np.ndarray', z: 'np.ndarray', xyz: 'np.ndarray', strain_global: 'np.ndarray', strain_mechanical: 'np.ndarray', strain_material: 'np.ndarray', stress_global: 'np.ndarray', stress_material: 'np.ndarray') -> None"
+ },
+ "shell_fem.PaganoPlate": {
+  "kind": "class",
+  "members": {
+   "centre_deflection": "(self) -> 'float'",
+   "nondimensional": "(self) -> 'Dict[str, float]'",
+   "profile": "(self, points_per_ply: 'int' = 21) -> 'PaganoProfile'",
+   "state_at": "(self, z: 'float') -> 'Tuple[np.ndarray, int]'"
+  },
+  "signature": "(laminate: 'Laminate', a: 'float', b: 'float', q0: 'float' = 1.0, m: 'int' = 1, n: 'int' = 1, sublayers: 'int' = 8)"
+ },
+ "shell_fem.PaganoProfile": {
+  "kind": "class",
+  "members": {},
+  "signature": "(z: 'np.ndarray', u: 'np.ndarray', v: 'np.ndarray', w: 'np.ndarray', sigma_x: 'np.ndarray', sigma_y: 'np.ndarray', sigma_z: 'np.ndarray', tau_xz: 'np.ndarray', tau_yz: 'np.ndarray', tau_xy: 'np.ndarray', ply_index: 'np.ndarray') -> None"
+ },
+ "shell_fem.ParametricSurface": {
+  "kind": "class",
+  "members": {
+   "derivatives": "(self, s: 'float', t: 'float') -> 'Derivatives'"
+  },
+  "signature": "(point: 'Callable[[float, float], np.ndarray]', derivatives: 'Optional[Callable[[float, float], Derivatives]]' = None, h: 'float' = 0.0001) -> 'None'"
+ },
+ "shell_fem.PcompAssignment": {
+  "kind": "class",
+  "members": {
+   "laminate": "(self) -> 'Laminate'"
+  },
+  "signature": "(plies: 'Tuple[Ply, ...]', offset: 'float' = 0.0, name: 'str' = '') -> None"
+ },
+ "shell_fem.Ply": {
+  "kind": "class",
+  "members": {
+   "Q": "",
+   "Q_bar": "",
+   "Q_bar_s": "",
+   "Q_s": "",
+   "T": "",
+   "T_s": "",
+   "T_strain": "",
+   "angle": "",
+   "material": "",
+   "name": "",
+   "thickness": "",
+   "to_material_shear": "(self, tau_global: 'np.ndarray') -> 'np.ndarray'",
+   "to_material_strain": "(self, eps_global: 'np.ndarray') -> 'np.ndarray'",
+   "to_material_stress": "(self, sigma_global: 'np.ndarray') -> 'np.ndarray'",
+   "with_material": "(self, material: 'MaterialCard') -> \"'Ply'\""
+  },
+  "signature": "(material: 'MaterialCard', thickness: 'float', angle: 'float' = 0.0, name: 'Optional[str]' = None)"
+ },
+ "shell_fem.PlyDefinition": {
+  "kind": "class",
+  "members": {
+   "angle_on": "(self, element) -> 'float'",
+   "covers": "(self, element, element_sets: 'Optional[Mapping[str, Sequence[int]]]' = None) -> 'bool'"
+  },
+  "signature": "(name: 'str', material: 'MaterialCard', thickness: 'float', angle: 'float' = 0.0, elements: 'ElementSelection' = None, region: 'Optional[Callable[[np.ndarray], bool]]' = None, sequence: 'Optional[float]' = None, drape: 'Optional[object]' = None) -> None"
+ },
+ "shell_fem.PlyDrop": {
+  "kind": "class",
+  "members": {},
+  "signature": "(ply: 'str', inside: 'int', outside: 'int', nodes: 'Tuple[int, ...]') -> None"
+ },
+ "shell_fem.PlyPointField": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_ids: 'np.ndarray', point_index: 'np.ndarray', ply_index: 'np.ndarray', z: 'np.ndarray', xyz: 'np.ndarray', strain_global: 'np.ndarray', strain_mechanical: 'np.ndarray', strain_material: 'np.ndarray', stress_global: 'np.ndarray', stress_material: 'np.ndarray', shear_global: 'np.ndarray', shear_material: 'np.ndarray', failure_index: 'np.ndarray', failure_mode: 'np.ndarray', normal_stress: 'np.ndarray') -> None"
+ },
+ "shell_fem.PointStressState": {
+  "kind": "class",
+  "members": {
+   "global_stress_3d": "(self) -> 'np.ndarray'",
+   "material_stress_3d": "(self) -> 'np.ndarray'"
+  },
+  "signature": "(element_id: 'int', ply_index: 'int', z: 'float', xi: 'float', eta: 'float', strain_total: 'np.ndarray', strain_hygrothermal: 'np.ndarray', strain_mechanical: 'np.ndarray', stress_global: 'np.ndarray', stress_material: 'np.ndarray', shear_global: 'np.ndarray', shear_material: 'np.ndarray', normal_stress: 'float' = 0.0) -> None"
+ },
+ "shell_fem.ProcessRunner": {
+  "kind": "class",
+  "members": {
+   "run": "(self, args: 'Sequence[str]', cwd: 'Path', timeout: 'float', env: 'Optional[Mapping[str, str]]' = None) -> 'subprocess.CompletedProcess'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.Quad4ShellElement": {
+  "kind": "class",
+  "members": {
+   "recovery_basis": "(self, xi, eta)",
+   "shape_functions": "(self, xi, eta)",
+   "stiffness_rule": "(self)"
+  },
+  "signature": "(*args, membrane: 'str' = 'incompatible', **kwargs)"
+ },
+ "shell_fem.Quad8ShellElement": {
+  "kind": "class",
+  "members": {
+   "recovery_basis": "(self, xi, eta)",
+   "recovery_rule": "(self)",
+   "shape_functions": "(self, xi, eta)",
+   "shear_rule": "(self)",
+   "stiffness_rule": "(self)"
+  },
+  "signature": "(element_id: 'int', node_ids: 'Sequence[int]', coordinates: 'np.ndarray', laminate: 'Laminate', kinematics: 'KinematicModel', integration_order: 'Optional[int]' = None, drilling_factor: 'float' = 0.001, hygrothermal_engine: 'Optional[HygrothermalEngine]' = None, material_axis=None, warn_warping: 'bool' = True, warping_correction: 'bool' = True)"
+ },
+ "shell_fem.RESULTS_CSV_SCHEMA": {
+  "kind": "str",
+  "signature": ""
+ },
+ "shell_fem.ReconstructGlobalField": {
+  "kind": "class",
+  "members": {
+   "run": "(self, system: 'ReducedSystem', q: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.RectangularPlateBuilder": {
+  "kind": "class",
+  "members": {
+   "build": "(self, laminate: 'Laminate', kinematics: 'KinematicModel', **element_options)",
+   "build_named": "(self, laminate: 'Laminate', kinematics: 'KinematicModel', **element_options) -> 'NamedMesh'"
+  },
+  "signature": "(length_x: 'float', length_y: 'float', nx: 'int', ny: 'int', origin: 'Sequence[float]' = (0.0, 0.0, 0.0), element: 'str' = 'quad8_curved') -> None"
+ },
+ "shell_fem.ReduceConstrainedSystem": {
+  "kind": "class",
+  "members": {
+   "run": "(self, system: 'ConstrainedSystem') -> 'ReducedSystem'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.ReducedSystem": {
+  "kind": "class",
+  "members": {
+   "reduce_load": "(self, F: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(constrained: 'ConstrainedSystem', K_r: 'object', K_g: 'np.ndarray') -> None"
+ },
+ "shell_fem.ReferenceDirection": {
+  "kind": "class",
+  "members": {
+   "angle_offset": "(self, element) -> 'float'"
+  },
+  "signature": "(direction: 'Sequence[float]')"
+ },
+ "shell_fem.RefinedZigZagModel": {
+  "kind": "class",
+  "members": {
+   "abd_matrix": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "compliance_jumps": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "effective_shear_modulus": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "enrichment": "(self, laminate: 'Laminate') -> 'Optional[ThroughThicknessBasis]'",
+   "shear_strain_operator": "(self, laminate, z, side='above')",
+   "slope_discontinuities": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "transverse_shear_matrix": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "zigzag_function": "(self, laminate: 'Laminate', z: 'float', side: 'str' = 'above') -> 'np.ndarray'",
+   "zigzag_interface_values": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "zigzag_slopes": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "zigzag_stiffness": "(self, laminate: 'Laminate') -> 'dict'"
+  },
+  "signature": "(condensed: 'bool' = False)"
+ },
+ "shell_fem.ResultsExtractor": {
+  "kind": "class",
+  "members": {
+   "elements": "(self) -> 'ElementField'",
+   "formulation": "(self) -> 'FormulationField'",
+   "gauss_points": "(self) -> 'GaussPointField'",
+   "nodal_ply_stress": "(self, ply: 'int', position='mid', frame: 'str' = 'material') -> 'Tuple[np.ndarray, np.ndarray]'",
+   "nodes": "(self) -> 'NodalField'",
+   "ply_height": "(element: 'ShellElement', ply: 'int', position: 'str') -> 'Tuple[float, str]'",
+   "ply_points": "(self, plies: 'Optional[Sequence[int]]' = None, positions: 'Sequence' = ('bottom', 'mid', 'top')) -> 'PlyPointField'",
+   "solid_points": "(self, positions: 'Sequence' = ('bottom', 'mid', 'top')) -> 'SolidPointField'",
+   "to_csv": "(self, directory, include_plies: 'bool' = True) -> 'Dict[str, Path]'",
+   "totals": "(self) -> 'GlobalTotals'"
+  },
+  "signature": "(solution: 'SolutionResult', load_case: 'Optional[LoadCase]' = None, recoverer: 'Optional[StressRecoverer]' = None, criterion: 'Optional[FailureCriterion]' = None)"
+ },
+ "shell_fem.STRIP_HEAVE_FORMULA": {
+  "kind": "str",
+  "signature": ""
+ },
+ "shell_fem.STRIP_HEAVE_SOURCE": {
+  "kind": "str",
+  "signature": ""
+ },
+ "shell_fem.SectionModel": {
+  "kind": "class",
+  "members": {
+   "abd_matrix": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "enrichment": "(self, laminate: 'Laminate') -> 'Optional[ThroughThicknessBasis]'",
+   "generalized_section": "(self, laminate: 'Laminate') -> 'GeneralizedSection'",
+   "section_stiffness": "(self, laminate: 'Laminate') -> 'SectionStiffness'",
+   "transverse_shear_matrix": "(self, laminate: 'Laminate') -> 'np.ndarray'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.SectionStiffness": {
+  "kind": "class",
+  "members": {
+   "A": "",
+   "B": "",
+   "D": ""
+  },
+  "signature": "(abd: 'np.ndarray', shear: 'np.ndarray', model_name: 'str') -> None"
+ },
+ "shell_fem.ShellElement": {
+  "kind": "class",
+  "members": {
+   "area": "",
+   "bending_B": "(self, dNdx: 'np.ndarray') -> 'np.ndarray'",
+   "body_load_vector": "(self, acceleration: 'Sequence[float]') -> 'np.ndarray'",
+   "centrifugal_load_vector": "(self, omega: 'float', origin: 'Sequence[float]', axis: 'Sequence[float]') -> 'np.ndarray'",
+   "centroid": "",
+   "characteristic_length": "",
+   "condensed_section": "",
+   "direct_shear_B": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
+   "dofs_per_node": "",
+   "drilling_B": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
+   "drilling_modulus": "",
+   "edge_index": "(self, node_ids: 'Iterable[int]') -> 'List[int]'",
+   "edge_length": "(self, edge: 'int') -> 'float'",
+   "edge_load_vector": "(self, edge: 'int', force_per_length: 'Union[Sequence[float], Callable[[np.ndarray], Sequence[float]]]') -> 'np.ndarray'",
+   "edge_shape_functions": "(self, edge: 'int', s: 'float') -> 'np.ndarray'",
+   "energy_split": "(self, u_elem: 'np.ndarray') -> 'Dict[str, float]'",
+   "enrichment_signature": "",
+   "extrapolation_matrix": "(self) -> 'np.ndarray'",
+   "gauss_points": "(self) -> 'list'",
+   "generalized_hygrothermal": "(self, state: 'HygrothermalState') -> 'np.ndarray'",
+   "generalized_strains": "(self, u_elem: 'np.ndarray', xi: 'float' = 0.0, eta: 'float' = 0.0) -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'",
+   "geometric_stiffness_matrix": "(self, u_elem: 'Optional[np.ndarray]' = None, state: 'Optional[HygrothermalState]' = None, resultants: 'Optional[Sequence[float]]' = None) -> 'np.ndarray'",
+   "global_coordinates": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
+   "hygrothermal_engine": "",
+   "hygrothermal_load_vector": "(self, state: 'HygrothermalState') -> 'np.ndarray'",
+   "hygrothermal_resultants": "(self, state: 'HygrothermalState') -> 'Tuple[np.ndarray, np.ndarray]'",
+   "in_plane_operator": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
+   "jacobian": "(self, xi: 'float', eta: 'float') -> 'Tuple[np.ndarray, float, np.ndarray]'",
+   "kinematics": "",
+   "laminate": "",
+   "load_rule": "(self) -> 'List[Tuple[float, float, float]]'",
+   "local_mass_matrix": "(self) -> 'np.ndarray'",
+   "local_stiffness_matrix": "(self) -> 'np.ndarray'",
+   "mass_matrix": "(self) -> 'np.ndarray'",
+   "membrane_B": "(self, dNdx: 'np.ndarray') -> 'np.ndarray'",
+   "membrane_prestress": "(self, u_elem: 'np.ndarray', xi: 'float', eta: 'float', state: 'Optional[HygrothermalState]' = None) -> 'np.ndarray'",
+   "n_dof": "",
+   "n_enrichment": "",
+   "pressure_load_vector": "(self, pressure: 'Pressure') -> 'np.ndarray'",
+   "quality": "(self) -> 'Dict[str, float]'",
+   "recovery_basis": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
+   "recovery_rule": "(self) -> 'List[Tuple[float, float, float]]'",
+   "section": "",
+   "section_resultants": "(self, e: 'np.ndarray', s: 'np.ndarray', state: 'Optional[HygrothermalState]' = None) -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'",
+   "shape_functions": "(self, xi: 'float', eta: 'float') -> 'Tuple[np.ndarray, np.ndarray]'",
+   "shear_B": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
+   "shear_operator": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
+   "shear_rule": "(self) -> 'List[Tuple[float, float, float]]'",
+   "stiffness_matrix": "(self) -> 'np.ndarray'",
+   "stiffness_rule": "(self) -> 'List[Tuple[float, float, float]]'",
+   "strain_energy": "(self, u_elem: 'np.ndarray') -> 'float'",
+   "strain_operators": "(self, xi: 'float', eta: 'float') -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'",
+   "strain_state": "(self, u_elem: 'np.ndarray', xi: 'float', eta: 'float') -> 'Tuple[np.ndarray, np.ndarray]'",
+   "traction_load_vector": "(self, traction) -> 'np.ndarray'",
+   "transformation": "",
+   "warping_ratio": "",
+   "with_kinematics": "(self, kinematics: 'KinematicModel') -> \"'ShellElement'\"",
+   "with_laminate": "(self, laminate: 'Laminate') -> \"'ShellElement'\"",
+   "with_material_axis": "(self, material_axis) -> \"'ShellElement'\""
+  },
+  "signature": "(element_id: 'int', node_ids: 'Sequence[int]', coordinates: 'np.ndarray', laminate: 'Laminate', kinematics: 'KinematicModel', integration_order: 'Optional[int]' = None, drilling_factor: 'float' = 0.001, hygrothermal_engine: 'Optional[HygrothermalEngine]' = None, material_axis=None, warn_warping: 'bool' = True, warping_correction: 'bool' = True)"
+ },
+ "shell_fem.SingularStiffnessError": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.SolidPoint": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_id: 'int', ply_index: 'int', xi: 'float', eta: 'float', zeta: 'float', xyz: 'np.ndarray', z: 'float', strain_local: 'np.ndarray', stress_local: 'np.ndarray', stress_material: 'np.ndarray', stress_global: 'np.ndarray') -> None"
+ },
+ "shell_fem.SolidPointField": {
+  "kind": "class",
+  "members": {},
+  "signature": "(element_ids: 'np.ndarray', ply_index: 'np.ndarray', natural: 'np.ndarray', xyz: 'np.ndarray', stress_global: 'np.ndarray', stress_material: 'np.ndarray', failure_index: 'np.ndarray', failure_mode: 'np.ndarray') -> None"
+ },
+ "shell_fem.SolidRegistry": {
+  "kind": "class",
+  "members": {
+   "register": "(self, cls: 'Type[LayeredSolidElement]') -> 'None'",
+   "resolve": "(self, n_nodes: 'int', element_type: 'Optional[str]' = None) -> 'Type[LayeredSolidElement]'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.SolutionResult": {
+  "kind": "class",
+  "members": {
+   "displacement_array": "(self) -> 'np.ndarray'",
+   "displacement_map": "(self) -> 'Dict[int, np.ndarray]'",
+   "element_displacements": "(self, element_id: 'int') -> 'np.ndarray'",
+   "external_work": "",
+   "load_array": "(self) -> 'np.ndarray'",
+   "max_abs": "(self, dof: 'int') -> 'float'",
+   "node_displacement": "(self, node_id: 'int') -> 'np.ndarray'",
+   "node_enrichment": "(self, node_id: 'int') -> 'np.ndarray'",
+   "node_reaction": "(self, node_id: 'int') -> 'np.ndarray'",
+   "reaction_array": "(self) -> 'np.ndarray'"
+  },
+  "signature": "(mesh: 'FEAMesh', displacements: 'np.ndarray', reactions: 'np.ndarray', load_vector: 'np.ndarray', solve_time: 'float', load_case: 'Optional[LoadCase]' = None, info: 'Dict[str, object]' = <factory>) -> None"
+ },
+ "shell_fem.SolveBucklingEigenproblem": {
+  "kind": "class",
+  "members": {
+   "run": "(self, factorised: 'FactorisedSystem', geometric: 'GeometricSystem') -> 'BucklingEigenState'"
+  },
+  "signature": "(n_modes: 'int' = 5, signs: 'str' = 'positive', method: 'str' = 'auto', dense_limit: 'Optional[int]' = None, tolerance: 'float' = 0.0)"
+ },
+ "shell_fem.SolveReducedSystem": {
+  "kind": "class",
+  "members": {
+   "factorise": "(self, system: 'ReducedSystem') -> 'FactorisedSystem'",
+   "solve": "(system: 'FactorisedSystem', F: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(linear_solver: 'Optional[LinearSystemSolver]' = None)"
+ },
+ "shell_fem.SparseLinearSolver": {
+  "kind": "class",
+  "members": {
+   "factorize": "(self, K)"
+  },
+  "signature": "(pivot_tolerance: 'float' = 1e-14, ordering: 'str' = 'MMD_AT_PLUS_A', symmetric: 'bool' = True, diag_pivot_thresh: 'float' = 0.001)"
+ },
+ "shell_fem.StaticDiagnostics": {
+  "kind": "class",
+  "members": {
+   "add": "(self, phase: 'str', seconds: 'float') -> 'None'",
+   "total_time": ""
+  },
+  "signature": "(phase_times: 'Dict[str, float]' = <factory>, n_dof: 'int' = 0, n_free: 'int' = 0, linear_solver: 'str' = '') -> None"
+ },
+ "shell_fem.Station": {
+  "kind": "class",
+  "members": {},
+  "signature": "(z: 'float', chord: 'float', airfoil: 'Airfoil', twist: 'float' = 0.0, pitch_axis: 'float' = 0.25, offset: 'Tuple[float, float]' = (0.0, 0.0)) -> None"
+ },
+ "shell_fem.StrengthProperties3D": {
+  "kind": "class",
+  "members": {
+   "as_dict": "(self) -> 'dict'"
+  },
+  "signature": "(Xt: 'float', Xc: 'float', Yt: 'float', Yc: 'float', S12: 'float', Zt: 'Optional[float]' = None, Zc: 'Optional[float]' = None, S13: 'Optional[float]' = None, S23: 'Optional[float]' = None) -> None"
+ },
+ "shell_fem.StressDistributionVerifier": {
+  "kind": "class",
+  "members": {
+   "compare_arrays": "(self, reference: 'Sequence[float]', candidate: 'Sequence[float]', label: 'str' = '') -> 'DistributionErrorStatistics'",
+   "compare_displacements": "(self, reference: 'Mapping[int, np.ndarray]', candidate: 'Mapping[int, np.ndarray]', dofs: 'Sequence[int]' = (0, 1, 2), labels: 'Sequence[str]' = ('UX', 'UY', 'UZ', 'RX', 'RY', 'RZ')) -> 'Dict[str, DistributionErrorStatistics]'",
+   "compare_profiles": "(self, reference: 'ThicknessProfile', candidate: 'ThicknessProfile', components: 'Optional[Iterable[str]]' = None) -> 'Dict[str, DistributionErrorStatistics]'",
+   "format_table": "(cls, stats: 'Iterable[DistributionErrorStatistics]', title: 'str' = '') -> 'str'",
+   "profile_delta": "(self, reference: 'ThicknessProfile', candidate: 'ThicknessProfile', component: 'str') -> 'np.ndarray'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.StressRecoverer": {
+  "kind": "class",
+  "members": {
+   "at_heights": "(self, element: 'ShellElement', u_elem: 'np.ndarray', z_values: 'Sequence[float]', xi: 'Optional[float]' = None, eta: 'Optional[float]' = None, state: 'HygrothermalState' = HygrothermalState(delta_temperature=0.0, delta_moisture=0.0, temperature_gradient=0.0, moisture_gradient=0.0)) -> 'List[PointStressState]'",
+   "ply_midplane_states": "(self, element: 'ShellElement', u_elem: 'np.ndarray', xi: 'Optional[float]' = None, eta: 'Optional[float]' = None, state: 'HygrothermalState' = HygrothermalState(delta_temperature=0.0, delta_moisture=0.0, temperature_gradient=0.0, moisture_gradient=0.0)) -> 'List[PointStressState]'",
+   "ply_sampling_points": "(self, element: 'ShellElement', points_per_ply: 'int' = 3) -> 'List[tuple]'",
+   "recover": "(self, element: 'ShellElement', u_elem: 'np.ndarray', z: 'float', xi: 'float' = 0.0, eta: 'float' = 0.0, state: 'HygrothermalState' = HygrothermalState(delta_temperature=0.0, delta_moisture=0.0, temperature_gradient=0.0, moisture_gradient=0.0), side: 'str' = 'above') -> 'PointStressState'",
+   "through_thickness_profile": "(self, element: 'ShellElement', u_elem: 'np.ndarray', xi: 'Optional[float]' = None, eta: 'Optional[float]' = None, state: 'HygrothermalState' = HygrothermalState(delta_temperature=0.0, delta_moisture=0.0, temperature_gradient=0.0, moisture_gradient=0.0), points_per_ply: 'int' = 3) -> 'List[PointStressState]'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.StripHeaveAddedMass": {
+  "kind": "class",
+  "members": {
+   "areal_density": "",
+   "mass_per_length": ""
+  },
+  "signature": "(rho_fluid: 'float', chord: 'float', model: 'str' = 'strip_heave') -> None"
+ },
+ "shell_fem.StructuralGlobalSolver": {
+  "kind": "class",
+  "members": {
+   "solve": "(self, mesh: 'FEAMesh', bcs: 'BoundaryConditions', load_case: 'LoadCase') -> 'SolutionResult'",
+   "solve_combinations": "(self, mesh: 'FEAMesh', bcs: 'BoundaryConditions', load_cases: 'Sequence[LoadCase]', combinations: 'Sequence[LoadCombination]') -> 'Dict[str, SolutionResult]'",
+   "solve_many": "(self, mesh: 'FEAMesh', bcs: 'BoundaryConditions', load_cases: 'Sequence[LoadCase]') -> 'List[SolutionResult]'"
+  },
+  "signature": "(assembler: 'Optional[GlobalAssembler]' = None, linear_solver: 'Optional[LinearSystemSolver]' = None, eliminator: 'Optional[ConstraintEliminator]' = None)"
+ },
+ "shell_fem.SurfaceTraction": {
+  "kind": "class",
+  "members": {
+   "applies_to": "(self, element_id: 'int') -> 'bool'",
+   "scaled": "(self, factor: 'float') -> \"'SurfaceTraction'\""
+  },
+  "signature": "(traction: 'Union[Tuple[float, float, float], Callable[[np.ndarray], Sequence[float]]]', element_ids: 'Optional[frozenset]' = None) -> None"
+ },
+ "shell_fem.TabulatedDrape": {
+  "kind": "class",
+  "members": {
+   "angle_offset": "(self, element) -> 'float'"
+  },
+  "signature": "(points: 'Sequence[Sequence[float]]', deviations: 'Sequence[float]')"
+ },
+ "shell_fem.TemperatureDependentMaterial": {
+  "kind": "class",
+  "members": {
+   "at_temperature": "(self, temperature: 'float') -> 'MaterialCard'",
+   "temperature_range": ""
+  },
+  "signature": "(cards: 'Mapping[float, MaterialCard]', name: 'Optional[str]' = None, extrapolate: 'bool' = False)"
+ },
+ "shell_fem.ThicknessProfile": {
+  "kind": "class",
+  "members": {
+   "component": "(self, name: 'str') -> 'np.ndarray'"
+  },
+  "signature": "(element_id: 'int', z: 'np.ndarray', values: 'np.ndarray', components: 'tuple', frame: 'str' = 'global', source: 'str' = '') -> None"
+ },
+ "shell_fem.ThroughThicknessBasis": {
+  "kind": "class",
+  "members": {
+   "evaluate": "(self, z: 'float', side: 'str' = 'above') -> 'Tuple[np.ndarray, np.ndarray]'",
+   "n_functions": "",
+   "segment": "(self, z: 'float', side: 'str' = 'above') -> 'int'"
+  },
+  "signature": "(z_nodes: 'np.ndarray', values: 'np.ndarray', signature: 'Tuple', labels: 'Tuple[str, ...]' = ()) -> None"
+ },
+ "shell_fem.ThroughThicknessRecovery": {
+  "kind": "class",
+  "members": {
+   "shear_strain_operator": "(self, laminate: 'Laminate', z: 'float', side: 'str' = 'above') -> 'np.ndarray'",
+   "transverse_shear_stress": "(self, laminate: 'Laminate', z: 'float', gamma0: 'np.ndarray', side: 'str' = 'above') -> 'np.ndarray'"
+  },
+  "signature": "()"
+ },
+ "shell_fem.Tri3ShellElement": {
+  "kind": "class",
+  "members": {
+   "recovery_basis": "(self, xi, eta)",
+   "shape_functions": "(self, xi, eta)",
+   "stiffness_rule": "(self)"
+  },
+  "signature": "(element_id: 'int', node_ids: 'Sequence[int]', coordinates: 'np.ndarray', laminate: 'Laminate', kinematics: 'KinematicModel', integration_order: 'Optional[int]' = None, drilling_factor: 'float' = 0.001, hygrothermal_engine: 'Optional[HygrothermalEngine]' = None, material_axis=None, warn_warping: 'bool' = True, warping_correction: 'bool' = True)"
+ },
+ "shell_fem.Tri6ShellElement": {
+  "kind": "class",
+  "members": {
+   "in_plane_operator": "(self, xi, eta)",
+   "load_rule": "(self)",
+   "membrane_rule": "(self)",
+   "recovery_basis": "(self, xi, eta)",
+   "recovery_rule": "(self)",
+   "shape_functions": "(self, xi, eta)",
+   "shear_rule": "(self)",
+   "stiffness_rule": "(self)"
+  },
+  "signature": "(*args, membrane: 'str' = 'mitc', **kwargs)"
+ },
+ "shell_fem.TsaiHillCriterion": {
+  "kind": "class",
+  "members": {
+   "evaluate": "(self, stress, strength)"
+  },
+  "signature": "()"
+ },
+ "shell_fem.TsaiWuCriterion": {
+  "kind": "class",
+  "members": {
+   "coefficients": "(self, strength: 'StrengthProperties3D')",
+   "evaluate": "(self, stress, strength)"
+  },
+  "signature": "(interaction: 'Union[str, float]' = 'hoffman')"
+ },
+ "shell_fem.UnsupportedFeatureError": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.UnsupportedMeshError": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.VTKExporter": {
+  "kind": "class",
+  "members": {
+   "model_grid": "(self) -> '_Grid'",
+   "ply_grid": "(self, thickness_scale: 'float' = 1.0, deformation_scale: 'float' = 0.0) -> '_Grid'",
+   "write": "(self, path, layered: 'bool' = False, thickness_scale: 'float' = 1.0, deformation_scale: 'float' = 0.0) -> 'Dict[str, Path]'"
+  },
+  "signature": "(source, criterion=None, load_case=None, recoverer=None)"
+ },
+ "shell_fem.VibrationModes": {
+  "kind": "class",
+  "members": {},
+  "signature": "(angular_frequencies_rad_s: 'np.ndarray', frequencies_hz: 'np.ndarray', modes: 'np.ndarray', generalised_mass: 'np.ndarray', participation: 'np.ndarray', element_ids: 'np.ndarray', element_strain_energy: 'np.ndarray') -> None"
+ },
+ "shell_fem.add_reference_node": {
+  "kind": "function",
+  "signature": "(mesh, xyz: 'Sequence[float]', node_id: 'Optional[int]' = None) -> 'int'"
+ },
+ "shell_fem.apply_operating_temperature": {
+  "kind": "function",
+  "signature": "(mesh, load_case, tables: 'Mapping[str, TemperatureDependentMaterial]', reference_temperature: 'float') -> 'None'"
+ },
+ "shell_fem.available_criteria": {
+  "kind": "function",
+  "signature": "() -> 'list'"
+ },
+ "shell_fem.beam_section_properties": {
+  "kind": "function",
+  "signature": "(blade: 'BladeMesh', z_range: 'Optional[Tuple[float, float]]' = None, reference: 'Optional[Tuple[float, float]]' = None, solver=None, warping: 'bool' = False, section_weighting: 'str' = 'stiffness', end_ribs: 'float' = 0.0) -> 'BeamSectionProperties'"
+ },
+ "shell_fem.combine_solutions": {
+  "kind": "function",
+  "signature": "(terms: 'Sequence[Tuple[SolutionResult, float]]', load_case: 'Optional[LoadCase]' = None, name: 'str' = 'combination') -> 'SolutionResult'"
+ },
+ "shell_fem.couple_shell_to_solid": {
+  "kind": "function",
+  "signature": "(mesh, bcs, shell_nodes: 'Iterable[int]', solid_nodes: 'Iterable[int]', max_distance: 'Optional[float]' = None, require_all: 'bool' = True) -> 'Dict[int, int]'"
+ },
+ "shell_fem.create_criterion": {
+  "kind": "function",
+  "signature": "(name: 'str') -> 'FailureCriterion'"
+ },
+ "shell_fem.create_default_library": {
+  "kind": "function",
+  "signature": "() -> 'MaterialLibrary'"
+ },
+ "shell_fem.create_kernel": {
+  "kind": "function",
+  "signature": "(name: 'str', **options) -> 'FEAKernel'"
+ },
+ "shell_fem.deflection_profile": {
+  "kind": "function",
+  "signature": "(solution: 'SolutionResult', axis: 'int' = 2, stations: 'Optional[Sequence[float]]' = None, tol: 'float' = 1e-09) -> 'DeflectionProfile'"
+ },
+ "shell_fem.distributing_link": {
+  "kind": "function",
+  "signature": "(mesh, bcs, reference: 'int', nodes: 'Iterable[int]', weights: 'Optional[Sequence[float]]' = None, rotations: 'bool' = True) -> \"'BoundaryConditions'\""
+ },
+ "shell_fem.element_added_mass_matrix": {
+  "kind": "function",
+  "signature": "(element: 'ShellElement', model: 'StripHeaveAddedMass') -> 'np.ndarray'"
+ },
+ "shell_fem.extrapolation_matrix": {
+  "kind": "function",
+  "signature": "(points: 'Sequence[Tuple[float, float]]') -> 'np.ndarray'"
+ },
+ "shell_fem.geometric_nonlinearity_scope": {
+  "kind": "function",
+  "signature": "() -> 'GeometricNonlinearityScope'"
+ },
+ "shell_fem.integrate_abd": {
+  "kind": "function",
+  "signature": "(laminate: 'Laminate') -> 'np.ndarray'"
+ },
+ "shell_fem.laminate_at_temperature": {
+  "kind": "function",
+  "signature": "(laminate: 'Laminate', tables: 'Mapping[str, TemperatureDependentMaterial]', temperature: 'float') -> 'Laminate'"
+ },
+ "shell_fem.linear_buckling": {
+  "kind": "function",
+  "signature": "(mesh, bcs: 'BoundaryConditions', load_case: 'LoadCase', n_modes: 'int' = 1) -> 'BucklingResult'"
+ },
+ "shell_fem.merge_coincident_nodes": {
+  "kind": "function",
+  "signature": "(mesh, *named, tol: 'float' = 1e-09) -> 'Dict[int, int]'"
+ },
+ "shell_fem.outer_ply_stress_strain": {
+  "kind": "function",
+  "signature": "(solution: 'SolutionResult', load_case: 'Optional[LoadCase]' = None) -> 'OuterPlyField'"
+ },
+ "shell_fem.ply_stack_stress_strain": {
+  "kind": "function",
+  "signature": "(solution: 'SolutionResult', recoverer: 'Optional[StressRecoverer]' = None, load_case: 'Optional[LoadCase]' = None, criterion: 'Optional[FailureCriterion]' = None, positions: 'Sequence' = ('bottom', 'mid', 'top')) -> 'PlyPointField'"
+ },
+ "shell_fem.post_processing.plots.section_fringe": {
+  "kind": "function",
+  "signature": "(ax, mesh, element_ids: 'Sequence[int]', values: 'Sequence[float]', z: 'float', show: 'Optional[Sequence[int]]' = None, cmap='viridis', vmin: 'Optional[float]' = None, vmax: 'Optional[float]' = None, linewidth: 'float' = 4.0, **kwargs)"
+ },
+ "shell_fem.post_processing.plots.surface_fringe": {
+  "kind": "function",
+  "signature": "(ax, mesh, element_ids: 'Sequence[int]', values: 'Sequence[float]', show: 'Optional[Sequence[int]]' = None, axes: 'Tuple[int, int]' = (2, 0), cmap='viridis', vmin: 'Optional[float]' = None, vmax: 'Optional[float]' = None, edgecolor='none', **kwargs)"
+ },
+ "shell_fem.pre_processing.load_library.blade_loads.SpanBay": {
+  "kind": "class",
+  "members": {
+   "length": ""
+  },
+  "signature": "(z0: 'float', z1: 'float', element_ids: 'tuple', area: 'float', centroid: 'np.ndarray', polar_moment: 'float', second_moment: 'np.ndarray' = None) -> None"
+ },
+ "shell_fem.pre_processing.load_library.blade_loads.SpanwiseTable": {
+  "kind": "class",
+  "members": {},
+  "signature": "(z: 'np.ndarray', values: 'np.ndarray') -> None"
+ },
+ "shell_fem.pre_processing.load_library.blade_loads.add_sectional_force": {
+  "kind": "function",
+  "signature": "(load_case: 'LoadCase', blade, force_per_length: 'Distribution', element_set: 'Union[str, Sequence[int]]' = 'skin', point: 'Union[None, Sequence[float], Callable[[float], Sequence[float]]]' = (0.0, 0.0)) -> 'LoadCase'"
+ },
+ "shell_fem.pre_processing.load_library.blade_loads.add_sectional_torque": {
+  "kind": "function",
+  "signature": "(load_case: 'LoadCase', blade, torque_per_length: 'Distribution', element_set: 'Union[str, Sequence[int]]' = 'skin') -> 'LoadCase'"
+ },
+ "shell_fem.pre_processing.load_library.blade_loads.add_spanwise_pressure": {
+  "kind": "function",
+  "signature": "(load_case: 'LoadCase', blade, pressure: 'Distribution', element_set: 'Union[str, Sequence[int]]' = 'skin') -> 'LoadCase'"
+ },
+ "shell_fem.pre_processing.load_library.blade_loads.clamp_root": {
+  "kind": "function",
+  "signature": "(blade, bcs: 'Optional[BoundaryConditions]' = None) -> 'BoundaryConditions'"
+ },
+ "shell_fem.pre_processing.load_library.blade_loads.span_bays": {
+  "kind": "function",
+  "signature": "(blade, element_set: 'Union[str, Sequence[int]]' = 'skin') -> 'List[SpanBay]'"
+ },
+ "shell_fem.pre_processing.load_library.blade_loads.spanwise": {
+  "kind": "function",
+  "signature": "(z: 'Sequence[float]', values) -> 'SpanwiseTable'"
+ },
+ "shell_fem.processing.diagnostics.gci.GCIResult": {
+  "kind": "class",
+  "members": {
+   "asymptotic_ratio": "",
+   "band": "",
+   "fine": "",
+   "in_asymptotic_range": "(self, tol: 'float' = 0.1) -> 'bool'"
+  },
+  "signature": "(h: 'tuple', values: 'tuple', order: 'float', extrapolated: 'float', relative_error: 'float', extrapolated_error: 'float', gci: 'float', gci_coarse: 'float', oscillatory: 'bool', converged: 'bool') -> None"
+ },
+ "shell_fem.processing.diagnostics.gci.SAFETY_FACTOR": {
+  "kind": "float",
+  "signature": ""
+ },
+ "shell_fem.processing.diagnostics.gci.grid_convergence_index": {
+  "kind": "function",
+  "signature": "(h: 'Sequence[float]', values: 'Sequence[float]', safety_factor: 'float' = 1.25, order: 'Optional[float]' = None, rtol: 'float' = 1e-08, atol: 'float' = 0.0, max_iter: 'int' = 200, tol: 'float' = 1e-10) -> 'GCIResult'"
+ },
+ "shell_fem.processing.diagnostics.gci.mesh_size": {
+  "kind": "function",
+  "signature": "(mesh) -> 'float'"
+ },
+ "shell_fem.processing.nonlinear.ArcLengthEquilibrium": {
+  "kind": "class",
+  "members": {
+   "run": "(self, system: 'AssembleTangentSystem', state: 'NonlinearState', T, F: 'np.ndarray', g: 'np.ndarray', lam: 'float', arc: 'float', direction: 'Optional[np.ndarray]' = None, factor: 'Optional[TangentFactor]' = None, K=None, follower: 'Optional[AssembleFollowerPressure]' = None) -> 'ArcLengthIncrement'"
+  },
+  "signature": "(tolerance: 'float' = 1e-06, max_iterations: 'int' = 25)"
+ },
+ "shell_fem.processing.nonlinear.ArcLengthIncrement": {
+  "kind": "class",
+  "members": {},
+  "signature": "(converged: 'bool', d_lambda: 'float', iterations: 'int', residual_norms: 'List[float]' = <factory>, dq: 'Optional[np.ndarray]' = None, reason: 'str' = '') -> None"
+ },
+ "shell_fem.processing.nonlinear.AssembleFollowerPressure": {
+  "kind": "class",
+  "members": {
+   "run": "(self, state: 'NonlinearState', tangent: 'bool' = True)"
+  },
+  "signature": "(mesh: 'FEAMesh', load_case: 'LoadCase')"
+ },
+ "shell_fem.processing.nonlinear.AssembleTangentSystem": {
+  "kind": "class",
+  "members": {
+   "run": "(self, state: 'NonlinearState', tangent: 'bool' = True)"
+  },
+  "signature": "(mesh: 'FEAMesh', bcs: 'Optional[BoundaryConditions]' = None, sparse: 'Optional[bool]' = None, second_order: 'Optional[bool]' = None)"
+ },
+ "shell_fem.processing.nonlinear.CorotationalShell": {
+  "kind": "class",
+  "members": {
+   "force_and_tangent": "(self, u: 'np.ndarray', R_nodes: 'np.ndarray', tangent: 'bool' = True)",
+   "from_element": "(cls, element, second_order: 'bool' = True) -> \"'CorotationalShell'\"",
+   "internal_force": "(self, u: 'np.ndarray', R_nodes: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "signature": "(X: 'np.ndarray', stiffness: 'np.ndarray', second_order: 'Optional[dict]' = None)"
+ },
+ "shell_fem.processing.nonlinear.GeometricNonlinearityNotImplemented": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.processing.nonlinear.GeometricNonlinearityScope": {
+  "kind": "class",
+  "members": {},
+  "signature": "(exists: 'tuple[str, ...]', missing: 'tuple[str, ...]', intended_uses: 'tuple[str, ...]') -> None"
+ },
+ "shell_fem.processing.nonlinear.Imperfection": {
+  "kind": "class",
+  "members": {
+   "summary": "(self) -> 'dict'"
+  },
+  "signature": "(modes: 'Tuple[int, ...]', load_factors: 'Tuple[float, ...]', weights: 'Tuple[float, ...]', amplitude: 'float', thickness: 'float', scale: 'float', peak: 'float', peak_node: 'int', seed: 'Optional[int]', offsets: 'np.ndarray') -> None"
+ },
+ "shell_fem.processing.nonlinear.ModalImperfection": {
+  "kind": "class",
+  "members": {
+   "apply": "(self, mesh: 'FEAMesh') -> 'Tuple[FEAMesh, Imperfection]'",
+   "run": "(self, mesh: 'FEAMesh') -> 'Imperfection'",
+   "shape": "(self, mesh: 'FEAMesh') -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "signature": "(modes: 'Sequence[BucklingMode]', amplitude: 'float' = 0.1, thickness: 'Optional[float]' = None, weights: 'Optional[Sequence[float]]' = None, seed: 'Optional[int]' = None)"
+ },
+ "shell_fem.processing.nonlinear.NewtonEquilibrium": {
+  "kind": "class",
+  "members": {
+   "run": "(self, system: 'AssembleTangentSystem', state: 'NonlinearState', T, F: 'np.ndarray', g: 'np.ndarray', lam: 'float', d_lam: 'float', follower: \"Optional['AssembleFollowerPressure']\" = None) -> 'NewtonIncrement'"
+  },
+  "signature": "(tolerance: 'float' = 1e-06, max_iterations: 'int' = 25)"
+ },
+ "shell_fem.processing.nonlinear.NewtonIncrement": {
+  "kind": "class",
+  "members": {},
+  "signature": "(converged: 'bool', iterations: 'int', residual_norms: 'List[float]' = <factory>) -> None"
+ },
+ "shell_fem.processing.nonlinear.NonlinearConvergenceError": {
+  "kind": "class",
+  "members": {},
+  "signature": ""
+ },
+ "shell_fem.processing.nonlinear.NonlinearState": {
+  "kind": "class",
+  "members": {
+   "apply": "(self, dU: 'np.ndarray') -> 'None'",
+   "copy": "(self) -> \"'NonlinearState'\"",
+   "displacements": "(self, n_dof: 'int') -> 'np.ndarray'",
+   "undeformed": "(cls, mesh: 'FEAMesh') -> \"'NonlinearState'\"",
+   "x": ""
+  },
+  "signature": "(X: 'np.ndarray', u: 'np.ndarray', R: 'np.ndarray', dofs: 'np.ndarray') -> None"
+ },
+ "shell_fem.processing.nonlinear.TangentFactor": {
+  "kind": "class",
+  "members": {},
+  "signature": "(solve: 'Callable[[np.ndarray], np.ndarray]', determinant_sign: 'int', negative_pivots: 'Optional[int]') -> None"
+ },
+ "shell_fem.processing.nonlinear.best_fit_rotation": {
+  "kind": "function",
+  "signature": "(X_rel: 'np.ndarray', x_rel: 'np.ndarray') -> 'np.ndarray'"
+ },
+ "shell_fem.processing.nonlinear.factor_tangent": {
+  "kind": "function",
+  "signature": "(K_r) -> 'TangentFactor'"
+ },
+ "shell_fem.processing.nonlinear.geometric_nonlinearity_scope": {
+  "kind": "function",
+  "signature": "() -> 'GeometricNonlinearityScope'"
+ },
+ "shell_fem.processing.nonlinear.perturbed_mesh": {
+  "kind": "function",
+  "signature": "(mesh: 'FEAMesh', offsets: 'np.ndarray', rotations: 'Optional[np.ndarray]' = None) -> 'FEAMesh'"
+ },
+ "shell_fem.processing.static.results.ply_failure.DEFAULT_POSITIONS": {
+  "kind": "tuple",
+  "signature": ""
+ },
+ "shell_fem.processing.static.results.ply_failure.FailureEnvelope": {
+  "kind": "class",
+  "members": {
+   "governing_case": ""
+  },
+  "signature": "(field: 'PlyFailureField', case: 'np.ndarray') -> None"
+ },
+ "shell_fem.processing.static.results.ply_failure.PlyFailureField": {
+  "kind": "class",
+  "members": {
+   "failed": "",
+   "for_elements": "(self, element_ids: 'Sequence[int]') -> 'np.ndarray'",
+   "governing_mode": "",
+   "governing_ply": "",
+   "max_index": "",
+   "min_strength_ratio": "",
+   "row": "(self, element_id: 'int') -> 'int'",
+   "worst": "(self, element_ids: 'Optional[Sequence[int]]' = None) -> 'Dict[str, object]'"
+  },
+  "signature": "(criterion: 'str', element_ids: 'np.ndarray', centroid: 'np.ndarray', n_plies: 'np.ndarray', index: 'np.ndarray', strength_ratio: 'np.ndarray', mode: 'np.ndarray', location: 'np.ndarray', z: 'np.ndarray') -> None"
+ },
+ "shell_fem.processing.static.results.ply_failure.failure_envelope": {
+  "kind": "function",
+  "signature": "(fields: 'Mapping[str, PlyFailureField]') -> 'FailureEnvelope'"
+ },
+ "shell_fem.processing.static.results.ply_failure.ply_failure_field": {
+  "kind": "function",
+  "signature": "(solution: 'SolutionResult', criterion: 'FailureCriterion', load_case: 'Optional[LoadCase]' = None, positions: 'Sequence' = ('bottom', 'mid', 'top'), recoverer: 'Optional[ExactStressRecoverer]' = None, element_ids: 'Optional[Sequence[int]]' = None) -> 'PlyFailureField'"
+ },
+ "shell_fem.processing.static.results.section_loads.SectionLoadIntegrator": {
+  "kind": "class",
+  "members": {
+   "integrate": "(self, solution: 'SolutionResult', load_case: 'Optional[LoadCase]' = None) -> 'SectionLoads'"
+  },
+  "signature": "(mesh, stations: 'Sequence[float]', reference: 'Sequence[float]' = (0.0, 0.0), axis: 'int' = 2, assembler: 'Optional[GlobalAssembler]' = None, tol: 'float' = 1e-09)"
+ },
+ "shell_fem.processing.static.results.section_loads.SectionLoads": {
+  "kind": "class",
+  "members": {
+   "relative_residual": "",
+   "residual": ""
+  },
+  "signature": "(stations: 'np.ndarray', points: 'np.ndarray', internal: 'np.ndarray', applied: 'np.ndarray') -> None"
+ },
+ "shell_fem.processing.static.results.section_loads.resultant_about": {
+  "kind": "function",
+  "signature": "(mesh, vector: 'np.ndarray', point: 'Sequence[float]') -> 'np.ndarray'"
+ },
+ "shell_fem.processing.static.results.section_loads.section_loads": {
+  "kind": "function",
+  "signature": "(solution: 'SolutionResult', stations: 'Sequence[float]', reference: 'Sequence[float]' = (0.0, 0.0), load_case: 'Optional[LoadCase]' = None) -> 'SectionLoads'"
+ },
+ "shell_fem.q_bar_from_invariants": {
+  "kind": "function",
+  "signature": "(Q: 'np.ndarray', theta_deg: 'float') -> 'np.ndarray'"
+ },
+ "shell_fem.register_criterion": {
+  "kind": "function",
+  "signature": "(name: 'str', factory: 'CriterionFactory', overwrite: 'bool' = False) -> 'None'"
+ },
+ "shell_fem.reuter_matrix": {
+  "kind": "function",
+  "signature": "() -> 'np.ndarray'"
+ },
+ "shell_fem.rigid_link": {
+  "kind": "function",
+  "signature": "(mesh, bcs, master: 'int', slaves: 'Iterable[int]', dofs: 'Sequence[int]' = (0, 1, 2, 3, 4, 5), rotations: 'bool' = True) -> \"'BoundaryConditions'\""
+ },
+ "shell_fem.rotate_stiffness_3d": {
+  "kind": "function",
+  "signature": "(C: 'np.ndarray', theta_deg: 'float') -> 'np.ndarray'"
+ },
+ "shell_fem.shape_functions": {
+  "kind": "function",
+  "signature": "(xi: 'float', eta: 'float') -> 'Tuple[np.ndarray, np.ndarray]'"
+ },
+ "shell_fem.shear_transformation": {
+  "kind": "function",
+  "signature": "(theta_deg: 'float') -> 'np.ndarray'"
+ },
+ "shell_fem.simulation_runner.blade.blade_static_simulation.BladeCaseResult": {
+  "kind": "class",
+  "members": {
+   "equilibrium_residual": "",
+   "tip_translation": "",
+   "tip_twist": ""
+  },
+  "signature": "(solution: 'SolutionResult', root_load: 'np.ndarray', applied_load: 'np.ndarray', deflection: 'DeflectionProfile', buckling: 'Optional[LinearBucklingResults]' = None, section_loads: 'Optional[SectionLoads]' = None, failure: 'Optional[PlyFailureField]' = None) -> None"
+ },
+ "shell_fem.simulation_runner.blade.blade_static_simulation.BladeStaticResults": {
+  "kind": "class",
+  "members": {
+   "failure_envelope": "(self, names: 'Optional[Sequence[str]]' = None) -> 'FailureEnvelope'"
+  },
+  "signature": "(cases: 'Dict[str, BladeCaseResult]', root_point: 'np.ndarray', diagnostics: 'StaticDiagnostics') -> None"
+ },
+ "shell_fem.simulation_runner.blade.blade_static_simulation.BladeStaticRunner": {
+  "kind": "class",
+  "members": {
+   "execute": "(self) -> \"'BladeStaticRunner'\"",
+   "get_results": "(self) -> 'BladeStaticResults'"
+  },
+  "signature": "(blade, load_cases: 'Sequence[LoadCase]', combinations: 'Sequence[LoadCombination]' = (), bcs: 'Optional[BoundaryConditions]' = None, root_point: 'Optional[Sequence[float]]' = None, buckling_modes: 'int' = 0, buckling_cases: 'Optional[Sequence[str]]' = None, linear_solver: 'Optional[LinearSystemSolver]' = None, failure_criterion=None)"
+ },
+ "shell_fem.simulation_runner.convergence.mesh_convergence_study.BLADE_QUANTITIES": {
+  "kind": "dict",
+  "signature": ""
+ },
+ "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceResults": {
+  "kind": "class",
+  "members": {
+   "gci": "(self, name: 'str', levels: 'Optional[Sequence[int]]' = None) -> 'GCIResult'",
+   "h": "",
+   "quantities": "",
+   "reliable": "(self, name: 'str', order_tol: 'float' = 0.3) -> 'bool'",
+   "summary": "(self) -> 'Dict[str, GCIResult]'",
+   "table": "(self) -> 'str'",
+   "values": "(self, name: 'str') -> 'np.ndarray'"
+  },
+  "signature": "(levels: 'List[MeshLevel]', safety_factor: 'float' = 1.25, atol: 'Dict[str, float]' = <factory>, _cache: 'Dict[Tuple[str, Tuple[int, ...]], GCIResult]' = <factory>) -> None"
+ },
+ "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceStudy": {
+  "kind": "class",
+  "members": {
+   "execute": "(self) -> \"'MeshConvergenceStudy'\"",
+   "get_results": "(self) -> 'MeshConvergenceResults'"
+  },
+  "signature": "(levels: 'Sequence[Hashable]', analyse: 'Callable[[Hashable], Tuple[object, Dict[str, float]]]', size: 'Callable[[object], float]' = <function mesh_size>, safety_factor: 'float' = 1.25, atol: 'Optional[Dict[str, float]]' = None)"
+ },
+ "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshLevel": {
+  "kind": "class",
+  "members": {},
+  "signature": "(level: 'Hashable', h: 'float', n_dof: 'int', values: 'Dict[str, float]', seconds: 'float') -> None"
+ },
+ "shell_fem.simulation_runner.convergence.mesh_convergence_study.blade_convergence_study": {
+  "kind": "function",
+  "signature": "(build_blade: 'Callable[[Hashable], object]', load_cases: 'Callable[[object], Sequence]', case: 'str', levels: 'Sequence[Hashable]', quantities: 'Optional[Dict[str, Callable]]' = None, combinations: 'Sequence' = (), buckling_modes: 'int' = 0, atol: 'Optional[Dict[str, float]]' = None, **runner_options) -> 'MeshConvergenceStudy'"
+ },
+ "shell_fem.solid_block": {
+  "kind": "function",
+  "signature": "(mesh, laminate: 'Laminate', length_x: 'float', length_y: 'float', nx, ny, origin: 'Sequence[float]' = (0.0, 0.0, 0.0), element: 'str' = 'hex8', layers: 'str' = 'ply', elements_per_ply: 'int' = 1, material_axis=None, first_node: 'Optional[int]' = None, first_element: 'Optional[int]' = None)"
+ },
+ "shell_fem.solve_kernel_pcomp": {
+  "kind": "function",
+  "signature": "(shell_mesh, assignments: 'Sequence[PcompAssignment]', boundary_conditions, load_cases, kinematics: 'KinematicModel | None' = None, material_axes=None, **element_options)"
+ },
+ "shell_fem.stiffness_invariants": {
+  "kind": "function",
+  "signature": "(Q: 'np.ndarray') -> 'Tuple[float, float, float, float, float]'"
+ },
+ "shell_fem.strain_rotation_3d": {
+  "kind": "function",
+  "signature": "(theta_deg: 'float') -> 'np.ndarray'"
+ },
+ "shell_fem.strain_transformation": {
+  "kind": "function",
+  "signature": "(theta_deg: 'float') -> 'np.ndarray'"
+ },
+ "shell_fem.stress_rotation_3d": {
+  "kind": "function",
+  "signature": "(theta_deg: 'float') -> 'np.ndarray'"
+ },
+ "shell_fem.stress_transformation": {
+  "kind": "function",
+  "signature": "(theta_deg: 'float') -> 'np.ndarray'"
+ },
+ "shell_fem.strip_heave_added_mass_per_length": {
+  "kind": "function",
+  "signature": "(rho_fluid: 'float', chord: 'float') -> 'float'"
+ },
+ "shell_fem.strip_heave_areal_density": {
+  "kind": "function",
+  "signature": "(rho_fluid: 'float', chord: 'float') -> 'float'"
+ },
+ "shell_fem.transform_beam_stiffness": {
+  "kind": "function",
+  "signature": "(K6: 'np.ndarray', offset: 'Tuple[float, float]', angle: 'float' = 0.0) -> 'np.ndarray'"
+ },
+ "shell_fem.transform_reduced_stiffness": {
+  "kind": "function",
+  "signature": "(Q: 'np.ndarray', theta_deg: 'float') -> 'np.ndarray'"
+ },
+ "shell_fem.verification.blade_benchmarks.PROBLEMS": {
+  "kind": "dict",
+  "signature": ""
+ },
+ "shell_fem.verification.blade_benchmarks.tube_bending": {
+  "kind": "function",
+  "signature": "(element: 'str' = 'quad8_curved', n_around: 'int' = 16, n_span: 'int' = 20) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.blade_benchmarks.tube_blade": {
+  "kind": "function",
+  "signature": "(element: 'str' = 'quad8_curved', n_around: 'int' = 16, n_span: 'int' = 20, centre=(0.0, 0.0), laminate=None, **element_options) -> 'BladeMesh'"
+ },
+ "shell_fem.verification.blade_benchmarks.tube_centrifugal": {
+  "kind": "function",
+  "signature": "(element: 'str' = 'quad8_curved', n_around: 'int' = 16, n_span: 'int' = 20, omega: 'float' = 3.0) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.blade_benchmarks.tube_torsion": {
+  "kind": "function",
+  "signature": "(element: 'str' = 'quad8_curved', n_around: 'int' = 16, n_span: 'int' = 20) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.buckling_benchmarks.PROBLEMS": {
+  "kind": "dict",
+  "signature": ""
+ },
+ "shell_fem.verification.buckling_benchmarks.SHEAR_COEFFICIENT": {
+  "kind": "float",
+  "signature": ""
+ },
+ "shell_fem.verification.buckling_benchmarks.column": {
+  "kind": "function",
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, **element_options) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.buckling_benchmarks.cylinder_axial": {
+  "kind": "function",
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, **element_options) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.buckling_benchmarks.plate_compression": {
+  "kind": "function",
+  "signature": "(element: 'str', n: 'int', laminate: 'Optional[Laminate]' = None, aspect: 'float' = 1.0, kinematics: 'Optional[KinematicModel]' = None, **element_options) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.buckling_benchmarks.plate_shear": {
+  "kind": "function",
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, **element_options) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.buckling_benchmarks.plate_thermal": {
+  "kind": "function",
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, **element_options) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.isogeometric_benchmarks.iga_degree": {
+  "kind": "function",
+  "signature": "(element: 'str') -> 'Optional[int]'"
+ },
+ "shell_fem.verification.isogeometric_benchmarks.pinched_cylinder": {
+  "kind": "function",
+  "signature": "(degree: 'int', n: 'int', laminate, **options) -> 'Tuple[float, int]'"
+ },
+ "shell_fem.verification.isogeometric_benchmarks.pinched_hemisphere": {
+  "kind": "function",
+  "signature": "(degree: 'int', n: 'int', laminate, **options) -> 'Tuple[float, int]'"
+ },
+ "shell_fem.verification.isogeometric_benchmarks.scordelis_lo": {
+  "kind": "function",
+  "signature": "(degree: 'int', n: 'int', laminate, **options) -> 'Tuple[float, int]'"
+ },
+ "shell_fem.verification.isogeometric_benchmarks.twisted_beam": {
+  "kind": "function",
+  "signature": "(degree: 'int', n: 'int', laminate, direction: 'str', **options) -> 'Tuple[float, int]'"
+ },
+ "shell_fem.verification.nonlinear_benchmarks.ArcLengthBenchmark": {
+  "kind": "class",
+  "members": {
+   "distances": "(self) -> 'np.ndarray'"
+  },
+  "signature": "(problem: 'str', element: 'str', n_dof: 'int', path: 'np.ndarray', reference: 'np.ndarray', scale: 'Tuple[float, float]', results: \"'ArcLengthResults'\") -> None"
+ },
+ "shell_fem.verification.nonlinear_benchmarks.NonlinearBenchmark": {
+  "kind": "class",
+  "members": {
+   "errors": "(self) -> 'Dict[float, np.ndarray]'",
+   "value_at": "(self, load: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(problem: 'str', element: 'str', n_dof: 'int', columns: 'Tuple[str, ...]', load: 'np.ndarray', values: 'np.ndarray', reference: 'Mapping[float, Sequence[float]]', results: 'NonlinearStaticResults') -> None"
+ },
+ "shell_fem.verification.nonlinear_benchmarks.cantilever_end_moment": {
+  "kind": "function",
+  "signature": "(element: 'str' = 'quad4', n: 'int' = 16, steps: 'int' = 20, **runner_options) -> 'NonlinearBenchmark'"
+ },
+ "shell_fem.verification.nonlinear_benchmarks.cantilever_end_shear": {
+  "kind": "function",
+  "signature": "(element: 'str' = 'quad4', n: 'int' = 16, steps: 'int' = 20, **runner_options) -> 'NonlinearBenchmark'"
+ },
+ "shell_fem.verification.nonlinear_benchmarks.elastica_tip": {
+  "kind": "function",
+  "signature": "(load_parameter: 'float', n: 'int' = 2000) -> 'Tuple[float, float]'"
+ },
+ "shell_fem.verification.nonlinear_benchmarks.hinged_roof": {
+  "kind": "function",
+  "signature": "(element: 'str' = 'quad8_curved', n: 'int' = 8, w_max: 'float' = 30.0, steps: 'int' = 60, **runner_options) -> 'NonlinearBenchmark'"
+ },
+ "shell_fem.verification.nonlinear_benchmarks.hinged_roof_arc_length": {
+  "kind": "function",
+  "signature": "(element: 'str' = 'quad8_curved', n: 'int' = 12, thickness: 'float' = 6.35, max_deflection: 'float' = 40.0, max_steps: 'int' = 200, **runner_options) -> 'ArcLengthBenchmark'"
+ },
+ "shell_fem.verification.nonlinear_benchmarks.path_distances": {
+  "kind": "function",
+  "signature": "(path: 'np.ndarray', points: 'np.ndarray', scale: 'Tuple[float, float]') -> 'np.ndarray'"
+ },
+ "shell_fem.verification.nonlinear_benchmarks.pinched_hemisphere": {
+  "kind": "function",
+  "signature": "(element: 'str' = 'quad8_curved', n: 'int' = 8, steps: 'int' = 20, **runner_options) -> 'NonlinearBenchmark'"
+ },
+ "shell_fem.verification.nonlinear_benchmarks.roof_load_at": {
+  "kind": "function",
+  "signature": "(bench: 'NonlinearBenchmark', deflection: 'float') -> 'float'"
+ },
+ "shell_fem.verification.nonlinear_benchmarks.slit_annular_plate": {
+  "kind": "function",
+  "signature": "(element: 'str' = 'quad4', n_radial: 'int' = 6, n_hoop: 'int' = 30, steps: 'int' = 40, **runner_options) -> 'NonlinearBenchmark'"
+ },
+ "shell_fem.verification.shell_benchmarks.BenchmarkResult": {
+  "kind": "class",
+  "members": {
+   "ratio": ""
+  },
+  "signature": "(problem: 'str', element: 'str', n: 'int', n_dof: 'int', value: 'float', reference: 'float') -> None"
+ },
+ "shell_fem.verification.shell_benchmarks.ELEMENTS": {
+  "kind": "tuple",
+  "signature": ""
+ },
+ "shell_fem.verification.shell_benchmarks.LOCKING_PROBLEMS": {
+  "kind": "dict",
+  "signature": ""
+ },
+ "shell_fem.verification.shell_benchmarks.LockingPoint": {
+  "kind": "class",
+  "members": {
+   "ratio": ""
+  },
+  "signature": "(problem: 'str', element: 'str', n: 'int', slenderness: 'float', value: 'float', reference: 'float') -> None"
+ },
+ "shell_fem.verification.shell_benchmarks.PROBLEMS": {
+  "kind": "dict",
+  "signature": ""
+ },
+ "shell_fem.verification.shell_benchmarks.SLENDERNESS": {
+  "kind": "tuple",
+  "signature": ""
+ },
+ "shell_fem.verification.shell_benchmarks.isotropic_laminate": {
+  "kind": "function",
+  "signature": "(E: 'float', nu: 'float', t: 'float', alpha: 'float' = 0.0, density: 'float' = 1.0) -> 'Laminate'"
+ },
+ "shell_fem.verification.shell_benchmarks.locking_sweep": {
+  "kind": "function",
+  "signature": "(problem: 'str', element: 'str', n: 'int' = 8, slenderness: 'Sequence[float]' = (10.0, 100.0, 1000.0), kinematics: 'Optional[KinematicModel]' = None, reference_n: 'int' = 48, **element_options) -> 'List[LockingPoint]'"
+ },
+ "shell_fem.verification.shell_benchmarks.pinched_cylinder": {
+  "kind": "function",
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 3.0, **element_options) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.shell_benchmarks.pinched_hemisphere": {
+  "kind": "function",
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 0.04, **element_options) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.shell_benchmarks.run_obstacle_course": {
+  "kind": "function",
+  "signature": "(meshes: 'Sequence[int]' = (4, 8, 16), elements: 'Sequence[str]' = ('quad4', 'tri3', 'quad8', 'quad8_curved', 'tri6'), problems: 'Sequence[str]' = ('scordelis_lo', 'pinched_cylinder', 'pinched_hemisphere', 'twisted_beam_in_plane', 'twisted_beam_out_of_plane'), **element_options) -> 'List[BenchmarkResult]'"
+ },
+ "shell_fem.verification.shell_benchmarks.scordelis_lo": {
+  "kind": "function",
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 0.25, **element_options) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.shell_benchmarks.twisted_beam": {
+  "kind": "function",
+  "signature": "(element: 'str', n: 'int', direction: 'str' = 'in_plane', kinematics: 'Optional[KinematicModel]' = None, **element_options) -> 'BenchmarkResult'"
+ },
+ "shell_fem.vibration_modes": {
+  "kind": "function",
+  "signature": "(mesh, bcs: 'BoundaryConditions', n_modes: 'int' = 6, added_mass: 'Optional[StripHeaveAddedMass]' = None) -> 'VibrationModes'"
+ },
+ "shell_fem.write_pvd": {
+  "kind": "function",
+  "signature": "(path, solutions: 'Union[Mapping[str, object], Sequence[object]]', criterion=None, layered: 'bool' = False, thickness_scale: 'float' = 1.0) -> 'Path'"
+ },
+ "shell_fem.write_vtu": {
+  "kind": "function",
+  "signature": "(path, source, criterion=None, layered: 'bool' = False, thickness_scale: 'float' = 1.0, deformation_scale: 'float' = 0.0, load_case=None, recoverer=None) -> 'Dict[str, Path]'"
+ }
+}
