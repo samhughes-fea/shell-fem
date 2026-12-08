@@ -68,7 +68,7 @@ def test_nastran_deck_writes_that_z0(aluminium, tmp_path):
     model = AnalysisModel(blade.mesh, BoundaryConditions().clamp(blade.nodes("root")), LoadCase())
     deck = NastranDeckWriter().write(model, tmp_path, "cap")
     z0 = -(0.5 + assigned.offset) * thickness
-    text = deck.path.read_text()
+    text = deck.path.read_text(encoding="utf-8")
     assert "PCOMP" in text
     assert NastranFieldFormatter.field(z0) in text
 

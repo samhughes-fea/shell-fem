@@ -128,7 +128,7 @@ class _Grid:
                   "      </Cells>", "    </Piece>", "  </UnstructuredGrid>", "</VTKFile>"]
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("\n".join(lines) + "\n")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return path
 
 
@@ -370,7 +370,7 @@ def write_pvd(path, solutions: Union[Mapping[str, object], Sequence[object]], cr
             lines.append(f'    <DataSet timestep="{step}" group="" part="1" file={quoteattr(files["plies"].name)}/>')
     lines += ["  </Collection>", "</VTKFile>"]
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
 

@@ -409,7 +409,7 @@ class ResultsExtractor:
                 for c in range(values.shape[1]):
                     names.append(f"{name}_{c}")
                     data.append(values[:, c])
-        with path.open("w", newline="") as handle:
+        with path.open("w", newline="", encoding="utf-8") as handle:
             handle.write(f"# schema={RESULTS_CSV_SCHEMA}\n")
             writer = csv.writer(handle)
             writer.writerow(names)
@@ -461,7 +461,7 @@ class ResultsExtractor:
         rows += [(f"reaction_{n}", v) for n, v in zip(("Fx", "Fy", "Fz", "Mx", "My", "Mz"), t.reaction_resultant)]
         rows += [(f"max_{k}", v[0]) for k, v in t.max_displacement.items()]
         path = directory / "totals.csv"
-        with path.open("w", newline="") as handle:
+        with path.open("w", newline="", encoding="utf-8") as handle:
             handle.write(f"# schema={RESULTS_CSV_SCHEMA}\n")
             csv.writer(handle).writerows([("quantity", "value"), *rows])
         out["totals"] = path
