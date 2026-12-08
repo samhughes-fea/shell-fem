@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- Documentation: Example 36 and V7 give the cause of CalculiX's 2.3% lower blade twist: the 4 mm spar-cap offset at CalculiX's rigid knots where the webs meet the caps (within 0.1% under pure torque with the caps centred), not the open tip; Example 32's 0.5% fits every node of the tip section, which the closure holds rigid. Logged as EX-002 in the D6 bug log (#103).
 - Example 30: the Quad4 ladder runs on the kernel's partition mesher (`h=0.2/k`, fixed span stations), since kernel v0.9.9 removes the ruled-strip mesher and its `n_span`/`n_chord` sizing; Example 29's `blade()` takes `h` and other mesh options only. The two ladders now agree on the deflections; README and figure regenerated (#99).
 - **Text files are read and written as UTF-8 on every platform.** 50 `read_text`, `write_text` and `open` calls (deck writers, the CalculiX `.dat` reader, VTK and CSV writers, tests, examples, `docs/conf.py`) named no encoding, so on Windows the tests failed to decode UTF-8 source and files were written in cp1252; `tests/test_text_encoding.py` now fails on any text-mode call without one (PK-002, #97).
 - `SCOPE.md`: laminates come from a ply book tool through laminate maps; ply books and design load cases are out of scope (#80).
