@@ -12,6 +12,7 @@ deleted. GitHub issues stays the live tracker.
 | [EX-002](#ex-002) | examples | Example 36 puts CalculiX's 2.3% lower blade twist down to the open tip; it is the cap offset at CalculiX's knots | Fixed (#103) | [#101](https://github.com/samhughes-fea/shell-fem/issues/101) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
+| [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Open | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
 
 Areas: `PR` pre-processing, `SO` solvers, `PO` post-processing, `EX` examples, `PK`
 packaging.
@@ -79,6 +80,25 @@ depended on the platform.
 **Status:** Fixed (#97). Every such call names `encoding="utf-8"`.
 `tests/test_text_encoding.py` walks the repository's Python and fails on any text-mode
 call without an encoding; it failed with the 50 calls before the fix.
+
+## Examples (EX)
+
+### EX-001
+
+**Symptom:** Example 35 reports the blade collapse load as not converged: the partition
+ladder k = 1, 1.5, 2.25 gives 1.566, 1.369 and 1.309, the two finest levels differ by
+4.6%, and roadmap D9's 3% criterion is missed.
+
+**Evidence:** the collapse is shear-web buckling at 1.1 to 1.6 m span, but the ladder's
+webs are 2, 3 and 4 Quad8 elements deep (each level's count is `ceil(depth / h)` over the
+deepest web section), refinement ratios 1.5 and 1.33 where the Richardson extrapolation
+and GCI take 1.5. A prototype ladder refined in the webs (4, 6 and 9 elements deep through
+sub-partition lines on each web, span stations at web depth / n between 0.7 and 2.1 m,
+skin h = 0.133) gives 1.305, 1.281 and 1.280 at 58k, 75k and 104k DOF: 1.9% then 0.1%
+between levels. With webs 6 deep, coarsening the skin to h = 0.2 moves the collapse load
+by 0.5%.
+
+**Status:** Open. See the issue.
 
 ## Fixed
 
