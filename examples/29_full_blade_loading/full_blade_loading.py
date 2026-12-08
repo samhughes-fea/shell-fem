@@ -43,9 +43,7 @@ COLOURS = dict(zip(CASES, (SERIES[0], SERIES[1], SERIES[2], SERIES[7])))
 
 
 def blade(h: float = 0.2, *, curved: bool = True, **mesh_options):
-    """The blade on the kernel's shell mesh at edge length ``h``, or with the kernel's other mesh options.
-
-    ``n_span`` (with ``n_chord``) sizes the mesh by counts instead of ``h``.
+    """The blade on the kernel's shell mesh at edge length ``h``, with any other kernel mesh options (``zs=``, ...).
 
     ``curved`` (the default) takes the kernel's curved second-order mesh of it, as
     ``quad8_curved`` and ``tri6`` elements; ``curved=False`` the linear mesh, as
@@ -60,8 +58,7 @@ def blade(h: float = 0.2, *, curved: bool = True, **mesh_options):
     laminates = {"skin": Laminate.from_angles(glass, [0, 45, -45, -45, 45, 0], 0.5e-3),
                  "web": Laminate.from_angles(glass, [45, -45, -45, 45], 0.5e-3),
                  "cap": Laminate.from_angles(carbon, [0] * 16, 0.5e-3)}
-    options = mesh_options if "n_span" in mesh_options else {"h": h, **mesh_options}
-    mesh = kernel_mesh.shell_mesh(geometry, **options)
+    mesh = kernel_mesh.shell_mesh(geometry, h=h, **mesh_options)
     if curved:
         mesh = kernel_mesh.quadratic_shell_mesh(mesh, geometry)
     return BladeBuilder.from_shell_mesh(mesh, geometry).build(laminates, FSDTModel())
