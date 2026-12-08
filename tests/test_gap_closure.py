@@ -428,9 +428,9 @@ def test_decks_write_tri3_and_quad8(cfrp, tmp_path, element, ccx_type, nastran_c
     lam = Laminate.from_angles(cfrp, [0, 90], 0.5e-3)
     mesh = RectangularPlateBuilder(0.2, 0.2, 3, 3, element=element).build(lam, FSDTModel())
     model = AnalysisModel(mesh, simply_supported(mesh, 0.2, 0.2, hard=False), LoadCase().add_pressure(1e3), "elements")
-    ccx = CalculiXDeckWriter().write(model, tmp_path, "ccx").path.read_text()
+    ccx = CalculiXDeckWriter().write(model, tmp_path, "ccx").path.read_text(encoding="utf-8")
     assert f"TYPE={ccx_type}" in ccx
-    nas = NastranDeckWriter().write(model, tmp_path, "nas").path.read_text().splitlines()
+    nas = NastranDeckWriter().write(model, tmp_path, "nas").path.read_text(encoding="utf-8").splitlines()
     assert sum(line.startswith(nastran_card) for line in nas) == mesh.n_elements
 
 
@@ -444,12 +444,12 @@ def test_decks_carry_orientation_offset_springs_and_temperature_fields(cfrp, tmp
     for eid, dT in zip(mesh.element_ids, (10.0, 20.0, 30.0, 40.0)):
         loads.set_hygrothermal(HygrothermalState(dT, temperature_gradient=1e3), element_ids=[eid])
     model = AnalysisModel(mesh, bcs, loads, "features")
-    nas = NastranDeckWriter().write(model, tmp_path, "nas").path.read_text()
+    nas = NastranDeckWriter().write(model, tmp_path, "nas").path.read_text(encoding="utf-8")
     assert "CORD2R" in nas and "CELAS2" in nas and "TEMPP1" in nas
     ccx = CalculiXDeckWriter()
     with pytest.raises(Exception):
         ccx.write(model, tmp_path, "ccx")  # through-thickness gradients are not supported in CalculiX
     loads2 = LoadCase().add_pressure(1e3)
-    text = ccx.write(AnalysisModel(mesh, bcs, loads2, "features2"), tmp_path, "ccx").path.read_text()
+    text = ccx.write(AnalysisModel(mesh, bcs, loads2, "features2"), tmp_path, "ccx").path.read_text(encoding="utf-8")
     assert "OFFSET=-0.5" in text and "SPRING1" in text
     assert "0, 1, 0, -1, 0, 0" in text

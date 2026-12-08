@@ -167,7 +167,7 @@ def run_native(mesh_name: str, amplitude: float, first_step: float = STEP):
     suffix = "" if first_step == STEP else f"_step{first_step:g}"
     path = RUNS / f"native_{mesh_name}_a{amplitude:g}{suffix}.json"
     if path.exists():
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     warnings.simplefilter("ignore")
     t0 = time.perf_counter()
     b = build(mesh_name)
@@ -230,7 +230,7 @@ def run_native(mesh_name: str, amplitude: float, first_step: float = STEP):
     if imperfection is not None:
         out["offsets"] = {str(n): results.imperfection.offsets[i].tolist() for i, n in enumerate(mesh.node_ids)}
     RUNS.mkdir(exist_ok=True)
-    path.write_text(json.dumps(out))
+    path.write_text(json.dumps(out), encoding="utf-8")
     return out
 
 
@@ -239,7 +239,7 @@ def _dat_blocks(dat: Path):
     blocks = []
     current = None
     head = re.compile(r"displacements.*time\s+([-+0-9.Ee]+)")
-    for raw in dat.read_text().splitlines():
+    for raw in dat.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
         m = head.search(line.lower())
         if m:
@@ -261,7 +261,7 @@ def run_calculix(mesh_name: str = "ex29", amplitude: float = CCX_AMPLITUDE):
     """CalculiX NLGEOM under load control on the imperfect mesh; cached as JSON."""
     path = RUNS / f"calculix_{mesh_name}_a{amplitude:g}.json"
     if path.exists():
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     ccx = shutil.which("ccx")
     if ccx is None:
         print("ccx not found on PATH: skipping the CalculiX comparison")
@@ -275,7 +275,7 @@ def run_calculix(mesh_name: str = "ex29", amplitude: float = CCX_AMPLITUDE):
     model = AnalysisModel(perturbed, bcs, combined.scaled(CCX_LOAD), title=f"collapse_{mesh_name}_a{amplitude:g}".replace(".", "_"))
     work = HERE / "calculix_run" / model.title
     deck = CalculiXDeckWriter().write(model, work, model.title)
-    text = deck.path.read_text()
+    text = deck.path.read_text(encoding="utf-8")
     text = text.replace("*STEP\n*STATIC\n", "*STEP, NLGEOM, INC=400\n*STATIC\n0.05, 1.0, 1e-5, 0.05\n", 1)
     # CalculiX expands each shell into a brick and ties a node with a prescribed rotation to its
     # brick nodes with a nonlinear rigid-body knot; under NLGEOM those knots at the root leave a
@@ -283,7 +283,7 @@ def run_calculix(mesh_name: str = "ex29", amplitude: float = CCX_AMPLITUDE):
     # every expanded node at the root clamps it as well, so the rotation lines are dropped.
     text = "\n".join(line for line in text.split("\n")
                      if not re.fullmatch(r"\d+, [456], [456], [-+0-9.eE]+", line))
-    deck.path.write_text(text)
+    deck.path.write_text(text, encoding="utf-8")
     env = {**os.environ, "OMP_NUM_THREADS": "1", "CCX_NPROC_EQUATION_SOLVER": "1"}
     t0 = time.perf_counter()
     completed = subprocess.run([ccx, model.title], cwd=work, env=env, capture_output=True, text=True)
@@ -292,7 +292,7 @@ def run_calculix(mesh_name: str = "ex29", amplitude: float = CCX_AMPLITUDE):
            "stdout_tail": completed.stdout.splitlines()[-8:]}
     out.update(_calculix_path(b, work / f"{model.title}.dat"))
     RUNS.mkdir(exist_ok=True)
-    path.write_text(json.dumps(out))
+    path.write_text(json.dumps(out), encoding="utf-8")
     return out
 
 
@@ -323,7 +323,7 @@ def _with_distortion(ccx):
     if dat.exists():
         warnings.simplefilter("ignore")
         ccx.update(_calculix_path(build(ccx["mesh"]), dat))
-        (RUNS / f"calculix_{ccx['mesh']}_a{ccx['amplitude']:g}.json").write_text(json.dumps(ccx))
+        (RUNS / f"calculix_{ccx['mesh']}_a{ccx['amplitude']:g}.json").write_text(json.dumps(ccx), encoding="utf-8")
     return ccx
 
 
@@ -465,7 +465,7 @@ def figure(native, ccx):
 
 
 def _cached(pattern):
-    return [json.loads(p.read_text()) for p in sorted(RUNS.glob(pattern))]
+    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RUNS.glob(pattern))]
 
 
 def main(part: str = "all"):

@@ -21,7 +21,7 @@ FORBIDDEN = {"anisotropic_section_model", "laminate_modelling_package", "composi
 
 
 def _imports(path):
-    for node in ast.walk(ast.parse(path.read_text(), filename=str(path))):
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), filename=str(path))):
         if isinstance(node, ast.Import):
             for alias in node.names:
                 yield alias.name, node.lineno
@@ -60,7 +60,7 @@ def test_owns_the_mesh_level_names():
 
     assert all(getattr(shell_fem, name).__module__.startswith("shell_fem.") for name in OWNED)
     uses = [f"{p.relative_to(ROOT.parent)}:{line}" for p in sorted(ROOT.rglob("*.py"))
-            for node in ast.walk(ast.parse(p.read_text())) if isinstance(node, ast.ImportFrom)
+            for node in ast.walk(ast.parse(p.read_text(encoding="utf-8"))) if isinstance(node, ast.ImportFrom)
             and (node.module or "").startswith("laminate_constitutive_model")
             for line, alias in ((node.lineno, a) for a in node.names) if alias.name in OWNED]
     assert uses == []

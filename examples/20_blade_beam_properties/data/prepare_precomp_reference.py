@@ -104,7 +104,7 @@ def main():
                  "tension centre. The cap angle is the shell model's (+theta suction, -theta pressure side).",
         "sweep": [run(a, 1.0) for a in ANGLES],
     }
-    OUT.write_text(json.dumps(data, indent=1, default=float))
+    OUT.write_text(json.dumps(data, indent=1, default=float), encoding="utf-8")
     for r in data["sweep"]:
         print(f"{r['angle']:3d} deg: EA {r['EA']:.4g}  EI flap {r['EI_flap']:.4g}  GJ {r['GJ']:.4g}  "
               f"flap-twist {r['flap_GJ'] / np.sqrt(r['EI_flap'] * r['GJ']):+.3f}")

@@ -51,7 +51,7 @@ EXCEPTIONS = {"pre_processing/property_library/layup.py imports shell_fem.proces
 
 
 def _shell_fem_imports(path):
-    for node in ast.walk(ast.parse(path.read_text(), filename=str(path))):
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"), filename=str(path))):
         if isinstance(node, ast.ImportFrom) and node.module and node.module.startswith("shell_fem."):
             yield node.module.split(".")[1], node.lineno
         elif isinstance(node, ast.ImportFrom) and node.level:

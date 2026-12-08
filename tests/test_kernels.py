@@ -63,7 +63,7 @@ def test_nastran_field_types():
 
 def test_nastran_deck_structure(model, tmp_path):
     deck = NastranDeckWriter().write(model, tmp_path, "job")
-    text = deck.path.read_text().splitlines()
+    text = deck.path.read_text(encoding="utf-8").splitlines()
     bulk = text[text.index("BEGIN BULK") + 1 :]
     assert all(len(line) <= 72 for line in bulk if not line.startswith("$"))
     assert sum(line.startswith("GRID") for line in bulk) == model.mesh.n_nodes
@@ -82,7 +82,7 @@ def test_nastran_deck_structure(model, tmp_path):
 
 
 def test_nastran_equivalent_moisture_expansion(model, cfrp, tmp_path):
-    text = NastranDeckWriter().write(model, tmp_path, "job").path.read_text().splitlines()
+    text = NastranDeckWriter().write(model, tmp_path, "job").path.read_text(encoding="utf-8").splitlines()
     mat8 = text.index(next(line for line in text if line.startswith("MAT8")))
     a1 = NastranFieldFormatter.parse_real(text[mat8 + 1][8:16])
     a2 = NastranFieldFormatter.parse_real(text[mat8 + 1][16:24])
@@ -114,7 +114,7 @@ F06_FIXTURE = """1    UNIT_MODEL                                                
 
 def test_f06_reader(tmp_path):
     path = tmp_path / "unit.f06"
-    path.write_text(F06_FIXTURE)
+    path.write_text(F06_FIXTURE, encoding="utf-8")
     disp, plies, fatal = NastranF06Reader().read(path)
     assert sorted(disp) == [1, 2, 3]
     assert disp[1][4] == pytest.approx(1.2345e-3)
@@ -135,7 +135,7 @@ class FakeNastranRunner(ProcessRunner):
     def run(self, args, cwd, timeout):
         self.calls.append(list(args))
         stem = Path(args[1]).stem
-        (Path(cwd) / f"{stem}.f06").write_text(self.f06_text)
+        (Path(cwd) / f"{stem}.f06").write_text(self.f06_text, encoding="utf-8")
         return subprocess.CompletedProcess(args, 0, "", "")
 
 
@@ -166,7 +166,7 @@ def test_nastran_fatal_is_reported(model, tmp_path, monkeypatch):
 # ----------------------------------------------------------------- CalculiX
 def test_calculix_deck_promotes_to_s8r(model, tmp_path):
     deck = CalculiXDeckWriter().write(model, tmp_path, "job")
-    text = deck.path.read_text()
+    text = deck.path.read_text(encoding="utf-8")
     n, e = 6, 6
     assert len(deck.midside_nodes) == n * (e + 1) * 2
     assert "*ELEMENT, TYPE=S8R, ELSET=EALL" in text
@@ -204,7 +204,7 @@ def _clamped_blade_with_gravity(cfrp):
 
 def test_calculix_deck_writes_gravity_as_a_body_load(cfrp, tmp_path):
     blade, model, _ = _clamped_blade_with_gravity(cfrp)
-    text = CalculiXDeckWriter().write(model, tmp_path, "job").path.read_text()
+    text = CalculiXDeckWriter().write(model, tmp_path, "job").path.read_text(encoding="utf-8")
     assert "EALL, GRAV, 490.5, 0, -1, 0" in text
     assert "*CLOAD" not in text  # gravity is not turned into nodal forces and moments
     root = blade.nodes("root")[0]
@@ -242,7 +242,7 @@ def test_calculix_dat_reader(tmp_path):
         level = (ip - 1) // 4
         lines.append(f"         7  {ip:2d}  {level + 1:.6E}  {10 * (level + 1):.6E}  0.0E+00  {100.0:.6E}  {1.0:.6E}  {2.0:.6E} OR1_shell")
     path = tmp_path / "x.dat"
-    path.write_text("\n".join(lines))
+    path.write_text("\n".join(lines), encoding="utf-8")
     reader = CalculiXResultReader()
     disp, stresses = reader.read(path)
     assert disp[2][2] == pytest.approx(4.906632e-3)
@@ -305,7 +305,7 @@ def _plate_in_compression():
 
 def test_calculix_buckling_deck_replaces_the_static_step(model, tmp_path):
     model.load_case = LoadCase().add_pressure(1.0e3)
-    text = CalculiXDeckWriter().write(model, tmp_path, "job", buckling_modes=3).path.read_text()
+    text = CalculiXDeckWriter().write(model, tmp_path, "job", buckling_modes=3).path.read_text(encoding="utf-8")
     assert "*STEP\n*BUCKLE\n3\n" in text
     assert "*STATIC" not in text and "*EL PRINT" not in text
     assert "*NODE PRINT, NSET=NALL\nU" in text
@@ -327,7 +327,7 @@ def test_calculix_buckling_reader(tmp_path):
         "         1  0.000000E+00  3.000000E-01  0.000000E+00", "",
     ]
     path = tmp_path / "b.dat"
-    path.write_text("\n".join(lines))
+    path.write_text("\n".join(lines), encoding="utf-8")
     factors, modes = CalculiXResultReader().read_buckling(path)
     assert np.allclose(factors, [1.569515, 2.083347])
     assert len(modes) == 2 and np.allclose(modes[0][1], [0, 0, -0.2]) and np.allclose(modes[1][1], [0, 0.3, 0])
@@ -366,7 +366,7 @@ def test_calculix_deck_merges_identical_plies_of_thick_laminates(cfrp, tmp_path)
     model = AnalysisModel(mesh, simply_supported(mesh, 0.2, 0.2, hard=False), LoadCase().add_pressure(1.0e3),
                           "thick", monitor_elements=(1,))
     deck = CalculiXDeckWriter().write(model, tmp_path, "job")
-    section = deck.path.read_text().split("COMPOSITE")[1].split("*")[0].strip().splitlines()[1:]
+    section = deck.path.read_text(encoding="utf-8").split("COMPOSITE")[1].split("*")[0].strip().splitlines()[1:]
     assert [float(row.split(",")[0]) for row in section] == pytest.approx([7.0e-3, 1.0e-3])
     expected = [-0.5e-3 + s * 3.5e-3 / np.sqrt(3.0) for s in (-1, 1)] + [3.5e-3 + s * 0.5e-3 / np.sqrt(3.0) for s in (-1, 1)]
     assert np.allclose(deck.layer_heights[1], expected)  # two Gauss heights in each merged layer
