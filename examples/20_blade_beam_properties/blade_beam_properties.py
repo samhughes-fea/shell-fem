@@ -118,7 +118,7 @@ def main():
           f"mass {base.mass_per_length:.2f} kg/m at {np.round(base.mass_centre, 4)} m")
 
     precomp = {r["angle"]: r for r in json.loads((Path(__file__).parent / "data" / "precomp_reference.json")
-                                                 .read_text())["sweep"]}
+                                                 .read_text(encoding="utf-8"))["sweep"]}
     sweep, thin = [], []
     print("cap   EI flap [N m2]                   GJ [N m2]                        flap-twist coupling")
     print("[deg] shell     thin wall  PreComp    shell     thin wall  PreComp    shell   thin wall  PreComp")

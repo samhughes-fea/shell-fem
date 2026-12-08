@@ -240,8 +240,8 @@ def test_curved_elements_are_written_to_both_decks(cfrp, element, tmp_path):
     lam = Laminate.from_angles(cfrp, [0, 90], 0.25e-3)
     named = CylindricalPanelBuilder(0.1, 0.1, 2, 2, 0, 60, element=element).build_named(lam, FSDTModel())
     model = AnalysisModel(named.mesh, BoundaryConditions().clamp(named.nodes("x0")), LoadCase().add_pressure(1e3))
-    ccx = CalculiXDeckWriter().write(model, tmp_path, "job").path.read_text()
-    bdf = NastranDeckWriter().write(model, tmp_path, "job").path.read_text()
+    ccx = CalculiXDeckWriter().write(model, tmp_path, "job").path.read_text(encoding="utf-8")
+    bdf = NastranDeckWriter().write(model, tmp_path, "job").path.read_text(encoding="utf-8")
     assert ("TYPE=S8R" if element == "quad8_curved" else "TYPE=S6") in ccx
     assert ("CQUAD8" if element == "quad8_curved" else "CTRIA6") in bdf
     assert not ccx.count("** midside")  # quadratic elements are written without inserted nodes

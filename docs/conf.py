@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 sys.path.insert(0, str(ROOT / "src"))
 
 # The release is read from the source, so the build does not need the package installed.
-_init = ast.parse((ROOT / "src" / "shell_fem" / "__init__.py").read_text())
+_init = ast.parse((ROOT / "src" / "shell_fem" / "__init__.py").read_text(encoding="utf-8"))
 release = next(
     n.value.value
     for n in _init.body

@@ -259,7 +259,7 @@ class NastranDeckWriter:
 
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / f"{jobname}.bdf"
-        path.write_text("\n".join(lines) + "\n")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return NastranDeck(path, ply_heights)
 
     def _spc_cards(self, bcs: BoundaryConditions) -> List[str]:
@@ -287,7 +287,7 @@ class NastranF06Reader:
         return bool(self._FLOAT.match(token))
 
     def read(self, f06_path: Path) -> Tuple[Dict[int, np.ndarray], Dict[int, Dict[int, np.ndarray]], List[str]]:
-        text = Path(f06_path).read_text(errors="replace")
+        text = Path(f06_path).read_text(errors="replace", encoding="utf-8")
         displacements: Dict[int, np.ndarray] = {}
         ply_stresses: Dict[int, Dict[int, np.ndarray]] = {}
         fatal = [line.strip() for line in text.splitlines() if "FATAL" in line.upper()]

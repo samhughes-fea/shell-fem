@@ -178,19 +178,19 @@ def test_csv_export(plate, tmp_path):
     assert set(paths) == {"gauss_points", "elements", "nodes", "totals", "formulation"}
     schema = f"# schema={RESULTS_CSV_SCHEMA}"
     for path in paths.values():
-        assert path.read_text().splitlines()[0] == schema
-    header = paths["nodes"].read_text().splitlines()[1].split(",")
+        assert path.read_text(encoding="utf-8").splitlines()[0] == schema
+    header = paths["nodes"].read_text(encoding="utf-8").splitlines()[1].split(",")
     assert header[:3] == ["node_ids", "xyz_0", "xyz_1"]
-    assert len(paths["gauss_points"].read_text().splitlines()) == mesh.n_elements * 4 + 2
-    assert len(paths["formulation"].read_text().splitlines()) == mesh.n_elements * 4 + 2
-    form_header = paths["formulation"].read_text().splitlines()[1]
+    assert len(paths["gauss_points"].read_text(encoding="utf-8").splitlines()) == mesh.n_elements * 4 + 2
+    assert len(paths["formulation"].read_text(encoding="utf-8").splitlines()) == mesh.n_elements * 4 + 2
+    form_header = paths["formulation"].read_text(encoding="utf-8").splitlines()[1]
     assert "detJ" in form_header
     assert "weight" in form_header
     assert "jacobian_0" in form_header
-    totals = dict(line.split(",") for line in paths["totals"].read_text().splitlines()[2:])
+    totals = dict(line.split(",") for line in paths["totals"].read_text(encoding="utf-8").splitlines()[2:])
     assert float(totals["mass"]) == pytest.approx(ResultsExtractor(result).totals().mass)
     ply_paths = ResultsExtractor(result).to_csv(tmp_path / "plies", include_plies=True)
-    ply_header = ply_paths["ply_points"].read_text().splitlines()[1]
+    ply_header = ply_paths["ply_points"].read_text(encoding="utf-8").splitlines()[1]
     assert "strain_global_0" in ply_header
     assert "strain_mechanical_0" in ply_header
     assert "strain_material_0" in ply_header
