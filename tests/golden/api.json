@@ -1,27 +1,4 @@
 {
- "shell_fem.Airfoil": {
-  "kind": "class",
-  "members": {
-   "blend": "(cls, a: \"'Airfoil'\", b: \"'Airfoil'\", s: 'float', n: 'int' = 161, name: 'str | None' = None, spacing: 'str | None' = None) -> \"'Airfoil'\"",
-   "contour_points": "(self, n: 'int' = 161, spacing: 'str | None' = None) -> 'np.ndarray'",
-   "cst": "(cls, upper, lower, n: 'int' = 81, te_thickness: 'float' = 0.0, name: 'str' = 'CST') -> \"'Airfoil'\"",
-   "cylinder_to_airfoil": "(cls, airfoil: \"'Airfoil'\", s: 'float', n: 'int' = 161, spacing: 'str | None' = None) -> \"'Airfoil'\"",
-   "ellipse": "(cls, thickness_ratio: 'float' = 1.0, n: 'int' = 81) -> \"'Airfoil'\"",
-   "from_lednicer": "(cls, source, name: 'str | None' = None) -> \"'Airfoil'\"",
-   "from_selig": "(cls, source, name: 'str | None' = None) -> \"'Airfoil'\"",
-   "interpolate_by_thickness": "(cls, a: \"'Airfoil'\", b: \"'Airfoil'\", t_c: 'float', n: 'int' = 161, spacing: 'str | None' = None) -> \"'Airfoil'\"",
-   "max_thickness": "",
-   "naca4": "(cls, code: 'str', n: 'int' = 81, closed_te: 'bool' = True) -> \"'Airfoil'\"",
-   "naca5": "(cls, code: 'str', n: 'int' = 81, closed_te: 'bool' = True) -> \"'Airfoil'\"",
-   "naca6": "(cls, family: 'int', t_percent: 'float', n: 'int' = 81, closed_te: 'bool' = True) -> \"'Airfoil'\"",
-   "surface": "(self, side: 'str', x_c: 'Union[float, np.ndarray]') -> 'np.ndarray'",
-   "thickness": "(self, x_c) -> 'np.ndarray'",
-   "to_sdf": "(self, *, chord: 'float' = 1.0, n: 'int' = 161, spacing: 'str | None' = None)",
-   "with_te_thickness": "(self, te: 'float', n: 'int' = 161, spacing: 'str | None' = None) -> \"'Airfoil'\"",
-   "with_thickness": "(self, t_c: 'float', n: 'int' = 161, spacing: 'str | None' = None) -> \"'Airfoil'\""
-  },
-  "signature": "(points: 'Sequence[Sequence[float]] | np.ndarray', name: 'str' = 'airfoil')"
- },
  "shell_fem.AnalysisModel": {
   "kind": "class",
   "members": {},
@@ -1435,11 +1412,6 @@
    "total_time": ""
   },
   "signature": "(phase_times: 'Dict[str, float]' = <factory>, n_dof: 'int' = 0, n_free: 'int' = 0, linear_solver: 'str' = '') -> None"
- },
- "shell_fem.Station": {
-  "kind": "class",
-  "members": {},
-  "signature": "(z: 'float', chord: 'float', airfoil: 'Airfoil', twist: 'float' = 0.0, pitch_axis: 'float' = 0.25, offset: 'Tuple[float, float]' = (0.0, 0.0)) -> None"
  },
  "shell_fem.StrengthProperties3D": {
   "kind": "class",

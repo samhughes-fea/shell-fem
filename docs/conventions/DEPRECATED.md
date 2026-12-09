@@ -3,7 +3,9 @@
 Public names that still work with a `DeprecationWarning`
 ([API stability](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/api-stability.md)).
 
-None at present.
+| Name | Use instead | Removed in |
+|------|-------------|------------|
+| `shell_fem.Airfoil`, `shell_fem.Station` (and from `shell_fem.pre_processing.mesh_library.blade`), re-exports of the geometry kernel's types | `from implicit_geometry_kernel import Airfoil, Station` | 0.4.0 |
 
 ## Removed
 

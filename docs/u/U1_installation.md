@@ -2,24 +2,33 @@
 
 ## Requirements
 
-Python 3.11 or newer. NumPy is required. The package depends on the geometry kernel
-and the constitutive model, which are not on PyPI yet: the repository pins both to
-tags in `requirements/geometry.txt` and `requirements/suite.txt`, the same pins CI
-tests against. The geometry kernel loads the system GEOS library
-(`apt install libgeos-dev`, `brew install geos` or `conda install geos`) and brings
-Shapely and Numba.
+Python 3.11 or newer. NumPy and the constitutive model are required. The
+constitutive model is not on PyPI yet: `requirements/suite.txt` pins it to the tag CI
+tests against.
 
 ```bash
 git clone https://github.com/samhughes-fea/shell-fem.git
 cd shell-fem
-pip install -r requirements/geometry.txt -r requirements/suite.txt
+pip install -r requirements/suite.txt
 pip install -e .
+```
+
+Plates, panels, solids, Gmsh meshes and your own meshes need nothing more. Blade
+shell models on the geometry kernel's shell mesh (`BladeBuilder.from_shell_mesh`,
+`KernelPatchSurface`, `KernelBladeShell`) also need the kernel, the `blade` extra. It
+is not on PyPI yet either, so install its pin, `requirements/geometry.txt`. It loads
+the system GEOS library (`apt install libgeos-dev`, `brew install geos` or
+`conda install geos`) and brings Shapely and Numba.
+
+```bash
+pip install -r requirements/geometry.txt
 ```
 
 ## Optional extras
 
 | Extra | Adds | Needed for |
 |---|---|---|
+| `blade` | implicit-geometry-kernel (install `requirements/geometry.txt`) | blade shell models on the kernel's shell mesh |
 | `sparse` | SciPy | the sparse solver and Lanczos eigensolver; without it the solver falls back to dense Cholesky |
 | `gmsh` | Gmsh | `GmshPlateBuilder`, `GmshMeshImporter`; headless Linux also needs `libglu1-mesa` |
 | `plots` | matplotlib | `shell_fem.post_processing.plots` |
