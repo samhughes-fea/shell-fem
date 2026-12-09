@@ -12,9 +12,11 @@ factor. This example traces the ULS load to collapse:
 3. an imperfection in the shape of that mode, of 0.1, 0.5 and 1 times the 3 mm skin
    thickness (``ModalImperfection``), and the perfect blade;
 4. ``ArcLengthRunner`` from zero load through the first limit point (the collapse load
-   factor) on Example 29's curved Quad8/Tri6 mesh, and at 0.5 t on three levels of
-   Example 30's systematic mesh ladder (the kernel's ``shell_mesh(h)`` does not refine
-   systematically: h = 0.15 m gives fewer degrees of freedom than h = 0.2 m);
+   factor) on Example 29's curved Quad8/Tri6 mesh, and at 0.5 t on two mesh ladders:
+   three levels of Example 30's systematic ladder, which refines the whole blade but
+   leaves the shear webs 2, 3 and 4 elements deep, and the convergence study proper, a
+   web-refined ladder whose webs are 4, 6 and 9 elements deep (kernel sub-partition
+   lines along each web) with square elements on them through 0.7 to 2.1 m span;
 5. CalculiX ``*STATIC, NLGEOM`` on the imperfect Example 29 and k = 1.5 meshes under load control
    (``python blade_collapse.py ccx``), compared on tip deflection, on the distortion of
    the shear webs and on the load factor.
@@ -43,6 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "29_full_blade_loading"))
 
 import numpy as np
+from implicit_geometry_kernel.structure import SubPartition
 
 from _shared.plotting import REFERENCE, SERIES, TEXT_SECONDARY, plt, save
 from full_blade_loading import L, ULS, blade, load_cases
@@ -55,13 +58,23 @@ HERE = Path(__file__).resolve().parent
 RUNS = HERE / "runs"
 SKIN = 0.003  # skin laminate thickness (m): the imperfection unit
 AMPLITUDES = (0.0, 0.1, 0.5, 1.0)  # times SKIN; 0 is the perfect blade
-# Example 29's mesh (h = 0.2 m), and three levels of Example 30's curved Quad8 ladder (the kernel's
-# partition mesh refined by k), which refine systematically where shell_mesh(h) does not
+# Example 29's mesh (h = 0.2 m); three levels of Example 30's curved Quad8 ladder (the kernel's
+# partition mesh refined by k), which refine systematically where shell_mesh(h) does not, but
+# leave the shear webs only 2, 3 and 4 elements deep; and the web-refined ladder, whose webs
+# are 4, 6 and 9 elements deep (ratio 1.5), with square elements on them through the
+# collapse zone and the skin at h = 0.133 m
+WEB_DEPTH = 0.24  # depth of the deeper shear web at 1.3 m span (m), where the webs buckle
+WEB_ZONE = (0.7, 2.1)  # span (m) meshed at the web element size
+WEB_GROWTH = 1.3  # bay growth ratio from the web zone out to the skin's h
 MESHES = {"ex29": {"h": 0.2},
           "k1": {"h": 0.2, "n_bays": 50, "method": "partition"},
           "k1.5": {"h": 0.2 / 1.5, "n_bays": 75, "method": "partition"},
-          "k2.25": {"h": 0.2 / 2.25, "n_bays": 112, "method": "partition"}}
-LADDER = ("k1", "k1.5", "k2.25")
+          "k2.25": {"h": 0.2 / 2.25, "n_bays": 112, "method": "partition"},
+          "w4": {"h": 0.2 / 1.5, "n_web": 4, "method": "partition"},
+          "w6": {"h": 0.2 / 1.5, "n_web": 6, "method": "partition"},
+          "w9": {"h": 0.2 / 1.5, "n_web": 9, "method": "partition"}}
+K_LADDER = ("k1", "k1.5", "k2.25")  # refines the whole blade; kept as the record of the unconverged study
+LADDER = ("w4", "w6", "w9")  # the convergence study
 LADDER_AMPLITUDE = 0.5  # the amplitude run on the ladder
 LADDER_STEP = 0.08  # the ladder's first (and largest) step, in load factor
 STEP = 0.25  # the amplitude sweep's
@@ -148,13 +161,53 @@ def web_rows(b, mesh):
     return {i for i, n in enumerate(mesh.node_ids) if n in nodes}
 
 
-def build(mesh: str):
-    """The blade on one of ``MESHES``."""
-    options = dict(MESHES[mesh])
+def web_stations(h: float, bay: float, zone=WEB_ZONE, growth: float = WEB_GROWTH) -> list[float]:
+    """Span stations: bays of ``bay`` through ``zone``, growing by ``growth`` to ``h`` on either side."""
+    za, zb = zone
+    inner = list(np.linspace(za, zb, int(round((zb - za) / bay)) + 1))
+
+    def grow(start, sign, end):
+        out, z, d = [], start, bay
+        while True:
+            d = min(d * growth, h)
+            if sign * (end - z) <= 1.5 * d:
+                break
+            z += sign * d
+            out.append(z)
+        last = out[-1] if out else start
+        n = max(1, int(round(abs(end - last) / h)))
+        return out + list(np.linspace(last, end, n + 1)[1:])
+
+    zs = grow(za, -1.0, 0.0)[::-1] + inner + grow(zb, 1.0, L)
+    return sorted({round(float(z), 9) for z in zs})
+
+
+def web_lines(n_web: int):
+    """Kernel sub-partitions whose edges cut each shear web into ``n_web`` strips along the span.
+
+    Only their edges matter (they become mesh lines); the laminates are assigned by
+    surface, so the band thickness is never used.
+    """
+    return [SubPartition(name=f"web_line_{w}_{i}", host=f"shear_web_{w}", t_range=(0.0, i / n_web), thickness=0.002)
+            for w in (0, 1) for i in range(1, n_web)]
+
+
+def mesh_options(mesh: str, curved: bool = True) -> dict:
+    """``blade(...)`` keyword arguments for one of ``MESHES``."""
+    options = dict(MESHES[mesh], curved=curved)
     n_bays = options.pop("n_bays", None)
     if n_bays is not None:
         options["zs"] = list(np.linspace(0.0, L, n_bays + 1))
-    return blade(**options)
+    n_web = options.pop("n_web", None)
+    if n_web is not None:
+        options["zs"] = web_stations(options["h"], WEB_DEPTH / n_web)
+        options["sub_partitions"] = web_lines(n_web)
+    return options
+
+
+def build(mesh: str):
+    """The blade on one of ``MESHES``."""
+    return blade(**mesh_options(mesh))
 
 
 def run_native(mesh_name: str, amplitude: float, first_step: float = STEP):
@@ -344,19 +397,31 @@ def report(native, ccx):
               + (f"{collapse:10.3f}{collapse / r['linear_buckling']:12.3f}" if collapse else f"{'-':>10}{'-':>12}")
               + f"{len(r['iterations']):7d}{sum(r['iterations']):12d}{r['time_path'] / 60:9.1f}m")
     ladder = {r["mesh"]: r for r in native if r["amplitude"] == LADDER_AMPLITUDE and _step(r) == LADDER_STEP}
-    if all(m in ladder and ladder[m]["collapse"] for m in LADDER):
-        f3, f2, f1 = (ladder[m]["collapse"] for m in LADDER)  # coarse to fine
-        ratio = (f3 - f2) / (f2 - f1)
-        order = np.log(ratio) / np.log(1.5)
-        extrapolated = f1 - (f2 - f1) / (ratio - 1.0)
-        gci = 1.25 * abs((f2 - f1) / (ratio - 1.0)) / f1
-        print(f"collapse at a = {LADDER_AMPLITUDE:g} t on the ladder ({', '.join(LADDER)}): {f3:.3f}, {f2:.3f}, "
-              f"{f1:.3f}; the two finest differ by {100 * (f2 / f1 - 1):.1f}%; observed order {order:.2f}, "
-              f"extrapolated {extrapolated:.3f}, GCI of the finest {100 * gci:.1f}%")
+    for levels in (K_LADDER, LADDER):
+        if all(m in ladder and ladder[m]["collapse"] for m in levels):
+            f3, f2, f1 = (ladder[m]["collapse"] for m in levels)  # coarse to fine
+            order, extrapolated, gci = convergence(f3, f2, f1)
+            print(f"collapse at a = {LADDER_AMPLITUDE:g} t on the ladder ({', '.join(levels)}): {f3:.3f}, {f2:.3f}, "
+                  f"{f1:.3f}; the two finest differ by {100 * (f2 / f1 - 1):.1f}%; observed order {order:.2f}, "
+                  f"extrapolated {extrapolated:.3f}, GCI of the finest {100 * gci:.2f}%")
     for c in ccx:
         same = [r for r in native if r["amplitude"] == c["amplitude"]]
         by_mesh = {r["mesh"]: r for r in sorted(same, key=lambda r: -_step(r))}  # the smallest step wins
         _compare(c, by_mesh)
+
+
+def convergence(f3, f2, f1, r=1.5, max_order=2.0):
+    """Observed order, Richardson extrapolation and GCI (safety factor 1.25) of three levels, coarse to fine.
+
+    The order used for the extrapolation and the GCI is capped at ``max_order``: an
+    observed order far above the element's (the web ladder's 6.8) says the finest two
+    levels agree closely, not that the error falls that fast, and would shrink the GCI
+    to nothing.
+    """
+    order = float(np.log((f3 - f2) / (f2 - f1)) / np.log(r))
+    p = min(order, max_order)
+    correction = (f2 - f1) / (r**p - 1.0)
+    return order, f1 - correction, 1.25 * abs(correction) / f1
 
 
 def _step(r):
@@ -390,9 +455,13 @@ def _compare(ccx, by_mesh):
 def figure(native, ccx):
     fig, axes = plt.subplots(2, 2, figsize=(12.0, 9.0), layout="constrained")
     sweep = [r for r in native if r["mesh"] == "ex29" and _step(r) == STEP]
-    ladder = [next(r for r in native if r["mesh"] == m and r["amplitude"] == LADDER_AMPLITUDE
-                   and _step(r) == LADDER_STEP) for m in LADDER]
-    mesh_colour = {"ex29": SERIES[0], LADDER[0]: SERIES[1], LADDER[1]: SERIES[2], LADDER[2]: SERIES[3]}
+    def levels(names):
+        return [next(r for r in native if r["mesh"] == m and r["amplitude"] == LADDER_AMPLITUDE
+                     and _step(r) == LADDER_STEP) for m in names]
+
+    ladder, k_ladder = levels(LADDER), levels(K_LADDER)
+    mesh_colour = {"ex29": SERIES[0], LADDER[0]: SERIES[1], LADDER[1]: SERIES[2], LADDER[2]: SERIES[3],
+                   K_LADDER[0]: SERIES[4], K_LADDER[1]: SERIES[5], K_LADDER[2]: SERIES[6]}
 
     ax = axes[0, 0]
     for r in sweep:
@@ -418,21 +487,22 @@ def figure(native, ccx):
             color=SERIES[0], label="Example 29 mesh (54k DOF)")
     for r in ladder:
         ax.plot([r["amplitude"]], [r["collapse"] / r["linear_buckling"]], "s", color=mesh_colour[r["mesh"]],
-                label=f"ladder {r['mesh']} ({r['n_dof'] / 1e3:.0f}k DOF)")
+                label=f"web ladder {r['mesh']} ({r['n_dof'] / 1e3:.0f}k DOF)")
     ax.set_xlabel("imperfection amplitude / skin thickness")
     ax.set_ylabel("collapse / linear buckling factor")
     ax.set_title("Knock-down", loc="left")
     ax.legend(fontsize=8)
 
     ax = axes[1, 0]
+    for rows, colour, name in ((k_ladder, SERIES[4], "k ladder (whole blade)"), (ladder, SERIES[1], "web ladder")):
+        dof = np.array([r["n_dof"] for r in rows])
+        ax.plot(dof / 1e3, [r["collapse"] for r in rows], "-o", color=colour,
+                label=f"collapse, {LADDER_AMPLITUDE:g} t, {name}")
     dof = np.array([r["n_dof"] for r in ladder])
-    lam = np.array([r["collapse"] for r in ladder])
-    ax.plot(dof / 1e3, lam, "-o", color=SERIES[1], label=f"collapse, {LADDER_AMPLITUDE:g} t (ladder)")
     ax.plot(dof / 1e3, [r["linear_buckling"] for r in ladder], "--o", color=TEXT_SECONDARY, label="linear buckling")
-    ratio = (lam[0] - lam[1]) / (lam[1] - lam[2])
-    extrapolated = lam[2] - (lam[1] - lam[2]) / (ratio - 1.0)
+    extrapolated = convergence(*(r["collapse"] for r in ladder))[1]
     ax.axhline(extrapolated, color=SERIES[1], lw=0.8, ls=":")
-    ax.text(0.98, extrapolated, f"extrapolated {extrapolated:.2f} ", ha="right", va="top", fontsize=8,
+    ax.text(0.98, extrapolated, f"extrapolated {extrapolated:.3f} ", ha="right", va="top", fontsize=8,
             color=SERIES[1], transform=ax.get_yaxis_transform())
     ex29 = next(r for r in native if r["mesh"] == "ex29" and r["amplitude"] == LADDER_AMPLITUDE
                 and _step(r) == LADDER_STEP)
@@ -448,7 +518,8 @@ def figure(native, ccx):
     ax.legend(fontsize=8)
 
     ax = axes[1, 1]
-    for r in ladder + [ex29]:
+    ccx_partners = [r for r in k_ladder if r["mesh"] in CCX_MESHES]  # the k-ladder meshes CalculiX ran
+    for r in ladder + ccx_partners + [ex29]:
         if "web_distortion" in r:
             ax.plot(1e3 * np.array(r["web_distortion"]), r["load_factors"], "-", color=mesh_colour[r["mesh"]],
                     label=f"native, {r['mesh']}")
@@ -472,7 +543,7 @@ def main(part: str = "all"):
     if part in ("all", "native"):
         for amplitude in AMPLITUDES:
             run_native("ex29", amplitude)
-        for mesh in ("ex29",) + LADDER:
+        for mesh in ("ex29",) + K_LADDER + LADDER:
             run_native(mesh, LADDER_AMPLITUDE, first_step=LADDER_STEP)
     if part in ("all", "ccx"):
         for mesh in CCX_MESHES:
