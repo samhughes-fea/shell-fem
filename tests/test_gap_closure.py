@@ -380,6 +380,34 @@ def test_temperature_dependent_material_interpolates(cfrp):
     assert mesh.element(4).laminate.plies[0].material.elastic.E2 == pytest.approx(cfrp.elastic.E2)
 
 
+def test_operating_temperature_is_shell_fems_own_and_matches_the_laminate_model(cfrp):
+    """shell-fem owns apply_operating_temperature (issue 57); it gives what the laminate model's copy gave."""
+    import warnings
+
+    import laminate_constitutive_model as lcm
+
+    hot = MaterialCard(cfrp.name, ElasticProperties3D(**{**cfrp.elastic.as_dict(), "E2": 0.5 * cfrp.elastic.E2}),
+                       cfrp.strength, cfrp.hygrothermal, cfrp.density)
+    table = TemperatureDependentMaterial({20.0: cfrp, 120.0: hot})
+    lam = Laminate.from_angles(cfrp, [0, 45, 90], 0.25e-3)
+    loads = LoadCase().set_hygrothermal(HygrothermalState(30.0)).set_hygrothermal(HygrothermalState(80.0), element_ids=[2])
+    ours = RectangularPlateBuilder(0.1, 0.1, 2, 2).build(lam, FSDTModel())
+    theirs = RectangularPlateBuilder(0.1, 0.1, 2, 2).build(lam, FSDTModel())
+    apply_operating_temperature(ours, loads, {cfrp.name: table}, reference_temperature=20.0)
+    assert apply_operating_temperature.__module__ == "shell_fem.pre_processing.property_library.temperature"
+    if hasattr(lcm, "apply_operating_temperature"):  # until the laminate model removes its copy
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            lcm.apply_operating_temperature(theirs, loads, {cfrp.name: table}, reference_temperature=20.0)
+        for eid in ours.element_ids:
+            a, b = ours.element(eid).laminate, theirs.element(eid).laminate
+            assert [p.material.name for p in a.plies] == [p.material.name for p in b.plies]
+            assert np.allclose([list(p.material.elastic.as_dict().values()) for p in a.plies],
+                               [list(p.material.elastic.as_dict().values()) for p in b.plies], rtol=1e-12, atol=0.0)
+    assert ours.element(2).laminate.plies[0].material.elastic.E2 == pytest.approx(0.6 * cfrp.elastic.E2)  # 100 degrees
+    assert ours.element(1).laminate.plies[0].material.elastic.E2 == pytest.approx(0.85 * cfrp.elastic.E2)  # 50 degrees
+
+
 # ------------------------------------------------------------- model checks
 def test_model_checker_flags_common_mistakes(cfrp):
     lam = Laminate.from_angles(cfrp, [0, 90, 90, 0], 0.25e-3)
@@ -400,9 +428,9 @@ def test_decks_write_tri3_and_quad8(cfrp, tmp_path, element, ccx_type, nastran_c
     lam = Laminate.from_angles(cfrp, [0, 90], 0.5e-3)
     mesh = RectangularPlateBuilder(0.2, 0.2, 3, 3, element=element).build(lam, FSDTModel())
     model = AnalysisModel(mesh, simply_supported(mesh, 0.2, 0.2, hard=False), LoadCase().add_pressure(1e3), "elements")
-    ccx = CalculiXDeckWriter().write(model, tmp_path, "ccx").path.read_text()
+    ccx = CalculiXDeckWriter().write(model, tmp_path, "ccx").path.read_text(encoding="utf-8")
     assert f"TYPE={ccx_type}" in ccx
-    nas = NastranDeckWriter().write(model, tmp_path, "nas").path.read_text().splitlines()
+    nas = NastranDeckWriter().write(model, tmp_path, "nas").path.read_text(encoding="utf-8").splitlines()
     assert sum(line.startswith(nastran_card) for line in nas) == mesh.n_elements
 
 
@@ -416,12 +444,12 @@ def test_decks_carry_orientation_offset_springs_and_temperature_fields(cfrp, tmp
     for eid, dT in zip(mesh.element_ids, (10.0, 20.0, 30.0, 40.0)):
         loads.set_hygrothermal(HygrothermalState(dT, temperature_gradient=1e3), element_ids=[eid])
     model = AnalysisModel(mesh, bcs, loads, "features")
-    nas = NastranDeckWriter().write(model, tmp_path, "nas").path.read_text()
+    nas = NastranDeckWriter().write(model, tmp_path, "nas").path.read_text(encoding="utf-8")
     assert "CORD2R" in nas and "CELAS2" in nas and "TEMPP1" in nas
     ccx = CalculiXDeckWriter()
     with pytest.raises(Exception):
         ccx.write(model, tmp_path, "ccx")  # through-thickness gradients are not supported in CalculiX
     loads2 = LoadCase().add_pressure(1e3)
-    text = ccx.write(AnalysisModel(mesh, bcs, loads2, "features2"), tmp_path, "ccx").path.read_text()
+    text = ccx.write(AnalysisModel(mesh, bcs, loads2, "features2"), tmp_path, "ccx").path.read_text(encoding="utf-8")
     assert "OFFSET=-0.5" in text and "SPRING1" in text
     assert "0, 1, 0, -1, 0, 0" in text

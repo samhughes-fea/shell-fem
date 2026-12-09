@@ -158,5 +158,5 @@ def test_links_are_written_to_decks(aluminium, tmp_path):
     ref = add_reference_node(named.mesh, (1.0, 0.0, 0.0))
     distributing_link(named.mesh, bcs, ref, named.nodes("x1"))
     deck = CalculiXDeckWriter().write(AnalysisModel(named.mesh, bcs, LoadCase().add_nodal_load(ref, 2, 1.0)),
-                                      tmp_path, "job").path.read_text()
+                                      tmp_path, "job").path.read_text(encoding="utf-8")
     assert deck.count("*EQUATION") == 6

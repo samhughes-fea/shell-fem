@@ -9,7 +9,10 @@ deleted. GitHub issues stays the live tracker.
 |---|---|---|---|---|
 | [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Open | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Open | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
-| [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Open | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
+| [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
+| [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
+| [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Open | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
+| [EX-002](#ex-002) | examples | Example 36 puts CalculiX's 2.3% lower blade twist down to the open tip; it is the cap offset at CalculiX's knots | Fixed (#103) | [#101](https://github.com/samhughes-fea/shell-fem/issues/101) |
 
 Areas: `PR` pre-processing, `SO` solvers, `PO` post-processing, `EX` examples, `PK`
 packaging.
@@ -30,8 +33,70 @@ the issue.
 
 ### PK-001
 
-**Status:** Open. A helper that belongs to this package's load path lives in the
-constitutive model. See the issue.
+**Status:** Fixed (#81). shell-fem now defines its own
+`apply_operating_temperature` (`pre_processing.property_library.temperature`), built on
+the constitutive model's `laminate_at_temperature`; the import-boundary test checks that
+no module imports the constitutive model's copy, which that package can now deprecate.
+
+### PK-002
+
+**Symptom:** a local `pytest` run on Windows fails in `test_import_boundary.py`:
+`read_text()` without an encoding decodes source as cp1252, and the UTF-8 bytes of
+`pre_processing/element_library/shell.py` and `solid.py` include one cp1252 does not map.
+
+**Evidence:** 50 text-mode `read_text`, `write_text` and `open` calls in `src/`, `tests/`,
+`examples/` and `docs/` named no encoding, among them the CalculiX and Nastran deck
+writers, the CalculiX `.dat` reader and the VTK and CSV writers, so their files also
+depended on the platform.
+
+**Status:** Fixed (#97). Every such call names `encoding="utf-8"`.
+`tests/test_text_encoding.py` walks the repository's Python and fails on any text-mode
+call without an encoding; it failed with the 50 calls before the fix.
+
+## Examples (EX)
+
+### EX-001
+
+**Symptom:** Example 35 reports the blade collapse load as not converged: the partition
+ladder k = 1, 1.5, 2.25 gives 1.566, 1.369 and 1.309, the two finest levels differ by
+4.6%, and roadmap D9's 3% criterion is missed.
+
+**Evidence:** the collapse is shear-web buckling at 1.1 to 1.6 m span, but the ladder's
+webs are 2, 3 and 4 Quad8 elements deep (each level's count is `ceil(depth / h)` over the
+deepest web section), refinement ratios 1.5 and 1.33 where the Richardson extrapolation
+and GCI take 1.5. A prototype ladder refined in the webs (4, 6 and 9 elements deep through
+sub-partition lines on each web, span stations at web depth / n between 0.7 and 2.1 m,
+skin h = 0.133) gives 1.305, 1.281 and 1.280 at 58k, 75k and 104k DOF: 1.9% then 0.1%
+between levels. With webs 6 deep, coarsening the skin to h = 0.2 moves the collapse load
+by 0.5%.
+
+**Status:** Open. See the issue.
+
+### EX-002
+
+**Symptom:** Example 36 reads the tip twist of the open-tip blade 2.3% lower in
+CalculiX than on curved Quad8, says the difference has not been traced, and points to
+Example 32, where the blade with its tip closure agrees within 0.5%. That reads as if
+the open tip caused it.
+
+**Evidence:** on the same h = 0.2 m mesh, with ccx 2.21 on one thread:
+
+- with the tip closure, the twist of the four spar-box corners differs by the same
+  amount (−2.2% at z = 9 m, −2.4% at z = 7 m). Example 32's 0.5% is a different measure,
+  the least-squares rotation of every node of the tip section, which the closure holds
+  rigid;
+- the gap is the same along the whole span and shows in the web nodes away from the
+  corners (−1.5% to −1.9%), so the box is stiffer in CalculiX;
+- the 4 mm spar-cap offset causes it. Under pure torque CalculiX is 1.7% stiffer with
+  the offset and within 0.1% with the caps centred; the twist from the flap force
+  differs by 3.6% with the offset and 1.1% without;
+- CalculiX makes a knot, a rigid body, at every node where a web meets a cap and the
+  skin (804 nodes, listed in the job's `.12d` file). Its manual warns that offsets with
+  knots deform too stiffly. About 0.7% of the gap is on the Quad8 side: the transverse
+  shear that FSDT carries through the offset (#87).
+
+**Status:** Fixed (#103). The example and [V7](../v/V7_calculix.md) now give the cause.
+No solver code changes, so there is no failing test: the evidence above is the check.
 
 ## Fixed
 

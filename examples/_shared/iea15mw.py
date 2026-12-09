@@ -32,7 +32,7 @@ from .kernel_blade import mould_line_assignments
 from .private_data import private_data_file
 
 DATA_FILE = private_data_file("iea15/derived/sections/precomp/precomp_sections.json")
-DATA = json.loads(DATA_FILE.read_text())
+DATA = json.loads(DATA_FILE.read_text(encoding="utf-8"))
 TE_CLOSE = 0.01  # trailing-edge gaps below this fraction of the chord are closed
 
 

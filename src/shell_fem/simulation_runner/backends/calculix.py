@@ -170,7 +170,7 @@ class CalculiXDeckWriter:
 
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / f"{jobname}.inp"
-        path.write_text("\n".join(lines) + "\n")
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return CalculiXDeck(path, mesh.node_ids, midside, layer_heights)
 
     @staticmethod
@@ -262,7 +262,7 @@ class CalculiXResultReader:
         stresses: Dict[int, List[Tuple[int, np.ndarray]]] = {}
         section = None
         number = re.compile(self._FLOAT)
-        for raw in dat_path.read_text().splitlines():
+        for raw in dat_path.read_text(encoding="utf-8").splitlines():
             line = raw.strip()
             if not line:
                 continue
@@ -294,7 +294,7 @@ class CalculiXResultReader:
         blocks: List[Dict[int, np.ndarray]] = []
         section = None
         modes_started = False
-        for raw in dat_path.read_text().splitlines():
+        for raw in dat_path.read_text(encoding="utf-8").splitlines():
             line = raw.strip()
             if not line:
                 continue
