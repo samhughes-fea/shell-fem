@@ -26,6 +26,9 @@ The stages of a linear static solve, their system states, the linear solvers and
 
 .. autofunction:: solve_kernel_pcomp
 
+.. autoclass:: PcompCaseResult
+   :members:
+
 ```
 
 ### <span class="sf-badge sf-module">mod</span> `simulation_runner.blade.blade_static_simulation`

@@ -40,6 +40,7 @@ Results         ResultsExtractor (Gauss point, element, node, ply, solid and glo
 Post-processing ExactStressRecoverer, EquilibriumStressRecoverer (sigma_z and interlaminar
                 shear from 3D equilibrium)
 Backends        NativePythonKernelAdapter, CalculiXKernelAdapter, NastranKernelAdapter
+                (loaded on first use: the solver core never imports them)
 Verification    StressDistributionVerifier, ModelChecker (pre-solve checks)
 
 The ply and laminate behaviour (materials, Ply, Laminate, ABD, the kinematic
@@ -82,24 +83,6 @@ from shell_fem.pre_processing.mesh_library.gmsh import (
     GmshSession,
     GmshUnavailableError,
     UnsupportedMeshError,
-)
-from shell_fem.simulation_runner.backends import (
-    AnalysisModel,
-    CalculiXDeckWriter,
-    CalculiXKernelAdapter,
-    CalculiXResultReader,
-    FEAKernel,
-    KernelRegistry,
-    KernelResult,
-    KernelStatus,
-    NastranDeckWriter,
-    NastranF06Reader,
-    NastranFieldFormatter,
-    NastranKernelAdapter,
-    NativePythonKernelAdapter,
-    ProcessRunner,
-    UnsupportedFeatureError,
-    create_kernel,
 )
 from shell_fem.pre_processing.containers.mesh import DOF, EnrichedDOF, FEAMesh
 from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions, LinearConstraint
@@ -174,7 +157,7 @@ from shell_fem.post_processing.beam_section_properties import (
     transform_beam_stiffness,
 )
 from shell_fem.pre_processing.mesh_library.blade_kernel_mesh import PcompAssignment
-from shell_fem.simulation_runner.static.kernel_pcomp import solve_kernel_pcomp
+from shell_fem.simulation_runner.static.kernel_pcomp import PcompCaseResult, solve_kernel_pcomp
 from shell_fem.processing.buckling.eigen import SolveBucklingEigenproblem
 from shell_fem.processing.buckling.results import BucklingMode, ComputeBucklingModes
 from shell_fem.simulation_runner.buckling.buckling_simulation import BucklingResult, linear_buckling
@@ -214,16 +197,47 @@ __version__ = "0.2.0"
 
 import types as _types
 
-__all__ = sorted(
-    name for name, value in dict(globals()).items()
-    if not name.startswith("_") and not isinstance(value, _types.ModuleType)
-)
+# The solver backends (native, CalculiX, Nastran) are re-exported here but loaded only
+# when one is first used, so importing shell_fem never imports the external-program
+# adapters (the shared standard's external-codes page).
+_BACKENDS = frozenset({
+    "AnalysisModel",
+    "CalculiXDeckWriter",
+    "CalculiXKernelAdapter",
+    "CalculiXResultReader",
+    "FEAKernel",
+    "KernelRegistry",
+    "KernelResult",
+    "KernelStatus",
+    "NastranDeckWriter",
+    "NastranF06Reader",
+    "NastranFieldFormatter",
+    "NastranKernelAdapter",
+    "NativePythonKernelAdapter",
+    "ProcessRunner",
+    "UnsupportedFeatureError",
+    "create_kernel",
+})
 
 
 def __getattr__(name: str):
-    """Deprecated re-exports: the geometry kernel's ``Airfoil`` and ``Station`` (removed in 0.4.0)."""
+    """Load a backend name from ``shell_fem.simulation_runner.backends`` on first use, and
+    the deprecated re-exports of the geometry kernel's ``Airfoil`` and ``Station`` (removed
+    in 0.4.0)."""
+    if name in _BACKENDS:
+        from shell_fem.simulation_runner import backends as _backends
+
+        value = getattr(_backends, name)
+        globals()[name] = value
+        return value
     if name in ("Airfoil", "Station"):
         from shell_fem.pre_processing.mesh_library import blade as _blade
 
         return getattr(_blade, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+__all__ = sorted(
+    {name for name, value in dict(globals()).items()
+     if not name.startswith("_") and not isinstance(value, _types.ModuleType)} | _BACKENDS
+)

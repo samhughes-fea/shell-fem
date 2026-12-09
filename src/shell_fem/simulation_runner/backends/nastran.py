@@ -25,6 +25,7 @@ from .base import (
     KernelStatus,
     ProcessRunner,
     UnsupportedFeatureError,
+    program_version,
 )
 from .decks import (
     DeckCatalogue,
@@ -379,4 +380,12 @@ class NastranKernelAdapter(FEAKernel):
             if eid in ply_stresses
         }
         nodal = {n: displacements[n] for n in model.mesh.node_ids}
-        return KernelResult(self.name, KernelStatus.SUCCESS, nodal, profiles, files=files, info={"solve_time": solve_time})
+        version = program_version(_f06_header(f06))
+        return KernelResult(self.name, KernelStatus.SUCCESS, nodal, profiles, files=files, info={"solve_time": solve_time},
+                            program_version=version)
+
+
+def _f06_header(path: Path, lines: int = 80) -> str:
+    """The first ``lines`` lines of an F06, where Nastran and MYSTRAN print their version."""
+    with open(path, encoding="utf-8", errors="replace") as handle:
+        return "".join(line for _, line in zip(range(lines), handle))

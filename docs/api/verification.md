@@ -70,3 +70,10 @@ Mesh convergence and the grid convergence index, the stress-distribution verifie
 .. automodule:: shell_fem.verification.isogeometric_benchmarks
    :members:
 ```
+
+### <span class="sf-badge sf-module">mod</span> `verification.recorded_references`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.recorded_references
+   :members:
+```
