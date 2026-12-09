@@ -27,6 +27,12 @@ the kernel gives, ``-eccentricity``, so its mid-plane lies inside the skin
 mid-surface where the nodes are. Skin, cap, rib and tip laminates must match the
 mesh's layer thicknesses (within ``thickness_tol``).
 
+``build_layered`` takes one function, ``laminate_for(keys, thicknesses, z)``, and
+calls it with each element's own layer keys and thicknesses (innermost first, as
+the kernel's layer extents give them) at the element's centroid; the stack it
+returns is offset by the mesh eccentricity. A ply book binds there; shell-fem never
+imports one.
+
 ``build_pcomp`` skips that lookup. It takes one :class:`PcompAssignment` per kernel
 element: the plies already chosen for that partition, bottom to top, and
 ``offset = eccentricity / thickness`` of the full stack. The nodes stay where the
@@ -181,6 +187,55 @@ class KernelMeshBladeBuilder:
 
         caps = [sm.surface[i] == "skin" and len(sm.layers[i]) > 1 for i in range(len(sm.elements))]
         return self._assemble(laminate_for, kinematics, caps, None, element_options)
+
+    def build_layered(self, laminate_for, kinematics: KinematicModel, thickness_tol=0.01, **element_options):
+        """The ``BladeMesh`` from one laminate per element, made from the element's own layers.
+
+        ``laminate_for(keys, thicknesses, z)`` is called once per kernel element with
+        the element's layer keys and thicknesses as the mesh carries them, innermost
+        first (``shell_mesh.layers[i]``, ``shell_mesh.layer_thicknesses[i]``; with
+        kernel layer extents, ``apply_layer_extents``), and ``z`` at the element's
+        centroid. It returns the element's whole stack as a ``Laminate``, bottom ply
+        first (the kernel's innermost layer is the laminate's bottom). A ply book
+        such as plybook's ``PlyBook.laminate`` fits as it is; this method never
+        reads one. Elements with equal keys, thicknesses and ``z`` share one call.
+
+        The stack is placed by the mesh: its offset is the returned laminate's
+        ``offset`` less the element's ``eccentricity``, so a capped skin's mid-plane
+        lies inside the node surface by the kernel's eccentricity. Every element's
+        laminate must be the sum of its layer thicknesses within ``thickness_tol``
+        (a fraction); ``None`` skips the check. Skin elements with a nonzero
+        eccentricity are in the ``caps`` set.
+        """
+        sm = self.shell_mesh
+        calls: Dict[Tuple, Laminate] = {}
+        stacks: Dict[Tuple, Laminate] = {}
+
+        def laminate_at(i: int, z: float) -> Laminate:
+            keys = tuple(sm.layers[i])
+            thicknesses = tuple(float(t) for t in sm.layer_thicknesses[i])
+            call = (keys, thicknesses, z)
+            if call not in calls:
+                lam = laminate_for(keys, thicknesses, z)
+                if not isinstance(lam, Laminate):
+                    raise TypeError(f"laminate_for returned {type(lam).__name__}, not a Laminate, for {keys}")
+                total = sum(thicknesses)
+                if thickness_tol is not None and abs(lam.thickness - total) > thickness_tol * total:
+                    raise ValueError(f"layers {', '.join(map(repr, keys))} are {total * 1e3:.4g} mm thick at "
+                                     f"z = {z:g} in the mesh but their laminate is {lam.thickness * 1e3:.4g} mm")
+                calls[call] = lam
+            lam = calls[call]
+            ecc = float(sm.eccentricity[i])
+            if ecc == 0.0:
+                return lam
+            offset = lam.offset - ecc
+            key = (id(lam), round(offset, 15))
+            if key not in stacks:
+                stacks[key] = Laminate(list(lam.plies), lam.name, offset=offset)
+            return stacks[key]
+
+        caps = [sm.surface[i] == "skin" and float(sm.eccentricity[i]) != 0.0 for i in range(len(sm.elements))]
+        return self._assemble(laminate_at, kinematics, caps, None, element_options)
 
     def build_pcomp(self, assignments: Sequence[PcompAssignment], kinematics: KinematicModel,
                     material_axes=None, **element_options):
