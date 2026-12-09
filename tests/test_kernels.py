@@ -186,8 +186,8 @@ def test_calculix_deck_promotes_to_s8r(model, tmp_path):
 def _clamped_blade_with_gravity(cfrp):
     """A tapered, twisted box-spar blade on the kernel's mesh: its capped skins are offset."""
     import implicit_geometry_kernel.mesh as kernel_mesh
-    from implicit_geometry_kernel import BladeGeometry
-    from shell_fem import Airfoil, BladeBuilder, BoundaryConditions, Station
+    from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
+    from shell_fem import BladeBuilder, BoundaryConditions
 
     af = Airfoil.naca4("0018")
     skin = Laminate.from_angles(cfrp, [45, -45, 0, 0, -45, 45], 1.0e-3)
@@ -422,7 +422,7 @@ def test_process_runner_kills_the_whole_tree_on_timeout(tmp_path):
               f"open({str(marker)!r}, 'w').write(str(p.pid)); p.wait()")
     with pytest.raises(subprocess.TimeoutExpired):
         ProcessRunner().run([sys.executable, "-c", script], tmp_path, timeout=2.0)
-    child = int(marker.read_text())
+    child = int(marker.read_text(encoding="utf-8"))
     for _ in range(50):
         try:
             os.kill(child, 0)

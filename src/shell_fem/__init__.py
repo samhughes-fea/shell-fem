@@ -16,9 +16,8 @@ Solution        FEAMesh, BoundaryConditions, LoadCase, LoadCombination; LinearSt
                 SolveReducedSystem, ReconstructGlobalField, ComputePrimaryResults);
                 StructuralGlobalSolver (the earlier interface to the same stages)
 Meshing         BladeBuilder.from_shell_mesh (shell models on the geometry kernel's
-                shell mesh; PcompAssignment and solve_kernel_pcomp), the
-                implicit_geometry_kernel types Airfoil and Station (re-exported
-                here), RectangularPlateBuilder,
+                shell mesh; PcompAssignment and solve_kernel_pcomp; needs the
+                geometry kernel, the ``blade`` extra), RectangularPlateBuilder,
                 CylindricalPanelBuilder, GmshPlateBuilder, GmshMeshImporter (optional gmsh)
 Connections     add_reference_node, rigid_link (RBE2), distributing_link (RBE3)
 Beam properties beam_section_properties: beam stiffness extracted from a shell model
@@ -151,7 +150,7 @@ from shell_fem.pre_processing.element_library.solid import (
     solid_block,
 )
 from shell_fem.post_processing.vtk import VTKExporter, write_pvd, write_vtu
-from shell_fem.pre_processing.mesh_library.blade import Airfoil, BladeBuilder, BladeMesh, Station
+from shell_fem.pre_processing.mesh_library.blade import BladeBuilder, BladeMesh
 from shell_fem.post_processing.beam_section_properties import (
     BeamSectionProperties,
     beam_section_properties,
@@ -222,14 +221,20 @@ _BACKENDS = frozenset({
 
 
 def __getattr__(name: str):
-    """Load a backend name from ``shell_fem.simulation_runner.backends`` on first use."""
+    """Load a backend name from ``shell_fem.simulation_runner.backends`` on first use, and
+    the deprecated re-exports of the geometry kernel's ``Airfoil`` and ``Station`` (removed
+    in 0.4.0)."""
     if name in _BACKENDS:
         from shell_fem.simulation_runner import backends as _backends
 
         value = getattr(_backends, name)
         globals()[name] = value
         return value
-    raise AttributeError(f"module 'shell_fem' has no attribute {name!r}")
+    if name in ("Airfoil", "Station"):
+        from shell_fem.pre_processing.mesh_library import blade as _blade
+
+        return getattr(_blade, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 __all__ = sorted(

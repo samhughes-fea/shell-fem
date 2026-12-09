@@ -236,8 +236,7 @@ class KernelMeshBladeBuilder:
             lam = laminate_for(i, float(pts[:, 2].mean()))
             surface = sm.surface[i]
             layers = tuple(sm.layers[i])
-            # the kernel mesh calls this ``name``; tidalshell's copy of the same mesh calls it ``region``
-            region = sm.name[i] if hasattr(sm, "name") else sm.region[i]
+            region = sm.name[i]
             sets = [region, sm.partition[i]] + [v for label in layers for v in (label, label.split(":")[0])]
             sets.append({"skin": "skin", "web": "webs", "rib": "ribs"}.get(surface, surface))
             if caps[i]:

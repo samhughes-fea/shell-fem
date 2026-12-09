@@ -25,7 +25,7 @@ GOLDEN = Path(__file__).resolve().parent / "golden" / "calculix_plate.json"
 
 @pytest.fixture(scope="module")
 def record():
-    return json.loads(GOLDEN.read_text())
+    return json.loads(GOLDEN.read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")

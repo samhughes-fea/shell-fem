@@ -31,7 +31,7 @@ def plate_model():
     """The benchmark plate as an ``AnalysisModel``."""
     from shell_fem.verification.solver_benchmarks import build_model
 
-    return build_model(**PLATE)
+    return build_model(int(PLATE["n"]), float(PLATE["pressure"]), float(PLATE["delta_t"]))
 
 
 def calculix_deck_sha256(model=None) -> str:

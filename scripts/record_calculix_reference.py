@@ -24,7 +24,7 @@ def main() -> None:
     text = json.dumps(record, indent=1)
     # one line per list of numbers, so the file diffs node by node
     text = re.sub(r"\[\s+([^\[\]{}]*?)\s+\]", lambda m: "[" + re.sub(r"\s*\n\s*", " ", m.group(1)) + "]", text)
-    OUT.write_text(text + "\n")
+    OUT.write_text(text + "\n", encoding="utf-8")
     print(f"wrote {OUT} (CalculiX {record['version']})")
 
 
