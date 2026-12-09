@@ -212,7 +212,7 @@ The Tsai-Wu index of every ply of the blade under every load case.
 :link: https://github.com/samhughes-fea/shell-fem/tree/main/examples/35_blade_collapse
 :img-top: ../../examples/35_blade_collapse/figures/blade_collapse.png
 
-The blade under ULS past linear buckling to collapse, on a mesh ladder and against CalculiX.
+The blade under ULS past linear buckling to collapse, converged on a web-refined mesh ladder, and against CalculiX.
 :::
 
 ::::

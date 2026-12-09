@@ -9,10 +9,6 @@ page says why.
 - **Multi-patch isogeometric shells.** Join kernel partitions into one Kirchhoff-Love
   shell with bending strips or Nitsche coupling, so a whole blade can run on splines
   ([R5](../r/R5_isogeometric.md)).
-- **Converge the blade collapse load.** Example 35's collapse is shear-web buckling,
-  and its load still falls 4.6% between the two finest meshes (81k DOF). A finer web
-  mesh (or a web-refined partition) would close it without refining the whole blade
-  ([V5](../v/V5_nonlinear.md)).
 - **Generated V tables.** Compute the tables of the V manual at each docs build from
   the verification functions, as the constitutive model does, so they cannot drift
   from the code.
