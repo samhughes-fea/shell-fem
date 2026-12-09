@@ -112,7 +112,7 @@
  "shell_fem.BladeBuilder": {
   "kind": "class",
   "members": {
-   "from_shell_mesh": "(shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0), exclude=()) -> \"'KernelMeshBladeBuilder'\""
+   "from_shell_mesh": "(shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0), exclude=(), kirchhoff=False) -> \"'KernelMeshBladeBuilder'\""
   },
   "signature": "(*args, **kwargs)"
  },
@@ -703,7 +703,7 @@
    "ok": "",
    "profile": "(self, element_id: 'int', frame: 'str') -> 'Optional[ThicknessProfile]'"
   },
-  "signature": "(kernel: 'str', status: 'KernelStatus', displacements: 'Dict[int, np.ndarray]' = <factory>, stress_profiles: 'Dict[int, Dict[str, ThicknessProfile]]' = <factory>, runtime: 'float' = 0.0, message: 'str' = '', files: 'Dict[str, Path]' = <factory>, info: 'Dict[str, object]' = <factory>, buckling_factors: 'np.ndarray' = <factory>, buckling_shapes: 'List[Dict[int, np.ndarray]]' = <factory>) -> None"
+  "signature": "(kernel: 'str', status: 'KernelStatus', displacements: 'Dict[int, np.ndarray]' = <factory>, stress_profiles: 'Dict[int, Dict[str, ThicknessProfile]]' = <factory>, runtime: 'float' = 0.0, message: 'str' = '', files: 'Dict[str, Path]' = <factory>, info: 'Dict[str, object]' = <factory>, program_version: 'str' = '', buckling_factors: 'np.ndarray' = <factory>, buckling_shapes: 'List[Dict[int, np.ndarray]]' = <factory>) -> None"
  },
  "shell_fem.KernelStatus": {
   "kind": "class",
@@ -1126,6 +1126,13 @@
    "laminate": "(self) -> 'Laminate'"
   },
   "signature": "(plies: 'Tuple[Ply, ...]', offset: 'float' = 0.0, name: 'str' = '') -> None"
+ },
+ "shell_fem.PcompCaseResult": {
+  "kind": "class",
+  "members": {
+   "ok": ""
+  },
+  "signature": "(displacements: 'Dict[int, np.ndarray]' = <factory>, info: 'Dict[str, object]' = <factory>, solver: 'str' = 'native') -> None"
  },
  "shell_fem.Ply": {
   "kind": "class",
