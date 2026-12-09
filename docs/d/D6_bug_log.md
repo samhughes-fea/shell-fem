@@ -11,7 +11,7 @@ deleted. GitHub issues stays the live tracker.
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Open | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
-| [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#PRNUM) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
+| [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
 | [EX-002](#ex-002) | examples | Example 36 puts CalculiX's 2.3% lower blade twist down to the open tip; it is the cap offset at CalculiX's knots | Fixed (#103) | [#101](https://github.com/samhughes-fea/shell-fem/issues/101) |
 
 Areas: `PR` pre-processing, `SO` solvers, `PO` post-processing, `EX` examples, `PK`
@@ -70,7 +70,7 @@ skin h = 0.133) gives 1.305, 1.281 and 1.280 at 58k, 75k and 104k DOF: 1.9% then
 between levels. With webs 6 deep, coarsening the skin to h = 0.2 moves the collapse load
 by 0.5%.
 
-**Status:** Fixed (#PRNUM). Example 35's convergence study is the web-refined ladder
+**Status:** Fixed (#107). Example 35's convergence study is the web-refined ladder
 (`w4`, `w6`, `w9`: webs 4, 6 and 9 elements deep through kernel sub-partition lines,
 span stations at web depth / n through 0.7 to 2.1 m, skin h = 0.133 m). Re-run: 1.305,
 1.281 and 1.280, the two finest 0.1% apart, extrapolated 1.278 (GCI 0.12%); every other
