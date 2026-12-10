@@ -18,9 +18,11 @@ V document that checks it, and each V document links back.
 | [V6](V6_blades.md) | Blades and beam properties | Tube against beam theory; IEA 15 MW sections against PreComp and published data | R10 | `test_blade.py`, `test_blade_loads.py`; examples 20, 24 |
 | [V7](V7_calculix.md) | CalculiX comparisons | Plate, curved panel, blade segment and full blade, statics and buckling | R2, R3, R7 | `test_kernels.py`; examples 07, 25, 32 |
 | [V8](V8_mesh_convergence.md) | Mesh convergence of the blade | Observed order, extrapolation and GCI on two mesh ladders | R11 | `test_mesh_convergence.py`; example 30 |
+| [V9](V9_vibration.md) | Free vibration | Plates and a cylinder against Leissa, Navier and Sanders, consistent and lumped mass | R12 | `test_vibration_benchmarks.py`; example 38 |
 
-The numbers on these pages are those of the committed examples and tests at the time of
-writing; the tests assert them within the tolerances stated. Generating the tables from
+The numbers on V1–V8 are those of the committed examples and tests at the time of
+writing; the tests assert them within the tolerances stated. V9's table is written from
+its example's saved results at each build (`docs/_ext/example_results.py`). Generating the tables from
 the code at each docs build, as the constitutive model does, is on the roadmap
 ([D9](../d/D9_roadmap.md)).
 
@@ -36,4 +38,5 @@ V5_nonlinear
 V6_blades
 V7_calculix
 V8_mesh_convergence
+V9_vibration
 ```

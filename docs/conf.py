@@ -48,11 +48,12 @@ extensions = [
     "sphinxcontrib.bibtex",
     "repo_links",
     "api_kinds",
+    "example_results",
 ]
 
 source_suffix = {".md": "markdown"}
 root_doc = "index"
-exclude_patterns = ["_build", "README.md", "Thumbs.db", ".DS_Store", "conventions"]
+exclude_patterns = ["_build", "README.md", "Thumbs.db", ".DS_Store", "conventions", "v/measured"]
 
 # One bibliography for the four manuals, printed in R0; author-year citations,
 # written {cite:t}`key` (textual) or {cite:p}`key` (parenthetical).

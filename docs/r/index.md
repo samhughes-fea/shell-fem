@@ -25,6 +25,7 @@ and is not repeated here.
 | [R9](R9_stress_recovery.md) | Stress recovery through the thickness | `ExactStressRecoverer`, `EquilibriumStressRecoverer` | V2 |
 | [R10](R10_beam_properties.md) | Beam section properties from a shell model | `beam_section_properties` | [V6](../v/V6_blades.md) |
 | [R11](R11_grid_convergence.md) | Mesh convergence and the grid convergence index | `grid_convergence_index` | [V8](../v/V8_mesh_convergence.md) |
+| [R12](R12_free_vibration.md) | Free vibration: consistent and lumped mass | `vibration_modes` | [V9](../v/V9_vibration.md) |
 
 ```{toctree}
 :maxdepth: 1
@@ -42,4 +43,5 @@ R8_corotational
 R9_stress_recovery
 R10_beam_properties
 R11_grid_convergence
+R12_free_vibration
 ```
