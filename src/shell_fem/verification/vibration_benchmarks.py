@@ -41,7 +41,7 @@ first-approximation theory for thin shells", NASA TR R-24 (1959).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, Dict, Optional, Sequence
+from typing import Callable, Dict, Optional
 
 import numpy as np
 
