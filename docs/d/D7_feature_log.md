@@ -25,7 +25,7 @@ pull request.
 | FD-015 | Arc-length path following with limit-point and bifurcation detection | [R8](../r/R8_corotational.md) | [V5](../v/V5_nonlinear.md) | #85 | Unreleased |
 | FD-016 | Follower pressure with its load stiffness | [R8](../r/R8_corotational.md) | [V5](../v/V5_nonlinear.md) | #86 | Unreleased |
 | FD-017 | Blade collapse under ULS (Example 35), against CalculiX NLGEOM | [R8](../r/R8_corotational.md) | [V5](../v/V5_nonlinear.md) | #88 | Unreleased |
-| FD-018 | Free vibration checked against Leissa (Example 38), with HRZ-lumped mass as an option | [R12](../r/R12_free_vibration.md) | [V9](../v/V9_vibration.md) | #PR | Unreleased |
+| FD-018 | Free vibration checked against Leissa (Example 38), with HRZ-lumped mass as an option | [R12](../r/R12_free_vibration.md) | [V9](../v/V9_vibration.md) | #111 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under
