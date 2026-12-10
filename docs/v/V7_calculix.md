@@ -41,8 +41,9 @@ gave wrong and varying results.
 | Blade segment, curved Quad8 | tip flap, twist | 0.6%, 1.2% |
 | | fibre stress in the suction cap | 5.7% of the peak |
 | Full blade, ULS | tip flap 337.3 mm against 339.2 mm | 0.6% |
-| | tip twist | 0.5% |
+| | tip twist, fit to every node of the tip section | 0.5% |
 | | spar-cap fibre stress at the root | 0.4% |
+| Full blade, open tip (example 36), ULS | spar-box twist from its four corners, −0.4125° against −0.4030° | 2.3% |
 | Full blade, buckling | modes 1–4, load factor 1.585 against 1.570 for mode 1 | 0.9–1.0% (MAC ≥ 0.997) |
 
 ## Findings
@@ -51,11 +52,42 @@ CalculiX is about 1% more flexible throughout, in the direction expected of a br
 expansion with reduced integration. The largest differences are local stresses, which
 depend on where each code samples them.
 
+CalculiX is stiffer in twist where the spar caps are offset from the skin: the spar-box
+twist of the 10 m blade is 2.3% lower in CalculiX, with or without the tip closure, and
+within 0.1% under pure torque once the caps are centred. CalculiX makes a rigid knot at
+every node where a web meets a cap, and offsets with knots deform too stiffly; about
+0.7% of the gap is the transverse shear that the native FSDT shells carry through the
+offset. Example 32's tip twist agrees within 0.5% only because it fits a rotation to
+every node of the tip section, which the tip closure holds rigid
+([bug log EX-002](../d/D6_bug_log.md#ex-002)).
+
 ## Limits
 
 The comparison needs a local CalculiX; the tests that run it are skipped without one.
 CalculiX segfaults printing element results for composite shells with more than 13
 layers; the writer merges identical neighbouring plies to stay under it.
 
-The test: `tests/test_kernels.py`. The examples: `examples/07_calculix_crosscheck`,
+## Recorded numbers
+
+Public CI also checks the plate without CalculiX. `tests/golden/calculix_plate.json`
+holds what CalculiX 2.21 printed for it (every node's translations and the centre
+element's ply stresses), with the program version, the date, the command and the
+SHA-256 of the deck the adapter wrote; only these numbers are kept, never CalculiX's own
+files. `tests/test_recorded_references.py` compares the native solver with them (UX,
+UY, UZ within 2 % of the peak; $\sigma_{11}$ and $\sigma_{22}$ within 3 %), fails if the
+deck writer no longer writes the recorded deck, and, where `ccx` is installed, reruns
+CalculiX and checks it reproduces the file. `scripts/record_calculix_reference.py` is
+the only way the file changes (`golden-change`).
+
+## The adapters
+
+The CalculiX and Nastran adapters are this repository's local verification against
+proven codes on the same model, kept here under the shared
+[external-codes](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/verification_and_validation/external-codes.md)
+rule: `ccx` and `nastran` are found on `PATH`, never bundled; each result carries the
+program's version (`KernelResult.program_version`); a run that times out is killed with
+every process it started; and importing `shell_fem` does not load them. An orchestrator
+imports them rather than copying them.
+
+The tests: `tests/test_kernels.py`, `tests/test_recorded_references.py`. The examples: `examples/07_calculix_crosscheck`,
 `examples/25_blade_calculix_crosscheck`, `examples/32_full_blade_calculix`.

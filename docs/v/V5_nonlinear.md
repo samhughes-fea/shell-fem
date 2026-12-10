@@ -116,11 +116,18 @@ from a first-mode imperfection, on curved Quad8/Tri6 meshes:
 | ladder k = 1 | 27,432 | 1.566 | |
 | ladder k = 1.5 | 46,338 | 1.369 | last converged 1.431 (+4.5%) |
 | ladder k = 2.25 | 81,192 | 1.309 | |
-| extrapolated (order 2.9, GCI 2.5%) | | 1.283 | |
+| web ladder w4 (webs 4 deep) | 58,290 | 1.305 | |
+| web ladder w6 (webs 6 deep) | 75,198 | 1.281 | |
+| web ladder w9 (webs 9 deep) | 103,626 | 1.280 | |
+| extrapolated from the web ladder (GCI 0.12%) | | 1.278 | |
 
 The blade collapses by buckling of the shear webs at 1.1 to 1.6 m span. Tip deflections
-agree with CalculiX within 2% up to 1.2 × ULS. The two finest meshes differ by 4.6%,
-so the collapse load is not yet converged to 3% between two meshes.
+agree with CalculiX within 2% up to 1.2 × ULS. The k ladder refines the whole blade
+but leaves the webs 2, 3 and 4 elements deep, and its two finest meshes differ by 4.6%
+(bug log [EX-001](../d/D6_bug_log.md#ex-001)). The web ladder refines the webs alone,
+4, 6 and 9 elements deep with square elements through the collapse zone; its two finest
+meshes differ by 0.1%, so the collapse load, 1.280 × ULS (0.81 of linear buckling), is
+converged to well within 3%.
 
 ## Findings
 

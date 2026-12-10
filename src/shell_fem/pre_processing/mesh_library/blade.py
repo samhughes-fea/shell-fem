@@ -24,11 +24,10 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
-from implicit_geometry_kernel import Airfoil, Station
-
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from implicit_geometry_kernel import Station
     from shell_fem.pre_processing.containers.mesh import FEAMesh
     from shell_fem.pre_processing.mesh_library.blade_kernel_mesh import KernelMeshBladeBuilder
 
@@ -104,4 +103,21 @@ class BladeBuilder:
         return KernelMeshBladeBuilder(shell_mesh, geometry, material_axis, exclude, kirchhoff)
 
 
-__all__ = ["Airfoil", "Station", "BladeBuilder", "BladeMesh"]
+__all__ = ["BladeBuilder", "BladeMesh"]
+
+_KERNEL_NAMES = ("Airfoil", "Station")
+
+
+def __getattr__(name: str):
+    """``Airfoil`` and ``Station`` are the geometry kernel's: re-exported here until 0.4.0."""
+    if name in _KERNEL_NAMES:
+        import warnings
+
+        warnings.warn(
+            f"shell_fem's {name} is implicit_geometry_kernel.{name}; import it from "
+            "implicit_geometry_kernel. The re-export is removed in shell-fem 0.4.0.",
+            DeprecationWarning, stacklevel=2)
+        import implicit_geometry_kernel
+
+        return getattr(implicit_geometry_kernel, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

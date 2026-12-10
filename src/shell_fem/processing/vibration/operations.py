@@ -47,15 +47,58 @@ def modal_mass_metrics(mesh: FEAMesh, modes: np.ndarray, mass) -> Tuple[np.ndarr
     return generalised, participation
 
 
-class AssembleMassMatrix:
-    """Stage: consistent mass of every shell and layered solid."""
+MASS_MATRICES = ("consistent", "lumped")
 
-    def __init__(self, mesh: FEAMesh, assembler: Optional[GlobalAssembler] = None):
+
+def hrz_lumped(mass: np.ndarray, dofs_per_node: int) -> np.ndarray:
+    """Diagonal (HRZ) lumping of an element mass matrix ordered node by node.
+
+    For each degree-of-freedom kind (the same position in every node's block) the
+    diagonal terms are kept and scaled so that they sum to the kind's total, the sum
+    of every term of the consistent matrix that couples two degrees of freedom of
+    that kind. For a translation that total is the element's mass, so the lumped
+    matrix carries the same mass as the consistent one and every term stays
+    positive, also on the mid-side nodes of the quadratic elements (Hinton, Rock and
+    Zienkiewicz 1976). Couplings between kinds, such as the offset of an
+    unsymmetric laminate, are dropped.
+    """
+    mass = np.asarray(mass, dtype=float)
+    lumped = np.zeros(mass.shape[0])
+    for kind in range(dofs_per_node):
+        idx = np.arange(kind, mass.shape[0], dofs_per_node)
+        diagonal = np.diag(mass)[idx]
+        if diagonal.sum() > 0.0:
+            lumped[idx] = diagonal * (mass[np.ix_(idx, idx)].sum() / diagonal.sum())
+    return np.diag(lumped)
+
+
+def lumped_mass_matrix(element) -> np.ndarray:
+    """HRZ-lumped mass of one element in global DOFs.
+
+    A shell is lumped in its local axes (translations, rotations, enrichment
+    amplitudes) and then turned to the global axes, so each node keeps the same
+    translational mass in every direction. A layered solid is lumped on its three
+    translations.
+    """
+    if hasattr(element, "local_mass_matrix"):
+        T = element.transformation
+        return T.T @ hrz_lumped(element.local_mass_matrix(), element.dofs_per_node) @ T
+    return hrz_lumped(element.mass_matrix(), element.dofs_per_node)
+
+
+class AssembleMassMatrix:
+    """Stage: mass of every shell and layered solid, consistent (default) or HRZ-lumped."""
+
+    def __init__(self, mesh: FEAMesh, assembler: Optional[GlobalAssembler] = None, matrix: str = "consistent"):
+        if matrix not in MASS_MATRICES:
+            raise ValueError(f"mass matrix must be one of {MASS_MATRICES}, got {matrix!r}")
         self.mesh = mesh
         self.assembler = assembler or GlobalAssembler()
+        self.matrix = matrix
 
     def run(self):
-        return self.assembler.scatter_element_matrices(self.mesh, lambda element: element.mass_matrix())
+        element_mass = lumped_mass_matrix if self.matrix == "lumped" else (lambda element: element.mass_matrix())
+        return self.assembler.scatter_element_matrices(self.mesh, element_mass)
 
 
 class SolveVibrationEigenproblem:

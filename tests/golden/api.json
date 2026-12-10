@@ -1,27 +1,4 @@
 {
- "shell_fem.Airfoil": {
-  "kind": "class",
-  "members": {
-   "blend": "(cls, a: \"'Airfoil'\", b: \"'Airfoil'\", s: 'float', n: 'int' = 161, name: 'str | None' = None, spacing: 'str | None' = None) -> \"'Airfoil'\"",
-   "contour_points": "(self, n: 'int' = 161, spacing: 'str | None' = None) -> 'np.ndarray'",
-   "cst": "(cls, upper, lower, n: 'int' = 81, te_thickness: 'float' = 0.0, name: 'str' = 'CST') -> \"'Airfoil'\"",
-   "cylinder_to_airfoil": "(cls, airfoil: \"'Airfoil'\", s: 'float', n: 'int' = 161, spacing: 'str | None' = None) -> \"'Airfoil'\"",
-   "ellipse": "(cls, thickness_ratio: 'float' = 1.0, n: 'int' = 81) -> \"'Airfoil'\"",
-   "from_lednicer": "(cls, source, name: 'str | None' = None) -> \"'Airfoil'\"",
-   "from_selig": "(cls, source, name: 'str | None' = None) -> \"'Airfoil'\"",
-   "interpolate_by_thickness": "(cls, a: \"'Airfoil'\", b: \"'Airfoil'\", t_c: 'float', n: 'int' = 161, spacing: 'str | None' = None) -> \"'Airfoil'\"",
-   "max_thickness": "",
-   "naca4": "(cls, code: 'str', n: 'int' = 81, closed_te: 'bool' = True) -> \"'Airfoil'\"",
-   "naca5": "(cls, code: 'str', n: 'int' = 81, closed_te: 'bool' = True) -> \"'Airfoil'\"",
-   "naca6": "(cls, family: 'int', t_percent: 'float', n: 'int' = 81, closed_te: 'bool' = True) -> \"'Airfoil'\"",
-   "surface": "(self, side: 'str', x_c: 'Union[float, np.ndarray]') -> 'np.ndarray'",
-   "thickness": "(self, x_c) -> 'np.ndarray'",
-   "to_sdf": "(self, *, chord: 'float' = 1.0, n: 'int' = 161, spacing: 'str | None' = None)",
-   "with_te_thickness": "(self, te: 'float', n: 'int' = 161, spacing: 'str | None' = None) -> \"'Airfoil'\"",
-   "with_thickness": "(self, t_c: 'float', n: 'int' = 161, spacing: 'str | None' = None) -> \"'Airfoil'\""
-  },
-  "signature": "(points: 'Sequence[Sequence[float]] | np.ndarray', name: 'str' = 'airfoil')"
- },
  "shell_fem.AnalysisModel": {
   "kind": "class",
   "members": {},
@@ -112,7 +89,7 @@
  "shell_fem.BladeBuilder": {
   "kind": "class",
   "members": {
-   "from_shell_mesh": "(shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0), exclude=()) -> \"'KernelMeshBladeBuilder'\""
+   "from_shell_mesh": "(shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0), exclude=(), kirchhoff=False) -> \"'KernelMeshBladeBuilder'\""
   },
   "signature": "(*args, **kwargs)"
  },
@@ -370,11 +347,16 @@
   "members": {},
   "signature": ""
  },
+ "shell_fem.EXPOSURE_CRITERIA": {
+  "kind": "tuple",
+  "signature": ""
+ },
  "shell_fem.ElasticProperties3D": {
   "kind": "class",
   "members": {
    "as_dict": "(self) -> 'dict'",
    "compliance_matrix": "(self) -> 'np.ndarray'",
+   "from_ply_constants": "(cls, E1: 'float', E2: 'float', v12: 'float', G12: 'float', G13: 'float | None' = None, G23: 'float | None' = None) -> \"'ElasticProperties3D'\"",
    "isotropic": "(cls, E: 'float', nu: 'float') -> \"'ElasticProperties3D'\"",
    "reduced_stiffness": "(self) -> 'np.ndarray'",
    "stiffness_matrix": "(self) -> 'np.ndarray'",
@@ -401,6 +383,13 @@
    "resolve": "(self, n_nodes: 'int', element_type: 'Optional[str]' = None) -> 'Type[ShellElement]'"
   },
   "signature": "()"
+ },
+ "shell_fem.EngineeringConstants": {
+  "kind": "class",
+  "members": {
+   "from_compliance": "(cls, a: 'np.ndarray', scale: 'float') -> \"'EngineeringConstants'\""
+  },
+  "signature": "(Ex: 'float', Ey: 'float', Gxy: 'float', nu_xy: 'float', nu_yx: 'float', eta_xy_x: 'float', eta_xy_y: 'float', eta_x_xy: 'float', eta_y_xy: 'float') -> None"
  },
  "shell_fem.EnrichedDOF": {
   "kind": "class",
@@ -516,6 +505,13 @@
   },
   "signature": "(function: 'Callable[[np.ndarray], Sequence[float]]') -> None"
  },
+ "shell_fem.FirstPlyFailure": {
+  "kind": "class",
+  "members": {
+   "fails": ""
+  },
+  "signature": "(load_factor: 'float', margin: 'float', ply_index: 'int', position: 'str', z: 'float', criterion: 'str', mode: 'FailureMode', result: 'FailureResult', stress_material: 'np.ndarray', load_factors: 'np.ndarray', sample_ply_index: 'np.ndarray', sample_position: 'np.ndarray') -> None"
+ },
  "shell_fem.FixedDirection": {
   "kind": "class",
   "members": {
@@ -527,6 +523,10 @@
   "kind": "class",
   "members": {},
   "signature": "(element_ids: 'np.ndarray', point_index: 'np.ndarray', natural: 'np.ndarray', xyz: 'np.ndarray', weight: 'np.ndarray', detJ: 'np.ndarray', jacobian: 'np.ndarray', n_dof: 'np.ndarray', N: 'np.ndarray', B_membrane: 'np.ndarray', B_bending: 'np.ndarray', B_shear: 'np.ndarray', C_ee: 'np.ndarray', C_ss: 'np.ndarray') -> None"
+ },
+ "shell_fem.GRADIENT_CRITERIA": {
+  "kind": "tuple",
+  "signature": ""
  },
  "shell_fem.GaussPointField": {
   "kind": "class",
@@ -703,7 +703,7 @@
    "ok": "",
    "profile": "(self, element_id: 'int', frame: 'str') -> 'Optional[ThicknessProfile]'"
   },
-  "signature": "(kernel: 'str', status: 'KernelStatus', displacements: 'Dict[int, np.ndarray]' = <factory>, stress_profiles: 'Dict[int, Dict[str, ThicknessProfile]]' = <factory>, runtime: 'float' = 0.0, message: 'str' = '', files: 'Dict[str, Path]' = <factory>, info: 'Dict[str, object]' = <factory>, buckling_factors: 'np.ndarray' = <factory>, buckling_shapes: 'List[Dict[int, np.ndarray]]' = <factory>) -> None"
+  "signature": "(kernel: 'str', status: 'KernelStatus', displacements: 'Dict[int, np.ndarray]' = <factory>, stress_profiles: 'Dict[int, Dict[str, ThicknessProfile]]' = <factory>, runtime: 'float' = 0.0, message: 'str' = '', files: 'Dict[str, Path]' = <factory>, info: 'Dict[str, object]' = <factory>, program_version: 'str' = '', buckling_factors: 'np.ndarray' = <factory>, buckling_shapes: 'List[Dict[int, np.ndarray]]' = <factory>) -> None"
  },
  "shell_fem.KernelStatus": {
   "kind": "class",
@@ -949,9 +949,11 @@
  "shell_fem.MaterialCard": {
   "kind": "class",
   "members": {
+   "has_strength": "",
+   "require_strength": "(self) -> 'StrengthProperties3D'",
    "with_elastic": "(self, elastic: 'ElasticProperties3D', suffix: 'str' = '') -> \"'MaterialCard'\""
   },
-  "signature": "(name: 'str', elastic: 'ElasticProperties3D', strength: 'StrengthProperties3D', hygrothermal: 'Optional[HygrothermalProperties]' = None, density: 'float' = 0.0, description: 'str' = '') -> None"
+  "signature": "(name: 'str', elastic: 'ElasticProperties3D', strength: 'Optional[StrengthProperties3D]', hygrothermal: 'Optional[HygrothermalProperties]' = None, density: 'float' = 0.0, description: 'str' = '') -> None"
  },
  "shell_fem.MaterialLibrary": {
   "kind": "class",
@@ -979,6 +981,11 @@
    "remove": "(self, name: 'str') -> 'None'"
   },
   "signature": "()"
+ },
+ "shell_fem.MaterialStrength": {
+  "kind": "class",
+  "members": {},
+  "signature": "(strength: 'StrengthProperties3D', tsai_wu_interaction: 'Union[str, float]' = 'tsai-wu', puck: 'PuckParameters' = PuckParameters(p_TL_t=0.3, p_TL_c=0.25, p_TT=0.25)) -> None"
  },
  "shell_fem.MaximumStressCriterion": {
   "kind": "class",
@@ -1064,6 +1071,17 @@
   "members": {},
   "signature": "(solver: 'Optional[StructuralGlobalSolver]' = None, recoverer: 'Optional[StressRecoverer]' = None)"
  },
+ "shell_fem.NavierPlate": {
+  "kind": "class",
+  "members": {
+   "centre_deflection": "(self) -> 'float'",
+   "equilibrium_shear_stress": "(self, z: 'float') -> 'np.ndarray'",
+   "in_plane_stress": "(self, z: 'float', side: 'str' = 'above') -> 'np.ndarray'",
+   "nondimensional": "(self) -> 'Dict[str, float]'",
+   "transverse_shear_stress": "(self, z: 'float', side: 'str' = 'above') -> 'np.ndarray'"
+  },
+  "signature": "(model: 'SectionModel', laminate: 'Laminate', a: 'float', b: 'float', q0: 'float' = 1.0, m: 'int' = 1, n: 'int' = 1)"
+ },
  "shell_fem.NewtonEquilibrium": {
   "kind": "class",
   "members": {
@@ -1127,6 +1145,13 @@
   },
   "signature": "(plies: 'Tuple[Ply, ...]', offset: 'float' = 0.0, name: 'str' = '') -> None"
  },
+ "shell_fem.PcompCaseResult": {
+  "kind": "class",
+  "members": {
+   "ok": ""
+  },
+  "signature": "(displacements: 'Dict[int, np.ndarray]' = <factory>, info: 'Dict[str, object]' = <factory>, solver: 'str' = 'native') -> None"
+ },
  "shell_fem.Ply": {
   "kind": "class",
   "members": {
@@ -1166,6 +1191,11 @@
   "members": {},
   "signature": "(element_ids: 'np.ndarray', point_index: 'np.ndarray', ply_index: 'np.ndarray', z: 'np.ndarray', xyz: 'np.ndarray', strain_global: 'np.ndarray', strain_mechanical: 'np.ndarray', strain_material: 'np.ndarray', stress_global: 'np.ndarray', stress_material: 'np.ndarray', shear_global: 'np.ndarray', shear_material: 'np.ndarray', failure_index: 'np.ndarray', failure_mode: 'np.ndarray', normal_stress: 'np.ndarray') -> None"
  },
+ "shell_fem.PlyStressStrain": {
+  "kind": "class",
+  "members": {},
+  "signature": "(ply_index: 'np.ndarray', position: 'np.ndarray', z: 'np.ndarray', strain_global: 'np.ndarray', strain_mechanical: 'np.ndarray', strain_material: 'np.ndarray', stress_global: 'np.ndarray', stress_material: 'np.ndarray') -> None"
+ },
  "shell_fem.PointStressState": {
   "kind": "class",
   "members": {
@@ -1180,6 +1210,20 @@
    "run": "(self, args: 'Sequence[str]', cwd: 'Path', timeout: 'float', env: 'Optional[Mapping[str, str]]' = None) -> 'subprocess.CompletedProcess'"
   },
   "signature": "()"
+ },
+ "shell_fem.PuckCriterion": {
+  "kind": "class",
+  "members": {
+   "evaluate": "(self, stress, strength)"
+  },
+  "signature": "(parameters=None)"
+ },
+ "shell_fem.PuckParameters": {
+  "kind": "class",
+  "members": {
+   "R_TT": "(self, strength: 'StrengthProperties3D') -> 'float'"
+  },
+  "signature": "(p_TL_t: 'float' = 0.3, p_TL_c: 'float' = 0.25, p_TT: 'float' = 0.25) -> None"
  },
  "shell_fem.Quad4ShellElement": {
   "kind": "class",
@@ -1286,6 +1330,7 @@
   "kind": "class",
   "members": {
    "abd_matrix": "(self, laminate: 'Laminate') -> 'np.ndarray'",
+   "dofs_per_node": "(self, laminate: 'Laminate') -> 'int'",
    "enrichment": "(self, laminate: 'Laminate') -> 'Optional[ThroughThicknessBasis]'",
    "generalized_section": "(self, laminate: 'Laminate') -> 'GeneralizedSection'",
    "section_stiffness": "(self, laminate: 'Laminate') -> 'SectionStiffness'",
@@ -1436,17 +1481,12 @@
   },
   "signature": "(phase_times: 'Dict[str, float]' = <factory>, n_dof: 'int' = 0, n_free: 'int' = 0, linear_solver: 'str' = '') -> None"
  },
- "shell_fem.Station": {
-  "kind": "class",
-  "members": {},
-  "signature": "(z: 'float', chord: 'float', airfoil: 'Airfoil', twist: 'float' = 0.0, pitch_axis: 'float' = 0.25, offset: 'Tuple[float, float]' = (0.0, 0.0)) -> None"
- },
  "shell_fem.StrengthProperties3D": {
   "kind": "class",
   "members": {
    "as_dict": "(self) -> 'dict'"
   },
-  "signature": "(Xt: 'float', Xc: 'float', Yt: 'float', Yc: 'float', S12: 'float', Zt: 'Optional[float]' = None, Zc: 'Optional[float]' = None, S13: 'Optional[float]' = None, S23: 'Optional[float]' = None) -> None"
+  "signature": "(Xt: 'float', Xc: 'float', Yt: 'float', Yc: 'float', S12: 'float', Zt: 'float' = None, Zc: 'float' = None, S13: 'float' = None, S23: 'float' = None) -> None"
  },
  "shell_fem.StressDistributionVerifier": {
   "kind": "class",
@@ -1510,6 +1550,11 @@
   },
   "signature": "(cards: 'Mapping[float, MaterialCard]', name: 'Optional[str]' = None, extrapolate: 'bool' = False)"
  },
+ "shell_fem.TheoryKinematics": {
+  "kind": "class",
+  "members": {},
+  "signature": "(rank: 'int', family: 'str', inplane: 'str', transverse: 'str', shear_strain: 'str', extra_fields: 'str', adds: 'str') -> None"
+ },
  "shell_fem.ThicknessProfile": {
   "kind": "class",
   "members": {
@@ -1570,7 +1615,7 @@
    "coefficients": "(self, strength: 'StrengthProperties3D')",
    "evaluate": "(self, stress, strength)"
   },
-  "signature": "(interaction: 'Union[str, float]' = 'hoffman')"
+  "signature": "(interaction: 'Union[str, float]' = 'tsai-wu')"
  },
  "shell_fem.UnsupportedFeatureError": {
   "kind": "class",
@@ -1608,9 +1653,21 @@
   "kind": "function",
   "signature": "() -> 'list'"
  },
+ "shell_fem.available_section_models": {
+  "kind": "function",
+  "signature": "() -> 'List[str]'"
+ },
  "shell_fem.beam_section_properties": {
   "kind": "function",
   "signature": "(blade: 'BladeMesh', z_range: 'Optional[Tuple[float, float]]' = None, reference: 'Optional[Tuple[float, float]]' = None, solver=None, warping: 'bool' = False, section_weighting: 'str' = 'stiffness', end_ribs: 'float' = 0.0) -> 'BeamSectionProperties'"
+ },
+ "shell_fem.bending_constants": {
+  "kind": "function",
+  "signature": "(laminate: 'Laminate') -> 'EngineeringConstants'"
+ },
+ "shell_fem.bond_matrix_3d": {
+  "kind": "function",
+  "signature": "(R: 'ArrayLike') -> 'np.ndarray'"
  },
  "shell_fem.combine_solutions": {
   "kind": "function",
@@ -1632,6 +1689,10 @@
   "kind": "function",
   "signature": "(name: 'str', **options) -> 'FEAKernel'"
  },
+ "shell_fem.create_section_model": {
+  "kind": "function",
+  "signature": "(name: 'str', **options) -> 'SectionModel'"
+ },
  "shell_fem.deflection_profile": {
   "kind": "function",
   "signature": "(solution: 'SolutionResult', axis: 'int' = 2, stations: 'Optional[Sequence[float]]' = None, tol: 'float' = 1e-09) -> 'DeflectionProfile'"
@@ -1648,9 +1709,21 @@
   "kind": "function",
   "signature": "(points: 'Sequence[Tuple[float, float]]') -> 'np.ndarray'"
  },
+ "shell_fem.first_ply_failure": {
+  "kind": "function",
+  "signature": "(laminate: 'Laminate', N=None, M=None, *, criterion: 'Union[str, FailureCriterion]' = 'tsai_wu', state: 'Optional[HygrothermalState]' = None, engine: 'Optional[HygrothermalEngine]' = None, positions: 'Sequence[str]' = ('bottom', 'mid', 'top')) -> 'FirstPlyFailure'"
+ },
  "shell_fem.geometric_nonlinearity_scope": {
   "kind": "function",
   "signature": "() -> 'GeometricNonlinearityScope'"
+ },
+ "shell_fem.hashin_exposure": {
+  "kind": "function",
+  "signature": "(stress, strength: 'StrengthProperties3D') -> 'Tuple[np.ndarray, np.ndarray]'"
+ },
+ "shell_fem.hashin_exposure_gradient": {
+  "kind": "function",
+  "signature": "(stress, strength: 'StrengthProperties3D') -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'"
  },
  "shell_fem.integrate_abd": {
   "kind": "function",
@@ -1660,9 +1733,25 @@
   "kind": "function",
   "signature": "(laminate: 'Laminate', tables: 'Mapping[str, TemperatureDependentMaterial]', temperature: 'float') -> 'Laminate'"
  },
+ "shell_fem.laminate_compliance": {
+  "kind": "function",
+  "signature": "(laminate: 'Laminate') -> 'np.ndarray'"
+ },
  "shell_fem.linear_buckling": {
   "kind": "function",
   "signature": "(mesh, bcs: 'BoundaryConditions', load_case: 'LoadCase', n_modes: 'int' = 1) -> 'BucklingResult'"
+ },
+ "shell_fem.max_stress_exposure": {
+  "kind": "function",
+  "signature": "(stress, strength: 'StrengthProperties3D') -> 'Tuple[np.ndarray, np.ndarray]'"
+ },
+ "shell_fem.max_stress_exposure_gradient": {
+  "kind": "function",
+  "signature": "(stress, strength: 'StrengthProperties3D') -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'"
+ },
+ "shell_fem.membrane_constants": {
+  "kind": "function",
+  "signature": "(laminate: 'Laminate') -> 'EngineeringConstants'"
  },
  "shell_fem.merge_coincident_nodes": {
   "kind": "function",
@@ -1672,9 +1761,25 @@
   "kind": "function",
   "signature": "(solution: 'SolutionResult', load_case: 'Optional[LoadCase]' = None) -> 'OuterPlyField'"
  },
+ "shell_fem.ply_axes_3d": {
+  "kind": "function",
+  "signature": "(theta_deg: 'float', direction_1: 'ArrayLike', direction_2: 'ArrayLike') -> 'np.ndarray'"
+ },
+ "shell_fem.ply_exposure_gradients": {
+  "kind": "function",
+  "signature": "(stress, strength: 'StrengthProperties3D', criteria=('max_stress', 'tsai_wu', 'hashin', 'puck'), tsai_wu_interaction: 'Union[str, float]' = 'tsai-wu', puck: 'PuckParameters' = PuckParameters(p_TL_t=0.3, p_TL_c=0.25, p_TT=0.25)) -> 'Dict[str, np.ndarray]'"
+ },
+ "shell_fem.ply_exposures": {
+  "kind": "function",
+  "signature": "(stress, strength: 'StrengthProperties3D', tsai_wu_interaction: 'Union[str, float]' = 'tsai-wu', puck: 'PuckParameters' = PuckParameters(p_TL_t=0.3, p_TL_c=0.25, p_TT=0.25)) -> 'Dict[str, np.ndarray]'"
+ },
  "shell_fem.ply_stack_stress_strain": {
   "kind": "function",
   "signature": "(solution: 'SolutionResult', recoverer: 'Optional[StressRecoverer]' = None, load_case: 'Optional[LoadCase]' = None, criterion: 'Optional[FailureCriterion]' = None, positions: 'Sequence' = ('bottom', 'mid', 'top')) -> 'PlyPointField'"
+ },
+ "shell_fem.ply_stress_strain": {
+  "kind": "function",
+  "signature": "(laminate: 'Laminate', eps0, kappa, *, positions: 'Sequence[str]' = ('bottom', 'mid', 'top'), state: 'Optional[HygrothermalState]' = None, engine: 'Optional[HygrothermalEngine]' = None) -> 'PlyStressStrain'"
  },
  "shell_fem.post_processing.plots.section_fringe": {
   "kind": "function",
@@ -1908,6 +2013,14 @@
   "kind": "function",
   "signature": "(solution: 'SolutionResult', stations: 'Sequence[float]', reference: 'Sequence[float]' = (0.0, 0.0), load_case: 'Optional[LoadCase]' = None) -> 'SectionLoads'"
  },
+ "shell_fem.puck_exposure": {
+  "kind": "function",
+  "signature": "(stress, strength: 'StrengthProperties3D', puck: 'PuckParameters' = PuckParameters(p_TL_t=0.3, p_TL_c=0.25, p_TT=0.25)) -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'"
+ },
+ "shell_fem.puck_exposure_gradient": {
+  "kind": "function",
+  "signature": "(stress, strength: 'StrengthProperties3D', puck: 'PuckParameters' = PuckParameters(p_TL_t=0.3, p_TL_c=0.25, p_TT=0.25)) -> 'Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]'"
+ },
  "shell_fem.q_bar_from_invariants": {
   "kind": "function",
   "signature": "(Q: 'np.ndarray', theta_deg: 'float') -> 'np.ndarray'"
@@ -1915,6 +2028,10 @@
  "shell_fem.register_criterion": {
   "kind": "function",
   "signature": "(name: 'str', factory: 'CriterionFactory', overwrite: 'bool' = False) -> 'None'"
+ },
+ "shell_fem.register_section_model": {
+  "kind": "function",
+  "signature": "(name: 'str', factory: 'SectionModelFactory', overwrite: 'bool' = False) -> 'None'"
  },
  "shell_fem.reuter_matrix": {
   "kind": "function",
@@ -1927,6 +2044,10 @@
  "shell_fem.rotate_stiffness_3d": {
   "kind": "function",
   "signature": "(C: 'np.ndarray', theta_deg: 'float') -> 'np.ndarray'"
+ },
+ "shell_fem.rotate_stiffness_to_axes": {
+  "kind": "function",
+  "signature": "(C: 'np.ndarray', R: 'ArrayLike') -> 'np.ndarray'"
  },
  "shell_fem.shape_functions": {
   "kind": "function",
@@ -2002,6 +2123,10 @@
   "kind": "function",
   "signature": "(shell_mesh, assignments: 'Sequence[PcompAssignment]', boundary_conditions, load_cases, kinematics: 'KinematicModel | None' = None, material_axes=None, **element_options)"
  },
+ "shell_fem.solve_strains": {
+  "kind": "function",
+  "signature": "(laminate: 'Laminate', N=None, M=None, *, state: 'Optional[HygrothermalState]' = None, engine: 'Optional[HygrothermalEngine]' = None) -> 'Tuple[np.ndarray, np.ndarray]'"
+ },
  "shell_fem.stiffness_invariants": {
   "kind": "function",
   "signature": "(Q: 'np.ndarray') -> 'Tuple[float, float, float, float, float]'"
@@ -2037,6 +2162,14 @@
  "shell_fem.transform_reduced_stiffness": {
   "kind": "function",
   "signature": "(Q: 'np.ndarray', theta_deg: 'float') -> 'np.ndarray'"
+ },
+ "shell_fem.tsai_wu_exposure": {
+  "kind": "function",
+  "signature": "(stress, strength: 'StrengthProperties3D', interaction: 'Union[str, float]' = 'tsai-wu') -> 'np.ndarray'"
+ },
+ "shell_fem.tsai_wu_exposure_gradient": {
+  "kind": "function",
+  "signature": "(stress, strength: 'StrengthProperties3D', interaction: 'Union[str, float]' = 'tsai-wu') -> 'Tuple[np.ndarray, np.ndarray]'"
  },
  "shell_fem.verification.blade_benchmarks.PROBLEMS": {
   "kind": "dict",
@@ -2217,7 +2350,7 @@
  },
  "shell_fem.vibration_modes": {
   "kind": "function",
-  "signature": "(mesh, bcs: 'BoundaryConditions', n_modes: 'int' = 6, added_mass: 'Optional[StripHeaveAddedMass]' = None) -> 'VibrationModes'"
+  "signature": "(mesh, bcs: 'BoundaryConditions', n_modes: 'int' = 6, added_mass: 'Optional[StripHeaveAddedMass]' = None, mass: 'str' = 'consistent') -> 'VibrationModes'"
  },
  "shell_fem.write_pvd": {
   "kind": "function",

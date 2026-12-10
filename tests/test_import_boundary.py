@@ -64,3 +64,44 @@ def test_owns_the_mesh_level_names():
             and (node.module or "").startswith("laminate_constitutive_model")
             for line, alias in ((node.lineno, a) for a in node.names) if alias.name in OWNED]
     assert uses == []
+
+
+def test_imports_every_module_without_the_geometry_kernel():
+    """The kernel is the optional ``blade`` extra: plates, panels and solids need none of it.
+
+    Every module imports with the kernel blocked; only the calls that build on its shell
+    mesh need it, and they import it where they are called.
+    """
+    code = (
+        "import importlib, importlib.abc, pkgutil, sys\n"
+        "class Block(importlib.abc.MetaPathFinder):\n"
+        "    def find_spec(self, name, path, target=None):\n"
+        "        if name.split('.')[0] == 'implicit_geometry_kernel':\n"
+        "            raise ModuleNotFoundError(name)\n"
+        "sys.meta_path.insert(0, Block())\n"
+        "import shell_fem\n"
+        "bad = []\n"
+        "for m in pkgutil.walk_packages(shell_fem.__path__, 'shell_fem.'):\n"
+        "    try:\n"
+        "        importlib.import_module(m.name)\n"
+        "    except ModuleNotFoundError as e:\n"
+        "        if 'implicit_geometry_kernel' in str(e):\n"
+        "            bad.append(m.name)\n"
+        "print(bad)\n"
+    )
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "[]"
+
+
+def test_kernel_names_are_deprecated_reexports():
+    import warnings
+
+    import implicit_geometry_kernel
+    import shell_fem
+
+    assert "Airfoil" not in shell_fem.__all__ and "Station" not in shell_fem.__all__
+    for name in ("Airfoil", "Station"):
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            assert getattr(shell_fem, name) is getattr(implicit_geometry_kernel, name)
+        assert any(issubclass(w.category, DeprecationWarning) for w in caught)

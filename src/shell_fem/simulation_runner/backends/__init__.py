@@ -12,6 +12,12 @@ External kernels always write their deck. When the executable is not installed
 they return status ``SKIPPED`` (with the deck path) instead of raising, so a
 benchmark run completes on any machine. External decks use their solver's own shell
 formulation, so enriched kinematics (full RZT, full layerwise) are a native-only feature.
+
+The CalculiX and Nastran adapters are shell-fem's local verification against proven
+codes on the same model: the writer, runner and reader live here, the programs are
+found on ``PATH`` and never bundled, each result carries ``program_version``, and the
+solver core never imports this package. Orchestrators import these adapters rather
+than copying them (the shared standard's external-codes page).
 """
 
 from .base import (
@@ -24,6 +30,8 @@ from .base import (
     ProcessRunner,
     UnsupportedFeatureError,
     gauss2_heights,
+    kill_process_tree,
+    program_version,
 )
 from .calculix import CalculiXDeck, CalculiXDeckWriter, CalculiXKernelAdapter, CalculiXResultReader
 from .decks import DeckCatalogue, equivalent_alphas, equivalent_nodal_forces, equivalent_thermal_load
@@ -33,7 +41,7 @@ from .registry import DEFAULT_KERNELS, KernelRegistry, create_kernel
 
 __all__ = [
     "GLOBAL_COMPONENTS", "MATERIAL_COMPONENTS", "AnalysisModel", "FEAKernel", "KernelResult", "KernelStatus",
-    "ProcessRunner", "UnsupportedFeatureError", "gauss2_heights", "CalculiXDeck", "CalculiXDeckWriter",
+    "ProcessRunner", "UnsupportedFeatureError", "gauss2_heights", "kill_process_tree", "program_version", "CalculiXDeck", "CalculiXDeckWriter",
     "CalculiXKernelAdapter", "CalculiXResultReader", "DeckCatalogue", "equivalent_alphas",
     "equivalent_nodal_forces", "equivalent_thermal_load", "NastranDeck", "NastranDeckWriter", "NastranF06Reader",
     "NastranFieldFormatter", "NastranKernelAdapter", "NativePythonKernelAdapter", "DEFAULT_KERNELS",

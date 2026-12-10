@@ -71,9 +71,14 @@ Times include building the model and every load case, on one core.
   FSDT carries through the 4 mm offset of the spar-cap stack and Kirchhoff-Love leaves
   out (the tip-twist study of plan v2 B1, [PR 87](https://github.com/samhughes-fea/shell-fem/pull/87)): with the cap offset set to zero, or
   the transverse shear moduli raised a hundredfold, the spline blade and Quad8 agree
-  within 0.3%. CalculiX reads the twist 2.3% lower than Quad8 here, with the tip open;
-  with the tip closure ([Example 32](../32_full_blade_calculix/)) the two agree within
-  0.5%. The open-tip difference has not been traced.
+  within 0.3%.
+- **CalculiX reads the twist 2.3% lower than Quad8 because of the cap offset, not the
+  open tip.** With the tip closure the spar-box twist differs by the same amount; the
+  0.5% of [Example 32](../32_full_blade_calculix/) is a fit to every node of the tip
+  section, which the closure holds rigid. Under pure torque CalculiX is 1.7% stiffer with
+  the 4 mm cap offset and within 0.1% with the caps centred. CalculiX makes every node
+  where a web meets a cap a rigid knot, and offsets with knots deform too stiffly; about
+  0.7% of the gap is the FSDT shear above. See bug log entry EX-002 in the D manual.
 - **Flat DKQ converges from above in edge bending** (+7.8% and +2.9% at 0.1 m and
   0.05 m on a 4 mm tip motion, a small quantity in the ULS case), as flat facets do on
   the curved leading edge.

@@ -44,17 +44,20 @@ and hemisphere, twisted beam): computed over reference against degrees of freedo
 
 ## Install
 
-The package is not on PyPI yet. Its two suite dependencies are pinned in
-`requirements/`; the geometry kernel loads the system GEOS library
-(`apt install libgeos-dev`, `brew install geos` or `conda install geos`). From a clone:
+The package is not on PyPI yet, and neither are its two suite dependencies, so they
+are pinned in `requirements/`. The constitutive model (`suite.txt`) is always needed.
+The geometry kernel (`geometry.txt`, the `blade` extra) is needed only for blade shell
+models on its shell mesh; it loads the system GEOS library (`apt install libgeos-dev`,
+`brew install geos` or `conda install geos`). From a clone:
 
 ```bash
-pip install -r requirements/geometry.txt -r requirements/suite.txt
+pip install -r requirements/suite.txt
+pip install -r requirements/geometry.txt   # only for blade models on the kernel's mesh
 pip install -e .              # NumPy only (dense solver)
 pip install -e ".[examples]"  # + SciPy, matplotlib and Gmsh for the examples
 ```
 
-Python 3.11 or newer. The extras (`sparse`, `gmsh`, `examples`, `dev`, `docs`) are in
+Python 3.11 or newer. The extras (`blade`, `sparse`, `gmsh`, `examples`, `dev`, `docs`) are in
 [U1](https://samhughes-fea.github.io/shell-fem/u/U1_installation.html).
 
 ## A first model

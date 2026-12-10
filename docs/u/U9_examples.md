@@ -145,6 +145,14 @@ Every element against classical buckling loads of plates, a column and a cylinde
 Newton with corotational shells on five large-rotation benchmarks.
 :::
 
+:::{grid-item-card} 38 · Free vibration
+:link: examples/38_free_vibration
+:link-type: doc
+:img-top: ../../examples/38_free_vibration/figures/free_vibration.png
+
+Every element against Leissa's plate frequencies, a Navier laminate and a Sanders cylinder, consistent and lumped mass.
+:::
+
 ::::
 
 ## Blades
@@ -212,7 +220,7 @@ The Tsai-Wu index of every ply of the blade under every load case.
 :link: https://github.com/samhughes-fea/shell-fem/tree/main/examples/35_blade_collapse
 :img-top: ../../examples/35_blade_collapse/figures/blade_collapse.png
 
-The blade under ULS past linear buckling to collapse, on a mesh ladder and against CalculiX.
+The blade under ULS past linear buckling to collapse, converged on a web-refined mesh ladder, and against CalculiX.
 :::
 
 ::::
@@ -244,3 +252,13 @@ The full blade against CalculiX S8R/S6: deflection, twist, stress, buckling.
 :::
 
 ::::
+
+## Example summaries
+
+Examples with a summary page on this site; the others link to their README.
+
+```{toctree}
+:maxdepth: 1
+
+examples/38_free_vibration
+```

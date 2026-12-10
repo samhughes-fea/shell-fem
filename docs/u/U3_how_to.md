@@ -83,6 +83,11 @@ bcs = BoundaryConditions().clamp(blade.nodes("root"))
   (plies inside to outside, offset) per kernel element instead, for laminates that
   change from partition to partition, such as the kernel's stepped sub-partitions
   carrying PreComp sectors (examples 24 and 25).
+  `build_layered(laminate_for, kinematics)` calls `laminate_for(keys, thicknesses, z)` once
+  per element with its own layer keys and thicknesses, innermost first, at its centroid,
+  and offsets the stack it returns by the mesh eccentricity. Use it with the kernel's
+  layer extents (`apply_layer_extents`), where each element carries the plies that
+  cover it; a ply book such as plybook's `PlyBook.laminate` fits as it is.
 - **Sets.** An element set per kernel region and partition (`spar_cap_suction_surface`,
   `skin_pressure_surface:trailing_edge`, `shear_web_0`, ...), plus `skin`, `caps`,
   `webs`, `ribs`, `tip_closure` and `all`; node sets `root`, `tip` and one per web.
@@ -256,8 +261,9 @@ See [Example 29](../../examples/29_full_blade_loading/) and
 
 `vibration_modes(mesh, bcs, n_modes=6)` gives natural frequencies and mass-normalised mode
 shapes, with generalised mass, rigid-body mass participation and per-element modal strain
-energy. An optional `StripHeaveAddedMass` adds strip-theory added mass for blades in
-water.
+energy. `mass="lumped"` uses HRZ-lumped mass instead of the consistent default. An
+optional `StripHeaveAddedMass` adds strip-theory added mass for blades in water. See
+[Example 38](../../examples/38_free_vibration/) and [V9](../v/V9_vibration.md).
 
 ## Study mesh convergence
 
