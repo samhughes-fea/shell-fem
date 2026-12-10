@@ -40,8 +40,9 @@ def vibration_table(results: dict) -> tuple[str, List[str]]:
     elements = list(dict.fromkeys(r["element"] for r in runs))
     failures = []
     header = "| Element | Mesh n | " + " | ".join(VIBRATION_PROBLEMS.values()) + " | Tolerance | Result |"
-    lines = ["<!-- Written by docs/_ext/example_results.py from examples/38_free_vibration/results.json; "
-             "do not edit by hand. -->", "", header, "|" + "---|" * (len(VIBRATION_PROBLEMS) + 4)]
+    note = ("<!-- Written by docs/_ext/example_results.py from examples/38_free_vibration/results.json; "
+            "do not edit by hand. -->")
+    lines = [note, "", header, "|" + "---|" * (len(VIBRATION_PROBLEMS) + 4)]
     for element in elements:
         cells, n, passed = [], None, 0
         for problem in VIBRATION_PROBLEMS:
