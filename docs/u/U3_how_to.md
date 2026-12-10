@@ -261,8 +261,9 @@ See [Example 29](../../examples/29_full_blade_loading/) and
 
 `vibration_modes(mesh, bcs, n_modes=6)` gives natural frequencies and mass-normalised mode
 shapes, with generalised mass, rigid-body mass participation and per-element modal strain
-energy. An optional `StripHeaveAddedMass` adds strip-theory added mass for blades in
-water.
+energy. `mass="lumped"` uses HRZ-lumped mass instead of the consistent default. An
+optional `StripHeaveAddedMass` adds strip-theory added mass for blades in water. See
+[Example 38](../../examples/38_free_vibration/) and [V9](../v/V9_vibration.md).
 
 ## Study mesh convergence
 

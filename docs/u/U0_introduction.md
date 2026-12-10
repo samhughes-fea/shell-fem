@@ -16,7 +16,7 @@ of the suite: the beam and section models are checked against it.
 | Layered Hex8 and Hex20 solids, tied into a shell model | `LayeredHex8Element`, `LayeredHex20Element`, `couple_shell_to_solid` | – |
 | Shell models of a blade on the geometry kernel's lofted mesh, with ply books and ply drops | `BladeBuilder.from_shell_mesh`, `Layup` | [U3](U3_how_to.md#build-a-blade-model) |
 | Linear statics with many load cases on one factorisation | `LinearStaticRunner`, `BladeStaticRunner` | [R6](../r/R6_linear_statics.md) |
-| Linear buckling, natural frequencies, geometrically nonlinear statics | `LinearBucklingRunner`, `vibration_modes`, `GeometricNonlinearRunner` | [R7](../r/R7_linear_buckling.md), [R8](../r/R8_corotational.md) |
+| Linear buckling, natural frequencies, geometrically nonlinear statics | `LinearBucklingRunner`, `vibration_modes`, `GeometricNonlinearRunner` | [R7](../r/R7_linear_buckling.md), [R12](../r/R12_free_vibration.md), [R8](../r/R8_corotational.md) |
 | Through-thickness stresses, σz and interlaminar shear from 3D equilibrium; ply failure | `ExactStressRecoverer`, `EquilibriumStressRecoverer`, `ply_failure_field` | [R9](../r/R9_stress_recovery.md) |
 | Beam section properties from a shell model: 4 × 4, 6 × 6 and 7 × 7 | `beam_section_properties` | [R10](../r/R10_beam_properties.md) |
 | Mesh convergence and the ASME grid convergence index | `MeshConvergenceStudy`, `grid_convergence_index` | [R11](../r/R11_grid_convergence.md) |

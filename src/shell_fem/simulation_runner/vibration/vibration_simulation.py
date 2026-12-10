@@ -54,6 +54,7 @@ def vibration_modes(
     bcs: BoundaryConditions,
     n_modes: int = 6,
     added_mass: Optional[StripHeaveAddedMass] = None,
+    mass: str = "consistent",
 ) -> VibrationModes:
     """Natural frequencies and mass-normalised mode shapes of a shell mesh.
 
@@ -67,9 +68,13 @@ def vibration_modes(
     ``added_mass`` is off by default (structural ``M`` only). Pass a labelled
     ``StripHeaveAddedMass`` (Newman 1977 / Theodorsen 1935 strip-heave) to add
     consistent ``M_a`` on the local-normal translation of every shell.
+
+    ``mass`` is ``"consistent"`` (the default) or ``"lumped"``, the diagonal
+    HRZ lumping of each element's consistent mass (``hrz_lumped``). Consistent
+    mass bounds each frequency from above; lumped mass usually lowers it.
     """
     with stage("shell_fem", "shell_vibration"):
-        return _vibration_modes(mesh, bcs, n_modes, added_mass)
+        return _vibration_modes(mesh, bcs, n_modes, added_mass, mass)
 
 
 def _vibration_modes(
@@ -77,12 +82,13 @@ def _vibration_modes(
     bcs: BoundaryConditions,
     n_modes: int,
     added_mass: Optional[StripHeaveAddedMass],
+    mass: str = "consistent",
 ) -> VibrationModes:
     shell = as_shell_mesh(mesh)
     if any(element.laminate.areal_density() <= 0.0 for element in shell.elements):
         raise ValueError("vibration needs a positive laminate density on every element")
     K = AssembleGlobalSystem(shell, bcs).run().K
-    mass_stage = AssembleMassMatrix(shell)
+    mass_stage = AssembleMassMatrix(shell, matrix=mass)
     M = mass_stage.run()
     if added_mass is not None:
         M = M + AssembleAddedMassMatrix(shell, added_mass, mass_stage.assembler).run()

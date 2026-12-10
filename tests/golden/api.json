@@ -2350,7 +2350,7 @@
  },
  "shell_fem.vibration_modes": {
   "kind": "function",
-  "signature": "(mesh, bcs: 'BoundaryConditions', n_modes: 'int' = 6, added_mass: 'Optional[StripHeaveAddedMass]' = None) -> 'VibrationModes'"
+  "signature": "(mesh, bcs: 'BoundaryConditions', n_modes: 'int' = 6, added_mass: 'Optional[StripHeaveAddedMass]' = None, mass: 'str' = 'consistent') -> 'VibrationModes'"
  },
  "shell_fem.write_pvd": {
   "kind": "function",
