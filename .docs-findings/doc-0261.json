@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0261",
+  "module": "src/shell_fem/processing/nonlinear",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/processing/nonlinear)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/processing/nonlinear/arc_length.py",
+            "b": "src/shell_fem/processing/nonlinear/corotational.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/arc_length.py",
+            "b": "src/shell_fem/processing/nonlinear/imperfections.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/arc_length.py",
+            "b": "src/shell_fem/processing/nonlinear/operations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/arc_length.py",
+            "b": "src/shell_fem/processing/nonlinear/rotations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/arc_length.py",
+            "b": "src/shell_fem/processing/nonlinear/scope.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/corotational.py",
+            "b": "src/shell_fem/processing/nonlinear/imperfections.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/corotational.py",
+            "b": "src/shell_fem/processing/nonlinear/operations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/corotational.py",
+            "b": "src/shell_fem/processing/nonlinear/rotations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/corotational.py",
+            "b": "src/shell_fem/processing/nonlinear/scope.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/imperfections.py",
+            "b": "src/shell_fem/processing/nonlinear/operations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/imperfections.py",
+            "b": "src/shell_fem/processing/nonlinear/rotations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/imperfections.py",
+            "b": "src/shell_fem/processing/nonlinear/scope.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/operations.py",
+            "b": "src/shell_fem/processing/nonlinear/rotations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/operations.py",
+            "b": "src/shell_fem/processing/nonlinear/scope.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear/rotations.py",
+            "b": "src/shell_fem/processing/nonlinear/scope.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/nonlinear, max_tokens=8000)",
+    "bundle_hash": "sha256:0ab36d32eafec555bc04526be55e28b633a4ccb0eb5b6aabe72564dca34d411d",
+    "tokens": 7075
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

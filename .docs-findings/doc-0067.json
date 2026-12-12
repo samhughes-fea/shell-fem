@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0067",
+  "module": "src/shell_fem/simulation_runner/convergence/mesh_convergence_study.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.simulation_runner.convergence.mesh_convergence_study",
+          "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceResults",
+          "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceResults.gci",
+          "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceResults.h",
+          "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceResults.quantities",
+          "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceResults.reliable",
+          "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceResults.summary",
+          "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceResults.table",
+          "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceResults.values",
+          "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceStudy.execute",
+          "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshConvergenceStudy.get_results",
+          "shell_fem.simulation_runner.convergence.mesh_convergence_study.MeshLevel"
+        ],
+        "coverage": 0.138,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/convergence/mesh_convergence_study.py, max_tokens=8000)",
+    "bundle_hash": "sha256:50b689d4ca2f7c9da0af7eb3af1655af58c4ed9ed379e2840776dc426bc89cf5",
+    "tokens": 2578,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

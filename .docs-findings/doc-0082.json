@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0082",
+  "module": "src/shell_fem/verification/vibration_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.vibration_benchmarks.ModalBenchmarkResult",
+          "shell_fem.verification.vibration_benchmarks.ModalBenchmarkResult.frequencies_hz",
+          "shell_fem.verification.vibration_benchmarks.ModalBenchmarkResult.ratios",
+          "shell_fem.verification.vibration_benchmarks.ModalBenchmarkResult.worst_error",
+          "shell_fem.verification.vibration_benchmarks.cross_ply_laminate",
+          "shell_fem.verification.vibration_benchmarks.cross_ply_plate",
+          "shell_fem.verification.vibration_benchmarks.cylinder",
+          "shell_fem.verification.vibration_benchmarks.cylinder_references",
+          "shell_fem.verification.vibration_benchmarks.orthotropic_plate_frequencies",
+          "shell_fem.verification.vibration_benchmarks.plate_cantilever",
+          "shell_fem.verification.vibration_benchmarks.plate_clamped",
+          "shell_fem.verification.vibration_benchmarks.plate_frequency",
+          "shell_fem.verification.vibration_benchmarks.plate_rigidity",
+          "shell_fem.verification.vibration_benchmarks.plate_simply_supported",
+          "shell_fem.verification.vibration_benchmarks.sanders_cylinder_frequency",
+          "shell_fem.verification.vibration_benchmarks.simply_supported_parameters"
+        ],
+        "coverage": 0.138,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/vibration_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:2076185e1499691ec66a04635cfc29d7d74c7a67253821b6e570642072260ae8",
+    "tokens": 3955,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

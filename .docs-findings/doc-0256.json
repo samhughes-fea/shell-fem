@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0256",
+  "module": "src/shell_fem/processing",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/processing)",
+      "result": {
+        "cohesion": 0.014,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/processing/buckling",
+            "b": "src/shell_fem/processing/diagnostics",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/buckling",
+            "b": "src/shell_fem/processing/eigenpairs.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/buckling",
+            "b": "src/shell_fem/processing/isogeometric",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/buckling",
+            "b": "src/shell_fem/processing/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/buckling",
+            "b": "src/shell_fem/processing/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/buckling",
+            "b": "src/shell_fem/processing/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/buckling",
+            "b": "src/shell_fem/processing/vibration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/diagnostics",
+            "b": "src/shell_fem/processing/eigenpairs.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/diagnostics",
+            "b": "src/shell_fem/processing/isogeometric",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/diagnostics",
+            "b": "src/shell_fem/processing/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/diagnostics",
+            "b": "src/shell_fem/processing/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/diagnostics",
+            "b": "src/shell_fem/processing/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/diagnostics",
+            "b": "src/shell_fem/processing/vibration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/eigenpairs.py",
+            "b": "src/shell_fem/processing/isogeometric",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/eigenpairs.py",
+            "b": "src/shell_fem/processing/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/eigenpairs.py",
+            "b": "src/shell_fem/processing/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/eigenpairs.py",
+            "b": "src/shell_fem/processing/static",
+            "jaccard": 0.2
+          },
+          {
+            "a": "src/shell_fem/processing/eigenpairs.py",
+            "b": "src/shell_fem/processing/vibration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/isogeometric",
+            "b": "src/shell_fem/processing/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/isogeometric",
+            "b": "src/shell_fem/processing/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/isogeometric",
+            "b": "src/shell_fem/processing/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/isogeometric",
+            "b": "src/shell_fem/processing/vibration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear",
+            "b": "src/shell_fem/processing/stage_log.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear",
+            "b": "src/shell_fem/processing/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/nonlinear",
+            "b": "src/shell_fem/processing/vibration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/stage_log.py",
+            "b": "src/shell_fem/processing/static",
+            "jaccard": 0.2
+          },
+          {
+            "a": "src/shell_fem/processing/stage_log.py",
+            "b": "src/shell_fem/processing/vibration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/static",
+            "b": "src/shell_fem/processing/vibration",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing, max_tokens=8000)",
+    "bundle_hash": "sha256:63976ed276bc2a29f4970e85763f122d458ca4c8aa4320c990e8cc4bfbc0055d",
+    "tokens": 7299
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0135",
+  "module": "src/shell_fem/simulation_runner/backends/nastran.py",
+  "domain": "documentation",
+  "subclass": "summary_unavailable",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          "shell_fem.simulation_runner.backends.nastran.NastranFieldFormatter.field"
+        ],
+        "summary_source": "inferred",
+        "minimum": "derived"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/backends/nastran.py, max_tokens=8000)",
+    "bundle_hash": "sha256:147deaa81766964f15808e6fdb795ae8c0c4c4e9c34c44be71209e3ef6cd55c5",
+    "tokens": 4375,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

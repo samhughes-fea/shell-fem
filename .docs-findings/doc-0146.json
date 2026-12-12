@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0146",
+  "module": "src/shell_fem/pre_processing/property_library/orientation.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/shell_fem/pre_processing/property_library",
+        "siblings_shared": 0,
+        "depends_with": "src/shell_fem",
+        "modules": [
+          "shell_fem"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/property_library/orientation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e2e3562cb0b229b12383680c0aafdcc01230447c7a817b792dd48831be7532ba",
+    "tokens": 885,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0016",
+  "module": "src/shell_fem/pre_processing/mesh_library/builders.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.pre_processing.mesh_library.builders",
+          "shell_fem.pre_processing.mesh_library.builders.CylindricalPanelBuilder.build",
+          "shell_fem.pre_processing.mesh_library.builders.CylindricalPanelBuilder.build_named",
+          "shell_fem.pre_processing.mesh_library.builders.NamedMesh.elements",
+          "shell_fem.pre_processing.mesh_library.builders.NamedMesh.nodes",
+          "shell_fem.pre_processing.mesh_library.builders.RectangularPlateBuilder.build",
+          "shell_fem.pre_processing.mesh_library.builders.RectangularPlateBuilder.build_named"
+        ],
+        "coverage": 0.138,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/mesh_library/builders.py, max_tokens=8000)",
+    "bundle_hash": "sha256:c373ad3cf1cc26f9a09d23d541c43a7c9b52b1b963b1a78238987271005856a2",
+    "tokens": 4235,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

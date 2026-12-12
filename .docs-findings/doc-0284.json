@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0284",
+  "module": "src/shell_fem/__init__.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/shell_fem/__init__.py) files",
+      "result": {
+        "files": [
+          "src/shell_fem/__init__.py",
+          "src/shell_fem/post_processing/beam_section_properties.py",
+          "src/shell_fem/post_processing/vtk.py",
+          "src/shell_fem/pre_processing/containers/boundary_conditions.py",
+          "src/shell_fem/pre_processing/containers/mesh.py",
+          "src/shell_fem/pre_processing/element_library/added_mass.py",
+          "src/shell_fem/pre_processing/element_library/connectors.py",
+          "src/shell_fem/pre_processing/element_library/curved_shell.py",
+          "src/shell_fem/pre_processing/element_library/kirchhoff_shell.py",
+          "src/shell_fem/pre_processing/element_library/shell.py",
+          "src/shell_fem/pre_processing/element_library/solid.py",
+          "src/shell_fem/pre_processing/load_library/load_case.py",
+          "src/shell_fem/pre_processing/mesh_library/blade.py",
+          "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+          "src/shell_fem/pre_processing/mesh_library/blade_section.py",
+          "src/shell_fem/pre_processing/mesh_library/builders.py",
+          "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+          "src/shell_fem/pre_processing/model_check.py",
+          "src/shell_fem/pre_processing/property_library/layup.py",
+          "src/shell_fem/pre_processing/property_library/orientation.py",
+          "src/shell_fem/pre_processing/property_library/temperature.py",
+          "src/shell_fem/processing/buckling/eigen.py",
+          "src/shell_fem/processing/buckling/results/__init__.py",
+          "src/shell_fem/processing/isogeometric/__init__.py",
+          "src/shell_fem/processing/nonlinear/__init__.py",
+          "src/shell_fem/processing/static/operations/__init__.py",
+          "src/shell_fem/processing/static/results/compute_primary.py",
+          "src/shell_fem/processing/static/results/containers.py",
+          "src/shell_fem/processing/static/results/deflection.py",
+          "src/shell_fem/processing/static/results/equilibrium.py",
+          "src/shell_fem/processing/static/results/outer_ply.py",
+          "src/shell_fem/processing/static/results/results_extractor.py",
+          "src/shell_fem/processing/static/results/stress_recovery.py",
+          "src/shell_fem/processing/vibration/added_mass.py",
+          "src/shell_fem/simulation_runner/buckling/buckling_simulation.py",
+          "src/shell_fem/simulation_runner/buckling/linear_buckling_simulation.py",
+          "src/shell_fem/simulation_runner/nonlinear/__init__.py",
+          "src/shell_fem/simulation_runner/static/kernel_pcomp.py",
+          "src/shell_fem/simulation_runner/static/linear_static_simulation.py",
+          "src/shell_fem/simulation_runner/vibration/vibration_simulation.py",
+          "src/shell_fem/verification/benchmark_stress.py",
+          "src/shell_fem/verification/solver_benchmarks.py"
+        ],
+        "limit": 12,
+        "fan_in": 1,
+        "fan_out": 40
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 42,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1d66e4ed4e80951840f0b35196614dcd0d3e39d4008ae4992cc116f8f08ac40f",
+    "tokens": 7748,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0098",
+  "module": "src/shell_fem/__init__.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/v/V7_calculix.md)",
+      "result": {
+        "doc": "docs/v/V7_calculix.md",
+        "broken": [
+          {
+            "ref": "KernelResult.program_version",
+            "line": 88
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/v/V7_calculix.md#L88"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/__init__.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1d66e4ed4e80951840f0b35196614dcd0d3e39d4008ae4992cc116f8f08ac40f",
+    "tokens": 7748,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

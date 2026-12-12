@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0037",
+  "module": "src/shell_fem/processing/nonlinear/rotations.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.nonlinear.rotations.batch_rotation_vector",
+          "shell_fem.processing.nonlinear.rotations.batch_skew",
+          "shell_fem.processing.nonlinear.rotations.batch_spin_to_rotvec",
+          "shell_fem.processing.nonlinear.rotations.batch_spin_to_rotvec_derivative",
+          "shell_fem.processing.nonlinear.rotations.rotation_matrix",
+          "shell_fem.processing.nonlinear.rotations.rotation_vector",
+          "shell_fem.processing.nonlinear.rotations.skew",
+          "shell_fem.processing.nonlinear.rotations.spin_to_rotvec",
+          "shell_fem.processing.nonlinear.rotations.spin_to_rotvec_derivative"
+        ],
+        "coverage": 0.138,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/nonlinear/rotations.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6521f650f621b3f49a9e02c21ec216a2eb489e32e8d2764da09ab3265b7f268b",
+    "tokens": 2028,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

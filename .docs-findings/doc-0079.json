@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0079",
+  "module": "src/shell_fem/verification/recorded_references.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.recorded_references",
+          "shell_fem.verification.recorded_references.calculix_deck_sha256",
+          "shell_fem.verification.recorded_references.plate_model",
+          "shell_fem.verification.recorded_references.record_calculix_plate",
+          "shell_fem.verification.recorded_references.recorded_displacements",
+          "shell_fem.verification.recorded_references.recorded_profile"
+        ],
+        "coverage": 0.138,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/recorded_references.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1c994dda1a19ea785300a73a2fdf3a39a551ac51a6d000277fa9fd05e37bb17e",
+    "tokens": 716,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

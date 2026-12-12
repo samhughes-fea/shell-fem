@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0102",
+  "module": "src/shell_fem/verification/vibration_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "generic_bucket",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "symbol_count(public top-level symbols, call components)",
+      "result": {
+        "symbols": 13,
+        "limit": 10,
+        "components": 4
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/vibration_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:2076185e1499691ec66a04635cfc29d7d74c7a67253821b6e570642072260ae8",
+    "tokens": 3955,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

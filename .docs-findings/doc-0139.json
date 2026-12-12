@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0139",
+  "module": "src/shell_fem/simulation_runner/static/kernel_pcomp.py",
+  "domain": "documentation",
+  "subclass": "summary_unavailable",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          "shell_fem.simulation_runner.static.kernel_pcomp.PcompCaseResult.ok"
+        ],
+        "summary_source": "inferred",
+        "minimum": "derived"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/static/kernel_pcomp.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d0ccd58ce48d65e3153955e788948c716b7ab566873777aeca671b7330f7881e",
+    "tokens": 796,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

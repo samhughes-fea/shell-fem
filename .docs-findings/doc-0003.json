@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0003",
+  "module": "src/shell_fem/post_processing/vtk.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.post_processing.vtk",
+          "shell_fem.post_processing.vtk.VTKExporter",
+          "shell_fem.post_processing.vtk.VTKExporter.model_grid",
+          "shell_fem.post_processing.vtk.VTKExporter.ply_grid",
+          "shell_fem.post_processing.vtk.VTKExporter.write"
+        ],
+        "coverage": 0.138,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/post_processing/vtk.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e148b7ad1b8084f03f447fd66a5c7985395a90d7fdff0b56dcc0aa15ce772fc7",
+    "tokens": 1852,
+    "summary_source": "docstring"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

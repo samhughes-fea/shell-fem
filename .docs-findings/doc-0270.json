@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0270",
+  "module": "src/shell_fem/simulation_runner",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/simulation_runner)",
+      "result": {
+        "cohesion": 0.107,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/simulation_runner/backends",
+            "b": "src/shell_fem/simulation_runner/blade",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends",
+            "b": "src/shell_fem/simulation_runner/buckling",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends",
+            "b": "src/shell_fem/simulation_runner/convergence",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends",
+            "b": "src/shell_fem/simulation_runner/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends",
+            "b": "src/shell_fem/simulation_runner/shell_mesh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends",
+            "b": "src/shell_fem/simulation_runner/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/backends",
+            "b": "src/shell_fem/simulation_runner/vibration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/blade",
+            "b": "src/shell_fem/simulation_runner/buckling",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/blade",
+            "b": "src/shell_fem/simulation_runner/convergence",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/blade",
+            "b": "src/shell_fem/simulation_runner/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/blade",
+            "b": "src/shell_fem/simulation_runner/shell_mesh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/blade",
+            "b": "src/shell_fem/simulation_runner/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/blade",
+            "b": "src/shell_fem/simulation_runner/vibration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/buckling",
+            "b": "src/shell_fem/simulation_runner/convergence",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/buckling",
+            "b": "src/shell_fem/simulation_runner/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/buckling",
+            "b": "src/shell_fem/simulation_runner/shell_mesh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/buckling",
+            "b": "src/shell_fem/simulation_runner/static",
+            "jaccard": 1
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/buckling",
+            "b": "src/shell_fem/simulation_runner/vibration",
+            "jaccard": 1
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/convergence",
+            "b": "src/shell_fem/simulation_runner/nonlinear",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/convergence",
+            "b": "src/shell_fem/simulation_runner/shell_mesh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/convergence",
+            "b": "src/shell_fem/simulation_runner/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/convergence",
+            "b": "src/shell_fem/simulation_runner/vibration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/nonlinear",
+            "b": "src/shell_fem/simulation_runner/shell_mesh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/nonlinear",
+            "b": "src/shell_fem/simulation_runner/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/nonlinear",
+            "b": "src/shell_fem/simulation_runner/vibration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/shell_mesh.py",
+            "b": "src/shell_fem/simulation_runner/static",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/shell_mesh.py",
+            "b": "src/shell_fem/simulation_runner/vibration",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/simulation_runner/static",
+            "b": "src/shell_fem/simulation_runner/vibration",
+            "jaccard": 1
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner, max_tokens=8000)",
+    "bundle_hash": "sha256:df4ea2685d5a56c9c749b599d7f18e96863794fda06a4afe0302c861c0550461",
+    "tokens": 5944
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

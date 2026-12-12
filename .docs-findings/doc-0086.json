@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0086",
+  "module": "docs/api/verification.md",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/api/verification.md)",
+      "result": {
+        "doc": "docs/api/verification.md",
+        "broken": [
+          {
+            "ref": "processing.diagnostics.gci",
+            "line": 7
+          },
+          {
+            "ref": "simulation_runner.convergence.mesh_convergence_study",
+            "line": 14
+          },
+          {
+            "ref": "verification.shell_benchmarks",
+            "line": 39
+          },
+          {
+            "ref": "verification.buckling_benchmarks",
+            "line": 46
+          },
+          {
+            "ref": "verification.vibration_benchmarks",
+            "line": 53
+          },
+          {
+            "ref": "verification.blade_benchmarks",
+            "line": 60
+          },
+          {
+            "ref": "verification.nonlinear_benchmarks",
+            "line": 67
+          },
+          {
+            "ref": "verification.isogeometric_benchmarks",
+            "line": 74
+          },
+          {
+            "ref": "verification.recorded_references",
+            "line": 81
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/api/verification.md#L7"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src, max_tokens=8000)",
+    "bundle_hash": "sha256:4e131674a2fca1f2b61d70bf1af234d05d83fa52a07ca0ed556bea7a929a715d",
+    "tokens": 6785
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

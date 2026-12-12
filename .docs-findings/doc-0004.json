@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0004",
+  "module": "src/shell_fem/pre_processing/containers/boundary_conditions.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.pre_processing.containers.boundary_conditions",
+          "shell_fem.pre_processing.containers.boundary_conditions.BoundaryConditions",
+          "shell_fem.pre_processing.containers.boundary_conditions.BoundaryConditions.add_constraint",
+          "shell_fem.pre_processing.containers.boundary_conditions.BoundaryConditions.add_spring",
+          "shell_fem.pre_processing.containers.boundary_conditions.BoundaryConditions.clamp",
+          "shell_fem.pre_processing.containers.boundary_conditions.BoundaryConditions.constrained_keys",
+          "shell_fem.pre_processing.containers.boundary_conditions.BoundaryConditions.fix",
+          "shell_fem.pre_processing.containers.boundary_conditions.BoundaryConditions.fix_direction",
+          "shell_fem.pre_processing.containers.boundary_conditions.BoundaryConditions.numeric_prescribed",
+          "shell_fem.pre_processing.containers.boundary_conditions.BoundaryConditions.tie",
+          "shell_fem.pre_processing.containers.boundary_conditions.LinearConstraint"
+        ],
+        "coverage": 0.138,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/containers/boundary_conditions.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ab170729c9ce88950380c09a780944c4205158806509214d56cfbba9d5f44615",
+    "tokens": 6858,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0242",
+  "module": "src/shell_fem/post_processing",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/post_processing)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/post_processing/beam_section_properties.py",
+            "b": "src/shell_fem/post_processing/plots.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/post_processing/beam_section_properties.py",
+            "b": "src/shell_fem/post_processing/vtk.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/post_processing/plots.py",
+            "b": "src/shell_fem/post_processing/vtk.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/post_processing, max_tokens=8000)",
+    "bundle_hash": "sha256:11d7934abd6dc3746f1281ee40cbc1ff8c71ac7015a4a1c4c7f28f38ccc6de4c",
+    "tokens": 4502
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

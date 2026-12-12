@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0076",
+  "module": "src/shell_fem/verification/buckling_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.buckling_benchmarks.column",
+          "shell_fem.verification.buckling_benchmarks.cylinder_axial",
+          "shell_fem.verification.buckling_benchmarks.plate_compression",
+          "shell_fem.verification.buckling_benchmarks.plate_shear",
+          "shell_fem.verification.buckling_benchmarks.plate_thermal"
+        ],
+        "coverage": 0.138,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/buckling_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:332c4d3067eaa0c145292e9326c4a8296bf22511ebd7009c28145b62d4b22ae7",
+    "tokens": 4013,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0063",
+  "module": "src/shell_fem/simulation_runner/backends/registry.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.simulation_runner.backends.registry",
+          "shell_fem.simulation_runner.backends.registry.KernelRegistry.create",
+          "shell_fem.simulation_runner.backends.registry.KernelRegistry.names",
+          "shell_fem.simulation_runner.backends.registry.KernelRegistry.register",
+          "shell_fem.simulation_runner.backends.registry.create_kernel"
+        ],
+        "coverage": 0.138,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/backends/registry.py, max_tokens=8000)",
+    "bundle_hash": "sha256:0cb6a6d3ce2a5c49be49dd52f07038777ed2a5b5c430eca061bb38729856f75e",
+    "tokens": 1320,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

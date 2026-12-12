@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0282",
+  "module": "src/shell_fem/verification",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "verification",
+        "dependency_components": [
+          [
+            "src/shell_fem/verification/benchmark_stress.py"
+          ],
+          [
+            "src/shell_fem/verification/blade_benchmarks.py",
+            "src/shell_fem/verification/buckling_benchmarks.py",
+            "src/shell_fem/verification/isogeometric_benchmarks.py",
+            "src/shell_fem/verification/nonlinear_benchmarks.py",
+            "src/shell_fem/verification/shell_benchmarks.py",
+            "src/shell_fem/verification/vibration_benchmarks.py"
+          ],
+          [
+            "src/shell_fem/verification/recorded_references.py"
+          ],
+          [
+            "src/shell_fem/verification/solver_benchmarks.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification, max_tokens=8000)",
+    "bundle_hash": "sha256:d5768fe901dec479b9b330a685e0bd71de5fd54dbd2cab42b980a56b0c1e5af4",
+    "tokens": 3720
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

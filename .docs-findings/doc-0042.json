@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0042",
+  "module": "src/shell_fem/processing/static/operations/linear_solvers.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.operations.linear_solvers",
+          "shell_fem.processing.static.operations.linear_solvers.DenseLinearSolver.factorize",
+          "shell_fem.processing.static.operations.linear_solvers.LinearSystemSolver",
+          "shell_fem.processing.static.operations.linear_solvers.LinearSystemSolver.factorize",
+          "shell_fem.processing.static.operations.linear_solvers.LinearSystemSolver.solve",
+          "shell_fem.processing.static.operations.linear_solvers.SparseLinearSolver.factorize",
+          "shell_fem.processing.static.operations.linear_solvers.default_linear_solver",
+          "shell_fem.processing.static.operations.linear_solvers.splu_stiffness"
+        ],
+        "coverage": 0.138,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/operations/linear_solvers.py, max_tokens=8000)",
+    "bundle_hash": "sha256:1b08790791f9aba5bef4046e37a1ec2523f9c7ee65f603f7b3431794f9f32d98",
+    "tokens": 5167,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

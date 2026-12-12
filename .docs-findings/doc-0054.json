@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0054",
+  "module": "src/shell_fem/processing/static/results/section_loads.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.results.section_loads.SectionLoadIntegrator",
+          "shell_fem.processing.static.results.section_loads.SectionLoadIntegrator.from_blade",
+          "shell_fem.processing.static.results.section_loads.SectionLoadIntegrator.integrate",
+          "shell_fem.processing.static.results.section_loads.SectionLoads",
+          "shell_fem.processing.static.results.section_loads.SectionLoads.relative_residual",
+          "shell_fem.processing.static.results.section_loads.SectionLoads.residual",
+          "shell_fem.processing.static.results.section_loads.resultant_about"
+        ],
+        "coverage": 0.138,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/results/section_loads.py, max_tokens=8000)",
+    "bundle_hash": "sha256:5d897b70ea5770d2681720da7c94d2ca18f0d8c158ba7b79afea6a0b1135c5ee",
+    "tokens": 2399,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

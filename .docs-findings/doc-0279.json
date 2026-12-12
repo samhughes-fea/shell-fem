@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0279",
+  "module": "src/shell_fem/simulation_runner/static",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/simulation_runner/static)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/simulation_runner/static/kernel_pcomp.py",
+            "b": "src/shell_fem/simulation_runner/static/linear_static_simulation.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/static, max_tokens=8000)",
+    "bundle_hash": "sha256:5c72c2ddcc4c04389a7da1d277a9535c7f1cd1f80309519e85aa0b514d323156",
+    "tokens": 4520
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

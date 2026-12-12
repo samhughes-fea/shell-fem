@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0143",
+  "module": "src/shell_fem/post_processing/vtk.py",
+  "domain": "documentation",
+  "subclass": "name_content_mismatch",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "import_vs_path(module)",
+      "result": {
+        "directory": "src/shell_fem/post_processing",
+        "siblings_shared": 0,
+        "depends_with": "src/shell_fem",
+        "modules": [
+          "shell_fem"
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/post_processing/vtk.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e148b7ad1b8084f03f447fd66a5c7985395a90d7fdff0b56dcc0aa15ce772fc7",
+    "tokens": 1852,
+    "summary_source": "docstring"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}
