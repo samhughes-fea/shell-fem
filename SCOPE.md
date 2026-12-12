@@ -16,9 +16,25 @@ structures, blades above all: the high-fidelity reference model of the suite.
   and callbacks; a mesh-level `Layup` for meshes that are not the kernel's.
 - Loads, linear and geometrically nonlinear statics, buckling, mass.
 - Stress recovery through the thickness and failure.
-- Beam section properties extracted from the shell model, as a reference for the
-  section model.
+- Beam section properties extracted from the shell model
+  (`beam_section_properties`), only to check the section model, which is the single
+  source of section properties at a station.
 - Benchmarks and verification cases.
+
+## Boundaries with the neighbours
+
+shell-fem is the reference, not a source. Its results are compared with the section
+model and the beam solver; they are never fed into them as inputs.
+
+| Neighbour | shell-fem takes | shell-fem never does |
+| --- | --- | --- |
+| implicit-geometry-kernel | Blade geometry and shell meshes, linear and quadratic, with the curvature of the kernel's decision 0029 (hard rule 17) | Build its own blade geometry or work around a kernel gap |
+| laminate-constitutive-model | Laminates and ply properties | Its own ply law |
+| plybook (never imported) | Laminates through the laminate callback (`PlyBook.laminate` fits `blade_kernel_mesh.py`'s callback as it is) | Decide plies on kernel meshes; its own `Layup` is for meshes that are not the kernel's |
+| anisotropic-section-model, 1d-fem | Nothing: it never imports them (hard rule 16) | Feed its results into them as inputs; it only compares |
+
+The reference cases the section model needs from shell-fem are listed in the
+[roadmap](docs/d/D9_roadmap.md#reference-cases-for-the-section-model).
 
 ## Out of scope
 
