@@ -1,0 +1,47 @@
+name: benchmarks
+
+# This repository's own check, kept out of the shared tests.yml: the solver
+# benchmark CLI runs end to end, from the editable install and from the wheel
+# alone (the CLI is an entry point, which an import check does not reach).
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  benchmarks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements/*.txt
+      - name: Install CalculiX, the Gmsh runtime and GEOS
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends calculix-ccx libglu1-mesa libgeos-dev
+      - name: Install the geometry kernel and the constitutive model
+        # not on PyPI yet: requirements/geometry.txt and suite.txt pin them to their repositories
+        run: pip install -r requirements/geometry.txt -r requirements/suite.txt
+      - name: Install package
+        run: pip install -e ".[dev]"
+      - name: Run the benchmark
+        run: shell-fem-benchmarks --n 6 --work-dir benchmark_runs
+      - name: Run the benchmark from the wheel alone
+        run: |
+          python -m pip install build
+          python -m build --wheel
+          python -m venv "$RUNNER_TEMP/wheel-env"
+          "$RUNNER_TEMP/wheel-env/bin/pip" install -r requirements/geometry.txt -r requirements/suite.txt
+          "$RUNNER_TEMP/wheel-env/bin/pip" install dist/*.whl
+          cd "$RUNNER_TEMP" && "$RUNNER_TEMP/wheel-env/bin/shell-fem-benchmarks" --n 4 --work-dir bench
