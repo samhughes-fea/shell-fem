@@ -98,7 +98,8 @@
   "members": {
    "elements": "(self, name: 'str') -> 'List[int]'",
    "nodes": "(self, name: 'str') -> 'List[int]'",
-   "section_nodes": "(self, z: 'float', tol: 'float' = 1e-09) -> 'List[int]'",
+   "section": "(self, z: 'Optional[float]' = None, *, origin=None, normal=None) -> \"'BladeSection'\"",
+   "section_nodes": "(self, z: 'float', tol: 'Optional[float]' = None) -> 'List[int]'",
    "surface": ""
   },
   "signature": "(mesh: \"'FEAMesh'\", node_sets: 'Dict[str, List[int]]' = <factory>, element_sets: 'Dict[str, List[int]]' = <factory>, stations: 'Tuple[Station, ...]' = (), span_positions: 'np.ndarray' = <factory>, geometry: 'Optional[object]' = None, shell_mesh: 'Optional[object]' = None, source_elements: 'Tuple[Tuple[int, ...], ...]' = ()) -> None"
@@ -1695,7 +1696,7 @@
  },
  "shell_fem.deflection_profile": {
   "kind": "function",
-  "signature": "(solution: 'SolutionResult', axis: 'int' = 2, stations: 'Optional[Sequence[float]]' = None, tol: 'float' = 1e-09) -> 'DeflectionProfile'"
+  "signature": "(solution: 'SolutionResult', axis: 'int' = 2, stations: 'Optional[Sequence[float]]' = None, tol: 'float' = 1e-09, station_nodes: 'Optional[Sequence[Sequence[int]]]' = None) -> 'DeflectionProfile'"
  },
  "shell_fem.distributing_link": {
   "kind": "function",
@@ -1993,9 +1994,10 @@
  "shell_fem.processing.static.results.section_loads.SectionLoadIntegrator": {
   "kind": "class",
   "members": {
+   "from_blade": "(cls, blade, stations: 'Optional[Sequence[float]]' = None, reference: 'Sequence[float]' = (0.0, 0.0), assembler: 'Optional[GlobalAssembler]' = None) -> \"'SectionLoadIntegrator'\"",
    "integrate": "(self, solution: 'SolutionResult', load_case: 'Optional[LoadCase]' = None) -> 'SectionLoads'"
   },
-  "signature": "(mesh, stations: 'Sequence[float]', reference: 'Sequence[float]' = (0.0, 0.0), axis: 'int' = 2, assembler: 'Optional[GlobalAssembler]' = None, tol: 'float' = 1e-09)"
+  "signature": "(mesh, stations: 'Sequence[float]', reference: 'Sequence[float]' = (0.0, 0.0), axis: 'int' = 2, assembler: 'Optional[GlobalAssembler]' = None, tol: 'float' = 1e-09, cut_nodes: 'Optional[Sequence[Sequence[int]]]' = None)"
  },
  "shell_fem.processing.static.results.section_loads.SectionLoads": {
   "kind": "class",

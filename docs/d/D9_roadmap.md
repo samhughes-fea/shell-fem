@@ -13,6 +13,9 @@ page says why.
   the verification functions, as the constitutive model does, so they cannot drift
   from the code.
 - **Close the open bug log entries** ([D6](D6_bug_log.md)).
+- **Examples bind laminates by wall label.** Examples 20, 21, 24, 29, 34 and 36 still
+  give `build` a laminate per wall kind, which is deprecated (#118) and removed in
+  0.4.0: move them to the kernel's wall labels or to `build_layered` with a ply book.
 
 ## Later
 

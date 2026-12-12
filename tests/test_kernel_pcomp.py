@@ -3,6 +3,8 @@
 import numpy as np
 import pytest
 
+from _kernel_labels import by_label
+
 from implicit_geometry_kernel.mesh import ShellMesh
 from shell_fem import (
     AnalysisModel,
@@ -88,7 +90,7 @@ def test_pcomp_matches_the_lookup_offset(aluminium):
     cap = Laminate.from_angles(aluminium, [0] * 8, 1.0e-3)
     web = Laminate.from_angles(aluminium, [45, -45], 1.0e-3)
     laminates = {"skin": skin, "cap": cap, "web": web}
-    looked = BladeBuilder.from_shell_mesh(sm, geo).build(laminates, FSDTModel())
+    looked = BladeBuilder.from_shell_mesh(sm, geo).build(by_label(sm, **laminates), FSDTModel())
     by_id = {e.element_id: e for e in looked.mesh.shell_elements}
     assignments = []
     for i, eids in enumerate(looked.source_elements):

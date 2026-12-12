@@ -81,10 +81,28 @@ class SectionLoadIntegrator:
     every node or crosses an element raises ``ValueError``.
     Moments are taken about ``(reference[0], reference[1], z_k)`` at each cut, the
     span axis by default. Only the elements that touch a cut are evaluated.
+
+    ``cut_nodes`` gives the node ids of each cut, one sequence per station, so the cut
+    is not found by distance from the plane: a blade on the geometry kernel's mesh
+    passes ``blade.section(z).nodes`` from the kernel's mesh probe (``from_blade``).
     """
 
+    @classmethod
+    def from_blade(cls, blade, stations: Optional[Sequence[float]] = None, reference: Sequence[float] = (0.0, 0.0),
+                   assembler: Optional[GlobalAssembler] = None) -> "SectionLoadIntegrator":
+        """Cuts of a ``BladeMesh`` at its mesh sections (``span_positions`` by default), from the mesh probe."""
+        z = np.asarray(blade.span_positions if stations is None else stations, dtype=float)
+        cut_nodes = []
+        for zk in z:
+            section = blade.section(float(zk))
+            if not section.at_station:
+                raise ValueError(f"the cut z = {zk:g} crosses elements; cut at the blade's span_positions")
+            cut_nodes.append(section.nodes)
+        return cls(blade.mesh, z.tolist(), reference, assembler=assembler, cut_nodes=cut_nodes)
+
     def __init__(self, mesh, stations: Sequence[float], reference: Sequence[float] = (0.0, 0.0), axis: int = 2,
-                 assembler: Optional[GlobalAssembler] = None, tol: float = 1e-9):
+                 assembler: Optional[GlobalAssembler] = None, tol: float = 1e-9,
+                 cut_nodes: Optional[Sequence[Sequence[int]]] = None):
         if axis != 2:
             raise ValueError("section cuts are along z (axis=2)")
         self.mesh = mesh
@@ -105,8 +123,14 @@ class SectionLoadIntegrator:
         element_ids = [e.element_id for e in mesh.elements]
         z_min = np.array([min(z[self._row[n]] for n in e.node_ids) for e in mesh.elements])
         z_max = np.array([max(z[self._row[n]] for n in e.node_ids) for e in mesh.elements])
-        for zk in self.stations:
-            on_cut = np.abs(z - zk) <= self._tol
+        if cut_nodes is not None and len(cut_nodes) != self.stations.size:
+            raise ValueError(f"{len(cut_nodes)} cut node sets for {self.stations.size} stations")
+        for k, zk in enumerate(self.stations):
+            if cut_nodes is None:
+                on_cut = np.abs(z - zk) <= self._tol
+            else:
+                on_cut = np.zeros(z.size, dtype=bool)
+                on_cut[[self._row[int(n)] for n in cut_nodes[k]]] = True
             if not on_cut.any():
                 raise ValueError(f"no nodes at the cut z = {zk:g}; cut at span positions that pass through nodes")
             cut_ids = {ids[i] for i in np.flatnonzero(on_cut)}
