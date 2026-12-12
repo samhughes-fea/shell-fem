@@ -151,6 +151,7 @@ from shell_fem.pre_processing.element_library.solid import (
 )
 from shell_fem.post_processing.vtk import VTKExporter, write_pvd, write_vtu
 from shell_fem.pre_processing.mesh_library.blade import BladeBuilder, BladeMesh
+from shell_fem.pre_processing.mesh_library.blade_section import BladeSection, SectionSegment
 from shell_fem.post_processing.beam_section_properties import (
     BeamSectionProperties,
     beam_section_properties,

@@ -65,9 +65,38 @@ class BladeMesh:
         except KeyError as exc:
             raise KeyError(f"No element set '{name}'. Available: {', '.join(self.element_sets)}") from exc
 
-    def section_nodes(self, z: float, tol: float = 1e-9) -> List[int]:
-        """Nodes of the cross-section at span position ``z`` (a mesh section)."""
-        return [n for n in self.node_sets["all"] if abs(self.mesh.node_coordinates(n)[2] - z) <= tol]
+    def section(self, z: Optional[float] = None, *, origin=None, normal=None) -> "BladeSection":  # noqa: F821
+        """The section in the plane ``z`` = const, or through ``origin`` normal to ``normal``.
+
+        On a kernel mesh this is the kernel's mesh probe (``implicit_geometry_kernel.mesh.probe``,
+        kernel decision 0041): the segments where the plane crosses skin and web
+        elements, each with the edge and weight of its ends, so nodal fields
+        interpolate onto the section and no node is found by its distance from the
+        plane. At a mesh station ``.nodes`` are the station's nodes (with rib and
+        tip-closure nodes there); see ``blade_section``.
+        """
+        from shell_fem.pre_processing.mesh_library.blade_section import probe_blade
+
+        return probe_blade(self, z, origin=origin, normal=normal)
+
+    def section_nodes(self, z: float, tol: Optional[float] = None) -> List[int]:
+        """Nodes of the mesh section at span position ``z``: ``section(z).nodes``.
+
+        ``z`` must be a mesh section (one of ``span_positions``); a plane between them
+        has no nodes, so this raises ``ValueError`` there. ``tol`` is deprecated and
+        ignored on a kernel mesh: the kernel's probe finds the station.
+        """
+        if tol is not None:
+            import warnings
+
+            warnings.warn("section_nodes(tol=) is deprecated and ignored: the kernel's mesh probe finds the "
+                          "station. It is removed in shell-fem 0.4.0 (docs/conventions/DEPRECATED.md).",
+                          DeprecationWarning, stacklevel=2)
+        section = self.section(float(z))
+        if not section.at_station:
+            raise ValueError(f"z = {z:g} is not a mesh section of this blade; use section(z).interpolate() "
+                             "to read fields between sections")
+        return list(section.nodes)
 
 
 class BladeBuilder:

@@ -148,6 +148,8 @@ class BladeStaticRunner:
         z = np.asarray(getattr(self.blade, "span_positions", ()), dtype=float)
         if z.size == 0:
             return None
+        if getattr(self.blade, "shell_mesh", None) is not None:
+            return z  # the kernel mesh's own stations: every one is a mesh section
         nodes_z = self.blade.mesh.coordinates_array()[:, 2]
         tol = 1e-9 * max(1.0, float(np.max(np.abs(nodes_z))))
         if all(np.any(np.abs(nodes_z - s) <= tol) for s in z):
@@ -159,10 +161,13 @@ class BladeStaticRunner:
         static = LinearStaticRunner(mesh, self.bcs, self.load_cases, self.combinations,
                                     linear_solver=self.linear_solver).execute().get_results()
         stations = self._stations()
+        station_nodes = None
+        if stations is not None and getattr(self.blade, "shell_mesh", None) is not None:
+            station_nodes = [self.blade.section(float(z)).nodes for z in stations]
         cuts = None
         if stations is not None:
             try:
-                cuts = SectionLoadIntegrator(mesh, stations, self.root_point[:2])
+                cuts = SectionLoadIntegrator(mesh, stations, self.root_point[:2], cut_nodes=station_nodes)
             except ValueError as error:  # span positions that cross elements: no section loads
                 warnings.warn(f"no section loads: {error}", stacklevel=2)
         by_name = {c.name: c for c in self.load_cases}
@@ -172,7 +177,7 @@ class BladeStaticRunner:
         for name, solution in static.cases.items():
             root = resultant_about(mesh, solution.reactions, self.root_point)
             applied = resultant_about(mesh, solution.load_vector, self.root_point)
-            profile = deflection_profile(solution, axis=2, stations=stations)
+            profile = deflection_profile(solution, axis=2, stations=stations, station_nodes=station_nodes)
             buckling = None
             if self.buckling_modes > 0 and (self.buckling_cases is None or name in self.buckling_cases):
                 buckling = LinearBucklingRunner(mesh, self.bcs, by_name[name], n_modes=self.buckling_modes,

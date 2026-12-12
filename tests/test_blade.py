@@ -3,6 +3,8 @@
 import numpy as np
 import pytest
 
+from _kernel_labels import by_label
+
 from shell_fem import (
     DOF,
     Airfoil,
@@ -42,8 +44,8 @@ def _segment(cfrp, length=6.0, h=0.05, cap_angles=(0.0, 0.0), element="quad8_cur
     if element == "quad8_curved":
         mesh = kernel_mesh.quadratic_shell_mesh(mesh, geo)
     return BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
-        {"skin": skin, "web": web, "spar_cap_suction_surface": cap(cap_angles[0]),
-         "spar_cap_pressure_surface": cap(cap_angles[1])}, FSDTModel())
+        by_label(mesh, skin=skin, web=web, spar_cap_suction_surface=cap(cap_angles[0]),
+                 spar_cap_pressure_surface=cap(cap_angles[1])), FSDTModel())
 
 
 def _tube(aluminium, t, radius, length, n_round, n_span, element):
@@ -55,7 +57,7 @@ def _tube(aluminium, t, radius, length, n_round, n_span, element):
     if element == "quad8_curved":
         mesh = kernel_mesh.quadratic_shell_mesh(mesh, geo)
     return BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
-        {"skin": Laminate([Ply(aluminium, t)])}, FSDTModel())
+        by_label(mesh, skin=Laminate([Ply(aluminium, t)])), FSDTModel())
 
 
 def test_airfoils():

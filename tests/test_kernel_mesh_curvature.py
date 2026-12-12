@@ -12,6 +12,8 @@ the analysis.
 import numpy as np
 import pytest
 
+from _kernel_labels import by_label
+
 import implicit_geometry_kernel.mesh as kernel_mesh
 from shell_fem import BladeBuilder, FSDTModel, Laminate
 
@@ -31,7 +33,7 @@ def _skin_curvatures(aluminium, twist):
                         shear_web_thickness=0.003, web_positions=(0.18, 0.48))
     mesh = kernel_mesh.quadratic_shell_mesh(kernel_mesh.shell_mesh(geo, h=0.1, method="partition"), geo)
     lam = Laminate.from_angles(aluminium, [0], 3e-3)
-    blade = BladeBuilder.from_shell_mesh(mesh, geo).build({"skin": lam, "cap": lam, "web": lam}, FSDTModel())
+    blade = BladeBuilder.from_shell_mesh(mesh, geo).build(by_label(mesh, skin=lam, cap=lam, web=lam), FSDTModel())
     kernel = element_curvature(mesh, geo)
     k, e, kinds = [], [], []
     for i, eids in enumerate(blade.source_elements):

@@ -3,6 +3,8 @@
 import numpy as np
 import pytest
 
+from _kernel_labels import by_label
+
 from shell_fem import BladeBuilder, FSDTModel, Laminate, beam_section_properties, create_default_library
 from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
 
@@ -36,7 +38,7 @@ def ribbed(laminates):
     assert len(rib_t) == 1
     lib = create_default_library()
     rib = Laminate.from_angles(lib.get("E-glass/epoxy"), [0, 90] * 12, rib_t.pop() / 24)
-    blade = BladeBuilder.from_shell_mesh(sm, geo).build(dict(laminates, rib=rib), FSDTModel())
+    blade = BladeBuilder.from_shell_mesh(sm, geo).build(by_label(sm, rib=rib, **laminates), FSDTModel())
     return sm, blade
 
 
@@ -102,19 +104,19 @@ def test_errors(laminates):
     geo = _geometry("2D-F-LC-0R")
     sm = kernel_mesh.shell_mesh(geo, h=0.25)
     with pytest.raises(KeyError):
-        BladeBuilder.from_shell_mesh(sm).build({"skin": laminates["skin"]}, FSDTModel())
+        BladeBuilder.from_shell_mesh(sm).build(by_label(sm, skin=laminates["skin"]), FSDTModel())
     thick = Laminate(list(laminates["skin"].plies) * 2, "thick")
     with pytest.raises(ValueError):
-        BladeBuilder.from_shell_mesh(sm).build(dict(laminates, skin=thick), FSDTModel())
+        BladeBuilder.from_shell_mesh(sm).build(by_label(sm, **dict(laminates, skin=thick)), FSDTModel())
 
 
 def test_beam_properties_of_flat_and_curved_kernel_meshes_agree(laminates):
     """Flat 4-node facets and curved 8-node elements on the same kernel mesh give the same beam."""
     geo = _geometry("2D-F-LC-0R", length=6.0)
     sm = kernel_mesh.shell_mesh(geo, h=0.1)
-    flat = beam_section_properties(BladeBuilder.from_shell_mesh(sm, geo).build(laminates, FSDTModel()))
+    flat = beam_section_properties(BladeBuilder.from_shell_mesh(sm, geo).build(by_label(sm, **laminates), FSDTModel()))
     curved = beam_section_properties(BladeBuilder.from_shell_mesh(kernel_mesh.quadratic_shell_mesh(sm, geo), geo)
-                                     .build(laminates, FSDTModel()))
+                                     .build(by_label(sm, **laminates), FSDTModel()))
     for name in ("EA", "EI_x", "EI_y", "GJ"):
         assert getattr(flat, name) == pytest.approx(getattr(curved, name), rel=0.01), name
 
@@ -146,10 +148,94 @@ def test_kirchhoff_takes_the_linear_mesh_as_discrete_kirchhoff_elements(laminate
 
     geo = _geometry("2D-F-LC-0R")
     sm = kernel_mesh.shell_mesh(geo, h=0.25)
-    blade = BladeBuilder.from_shell_mesh(sm, geo, kirchhoff=True).build(laminates, CLPTModel())
+    blade = BladeBuilder.from_shell_mesh(sm, geo, kirchhoff=True).build(by_label(sm, **laminates), CLPTModel())
     kinds = {type(blade.mesh.element(e)) for e in blade.mesh.element_ids}
     assert DKQShellElement in kinds and kinds <= {DKQShellElement, DKTShellElement}
     with pytest.raises(ValueError, match="CLPTModel"):
-        BladeBuilder.from_shell_mesh(sm, geo, kirchhoff=True).build(laminates, FSDTModel())
+        BladeBuilder.from_shell_mesh(sm, geo, kirchhoff=True).build(by_label(sm, **laminates), FSDTModel())
     with pytest.raises(ValueError, match="linear"):
         BladeBuilder.from_shell_mesh(kernel_mesh.quadratic_shell_mesh(sm, geo), geo, kirchhoff=True)
+
+
+def test_laminates_by_kind_are_deprecated(laminates):
+    """``build`` still finds a laminate by wall kind, with a DeprecationWarning (removed in 0.4.0)."""
+    geo = _geometry("2D-F-LC-0R")
+    sm = kernel_mesh.shell_mesh(geo, h=0.25)
+    with pytest.warns(DeprecationWarning, match="label-to-kind"):
+        by_kind = BladeBuilder.from_shell_mesh(sm, geo).build(laminates, FSDTModel())
+    import warnings
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        named = BladeBuilder.from_shell_mesh(sm, geo).build(by_label(sm, **laminates), FSDTModel())
+    for a, b in zip(by_kind.mesh.shell_elements, named.mesh.shell_elements):
+        assert a.laminate.thickness == b.laminate.thickness and a.laminate.offset == b.laminate.offset
+
+
+def test_offsets_are_the_kernels_layer_intervals(ribbed):
+    """Each capped stack's mid-plane is the middle of the kernel's layer intervals."""
+    from implicit_geometry_kernel.mesh import layer_intervals
+
+    sm, blade = ribbed
+    for i, iv in enumerate(layer_intervals(sm)):
+        if sm.surface[i] != "skin" or len(iv) < 2:
+            continue
+        lam = blade.mesh.element(blade.source_elements[i][0]).laminate
+        assert lam.offset == pytest.approx(0.5 * (iv[0, 0] + iv[-1, 1]), abs=1e-12)
+
+
+def test_root_tip_and_sections_come_from_the_kernel_probe(ribbed):
+    """Root, tip and station sections are the kernel probe's nodes, the same set a z search finds."""
+    sm, blade = ribbed
+    mesh = blade.mesh
+    z = np.array([mesh.node_coordinates(n)[2] for n in mesh.node_ids])
+    ids = np.asarray(mesh.node_ids)
+    for zk in blade.span_positions:
+        section = blade.section(float(zk))
+        assert section.at_station
+        searched = set(ids[np.abs(z - zk) <= 1e-9].tolist())
+        assert set(section.nodes) == searched, zk
+        assert set(blade.section_nodes(float(zk))) == searched
+    assert set(blade.nodes("root")) == set(blade.section(float(blade.span_positions[0])).nodes)
+    assert set(blade.nodes("tip")) == set(blade.section(float(blade.span_positions[-1])).nodes)
+
+
+def test_a_section_between_stations_interpolates(ribbed):
+    """Between stations the probe gives edge points: no nodes, but fields interpolate and weights add up."""
+    _sm, blade = ribbed
+    z0, z1 = blade.span_positions[1], blade.span_positions[2]
+    section = blade.section(0.5 * (z0 + z1))
+    assert not section.at_station and section.segments
+    with pytest.raises(ValueError, match="not a mesh section"):
+        blade.section_nodes(0.5 * (z0 + z1))
+    xyz = section.interpolate(blade.mesh.node_coordinates)
+    assert np.allclose(xyz[:, :, 2], 0.5 * (z0 + z1), atol=1e-9)
+    assert np.allclose(xyz, np.stack([s.points for s in section.segments]), atol=1e-12)
+    weights = section.node_weights()
+    assert sum(weights.values()) == pytest.approx(sum(s.length for s in section.segments))
+
+
+def test_quadratic_station_sections_carry_the_mid_side_nodes(laminates):
+    geo = _geometry("2D-F-LC-0R")
+    curved = kernel_mesh.quadratic_shell_mesh(kernel_mesh.shell_mesh(geo, h=0.25), geo)
+    blade = BladeBuilder.from_shell_mesh(curved, geo, exclude=("tip_closure",)).build(
+        by_label(curved, **laminates), FSDTModel())
+    mesh = blade.mesh
+    z = np.array([mesh.node_coordinates(n)[2] for n in mesh.node_ids])
+    ids = np.asarray(mesh.node_ids)
+    zk = float(blade.span_positions[1])
+    section = blade.section(zk)
+    assert set(section.nodes) == set(ids[np.abs(z - zk) <= 1e-9].tolist())
+    assert all(s.mid_node is not None for s in section.segments)
+
+
+def test_section_load_cuts_from_the_probe_match_the_plane_cuts(ribbed):
+    from shell_fem.processing.static.results.section_loads import SectionLoadIntegrator
+
+    _sm, blade = ribbed
+    probed = SectionLoadIntegrator.from_blade(blade)
+    plane = SectionLoadIntegrator(blade.mesh, blade.span_positions)
+    for a, b in zip(probed._cut_nodes, plane._cut_nodes):
+        assert np.array_equal(a, b)
+    assert [[e.element_id for e in c] for c in probed._cut_elements] == \
+        [[e.element_id for e in c] for c in plane._cut_elements]
