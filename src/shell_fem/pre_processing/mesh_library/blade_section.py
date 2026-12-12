@@ -96,7 +96,7 @@ class BladeSection:
 
     @property
     def nodes(self) -> Tuple[int, ...]:
-        """Every node of a station section: the contour, then rib or tip-closure nodes there."""
+        """Every node of a station section, the contour first and then rib or tip-closure nodes there."""
         if not self.probed:
             return self._plane_nodes
         return tuple(dict.fromkeys(self.contour_nodes + self.flat_nodes))

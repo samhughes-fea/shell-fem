@@ -104,6 +104,17 @@
   },
   "signature": "(mesh: \"'FEAMesh'\", node_sets: 'Dict[str, List[int]]' = <factory>, element_sets: 'Dict[str, List[int]]' = <factory>, stations: 'Tuple[Station, ...]' = (), span_positions: 'np.ndarray' = <factory>, geometry: 'Optional[object]' = None, shell_mesh: 'Optional[object]' = None, source_elements: 'Tuple[Tuple[int, ...], ...]' = ()) -> None"
  },
+ "shell_fem.BladeSection": {
+  "kind": "class",
+  "members": {
+   "contour_nodes": "",
+   "interpolate": "(self, nodal: 'Callable[[int], np.ndarray]') -> 'np.ndarray'",
+   "node_weights": "(self, density: 'Optional[Callable[[SectionSegment], float]]' = None) -> 'Dict[int, float]'",
+   "nodes": "",
+   "z": ""
+  },
+  "signature": "(origin: 'np.ndarray', normal: 'np.ndarray', segments: 'Tuple[SectionSegment, ...]', at_station: 'bool', flat_nodes: 'Tuple[int, ...]' = (), probed: 'bool' = True, _plane_nodes: 'Tuple[int, ...]' = ()) -> None"
+ },
  "shell_fem.BodyLoad": {
   "kind": "class",
   "members": {
@@ -1338,6 +1349,14 @@
    "transverse_shear_matrix": "(self, laminate: 'Laminate') -> 'np.ndarray'"
   },
   "signature": "()"
+ },
+ "shell_fem.SectionSegment": {
+  "kind": "class",
+  "members": {
+   "end_nodes": "",
+   "length": ""
+  },
+  "signature": "(element: 'int', shell_elements: 'Tuple[int, ...]', partition: 'str', surface: 'str', points: 'np.ndarray', edges: 'np.ndarray', weights: 'np.ndarray', layers: 'Tuple[str, ...]' = (), layer_thicknesses: 'Tuple[float, ...]' = (), mid_node: 'Optional[int]' = None) -> None"
  },
  "shell_fem.SectionStiffness": {
   "kind": "class",
