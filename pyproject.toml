@@ -31,7 +31,7 @@ classifiers = [
 [project.optional-dependencies]
 # blade shell models on the geometry kernel's shell mesh (BladeBuilder.from_shell_mesh,
 # KernelPatchSurface); not on PyPI yet, so requirements/geometry.txt pins it on GitHub
-blade = ["implicit-geometry-kernel>=0.9.9"]
+blade = ["implicit-geometry-kernel>=0.9.12"]
 sparse = ["scipy>=1.8"]
 gmsh = ["gmsh>=4.11"]
 plots = ["matplotlib>=3.5"]
