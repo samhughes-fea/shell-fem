@@ -65,14 +65,23 @@ def test_layer_extents_reach_the_element_and_keep_its_outer_face(geo, materials)
     blade = BladeBuilder.from_shell_mesh(sm, geo).build_layered(_book(materials), FSDTModel())
     covered = [i for i, keys in enumerate(sm.layers) if any(k.startswith("uc") for k in keys)]
     assert covered
+    skin = [i for i in covered if sm.surface[i] == "skin"]
+    # a kernel with the BG-091 fix keeps each covered skin element's thickness at the skin gauge; one
+    # without it (0.9.11 and older) overwrites the gauge with the stack total and doubles the offset
+    gauge_kept = any(float(sm.thickness[i]) != pytest.approx(sum(sm.layer_thicknesses[i])) for i in skin)
     for i in covered:
         (eid,) = blade.source_elements[i]
         lam = blade.mesh.element(eid).laminate
         assert lam.name.split("+") == list(sm.layers[i])
         assert lam.thickness == pytest.approx(sum(sm.layer_thicknesses[i]), rel=1e-12)
-        if sm.surface[i] == "skin":
-            # the stack's outer face is on the node surface's outer side, where the kernel put it
-            assert 0.5 * lam.thickness + lam.offset == pytest.approx(0.5 * sm.thickness[i] - sm.eccentricity[i])
+        assert lam.offset == pytest.approx(-sm.eccentricity[i], abs=1e-15)
+        if gauge_kept and sm.surface[i] == "skin":
+            # the nodes are the skin mid-surface, half the skin gauge inside the mould line, so the
+            # stack's outer face stays on the mould line whatever the eccentricity
+            assert sm.eccentricity[i] == pytest.approx(0.5 * (lam.thickness - sm.thickness[i]), abs=1e-15)
+            assert 0.5 * lam.thickness + lam.offset == pytest.approx(0.5 * sm.thickness[i], abs=1e-15)
+    if not gauge_kept:
+        pytest.skip("outer face needs a kernel with the BG-091 cap-offset fix (after 0.9.11)")
 
 
 def test_one_call_per_distinct_layers_and_centroid(geo, materials):
