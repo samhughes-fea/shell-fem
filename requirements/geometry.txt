@@ -2,4 +2,4 @@
 # from suite.txt so the kernel's consumer check can install suite.txt over its
 # own checkout of the kernel. The kernel loads the system GEOS library
 # (apt install libgeos-dev).
-implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@v0.9.9
+implicit-geometry-kernel @ git+https://github.com/samhughes-fea/implicit-geometry-kernel@8ee44c845f2260a741836b10685bc64f877b3409
