@@ -42,11 +42,15 @@ def deflection_profile(
     axis: int = 2,
     stations: Optional[Sequence[float]] = None,
     tol: float = 1e-9,
+    station_nodes: Optional[Sequence[Sequence[int]]] = None,
 ) -> DeflectionProfile:
     """Section-mean deflection along ``axis`` of one static solution.
 
     Stations default to the distinct node coordinates on that axis. Pass the
     blade's span positions to read the mesh sections. ``axis`` 2 is the span.
+    ``station_nodes`` (one sequence of node ids per station) names each section's
+    nodes instead of finding them by distance; a blade on the geometry kernel's mesh
+    passes ``blade.section(z).nodes`` from the kernel's mesh probe.
     """
     axis = int(axis)
     if axis not in (0, 1, 2):
@@ -72,9 +76,16 @@ def deflection_profile(
     translation = np.zeros((n, 3))
     rotation = np.zeros((n, 3))
     twist = np.zeros(n)
+    if station_nodes is not None and len(station_nodes) != n:
+        raise ValueError(f"{len(station_nodes)} station node sets for {n} stations")
+    row = {int(k): i for i, k in enumerate(mesh.node_ids)} if station_nodes is not None else {}
     a, b = _PLANE[axis]
     for i, station in enumerate(station_values):
-        mask = np.abs(coord - station) <= tol
+        if station_nodes is None:
+            mask = np.abs(coord - station) <= tol
+        else:
+            mask = np.zeros(coord.size, dtype=bool)
+            mask[[row[int(k)] for k in station_nodes[i]]] = True
         if not np.any(mask):
             raise ValueError(f"no nodes at {_AXIS[axis]}={station}")
         u = motion[mask]

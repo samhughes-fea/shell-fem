@@ -193,18 +193,23 @@ def beam_section_properties(
         for z in zs[1:-1]:
             if z - z0 <= end_ribs * (z1 - z0) or z1 - z <= end_ribs * (z1 - z0):
                 rib = add_reference_node(mesh, (ref[0], ref[1], float(z)))
-                rigid_link(mesh, bcs, rib, blade.section_nodes(float(z)), dofs=(0, 1))
+                rigid_link(mesh, bcs, rib, blade.section(float(z)).nodes, dofs=(0, 1))
                 bcs.fix([rib], [2, 3, 4])
+    if section_weighting not in ("stiffness", "uniform"):
+        raise ValueError("section_weighting must be 'stiffness' or 'uniform'")
     probes = []
     for z in (za, zb):
         n = add_reference_node(mesh, (ref[0], ref[1], z))
-        nodes = blade.section_nodes(z)
-        if section_weighting == "stiffness":
+        section = blade.section(z)
+        if section_weighting == "stiffness" and section.probed:
+            share = section.node_weights(_axial_stiffness(mesh))
+            nodes = list(share)
+            weights = [share[k] for k in nodes]
+        elif section_weighting == "stiffness":
+            nodes = list(section.nodes)
             weights = _section_weights(mesh, z, nodes)
-        elif section_weighting == "uniform":
-            weights = None
         else:
-            raise ValueError("section_weighting must be 'stiffness' or 'uniform'")
+            nodes, weights = list(section.contour_nodes), None
         distributing_link(mesh, bcs, n, nodes, weights)
         probes.append(n)
     cases = []
@@ -269,11 +274,32 @@ def beam_section_properties(
                                  (float(x_sc + ref[0]), float(y_sc + ref[1])), float(m), centre, K6, K7, S_w)
 
 
-def _section_weights(mesh, z: float, nodes: Sequence[int]) -> List[float]:
-    """Axial stiffness share of each section node: Et (= 1 / (A^-1)_11 along the beam axis)
-    times its share of the element edges on the section (Simpson weights on quadratic edges)."""
+def _membrane_et(e, cache: Dict[int, float]) -> float:
+    """Et of a shell element along the beam axis: 1 / (A^-1)_11 with material axis 1 turned onto z."""
     from laminate_constitutive_model.laminate_kinematics import integrate_abd
 
+    key = id(e.laminate)
+    if key not in cache:
+        a = np.linalg.inv(integrate_abd(Laminate(e.laminate.plies))[:3, :3])  # membrane, wall not bending
+        c2 = np.asarray(e.frame)[0, 2] ** 2  # material axis 1 along the beam axis: c2 = 1
+        cache[key] = 1.0 / (c2 * a[0, 0] + (1.0 - c2) * a[1, 1])
+    return cache[key]
+
+
+def _axial_stiffness(mesh):
+    """Line density Et of a probe segment, from the first shell element built on its kernel element."""
+    cache: Dict[int, float] = {}
+
+    def density(segment) -> float:
+        return _membrane_et(mesh.element(segment.shell_elements[0]), cache)
+
+    return density
+
+
+def _section_weights(mesh, z: float, nodes: Sequence[int]) -> List[float]:
+    """Axial stiffness share of each section node on a mesh with no kernel probe: Et (= 1 /
+    (A^-1)_11 along the beam axis) times its share of the element edges on the section
+    (Simpson weights on quadratic edges)."""
     weight = {int(n): 0.0 for n in nodes}
     scale = max(1.0, abs(z))
     cache: Dict[int, float] = {}
@@ -283,13 +309,7 @@ def _section_weights(mesh, z: float, nodes: Sequence[int]) -> List[float]:
         on = np.abs(X[:, 2] - z) <= 1e-9 * scale
         if on.sum() < 2:
             continue
-        key = id(e.laminate)
-        if key not in cache:
-            a = np.linalg.inv(integrate_abd(Laminate(e.laminate.plies))[:3, :3])  # membrane, wall not bending
-            frame = np.asarray(e.frame)
-            c2 = frame[0, 2] ** 2  # material axis 1 along the beam axis: c2 = 1
-            cache[key] = 1.0 / (c2 * a[0, 0] + (1.0 - c2) * a[1, 1])
-        Et = cache[key]
+        Et = _membrane_et(e, cache)
         nc = 4 if len(ids) in (4, 8) else 3
         for k in range(nc):
             a_, b_ = k, (k + 1) % nc
@@ -329,7 +349,7 @@ def _fit_warping_stiffness(blade: BladeMesh, shear_centre, solver) -> Tuple[floa
     refs = []
     for z in zs[1:]:
         r = add_reference_node(mesh, (shear_centre[0], shear_centre[1], float(z)))
-        rigid_link(mesh, bcs, r, blade.section_nodes(float(z)), dofs=(0, 1))
+        rigid_link(mesh, bcs, r, blade.section(float(z)).nodes, dofs=(0, 1))
         bcs.fix([r], [2, 3, 4])
         refs.append(r)
     case = LoadCase("unit_torque").add_nodal_load(refs[-1], 5, 1.0)
