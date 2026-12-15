@@ -28,6 +28,7 @@ pull request.
 | FD-018 | Free vibration checked against Leissa (Example 38), with HRZ-lumped mass as an option | [R12](../r/R12_free_vibration.md) | [V9](../v/V9_vibration.md) | #111 | Unreleased |
 | FD-019 | Blade sections from the kernel's mesh probe (`BladeMesh.section`), at stations and between them | – | [V6](../v/V6_blades.md) | #119 | Unreleased |
 | FD-020 | Element-level cross-check against OpenSG's MITC shell elements | – | [V10](../v/V10_opensg_elements.md) | #123 | Unreleased |
+| FD-021 | MITC4+ shell `quad4_mitc4p`; distorted meshes and the hyperboloid in the locking sweep | [R3](../r/R3_curved_shells.md) | [V3](../v/V3_shell_obstacle_course.md), [V10](../v/V10_opensg_elements.md) | #126 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under

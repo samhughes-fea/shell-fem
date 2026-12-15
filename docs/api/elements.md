@@ -35,6 +35,9 @@ Shell elements of both formulations (Kirchhoff-Love and Mindlin-Reissner), the i
 ```{eval-rst}
 .. currentmodule:: shell_fem
 
+.. autoclass:: MITC4PlusShellElement
+   :members:
+
 .. autoclass:: CurvedQuad4ShellElement
    :members:
 

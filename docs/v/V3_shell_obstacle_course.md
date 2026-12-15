@@ -67,6 +67,23 @@ The locking sweep, computed over converged on 8 × 8 at R/t = 10 / 100 / 1000:
 | Isogeometric, p = 3, projected membrane | 0.991 / 0.995 / 0.998 | 0.782 / 0.924 / 0.636 | 0.931 / 0.993 / 0.980 |
 | Isogeometric, p = 3, `membrane="standard"` | — / — / 0.585 | — / — / 0.122 | — / — / 0.723 |
 
+A mesh along the lines of curvature, as every mesh above is, has flat quads on these
+surfaces (the four nodes of each quad lie in one plane), so it never tests an element
+on warped quads. `distortion=0.3` moves the interior nodes off the grid lines, by up to
+0.3 of an element, and keeps the edges, the load points and the centre in place. The
+sweep then reads, on 8 × 8 against the same undistorted curved Quad8 reference,
+R/t = 10 / 100 / 1000, with the two hyperboloids of {cite:t}`ko2017`
+($x^2 + z^2 = 1 + y^2$, pressure $p_0 \cos 2\theta$, R = 1 at the waist; clamped ends
+membrane-dominated, free ends bending-dominated):
+
+| Element | Mesh | Scordelis-Lo | Pinched hemisphere | Hyperboloid, clamped | Hyperboloid, free |
+|---|---|---|---|---|---|
+| Curved MITC4, bilinear membrane | regular | 0.932 / 0.947 / 1.004 | 0.966 / 0.990 / 0.998 | 0.981 / 0.951 / 0.919 | 0.985 / 1.011 / 1.009 |
+| MITC4+ (`quad4_mitc4p`) | regular | the same | the same | the same | the same |
+| Curved MITC4 (`quad4_curved`, incompatible modes) | distorted | 0.964 / 1.034 / 1.265 | 0.968 / 0.995 / 0.688 | 0.977 / 0.954 / 0.933 | 0.981 / 0.999 / 0.868 |
+| Curved MITC4, bilinear membrane | distorted | 0.917 / 0.940 / 1.088 | 0.965 / 0.991 / 0.677 | 0.974 / 0.941 / 0.908 | 0.975 / 0.998 / 0.858 |
+| MITC4+ (`quad4_mitc4p`) | distorted | 0.917 / 0.938 / 1.115 | 0.965 / 0.998 / 1.006 | 0.976 / 0.942 / 0.909 | 0.974 / 0.999 / 0.996 |
+
 ```{figure} ../../examples/27_shell_obstacle_course/figures/locking_sweep.png
 :width: 100%
 
@@ -99,6 +116,15 @@ The locking sweep, computed over converged on 8 × 8 at R/t = 10 / 100 / 1000:
   0.3006 {cite:p}`kiendl2009` over the Reissner-Mindlin 0.3024 the course quotes.
   Without the B-bar projection of [R5](../r/R5_isogeometric.md) the patch locks at
   R/t = 1000.
+
+- **MITC4+ removes the membrane locking of warped quads.** On the distorted 8 × 8 mesh
+  at R/t = 1000 the bending-dominated shells lock with the bilinear membrane
+  (hemisphere 0.68, free hyperboloid 0.86) and not with MITC4+ (1.01, 1.00), as
+  {cite:t}`ko2017` report. On the regular meshes, whose quads are flat, the two are
+  the same element. The membrane-dominated clamped hyperboloid reads 0.91–0.93 for
+  every Quad4 at R/t = 1000 on 8 × 8: its boundary layer at the clamp is narrower
+  than an element, a resolution limit rather than locking. `tests/test_mitc4_plus.py`
+  checks the free hyperboloid.
 
 ## Limits
 
