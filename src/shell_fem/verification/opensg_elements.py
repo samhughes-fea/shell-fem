@@ -77,7 +77,7 @@ def wall_law(element) -> np.ndarray:
 
     Parameters
     ----------
-    element : ShellElement
+    element : shell_fem.ShellElement
         An element with a classical (unenriched) section.
 
     Returns
@@ -115,16 +115,16 @@ def opensg_element_stiffness(
         then the centre node of a 9-node quad. N is 3, 4, 6, 8 or 9.
     C : numpy.ndarray, shape (8, 8)
         Wall law [ABD, G] in the material frame (see ``wall_law``).
-    material_axis : sequence of 3 floats
+    material_axis : array_like, shape (3,)
         Direction projected on the element to give the material 1-axis, as shell-fem's
         ``material_axis`` and OpenSG's per-element orientation.
-    normal : sequence of 3 floats, optional
+    normal : array_like, shape (3,), optional
         Wall normal; by default from the corner nodes, counter-clockwise.
 
     Returns
     -------
-    numpy.ndarray, shape (6N, 6N)
-        Node by node [u, v, w, theta_x, theta_y, theta_z]; the MITC3+ bubble is condensed.
+    numpy.ndarray
+        Shape (6 N, 6 N), node by node [u, v, w, theta_x, theta_y, theta_z]; the MITC3+ bubble is condensed.
     """
     jnp, sg_elements, sg_gamma = _opensg()
     x = np.asarray(coordinates, dtype=float)
@@ -157,7 +157,7 @@ def _dofs(n_nodes: int, components: Tuple[int, ...]) -> list:
     return [6 * i + c for i in range(n_nodes) for c in components]
 
 
-#: DOF groups compared block by block: in-plane (u, v) and plate (w, theta_x, theta_y).
+#: The DOF groups compared block by block, in-plane (u, v) and plate (w, theta_x, theta_y).
 MEMBRANE_DOFS = (0, 1)
 PLATE_DOFS = (2, 3, 4)
 
@@ -194,8 +194,8 @@ class ElementComparison:
     patch_energies: Dict[str, float] = field(default_factory=dict)
 
 
-#: Constant-strain states imposed on the nodes: (u, v, w, theta_x, theta_y) of a point (x, y).
-#: Kirchhoff curvature: theta_y = -w_x, theta_x = w_y (shear-free).
+#: The constant-strain states imposed on the nodes, as (u, v, w, theta_x, theta_y) of a
+#: point (x, y); the curvature states are Kirchhoff's, theta_y = -w_x and theta_x = w_y.
 PATCH_STATES = {
     "e11": lambda x, y: (x, 0.0, 0.0, 0.0, 0.0),
     "e22": lambda x, y: (0.0, y, 0.0, 0.0, 0.0),
@@ -218,10 +218,10 @@ def compare_with_opensg(element, material_axis: Sequence[float] = (1.0, 0.0, 0.0
 
     Parameters
     ----------
-    element : ShellElement
+    element : shell_fem.ShellElement
         Built with ``drilling_factor=0``, a classical section and its nodes in the
         global x-y plane (patch states are written in x, y).
-    material_axis : sequence of 3 floats
+    material_axis : array_like, shape (3,)
         The element's material axis (shell-fem's default is global x).
 
     Returns
