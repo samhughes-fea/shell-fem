@@ -63,6 +63,11 @@ class TestAgainstOpenSG:
         K_sf, K_osg = self._matrices(el)
         assert np.linalg.norm(K_sf - K_osg) <= 1e-12 * np.linalg.norm(K_osg)
 
+    def test_quad4_mitc4p_is_opensg_mitc4_plus_on_a_flat_element(self, unsymmetric):
+        el = _element("quad4_mitc4p", QUAD, unsymmetric)
+        K_sf, K_osg = self._matrices(el)
+        assert np.linalg.norm(K_sf - K_osg) <= 1e-12 * np.linalg.norm(K_osg)
+
     def test_quad4_matches_in_any_orientation_and_material_axis(self, unsymmetric):
         a, b = 0.7, 0.4
         R = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]) @ np.array(

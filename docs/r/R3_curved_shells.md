@@ -69,6 +69,45 @@ neighbouring elements (`directors=`). The transverse shear is tied as in (R2.1),
 the covariant components of (R3.3) {cite:p}`dvorkin1984`, and the membrane takes the
 incompatible modes of (R2.2).
 
+### 3.3a MITC4+
+
+On a warped quad, which a mesh not aligned with the lines of curvature always has,
+the bilinear membrane locks in bending-dominated thin shells. The MITC4+ element of
+{cite:t}`ko2017` (`quad4_mitc4p`, or `membrane="mitc4+"`) keeps the MITC4 shear and
+ties the covariant membrane strains instead: $e_{rr}$ at A $(0, 1)$ and B $(0, -1)$,
+$e_{ss}$ at C $(1, 0)$ and D $(-1, 0)$, $e_{rs}$ at the centre E, each from the
+displacement-based strains of (R3.1) at that point, and interpolates them with
+coefficients of the element's distortion. With $\mathbf x_r$, $\mathbf x_s$ and
+$\mathbf x_d = \tfrac14\sum_i r_i s_i \mathbf x_i$ the geometric vectors of the
+bilinear quad and $\mathbf m_r$, $\mathbf m_s$ their duals in the plane of
+$\mathbf x_r$, $\mathbf x_s$, let $c_r = \mathbf x_d\cdot\mathbf m_r$,
+$c_s = \mathbf x_d\cdot\mathbf m_s$ and $d = c_r^2 + c_s^2 - 1$; then
+
+\begin{equation*}
+a_A = \frac{c_r (c_r - 1)}{2d},\quad a_B = \frac{c_r (c_r + 1)}{2d},\quad
+a_C = \frac{c_s (c_s - 1)}{2d},\quad a_D = \frac{c_s (c_s + 1)}{2d},\quad
+a_E = \frac{2 c_r c_s}{d}
+\tag{R3.3a}
+\end{equation*}
+
+and
+
+\begin{align*}
+e_{rr} &= \tfrac12 (1 - 2a_A + s + 2a_A s^2)\, e^A_{rr} + \tfrac12 (1 - 2a_B - s + 2a_B s^2)\, e^B_{rr}
+          + (s^2 - 1)(a_C e^C_{ss} + a_D e^D_{ss} + a_E e^E_{rs}), \\
+e_{ss} &= (r^2 - 1)(a_A e^A_{rr} + a_B e^B_{rr} + a_E e^E_{rs})
+          + \tfrac12 (1 - 2a_C + r + 2a_C r^2)\, e^C_{ss} + \tfrac12 (1 - 2a_D - r + 2a_D r^2)\, e^D_{ss}, \\
+e_{rs} &= \tfrac14 (r + 4a_A rs)\, e^A_{rr} + \tfrac14 (-r + 4a_B rs)\, e^B_{rr}
+          + \tfrac14 (s + 4a_C rs)\, e^C_{ss} + \tfrac14 (-s + 4a_D rs)\, e^D_{ss} + (1 + a_E rs)\, e^E_{rs}
+\tag{R3.3b}
+\end{align*}
+
+(Ko, Lee and Bathe, Eq. 27), turned back to the tangent frame of the Gauss point by
+the inverse Jacobian. On a flat element, distorted or not, (R3.3b) gives the bilinear
+membrane back, so the element differs from the bilinear `quad4_curved` only where the
+quad is warped; it equals OpenSG's MITC4+ on flat elements to round-off
+([V10](../v/V10_opensg_elements.md)).
+
 ### 3.4 MITC6 Tri6
 
 The quadratic triangle locks in membrane and in shear on thin curved shells. Both are
@@ -94,7 +133,8 @@ rules above. Results are sampled at the 2 × 2 points (quads) or 3 points (trian
 ## 5. Implementation
 
 {py:class}`~shell_fem.CurvedShellElement` and its subclasses {py:class}`~shell_fem.CurvedQuad8ShellElement` (`"quad8_curved"`),
-{py:class}`~shell_fem.CurvedQuad4ShellElement` (`"quad4_curved"`, `membrane=`, `directors=`) and
+{py:class}`~shell_fem.CurvedQuad4ShellElement` (`"quad4_curved"`, `membrane=`, `directors=`),
+{py:class}`~shell_fem.MITC4PlusShellElement` (`"quad4_mitc4p"`) and
 {py:class}`~shell_fem.Tri6ShellElement` (`"tri6"`, `membrane="mitc"` or `"standard"`) in
 `shell_fem.pre_processing.element_library.curved_shell`. {py:meth}`~shell_fem.CurvedShellElement.curvature`
 returns the principal curvatures of the element surface.
@@ -105,7 +145,9 @@ Nodal directors come from each element's own geometry unless given, so neighbour
 directors agree only as well as the mesh resolves the surface. With curved in-plane
 edges the MITC6 membrane reproduces a constant membrane strain only approximately, a
 few percent on strongly curved edges. The curved MITC4 keeps a mild membrane locking on
-the thin pinched cylinder at coarse meshes, as every MITC4 does.
+the thin pinched cylinder at coarse meshes, as every MITC4 does; MITC4+ does too, since
+that mesh's quads are flat, and the drop is mostly resolution of the load
+([V3](../v/V3_shell_obstacle_course.md)).
 
 ## 7. Verification
 
@@ -115,4 +157,4 @@ S8R/S6: [V7](../v/V7_calculix.md).
 
 ## 8. References
 
-{cite:t}`ahmad1970`, {cite:t}`dvorkin1984`, {cite:t}`lee2004`.
+{cite:t}`ahmad1970`, {cite:t}`dvorkin1984`, {cite:t}`ko2017`, {cite:t}`lee2004`.

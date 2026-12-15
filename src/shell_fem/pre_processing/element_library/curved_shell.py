@@ -359,7 +359,9 @@ class CurvedQuad4ShellElement(CurvedShellElement):
     Bilinear geometry, a director at each node, global rotations and the drilling
     penalty of the curved elements, the covariant transverse shear strains tied at
     the edge midpoints (MITC4), and the Wilson/Taylor incompatible membrane modes of
-    the flat Quad4 (``membrane="incompatible"``, the default). 2 x 2 Gauss points.
+    the flat Quad4 (``membrane="incompatible"``, the default), the bilinear membrane
+    (``"standard"``) or the MITC4+ assumed membrane (``"mitc4+"``, see
+    ``MITC4PlusShellElement``). 2 x 2 Gauss points.
 
     The curvature comes from the directors, not from the bilinear geometry (whose
     elements are flat on a cylinder). Pass ``directors`` (4 x 3, the unit normals
@@ -379,9 +381,11 @@ class CurvedQuad4ShellElement(CurvedShellElement):
     NATURAL_CENTROID = (0.0, 0.0)
     EDGES = ((0, 1), (1, 2), (2, 3), (3, 0))
 
+    MEMBRANES = ("incompatible", "standard", "mitc4+")
+
     def __init__(self, *args, directors: Optional[np.ndarray] = None, membrane: str = "incompatible", **kwargs):
-        if membrane not in ("incompatible", "standard"):
-            raise ValueError("membrane must be 'incompatible' or 'standard'")
+        if membrane not in self.MEMBRANES:
+            raise ValueError(f"membrane must be one of {', '.join(repr(m) for m in self.MEMBRANES)}")
         self.membrane = membrane
         if directors is not None:
             directors = np.asarray(directors, dtype=float).reshape(4, 3)
@@ -424,6 +428,86 @@ class CurvedQuad4ShellElement(CurvedShellElement):
 
     def _incompatible_operator(self, xi, eta):
         return Quad4ShellElement._incompatible_operator(self, xi, eta)
+
+    # ------------------------------------------------------- MITC4+ membrane
+    # Tying points A (0, 1), B (0, -1) for e_rr, C (1, 0), D (-1, 0) for e_ss and E (0, 0)
+    # for e_rs, as Ko, Lee and Bathe (2017) number them.
+    _MITC4P_POINTS = ((0.0, 1.0), (0.0, -1.0), (1.0, 0.0), (-1.0, 0.0), (0.0, 0.0))
+
+    def _covariant_membrane_rows(self, xi: float, eta: float) -> np.ndarray:
+        """Displacement-based covariant membrane rows [e_rr; e_ss; e_rs] (3 x 24) at (xi, eta)."""
+        p = self._point(xi, eta)
+        rows = self._standard_rows(xi, eta)[:3]  # [e_xx, e_yy, 2 e_xy] in the point frame
+        J = p["J"]  # J[r, c] = a_r . e_c
+
+        def cov(u: int, v: int) -> np.ndarray:
+            gu, gv = J[u], J[v]
+            return gu[0] * gv[0] * rows[0] + gu[1] * gv[1] * rows[1] + 0.5 * (gu[0] * gv[1] + gu[1] * gv[0]) * rows[2]
+
+        return np.vstack([cov(0, 0), cov(1, 1), cov(0, 1)])
+
+    def _mitc4p_coefficients(self) -> Tuple[float, float, float, float, float]:
+        """a_A ... a_E of Ko, Lee and Bathe (2017), Eq. 24, from the element's distortion vectors."""
+        cached = getattr(self, "_mitc4p_a", None)
+        if cached is not None:
+            return cached
+        X = self.coordinates
+        r, s = self.NATURAL_NODES[:, 0], self.NATURAL_NODES[:, 1]
+        x_r, x_s, x_d = (0.25 * r) @ X, (0.25 * s) @ X, (0.25 * r * s) @ X
+        M = np.linalg.inv(np.array([[x_r @ x_r, x_r @ x_s], [x_s @ x_r, x_s @ x_s]]))
+        m_r, m_s = M[0, 0] * x_r + M[0, 1] * x_s, M[1, 0] * x_r + M[1, 1] * x_s
+        c_r, c_s = float(x_d @ m_r), float(x_d @ m_s)
+        d = c_r * c_r + c_s * c_s - 1.0
+        a = (c_r * (c_r - 1) / (2 * d), c_r * (c_r + 1) / (2 * d), c_s * (c_s - 1) / (2 * d),
+             c_s * (c_s + 1) / (2 * d), 2 * c_r * c_s / d)
+        self._mitc4p_a = a
+        return a
+
+    def _mitc4p_membrane_rows(self, xi: float, eta: float) -> np.ndarray:
+        """MITC4+ assumed membrane rows [e_xx, e_yy, 2 e_xy] (Ko, Lee and Bathe 2017, Eq. 27) at (xi, eta)."""
+        aA, aB, aC, aD, aE = self._mitc4p_coefficients()
+        tied = [self._covariant_membrane_rows(r, s) for r, s in self._MITC4P_POINTS]
+        eA, eB, eC, eD, eE = tied[0][0], tied[1][0], tied[2][1], tied[3][1], tied[4][2]
+        r, s = xi, eta
+        e_rr = (0.5 * (1 - 2 * aA + s + 2 * aA * s * s) * eA + 0.5 * (1 - 2 * aB - s + 2 * aB * s * s) * eB
+                + (s * s - 1) * (aC * eC + aD * eD + aE * eE))
+        e_ss = ((r * r - 1) * (aA * eA + aB * eB + aE * eE) + 0.5 * (1 - 2 * aC + r + 2 * aC * r * r) * eC
+                + 0.5 * (1 - 2 * aD - r + 2 * aD * r * r) * eD)
+        e_rs = (0.25 * (r + 4 * aA * r * s) * eA + 0.25 * (-r + 4 * aB * r * s) * eB
+                + 0.25 * (s + 4 * aC * r * s) * eC + 0.25 * (-s + 4 * aD * r * s) * eD + (1 + aE * r * s) * eE)
+        # covariant tensor E_cov = J E J^T, so E = J^-1 E_cov J^-T in the point frame
+        P = np.linalg.inv(self._point(xi, eta)["J"])  # P[c, r]
+        return np.vstack([
+            P[0, 0] ** 2 * e_rr + 2 * P[0, 0] * P[0, 1] * e_rs + P[0, 1] ** 2 * e_ss,
+            P[1, 0] ** 2 * e_rr + 2 * P[1, 0] * P[1, 1] * e_rs + P[1, 1] ** 2 * e_ss,
+            2 * (P[0, 0] * P[1, 0] * e_rr + (P[0, 0] * P[1, 1] + P[0, 1] * P[1, 0]) * e_rs + P[0, 1] * P[1, 1] * e_ss),
+        ])
+
+    def in_plane_operator(self, xi: float, eta: float) -> np.ndarray:
+        B = super().in_plane_operator(xi, eta)
+        if self.membrane == "mitc4+":
+            B[:3] = self._expand_standard(self._mitc4p_membrane_rows(xi, eta))
+        return B
+
+
+class MITC4PlusShellElement(CurvedQuad4ShellElement):
+    """The MITC4+ shell (Ko, Lee and Bathe 2017): ``"quad4_mitc4p"``.
+
+    ``quad4_curved`` with ``membrane="mitc4+"``: the MITC4 transverse shear and the
+    MITC4+ assumed membrane strains, the covariant e_rr tied at (0, +-1), e_ss at
+    (+-1, 0) and e_rs at the centre and interpolated with the element's distortion
+    coefficients, which removes membrane locking of curved and distorted elements. On a
+    flat element it reduces to the bilinear membrane and equals OpenSG's MITC4+ ([V10]).
+    Directors as ``quad4_curved``.
+
+    Reference: Y. Ko, P.-S. Lee and K.-J. Bathe, "A new MITC4+ shell element",
+    Computers & Structures 182 (2017) 404-418.
+    """
+
+    TOPOLOGY = "quad4_mitc4p"
+
+    def __init__(self, *args, directors: Optional[np.ndarray] = None, membrane: str = "mitc4+", **kwargs):
+        super().__init__(*args, directors=directors, membrane=membrane, **kwargs)
 
 
 class Tri6ShellElement(CurvedShellElement):
@@ -603,7 +687,8 @@ class Tri6ShellElement(CurvedShellElement):
         return B
 
 
-__all__ = ["CurvedQuad4ShellElement", "CurvedShellElement", "CurvedQuad8ShellElement", "Tri6ShellElement"]
+__all__ = ["CurvedQuad4ShellElement", "CurvedShellElement", "CurvedQuad8ShellElement", "MITC4PlusShellElement",
+           "Tri6ShellElement"]
 
 
 def _register() -> None:
@@ -614,6 +699,8 @@ def _register() -> None:
         DEFAULT_ELEMENTS.register(Tri6ShellElement)
     if "quad4_curved" not in DEFAULT_ELEMENTS.names():
         DEFAULT_ELEMENTS.register(CurvedQuad4ShellElement)
+    if "quad4_mitc4p" not in DEFAULT_ELEMENTS.names():
+        DEFAULT_ELEMENTS.register(MITC4PlusShellElement)
 
 
 _register()

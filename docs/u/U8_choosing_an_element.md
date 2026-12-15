@@ -15,6 +15,7 @@ classes plug in through `ElementRegistry`.
 | `quad8_curved` | `CurvedQuad8ShellElement` | Mindlin-Reissner | 8 | curved | no | the default: blades, curved shells, thick laminates | [R3](../r/R3_curved_shells.md) | [V3](../v/V3_shell_obstacle_course.md), [V7](../v/V7_calculix.md) |
 | `tri6` | `Tri6ShellElement` | Mindlin-Reissner (MITC6) | 6 | curved | no | triangles beside curved Quad8 | [R3](../r/R3_curved_shells.md) | [V3](../v/V3_shell_obstacle_course.md) |
 | `quad4_curved` | `CurvedQuad4ShellElement` | Mindlin-Reissner (MITC4) | 4 | curved, by nodal directors | mild membrane locking on the thin cylinder at coarse meshes | a first-order curved shell; warped and twisted geometry | [R3](../r/R3_curved_shells.md) | [V3](../v/V3_shell_obstacle_course.md) |
+| `quad4_mitc4p` | `MITC4PlusShellElement` | Mindlin-Reissner (MITC4+) | 4 | curved, by nodal directors | no membrane locking on warped quads (distorted hemisphere 1.01 against 0.68 for MITC4 at R/t = 1000) | a first-order curved shell on unstructured or distorted meshes | [R3](../r/R3_curved_shells.md) | [V3](../v/V3_shell_obstacle_course.md), [V10](../v/V10_opensg_elements.md) |
 | `quad4` | `Quad4ShellElement` | Mindlin-Reissner (MITC4) | 4 | flat facet | as `quad4_curved`; 26–31% too flexible on the twisted beam | flat plates, coarse first models | [R2](../r/R2_flat_shells.md) | [V2](../v/V2_plates.md), [V3](../v/V3_shell_obstacle_course.md) |
 | `tri3` | `Tri3ShellElement` | Mindlin-Reissner (MITC3) | 3 | flat facet | yes | filling regions that cannot take quads | [R2](../r/R2_flat_shells.md) | [V3](../v/V3_shell_obstacle_course.md) |
 | `quad8` | `Quad8ShellElement` | Mindlin-Reissner | 8 | flat | yes | flat plates with curved in-plane edges | [R2](../r/R2_flat_shells.md) | [V3](../v/V3_shell_obstacle_course.md) |
@@ -32,7 +33,8 @@ accept its names, but the mesh builders do not.
    a Mindlin-Reissner element: it carries transverse shear. Kirchhoff-Love elements
    take `CLPTModel()` only and refuse other kinematics.
 2. **Is the surface curved?** Use `quad8_curved` (with `tri6` where the mesh needs
-   triangles), or `quad4_curved` for a cheaper first-order mesh. Flat facets
+   triangles), or `quad4_mitc4p` for a cheaper first-order mesh (`quad4_curved` is the
+same on a mesh along the lines of curvature, and locks on warped quads). Flat facets
    (`quad4`, `tri3`, `quad8`) approximate a curved surface by planes, and `tri3` and
    `quad8` lock on thin curved shells.
 3. **Thin shell and Kirchhoff-Love kinematics wanted?** `quad4_dkq` is the better of
