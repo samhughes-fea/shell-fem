@@ -29,6 +29,8 @@ pull request.
 | FD-019 | Blade sections from the kernel's mesh probe (`BladeMesh.section`), at stations and between them | – | [V6](../v/V6_blades.md) | #119 | Unreleased |
 | FD-020 | Element-level cross-check against OpenSG's MITC shell elements | – | [V10](../v/V10_opensg_elements.md) | #123 | Unreleased |
 | FD-021 | MITC4+ shell `quad4_mitc4p`; distorted meshes and the hyperboloid in the locking sweep | [R3](../r/R3_curved_shells.md) | [V3](../v/V3_shell_obstacle_course.md), [V10](../v/V10_opensg_elements.md) | #126 | Unreleased |
+| FD-022 | MITC3+ shell `tri3_mitc3p` | [R3](../r/R3_curved_shells.md) | [V3](../v/V3_shell_obstacle_course.md), [V10](../v/V10_opensg_elements.md) | #133 | Unreleased |
+| FD-023 | MITC9 shells `quad9_mitc9`, `quad8_mitc9`; untied Tri6 (`tying="none"`) | [R3](../r/R3_curved_shells.md) | [V3](../v/V3_shell_obstacle_course.md), [V10](../v/V10_opensg_elements.md) | #133 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under
