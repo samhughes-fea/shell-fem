@@ -27,6 +27,7 @@ pull request.
 | FD-017 | Blade collapse under ULS (Example 35), against CalculiX NLGEOM | [R8](../r/R8_corotational.md) | [V5](../v/V5_nonlinear.md) | #88 | Unreleased |
 | FD-018 | Free vibration checked against Leissa (Example 38), with HRZ-lumped mass as an option | [R12](../r/R12_free_vibration.md) | [V9](../v/V9_vibration.md) | #111 | Unreleased |
 | FD-019 | Blade sections from the kernel's mesh probe (`BladeMesh.section`), at stations and between them | – | [V6](../v/V6_blades.md) | #119 | Unreleased |
+| FD-020 | Element-level cross-check against OpenSG's MITC shell elements | – | [V10](../v/V10_opensg_elements.md) | #123 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under

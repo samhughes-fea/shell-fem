@@ -34,6 +34,9 @@ classifiers = [
 blade = ["implicit-geometry-kernel>=0.9.12"]
 sparse = ["scipy>=1.8"]
 gmsh = ["gmsh>=4.11"]
+# element-level cross-check against OpenSG's MITC shell elements (V10); it calls
+# OpenSG internals, so the release is pinned
+opensg = ["opensg==2.4.0"]
 plots = ["matplotlib>=3.5"]
 examples = ["scipy>=1.8", "matplotlib>=3.5", "gmsh>=4.11"]
 dev = ["scipy>=1.8", "pytest>=7", "gmsh>=4.11", "matplotlib>=3.5", "build>=1.0", "twine>=5"]

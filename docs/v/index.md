@@ -19,6 +19,7 @@ V document that checks it, and each V document links back.
 | [V7](V7_calculix.md) | CalculiX comparisons | Plate, curved panel, blade segment and full blade, statics and buckling | R2, R3, R7 | `test_kernels.py`; examples 07, 25, 32 |
 | [V8](V8_mesh_convergence.md) | Mesh convergence of the blade | Observed order, extrapolation and GCI on two mesh ladders | R11 | `test_mesh_convergence.py`; example 30 |
 | [V9](V9_vibration.md) | Free vibration | Plates and a cylinder against Leissa, Navier and Sanders, consistent and lumped mass | R12 | `test_vibration_benchmarks.py`; example 38 |
+| [V10](V10_opensg_elements.md) | OpenSG's MITC shell elements | Each flat element's stiffness against OpenSG's MITC3+, MITC4+, MITC9 and Tri6 on the same nodes and wall law | R2 | `test_opensg_elements.py` (`external`) |
 
 The numbers on V1–V8 are those of the committed examples and tests at the time of
 writing; the tests assert them within the tolerances stated. V9's table is written from
@@ -39,4 +40,5 @@ V6_blades
 V7_calculix
 V8_mesh_convergence
 V9_vibration
+V10_opensg_elements
 ```
