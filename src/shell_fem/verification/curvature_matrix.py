@@ -60,13 +60,20 @@ MESHES: Dict[str, float] = {"regular": 0.0, "distorted": 0.3}
 #: The three mesh densities of every element.
 LEVELS: Tuple[str, ...] = ("coarse", "medium", "fine")
 
-#: Largest |computed / reference - 1| on the fine mesh for an element to cover a curvature.
+#: Largest error of computed over reference on the fine mesh for an element to cover a curvature.
 TOLERANCE = 0.05
 
 REISSNER_MINDLIN = "reissner_mindlin"
 KIRCHHOFF_LOVE = "kirchhoff_love"
 
-#: The converged solution of each theory: (element, n).
+#: The (problem, R/t) pairs whose converged value does not exist in a theory, left out of the
+#: coverage. Under a point load the Reissner-Mindlin deflection is singular (it grows as
+#: log(1/h), about 3% per halving of the mesh on the thick pinched cylinder), so the
+#: "converged" value is only that of the reference mesh.
+SINGULAR: Dict[str, Tuple[Tuple[str, float], ...]] = {"reissner_mindlin": (("pinched_cylinder", 10.0),),
+                                                     "kirchhoff_love": ()}
+
+#: The converged solution of each theory, as (element, n).
 REFERENCES: Dict[str, Tuple[str, int]] = {REISSNER_MINDLIN: ("quad8_curved", 48), KIRCHHOFF_LOVE: ("iga4", 32)}
 
 
@@ -94,7 +101,7 @@ class MatrixElement:
     key: str
     label: str
     element: str
-    meshes: Tuple[int, int]
+    meshes: Tuple[int, int, int]
     theory: str = REISSNER_MINDLIN
     options: Mapping[str, object] = field(default_factory=dict)
 
@@ -109,12 +116,12 @@ ELEMENTS: Tuple[MatrixElement, ...] = (
     MatrixElement("iga3", "Isogeometric KL, p = 3", "iga3", (8, 16, 32), theory=KIRCHHOFF_LOVE),
 )
 
-#: The curvatures each element covers (see the module docstring); checked at each docs build.
+#: The curvatures each element covers (see the module docstring), checked at each docs build.
 CLAIMS: Dict[str, Tuple[str, ...]] = {
-    "mitc4p": ("flat", "single", "double"),
+    "mitc4p": ("flat", "double"),
     "mitc3p": ("flat", "double"),
     "mitc9_9": ("flat", "single", "double"),
-    "mitc9_8": ("flat",),
+    "mitc9_8": ("flat", "double"),
     "tri6_untied": (),
     "iga3": ("flat", "single", "double"),
 }
@@ -179,6 +186,11 @@ class MatrixEntry:
     def error(self) -> float:
         return abs(self.ratio - 1.0)
 
+    @property
+    def singular(self) -> bool:
+        """The converged value does not exist in this element's theory (``SINGULAR``)."""
+        return (self.problem, self.slenderness) in SINGULAR[element(self.element).theory]
+
 
 def _build(problem: str):
     return _sb.LOCKING_PROBLEMS[problem]
@@ -228,7 +240,7 @@ def _reference(problem: str, slenderness: float, theory: str,
 
 def run_matrix(elements: Iterable[MatrixElement] = ELEMENTS, problems: Optional[Sequence[str]] = None,
                slenderness: Sequence[float] = SLENDERNESS, meshes: Sequence[str] = tuple(MESHES),
-               levels: Sequence[str] = None) -> List[MatrixEntry]:
+               levels: Optional[Sequence[str]] = None) -> List[MatrixEntry]:
     """Every element on every problem, slenderness, mesh and density (a few minutes in all)."""
     problems = problems or [p for level in CURVATURES.values() for p in level]
     levels = levels or LEVELS
@@ -237,8 +249,9 @@ def run_matrix(elements: Iterable[MatrixElement] = ELEMENTS, problems: Optional[
 
 
 def covers(entries: Iterable[MatrixEntry], key: str, curvature: str, tolerance: float = TOLERANCE) -> bool:
-    """Whether every fine-mesh entry of that element and curvature is within ``tolerance``."""
-    chosen = [e for e in entries if e.element == key and e.curvature == curvature and e.level == "fine"]
+    """Whether every fine-mesh entry of that element and curvature (``SINGULAR`` ones aside) is within ``tolerance``."""
+    chosen = [e for e in entries if e.element == key and e.curvature == curvature and e.level == "fine"
+              and not e.singular]
     if not chosen:
         raise ValueError(f"no fine-mesh entries for {key} at curvature {curvature}")
     return all(e.error <= tolerance for e in chosen)
@@ -257,12 +270,12 @@ def check_claims(entries: Sequence[MatrixEntry], claims: Mapping[str, Sequence[s
                 problems.append(f"{key} covers {curvature} curvature but CLAIMS does not say so")
             if not passed and curvature in claimed:
                 worst = max((e for e in entries if e.element == key and e.curvature == curvature
-                             and e.level == "fine"), key=lambda e: e.error)
+                             and e.level == "fine" and not e.singular), key=lambda e: e.error)
                 problems.append(f"{key} claims {curvature} curvature but {worst.problem} at R/t = "
                                 f"{worst.slenderness:g} ({worst.mesh}) reads {worst.ratio:.3f}")
     return problems
 
 
 __all__ = ["CLAIMS", "CURVATURES", "ELEMENTS", "KIRCHHOFF_LOVE", "LEVELS", "MESHES", "MatrixElement", "MatrixEntry",
-           "REFERENCES", "REISSNER_MINDLIN", "SLENDERNESS", "TOLERANCE", "check_claims", "covers",
+           "REFERENCES", "REISSNER_MINDLIN", "SINGULAR", "SLENDERNESS", "TOLERANCE", "check_claims", "covers",
            "curvature_of", "element", "reference", "run_entry", "run_matrix", "theory_gap"]

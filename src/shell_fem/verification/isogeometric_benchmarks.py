@@ -7,8 +7,9 @@ of ``degree`` with n x n knot spans over the exact surface. The element names
 ``locking_sweep`` and the examples run the patch beside the finite elements; extra
 keyword arguments (``membrane="standard"``, ``material_axis``) go to the patch.
 ``distortion`` maps the parameter square onto itself unevenly (the shift that
-distorts a finite element mesh, zero on the edges and at the centre), so the knot
-spans no longer follow the lines of curvature while the geometry stays exact.
+distorts a finite element mesh, zero on the edges and at the centre, with the parameter
+lines kept normal to the edges, see ``_distort_square``), so the knot spans no longer
+follow the lines of curvature while the geometry stays exact.
 
 Kirchhoff-Love theory has no transverse shear, so the converged values sit a little
 below the Reissner-Mindlin references: Scordelis-Lo converges to 0.3006 (Kiendl et
@@ -22,7 +23,6 @@ from typing import Optional, Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.mesh_library.builders import _distort
 from shell_fem.processing.isogeometric import KirchhoffLovePatch, ParametricSurface
 
 _NAME = re.compile(r"^iga([2-9])$")
@@ -34,10 +34,27 @@ def iga_degree(element: str) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
+def _distort_square(point, ds: float, dt: float):
+    """``point`` on s + ds sin(2 pi s) sin^2(pi t), t + dt sin^2(pi s) sin(2 pi t).
+
+    The finite element meshes' shift (``builders._distort``) with the cross terms
+    squared, so that it still vanishes on the edges and at the centre and the parameter
+    lines also still cross each edge at the angle they did: the patch's symmetry ties
+    (second row of control points to the first) hold the slope across an edge along
+    that parameter line, which must stay normal to a symmetry plane.
+    """
+
+    def distorted(s, t):
+        return point(s + ds * np.sin(2.0 * np.pi * s) * np.sin(np.pi * t) ** 2,
+                     t + dt * np.sin(np.pi * s) ** 2 * np.sin(2.0 * np.pi * t))
+
+    return distorted
+
+
 def _surface(point, distortion: float, n) -> ParametricSurface:
     if distortion:
-        nu, nv = (n, n) if np.isscalar(n) else n
-        point = _distort(point, distortion / nu, distortion / nv)
+        nu, nv = (int(n), int(n)) if isinstance(n, (int, np.integer)) else (int(n[0]), int(n[1]))
+        point = _distort_square(point, distortion / nu, distortion / nv)
     return ParametricSurface(point)
 
 

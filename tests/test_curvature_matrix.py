@@ -41,13 +41,31 @@ def test_untied_tri6_shear_locks_on_a_thin_plate():
     assert simply_supported_plate("tri6", 8, thickness=1e-3).ratio == pytest.approx(1.0, abs=0.02)
 
 
-def test_isogeometric_hyperboloid_converges_and_a_distorted_parametrisation_stiffens_it():
-    """The projected membrane is built on the knot spans: off the lines of curvature it locks a little (V11)."""
+def test_isogeometric_hyperboloid_converges_on_regular_and_distorted_parametrisations():
     coarse = hyperboloid("iga3", 8, "free", thickness=1e-3).value
     fine = hyperboloid("iga3", 16, "free", thickness=1e-3).value
     distorted = hyperboloid("iga3", 16, "free", thickness=1e-3, distortion=0.3).value
     assert coarse == pytest.approx(fine, rel=0.01)
-    assert 0.9 * fine < distorted < fine
+    assert distorted == pytest.approx(fine, rel=0.01)
+
+
+def test_isogeometric_distortion_keeps_parameter_lines_normal_to_the_edges():
+    """The patch's symmetry ties need the cross-edge parameter line normal to the edge (V11 limits)."""
+    from shell_fem.verification.isogeometric_benchmarks import _distort_square
+
+    f = _distort_square(lambda s, t: np.array([s, t, 0.0]), 0.1, 0.1)
+    h = 1e-6
+    for t in (0.2, 0.5, 0.7):
+        assert np.allclose(f(0.0, t), [0.0, t, 0.0])
+        assert abs((f(h, t) - f(0.0, t))[1]) < 1e-9  # no drift along the edge as s leaves it
+    assert np.allclose(f(0.5, 0.5), [0.5, 0.5, 0.0])
+
+
+def test_the_thick_pinched_cylinder_is_left_out_for_reissner_mindlin_only():
+    assert _entry(problem="pinched_cylinder", curvature="single", slenderness=10.0).singular
+    assert not _entry(element="iga3", problem="pinched_cylinder", curvature="single", slenderness=10.0).singular
+    assert cm.covers([_entry(problem="pinched_cylinder", curvature="single", slenderness=10.0, value=0.5),
+                      _entry(problem="scordelis_lo", curvature="single")], "mitc4p", "single")
 
 
 def _entry(**changes):

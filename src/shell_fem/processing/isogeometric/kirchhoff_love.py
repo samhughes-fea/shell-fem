@@ -475,7 +475,7 @@ class KirchhoffLoveSolution:
     def __init__(self, patch: KirchhoffLovePatch, control_displacements: np.ndarray) -> None:
         self.patch = patch
         self.u = control_displacements
-        #: Work of the loads, (1/2) u . F: the strain energy of the solved patch.
+        #: Work of the loads, half of u dot F, which is the strain energy of the solved patch.
         self.external_work = 0.5 * float(control_displacements @ patch._F)
 
     def displacement(self, s: float, t: float) -> np.ndarray:
