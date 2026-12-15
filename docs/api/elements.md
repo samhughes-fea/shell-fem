@@ -38,6 +38,9 @@ Shell elements of both formulations (Kirchhoff-Love and Mindlin-Reissner), the i
 .. autoclass:: MITC4PlusShellElement
    :members:
 
+.. autoclass:: MITC3PlusShellElement
+   :members:
+
 .. autoclass:: CurvedQuad4ShellElement
    :members:
 

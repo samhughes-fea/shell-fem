@@ -687,8 +687,160 @@ class Tri6ShellElement(CurvedShellElement):
         return B
 
 
-__all__ = ["CurvedQuad4ShellElement", "CurvedShellElement", "CurvedQuad8ShellElement", "MITC4PlusShellElement",
-           "Tri6ShellElement"]
+_T7A, _T7B = (6.0 - np.sqrt(15.0)) / 21.0, (6.0 + np.sqrt(15.0)) / 21.0
+_T7WA, _T7WB = (155.0 - np.sqrt(15.0)) / 2400.0, (155.0 + np.sqrt(15.0)) / 2400.0
+#: The 7-point triangle rule (degree 5), weights summing to 1/2.
+_TRI7 = [(1.0 / 3.0, 1.0 / 3.0, 9.0 / 80.0)] + [
+    (r, s, w) for a, w in ((_T7A, _T7WA), (_T7B, _T7WB)) for r, s in ((a, a), (1.0 - 2.0 * a, a), (a, 1.0 - 2.0 * a))
+]
+
+
+class MITC3PlusShellElement(CurvedShellElement):
+    """The MITC3+ shell (Lee, Lee and Bathe 2014): ``"tri3_mitc3p"``.
+
+    Linear geometry with a director at each node (curved as ``quad4_curved``: pass
+    ``directors``, the unit normals of the true surface at the nodes, or each node
+    takes the facet normal), the displacement-based membrane, and the rotations
+    enriched with the cubic bubble f4 = 27 r s (1 - r - s) on two rotation amplitudes
+    about axes in the tangent plane at the centroid, condensed out element by element.
+    The transverse shear of the corner and bubble rotations alike is tied at the
+    points A to F of Lee, Lee and Bathe (Table 1, d = 1e-4):
+
+        e_rt = 2/3 (e_rt^B - 1/2 e_st^B) + 1/3 (e_rt^C + e_st^C) + 1/3 c (3 s - 1)
+        e_st = 2/3 (e_st^A - 1/2 e_rt^A) + 1/3 (e_rt^C + e_st^C) + 1/3 c (1 - 3 r)
+        c    = e_rt^F - e_rt^D - e_st^F + e_st^E
+
+    Every term is integrated on the 7-point rule. On a flat element it equals OpenSG's
+    MITC3+ to round-off ([V10]); with directors it carries the curvature terms of
+    ``CurvedShellElement``. Classical kinematics only (FSDT, or CLPT for a penalty
+    Kirchhoff-Love limit).
+
+    Reference: Y. Lee, P.-S. Lee and K.-J. Bathe, "The MITC3+ shell element and its
+    performance", Computers & Structures 138 (2014) 12-23.
+    """
+
+    TOPOLOGY = "tri3_mitc3p"
+    N_NODES = 3
+    N_CORNERS = 3
+    NATURAL_NODES = np.array([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]])
+    NATURAL_CENTROID = (1.0 / 3.0, 1.0 / 3.0)
+    EDGES = ((0, 1), (1, 2), (2, 0))
+    TYING_OFFSET = 1.0e-4
+
+    def __init__(self, *args, directors: Optional[np.ndarray] = None, **kwargs):
+        if directors is not None:
+            directors = np.asarray(directors, dtype=float).reshape(3, 3)
+            directors = directors / np.linalg.norm(directors, axis=1, keepdims=True)
+        self._given_directors = directors
+        super().__init__(*args, **kwargs)
+        if self.n_enrichment:
+            raise ValueError("tri3_mitc3p takes classical kinematics (FSDT or CLPT), not enriched ones")
+
+    def _options(self) -> dict:
+        return {**super()._options(), "directors": self._given_directors}
+
+    def shape_functions(self, xi, eta):
+        return np.array([1.0 - xi - eta, xi, eta]), np.array([[-1.0, 1.0, 0.0], [-1.0, 0.0, 1.0]])
+
+    def stiffness_rule(self):
+        return list(_TRI7)
+
+    def shear_rule(self):
+        return list(_TRI7)
+
+    def load_rule(self):
+        return list(_TRI3_POINT)
+
+    def recovery_rule(self):
+        return list(_TRI3_POINT)
+
+    def recovery_basis(self, xi, eta):
+        return np.array([1.0, xi, eta])
+
+    # ------------------------------------------------------------- the bubble
+    def _bubble_axes(self) -> np.ndarray:
+        """Two unit axes (2 x 3) in the tangent plane at the centroid: the bubble rotation amplitudes."""
+        return self._point(*self.NATURAL_CENTROID)["frame"][:2]
+
+    @staticmethod
+    def _f4(r: float, s: float) -> Tuple[float, float, float]:
+        return 27.0 * r * s * (1.0 - r - s), 27.0 * s * (1.0 - 2.0 * r - s), 27.0 * r * (1.0 - r - 2.0 * s)
+
+    def _bubble_standard_rows(self, xi: float, eta: float) -> np.ndarray:
+        """Rows (9 x 2) of the bubble amplitudes, as ``_standard_rows``: bending and shear [yz, xz] only."""
+        p = self._point(xi, eta)
+        e1, e2, e3 = p["frame"]
+        f, fr, fs = self._f4(xi, eta)
+        grad = np.linalg.solve(p["J"], np.array([fr, fs]))  # f4,x ; f4,y in the point frame
+        d, dd = p["d"], p["dd"]
+        B = np.zeros((9, 2))
+        for k, axis in enumerate(self._bubble_axes()):
+            b = np.cross(axis, d)  # beta = f4 (axis x d)
+            db = [np.cross(axis, dd[0]), np.cross(axis, dd[1])]
+            B[3, k] = grad[0] * (e1 @ b) + f * (e1 @ db[0])
+            B[4, k] = grad[1] * (e2 @ b) + f * (e2 @ db[1])
+            B[5, k] = grad[1] * (e1 @ b) + grad[0] * (e2 @ b) + f * (e1 @ db[1] + e2 @ db[0])
+            B[6, k] = f * (e2 @ b)
+            B[7, k] = f * (e1 @ b)
+        return B
+
+    # ------------------------------------------------------- the tied shear
+    def _tying_points(self) -> Tuple[Tuple[float, float], ...]:
+        d = self.TYING_OFFSET
+        third = 1.0 / 3.0
+        return ((1 / 6, 2 / 3), (2 / 3, 1 / 6), (1 / 6, 1 / 6), (third + d, third - 2 * d), (third - 2 * d, third + d),
+                (third + d, third + d))
+
+    def _covariant(self, rows: np.ndarray, xi: float, eta: float) -> np.ndarray:
+        """Covariant shears [e_rt; e_st] (a_r . gamma, a_s . gamma) from rows [gamma_yz; gamma_xz]."""
+        return self._point(xi, eta)["J"] @ rows[[1, 0]]
+
+    def _tied_shear(self, which: str, xi: float, eta: float) -> np.ndarray:
+        """Tied shear rows [gamma_yz; gamma_xz] at (xi, eta) of the corner DOFs or the bubble amplitudes."""
+        rows = self._standard_rows if which == "corner" else self._bubble_standard_rows
+        e = [self._covariant(rows(r, s)[6:8], r, s) for r, s in self._tying_points()]
+        A, B, C, D, E, F = e
+        c = (F[0] - D[0]) - (F[1] - E[1])
+        con = (C[0] + C[1]) / 3.0
+        e_rt = 2.0 / 3.0 * (B[0] - 0.5 * B[1]) + con + c * (3.0 * eta - 1.0) / 3.0
+        e_st = 2.0 / 3.0 * (A[1] - 0.5 * A[0]) + con + c * (1.0 - 3.0 * xi) / 3.0
+        cartesian = np.linalg.solve(self._point(xi, eta)["J"], np.vstack([e_rt, e_st]))  # [gamma_xz; gamma_yz]
+        return cartesian[[1, 0]]
+
+    def _gamma0_operator(self, xi, eta):
+        return self._tied_shear("corner", xi, eta)
+
+    def _bubble_operators(self, xi: float, eta: float) -> Tuple[np.ndarray, np.ndarray]:
+        """In-plane (6 x 2) and shear (2 x 2) rows of the bubble amplitudes at (xi, eta)."""
+        return self._bubble_standard_rows(xi, eta)[:6], self._tied_shear("bubble", xi, eta)
+
+    def local_stiffness_matrix(self) -> np.ndarray:
+        if self._K_local is not None:
+            return self._K_local
+        K = super().local_stiffness_matrix().copy()
+        section = self.section
+        K_bb, K_bu = np.zeros((2, 2)), np.zeros((2, self.n_dof))
+        for xi, eta, w in self.stiffness_rule():
+            dA = w * self._point(xi, eta)["detJ"]
+            Be, Bs = self._bubble_operators(xi, eta)
+            Ue, Us = self.in_plane_operator(xi, eta), self.shear_operator(xi, eta)
+            K_bb += (Be.T @ section.C_ee @ Be + Bs.T @ section.C_ss @ Bs) * dA
+            K_bu += (Be.T @ section.C_ee @ Ue + Bs.T @ section.C_ss @ Us) * dA
+        self._recovery_map = -np.linalg.solve(K_bb, K_bu)  # bubble amplitudes = R u
+        K = K + K_bu.T @ self._recovery_map
+        self._K_local = 0.5 * (K + K.T)
+        return self._K_local
+
+    def strain_state(self, u_elem: np.ndarray, xi: float, eta: float) -> Tuple[np.ndarray, np.ndarray]:
+        e, s = super().strain_state(u_elem, xi, eta)
+        self.local_stiffness_matrix()  # builds the recovery map
+        q = self._recovery_map @ np.asarray(u_elem, dtype=float)
+        Be, Bs = self._bubble_operators(xi, eta)
+        return e + Be @ q, s + Bs @ q
+
+
+__all__ = ["CurvedQuad4ShellElement", "CurvedShellElement", "CurvedQuad8ShellElement", "MITC3PlusShellElement",
+           "MITC4PlusShellElement", "Tri6ShellElement"]
 
 
 def _register() -> None:
@@ -701,6 +853,8 @@ def _register() -> None:
         DEFAULT_ELEMENTS.register(CurvedQuad4ShellElement)
     if "quad4_mitc4p" not in DEFAULT_ELEMENTS.names():
         DEFAULT_ELEMENTS.register(MITC4PlusShellElement)
+    if "tri3_mitc3p" not in DEFAULT_ELEMENTS.names():
+        DEFAULT_ELEMENTS.register(MITC3PlusShellElement)
 
 
 _register()

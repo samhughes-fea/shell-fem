@@ -959,6 +959,20 @@
   },
   "signature": "(name: 'str', factors: 'Mapping[str, float]') -> None"
  },
+ "shell_fem.MITC3PlusShellElement": {
+  "kind": "class",
+  "members": {
+   "load_rule": "(self)",
+   "local_stiffness_matrix": "(self) -> 'np.ndarray'",
+   "recovery_basis": "(self, xi, eta)",
+   "recovery_rule": "(self)",
+   "shape_functions": "(self, xi, eta)",
+   "shear_rule": "(self)",
+   "stiffness_rule": "(self)",
+   "strain_state": "(self, u_elem: 'np.ndarray', xi: 'float', eta: 'float') -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "signature": "(*args, directors: 'Optional[np.ndarray]' = None, **kwargs)"
+ },
  "shell_fem.MITC4PlusShellElement": {
   "kind": "class",
   "members": {},

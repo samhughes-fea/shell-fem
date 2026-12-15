@@ -7,7 +7,8 @@ General geometry is meshed with Gmsh (``laminate_gmsh``).
 ``element`` selects the element type: ``"quad8_curved"`` (curved 8-node shell, the
 default), ``"quad4"``, ``"quad4_curved"`` (the MITC4 degenerated shell, its nodal
 directors the normals of the exact surface), ``"quad4_mitc4p"`` (the same with the MITC4+
-membrane), ``"tri3"`` (each cell split along its diagonal), ``"tri3_dkt"`` (the same
+membrane), ``"tri3"`` (each cell split along its diagonal), ``"tri3_mitc3p"`` (the same triangles as
+MITC3+ shells with the exact surface's normals as directors), ``"tri3_dkt"`` (the same
 triangles as Kirchhoff-Love DKT shells, which need ``CLPTModel``), ``"quad4_dkq"`` (the
 Kirchhoff-Love quad, also ``CLPTModel``), ``"quad8"``
 (flat 8-node) or ``"tri6"`` (curved 6-node triangles). Quadratic elements put their
@@ -51,7 +52,7 @@ class NamedMesh:
             raise KeyError(f"No element set '{name}'. Available: {', '.join(self.element_sets)}") from exc
 
 
-ELEMENT_CHOICES = ("quad4", "quad4_curved", "quad4_mitc4p", "quad4_dkq", "tri3", "tri3_dkt", "quad8", "quad8_curved", "tri6")
+ELEMENT_CHOICES = ("quad4", "quad4_curved", "quad4_mitc4p", "quad4_dkq", "tri3", "tri3_dkt", "tri3_mitc3p", "quad8", "quad8_curved", "tri6")
 
 
 def _surface_normal(point: Callable[[float, float], np.ndarray], s: float, t: float, h: float = 1e-6) -> np.ndarray:
@@ -128,9 +129,10 @@ def _structured(
     def g(i, j):
         return grid[(i % imax if periodic_u else i, j)]
 
-    element_type = element if element in ("quad4_curved", "quad4_mitc4p", "quad8_curved", "tri3_dkt", "quad4_dkq") else None
+    element_type = element if element in ("quad4_curved", "quad4_mitc4p", "quad8_curved", "tri3_dkt", "tri3_mitc3p",
+                                          "quad4_dkq") else None
     normals: Dict[Tuple[int, int], np.ndarray] = {}
-    if element in ("quad4_curved", "quad4_mitc4p"):  # the curvature lives in nodal directors from the exact surface
+    if element in ("quad4_curved", "quad4_mitc4p", "tri3_mitc3p"):  # curvature from the exact surface's normals
         normals = {(i, j): _surface_normal(point, i / imax, j / jmax) for (i, j) in grid}
     eid = 1
     for j in range(nv):
@@ -160,6 +162,14 @@ def _structured(
                 mesh.add_element(eid, (n1, n2, n3, n4), laminate, kinematics, element_type=element_type,
                                  **element_options)
                 eid += 1
+            elif element == "tri3_mitc3p":
+                c = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                dirs = [normals[(a % imax if periodic_u else a, b)] for a, b in c]
+                mesh.add_element(eid, (n1, n2, n3), laminate, kinematics, element_type=element_type,
+                                 directors=[dirs[0], dirs[1], dirs[2]], **element_options)
+                mesh.add_element(eid + 1, (n1, n3, n4), laminate, kinematics, element_type=element_type,
+                                 directors=[dirs[0], dirs[2], dirs[3]], **element_options)
+                eid += 2
             else:
                 mesh.add_element(eid, (n1, n2, n3), laminate, kinematics, element_type=element_type, **element_options)
                 mesh.add_element(eid + 1, (n1, n3, n4), laminate, kinematics, element_type=element_type,

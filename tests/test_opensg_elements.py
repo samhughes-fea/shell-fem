@@ -68,6 +68,12 @@ class TestAgainstOpenSG:
         K_sf, K_osg = self._matrices(el)
         assert np.linalg.norm(K_sf - K_osg) <= 1e-12 * np.linalg.norm(K_osg)
 
+    def test_tri3_mitc3p_is_opensg_mitc3_plus_on_a_flat_element(self, unsymmetric):
+        """Bubble, tying points A to F and the 7-point rule all as OpenSG's, after condensation."""
+        el = _element("tri3_mitc3p", TRI, unsymmetric)
+        K_sf, K_osg = self._matrices(el)
+        assert np.linalg.norm(K_sf - K_osg) <= 1e-12 * np.linalg.norm(K_osg)
+
     def test_quad4_matches_in_any_orientation_and_material_axis(self, unsymmetric):
         a, b = 0.7, 0.4
         R = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]) @ np.array(

@@ -83,6 +83,13 @@ membrane-dominated, free ends bending-dominated):
 | Curved MITC4 (`quad4_curved`, incompatible modes) | distorted | 0.964 / 1.034 / 1.265 | 0.968 / 0.995 / 0.688 | 0.977 / 0.954 / 0.933 | 0.981 / 0.999 / 0.868 |
 | Curved MITC4, bilinear membrane | distorted | 0.917 / 0.940 / 1.088 | 0.965 / 0.991 / 0.677 | 0.974 / 0.941 / 0.908 | 0.975 / 0.998 / 0.858 |
 | MITC4+ (`quad4_mitc4p`) | distorted | 0.917 / 0.938 / 1.115 | 0.965 / 0.998 / 1.006 | 0.976 / 0.942 / 0.909 | 0.974 / 0.999 / 0.996 |
+| Tri3 (flat MITC3) | regular | 0.784 / 0.461 / 0.068 | 0.935 / 0.728 / 0.033 | 0.957 / 0.890 / 0.827 | 0.971 / 0.720 / 0.027 |
+| MITC3+ (`tri3_mitc3p`) | regular | 0.788 / 0.695 / 0.688 | 0.953 / 0.984 / 0.995 | 0.954 / 0.918 / 0.871 | 0.959 / 0.990 / 0.983 |
+| Tri3 (flat MITC3) | distorted | 0.762 / 0.461 / 0.071 | 0.934 / 0.721 / 0.033 | 0.956 / 0.880 / 0.813 | 0.959 / 0.637 / 0.019 |
+| MITC3+ (`tri3_mitc3p`) | distorted | 0.766 / 0.686 / 0.837 | 0.953 / 0.991 / 0.999 | 0.953 / 0.914 / 0.865 | 0.944 / 0.972 / 0.961 |
+| Tri6 (MITC6) | distorted | 0.994 / 0.959 / 0.763 | 0.987 / 0.985 / 0.979 | 0.999 / 0.996 / 0.982 | 0.999 / 0.998 / 0.989 |
+
+(The triangle meshes split each cell of the 8 × 8 grid along its diagonal.)
 
 ```{figure} ../../examples/27_shell_obstacle_course/figures/locking_sweep.png
 :width: 100%
@@ -125,6 +132,12 @@ membrane-dominated, free ends bending-dominated):
   every Quad4 at R/t = 1000 on 8 × 8: its boundary layer at the clamp is narrower
   than an element, a resolution limit rather than locking. `tests/test_mitc4_plus.py`
   checks the free hyperboloid.
+- **MITC3+ makes the linear triangle usable on thin shells.** The bubble and its tied
+  shear lift the thin bending-dominated shells from collapse (MITC3: hemisphere 0.03,
+  free hyperboloid 0.02 at R/t = 1000) to within 1–4% on regular and distorted meshes.
+  The membrane-dominated Scordelis-Lo roof stays at 0.69–0.84 on 8 × 8: its membrane is
+  the constant-strain triangle's, which converges slowly whatever the bending, as
+  {cite:t}`lee2014` also show. `tests/test_mitc3_plus.py` checks the hemisphere.
 
 ## Limits
 
