@@ -37,7 +37,7 @@ with quadratic elements they agree closely between neighbours.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Dict, Optional, Tuple
+from typing import TYPE_CHECKING, Callable, Dict, Optional, Tuple
 
 import numpy as np
 
@@ -747,10 +747,8 @@ class _MITC9Mixin:
     """
 
     if TYPE_CHECKING:  # provided by CurvedShellElement
-
-        def _point(self, xi: float, eta: float) -> dict: ...
-
-        def _standard_rows(self, xi: float, eta: float) -> np.ndarray: ...
+        _point: Callable[[float, float], dict]
+        _standard_rows: Callable[[float, float], np.ndarray]
 
     def stiffness_rule(self):
         return _tensor_rule(3)
