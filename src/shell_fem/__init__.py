@@ -5,6 +5,7 @@ Public API overview
 Elements        ShellElement: Quad4ShellElement (alias CompositePlateElement), Tri3ShellElement,
                 Quad8ShellElement, CurvedQuad8ShellElement, CurvedQuad4ShellElement (MITC4),
                 MITC4PlusShellElement (MITC4+), MITC3PlusShellElement (MITC3+),
+                MITC9ShellElement and MITC9Quad8ShellElement (MITC9),
                 Tri6ShellElement; DKTShellElement, DKQShellElement; ElementRegistry;
                 isogeometric Kirchhoff-Love patch KirchhoffLovePatch over ParametricSurface or
                 KernelPatchSurface, joined patches KirchhoffLoveShell, KernelBladeShell;
@@ -135,7 +136,8 @@ from shell_fem.processing.static.results.deflection import DeflectionProfile, de
 from shell_fem.processing.static.results.outer_ply import OuterPlyField, outer_ply_stress_strain
 from shell_fem.pre_processing.element_library.curved_shell import (CurvedQuad4ShellElement, CurvedQuad8ShellElement,
                                                                   CurvedShellElement, MITC3PlusShellElement,
-                                                                  MITC4PlusShellElement,
+                                                                  MITC4PlusShellElement, MITC9Quad8ShellElement,
+                                                                  MITC9ShellElement,
                                                                   Tri6ShellElement)
 from shell_fem.pre_processing.element_library.kirchhoff_shell import DKQShellElement, DKTShellElement
 from shell_fem.processing.isogeometric import (KernelBladeShell, KernelPatchSurface, KirchhoffLovePatch,

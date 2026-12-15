@@ -48,7 +48,9 @@ per node, for the membrane ($u, v$) and plate ($w, \theta_x, \theta_y$) blocks.
 | `quad8` (selective reduced) | MITC9, 8 nodes | 2.0% | 7.0% | 6, 6 |
 | `quad8_curved`, flat | MITC9, 8 nodes | 5.8% | 7.0% | 7, 6 |
 | `tri6` (MITC6-type) | Tri6, untied | 8e-16 | 8.8% | 6, 6 |
-| (none) | MITC9, 9 nodes | – | – | – |
+| `quad9_mitc9`, flat | MITC9, 9 nodes | 5e-16 (whole matrix) | | 6, 6 |
+| `quad8_mitc9`, flat | MITC9, 8 nodes | 7e-16 (whole matrix, also with curved in-plane edges) | | 6, 6 |
+| `tri6`, `tying="none"` | Tri6, untied | 2e-16 (whole matrix) | | 6, 6 |
 
 `tests/test_opensg_elements.py` asserts the `quad4`, `tri3`, `tri6` and `quad8` rows
 (equality to 1e-12 where the table shows round-off, the size of the difference
@@ -83,8 +85,9 @@ elsewhere) and the MITC3+ eigenvalue's $d^2$ scaling; the curved rows were measu
 OpenSG's family is MITC3+, MITC4+, MITC9 (8 and 9 nodes) and Tri6. shell-fem has
 MITC4+ as `quad4_mitc4p`, curved by nodal directors (on a warped quad it differs from
 OpenSG's flat MITC4+ by its curvature terms, 0.8% of the matrix on a quad warped by
-15% of its size) and MITC3+ as `tri3_mitc3p`, equal to OpenSG's on flat triangles. It
-has no MITC9 and no 9-node quad, and its other curved
+15% of its size), MITC3+ as `tri3_mitc3p`, MITC9 as `quad9_mitc9` and `quad8_mitc9`,
+and the untied Tri6 as `tri6` with `tying="none"`, each equal to OpenSG's on flat
+elements. Its own curved
 elements (`quad8_curved`, `tri6`) use selective reduced integration and MITC6-type
 tying. The plan to close
 these, with curved versions for doubly curved shells, is in [D9](../d/D9_roadmap.md).

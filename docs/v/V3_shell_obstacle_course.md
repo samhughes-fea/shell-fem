@@ -91,6 +91,22 @@ membrane-dominated, free ends bending-dominated):
 
 (The triangle meshes split each cell of the 8 × 8 grid along its diagonal.)
 
+The quadratic quads on 4 × 4 (the nodes of an 8 × 8 linear mesh), same references:
+
+| Element | Mesh | Scordelis-Lo | Pinched hemisphere | Hyperboloid, clamped | Hyperboloid, free |
+|---|---|---|---|---|---|
+| Curved Quad8 (selective) | regular | 1.002 / 0.990 / 0.738 | 0.989 / 0.955 / 0.339 | 1.000 / 0.998 / 0.978 | 1.000 / 0.993 / 0.532 |
+| `quad8_mitc9` | regular | 0.993 / 0.833 / 0.359 | 0.972 / 0.854 / 0.100 | 0.999 / 0.997 / 0.959 | 0.999 / 0.960 / 0.226 |
+| `quad9_mitc9` | regular | 0.994 / 0.961 / 0.924 | 0.976 / 0.987 / 0.996 | 0.999 / 0.999 / 0.981 | 0.999 / 0.999 / 0.981 |
+| Curved Quad8 (selective) | distorted | 0.996 / 0.903 / 0.724 | 0.999 / 0.764 / 0.053 | 0.993 / 0.978 / 0.952 | 0.993 / 0.770 / 0.071 |
+| `quad8_mitc9` | distorted | 0.959 / 0.732 / 0.356 | 0.972 / 0.545 / 0.016 | 0.991 / 0.969 / 0.912 | 0.988 / 0.655 / 0.034 |
+| `quad9_mitc9` | distorted | 0.968 / 0.899 / 1.600 | 0.985 / 0.987 / 0.749 | 0.994 / 0.985 / 0.967 | 0.996 / 0.964 / 0.573 |
+
+At R/t = 1000 on distorted meshes of 4, 8 and 16: `quad9_mitc9` reads 1.60, 0.948, 0.998
+(Scordelis-Lo), 0.749, 0.989, 0.996 (hemisphere) and 0.573, 0.991, 1.000 (free
+hyperboloid); the curved Quad8 0.724, 0.944, 1.002; 0.053, 0.902, 0.998; 0.071, 0.913,
+1.000.
+
 ```{figure} ../../examples/27_shell_obstacle_course/figures/locking_sweep.png
 :width: 100%
 
@@ -138,6 +154,17 @@ membrane-dominated, free ends bending-dominated):
   The membrane-dominated Scordelis-Lo roof stays at 0.69–0.84 on 8 × 8: its membrane is
   the constant-strain triangle's, which converges slowly whatever the bending, as
   {cite:t}`lee2014` also show. `tests/test_mitc3_plus.py` checks the hemisphere.
+- **The 9-node MITC9 is the strongest quadratic quad on thin curved shells.** On a
+  regular 4 × 4 at R/t = 1000 it holds the hemisphere at 0.996 and the free
+  hyperboloid at 0.981, where the selective curved Quad8 reads 0.34 and 0.53. A
+  distorted 4 × 4 (interior nodes moved by 0.3 of an element on a mesh this coarse) is
+  too much for any of them, but MITC9 recovers fastest: within 1% at 8 × 8 on the
+  hemisphere and the hyperboloid, against 9–10% for the curved Quad8.
+  `tests/test_mitc9.py` checks the hyperboloid.
+- **MITC9 tying on the 8-node quad is weak.** Without the centre node, the tied fields
+  of (R3.2a) over-constrain the serendipity quad, and `quad8_mitc9` locks more than
+  the selective curved Quad8 (hemisphere 0.10 against 0.34). It is kept for parity with
+  OpenSG's 8-node MITC9; use `quad9_mitc9` or `quad8_curved`.
 
 ## Limits
 

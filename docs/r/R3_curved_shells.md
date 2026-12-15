@@ -61,6 +61,25 @@ to the same 2 × 2 rule as the membrane keeps the stiffness positive semi-defini
 single element keeps the serendipity quad's one non-communicable membrane mode, as
 S8R does; a mesh of two or more has exactly six rigid-body modes.
 
+### 3.2a MITC9
+
+The MITC9 shell of {cite:t}`bucalem1993` (`quad9_mitc9`, the 9-node Lagrange quad, and
+`quad8_mitc9`, the same tying on the curved serendipity quad) ties all three strain
+families. The covariant transverse shears are interpolated as
+
+\begin{equation*}
+e_{rt} \in \{1, r, s, rs, s^2, rs^2\},\qquad e_{st} \in \{1, s, r, rs, r^2, r^2 s\},
+\tag{R3.2a}
+\end{equation*}
+
+$e_{rt}$ tied at $r = \pm 1/\sqrt3$, $s = -1, 0, 1$ and $e_{st}$ at $s = \pm 1/\sqrt3$,
+$r = -1, 0, 1$. The covariant in-plane strains, membrane and curvature alike, take
+$e_{rr}$ on the first field of (R3.2a) tied at $r = \pm 1/\sqrt3$, $s = 0, \pm\sqrt{3/5}$,
+$e_{ss}$ on the second tied at $s = \pm 1/\sqrt3$, $r = 0, \pm\sqrt{3/5}$, and $e_{rs}$
+bilinear tied at $r, s = \pm 1/\sqrt3$ (the tying of {cite:t}`chapelle2011`, Fig. 8.9).
+Every term is integrated on 3 × 3 points. On a flat element both versions equal
+OpenSG's MITC9 to round-off ([V10](../v/V10_opensg_elements.md)).
+
 ### 3.3 Curved MITC4
 
 On a bilinear quad the surface carries no curvature of its own, so it comes from the
@@ -160,8 +179,11 @@ rules above. Results are sampled at the 2 × 2 points (quads) or 3 points (trian
 {py:class}`~shell_fem.CurvedShellElement` and its subclasses {py:class}`~shell_fem.CurvedQuad8ShellElement` (`"quad8_curved"`),
 {py:class}`~shell_fem.CurvedQuad4ShellElement` (`"quad4_curved"`, `membrane=`, `directors=`),
 {py:class}`~shell_fem.MITC4PlusShellElement` (`"quad4_mitc4p"`),
-{py:class}`~shell_fem.MITC3PlusShellElement` (`"tri3_mitc3p"`) and
-{py:class}`~shell_fem.Tri6ShellElement` (`"tri6"`, `membrane="mitc"` or `"standard"`) in
+{py:class}`~shell_fem.MITC3PlusShellElement` (`"tri3_mitc3p"`),
+{py:class}`~shell_fem.MITC9ShellElement` (`"quad9_mitc9"`),
+{py:class}`~shell_fem.MITC9Quad8ShellElement` (`"quad8_mitc9"`) and
+{py:class}`~shell_fem.Tri6ShellElement` (`"tri6"`, `membrane="mitc"` or `"standard"`; `tying="none"`
+for the untied Tri6, every term on the 6-point rule, as OpenSG's) in
 `shell_fem.pre_processing.element_library.curved_shell`. {py:meth}`~shell_fem.CurvedShellElement.curvature`
 returns the principal curvatures of the element surface.
 
@@ -183,4 +205,4 @@ S8R/S6: [V7](../v/V7_calculix.md).
 
 ## 8. References
 
-{cite:t}`ahmad1970`, {cite:t}`dvorkin1984`, {cite:t}`jeon2015`, {cite:t}`ko2017`, {cite:t}`lee2004`, {cite:t}`lee2014`.
+{cite:t}`ahmad1970`, {cite:t}`dvorkin1984`, {cite:t}`bucalem1993`, {cite:t}`chapelle2011`, {cite:t}`jeon2015`, {cite:t}`ko2017`, {cite:t}`lee2004`, {cite:t}`lee2014`.

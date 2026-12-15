@@ -9,8 +9,8 @@ page says why.
 - **The MITC family, flat and curved ([V10](../v/V10_opensg_elements.md)).** Offer
   OpenSG's element family with both the Mindlin-Reissner (FSDT) and Kirchhoff-Love
   (CLPT) sections: MITC4+ (done: `quad4_mitc4p`, curved Quad4 with the MITC4+ membrane tying), MITC3+ (done: `tri3_mitc3p`, curved
-  Tri3 with the cubic rotation bubble), MITC9 on 8- and 9-node quads (a new 9-node quad)
-  and an untied Tri6 option. Each element is built on the curved degenerated-shell base
+  Tri3 with the cubic rotation bubble), MITC9 on 8- and 9-node quads (done: `quad9_mitc9`,
+  `quad8_mitc9`) and an untied Tri6 option (done: `tying="none"`). Each element is built on the curved degenerated-shell base
   of [R3](../r/R3_curved_shells.md), so it models doubly curved shells, which OpenSG's
   flat elements do not; on a flat element each must equal OpenSG's to round-off (V10),
   and on curved ones pass the obstacle course and the doubly curved (hyperboloid)

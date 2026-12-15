@@ -37,7 +37,7 @@ with quadratic elements they agree closely between neighbours.
 
 from __future__ import annotations
 
-from typing import Dict, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, Optional, Tuple
 
 import numpy as np
 
@@ -523,7 +523,9 @@ class Tri6ShellElement(CurvedShellElement):
     test on straight-sided elements (with curved in-plane edges a constant strain is
     reproduced only approximately), and removes the membrane locking of the quadratic
     triangle on thin curved shells. ``membrane="standard"`` gives the displacement-based membrane on the
-    3-point rule (the earlier Tri6), which locks at large R/t.
+    3-point rule (the earlier Tri6), which locks at large R/t. ``tying="none"`` drops
+    both tyings and integrates every term on the 6-point rule: the untied Tri6 of
+    OpenSG, equal to it on a flat element ([V10]); it locks on thin shells.
     """
 
     TOPOLOGY = "tri6"
@@ -533,14 +535,17 @@ class Tri6ShellElement(CurvedShellElement):
     NATURAL_CENTROID = (1.0 / 3.0, 1.0 / 3.0)
     EDGES = ((0, 3, 1), (1, 4, 2), (2, 5, 0))
 
-    def __init__(self, *args, membrane: str = "mitc", **kwargs):
+    def __init__(self, *args, membrane: str = "mitc", tying: str = "mitc", **kwargs):
         if membrane not in ("mitc", "standard"):
             raise ValueError("membrane must be 'mitc' or 'standard'")
-        self.membrane = membrane
+        if tying not in ("mitc", "none"):
+            raise ValueError("tying must be 'mitc' or 'none'")
+        self.tying = tying
+        self.membrane = "standard" if tying == "none" else membrane
         super().__init__(*args, **kwargs)
 
     def _options(self) -> dict:
-        return {**super()._options(), "membrane": self.membrane}
+        return {**super()._options(), "membrane": self.membrane, "tying": self.tying}
 
     def shape_functions(self, xi, eta):
         r, s = xi, eta
@@ -558,11 +563,13 @@ class Tri6ShellElement(CurvedShellElement):
         return self.load_rule()
 
     def shear_rule(self):
-        return list(_TRI3_POINT)
+        return self.stiffness_rule() if self.tying == "none" else list(_TRI3_POINT)
 
     def membrane_rule(self):
         # the tied membrane field is already reduced; the standard one uses the 3-point rule
-        return self.stiffness_rule() if self.membrane == "mitc" else list(_TRI3_POINT)
+        if self.tying == "none" or self.membrane == "mitc":
+            return self.stiffness_rule()
+        return list(_TRI3_POINT)
 
     def recovery_rule(self):
         return list(_TRI3_POINT)
@@ -628,6 +635,8 @@ class Tri6ShellElement(CurvedShellElement):
         """MITC6-type transverse shear: covariant strains tied to their tangential values
         at two points per edge and to their element means (a rotated Raviart-Thomas
         field of degree 1), which removes shear locking of the quadratic triangle."""
+        if self.tying == "none":
+            return self._standard_rows(xi, eta)[6:8]
         c = self._mitc_coefficients()
         pr, ps = self._rt1(xi, eta)
         covariant = np.vstack([pr @ c, ps @ c])
@@ -685,6 +694,192 @@ class Tri6ShellElement(CurvedShellElement):
         if self.membrane == "mitc":
             B[:3] = self._expand_standard(self._membrane_rows(xi, eta))
         return B
+
+
+_A9, _B9 = 1.0 / np.sqrt(3.0), np.sqrt(0.6)
+
+
+def _mitc9_shear_basis(r: float, s: float) -> Tuple[np.ndarray, np.ndarray]:
+    """Assumed covariant shear of MITC9: e_r on 1, r, s, rs, s^2, rs^2 and e_s on 1, s, r, rs, r^2, r^2 s."""
+    z = np.zeros(6)
+    m_r = np.array([1.0, r, s, r * s, s * s, r * s * s])
+    m_s = np.array([1.0, s, r, r * s, r * r, r * r * s])
+    return np.concatenate([m_r, z]), np.concatenate([z, m_s])
+
+
+#: MITC9 shear tying (Bucalem and Bathe 1993): e_r at r = +-1/sqrt3, s = -1, 0, 1; e_s at s = +-1/sqrt3, r = -1, 0, 1.
+_MITC9_SHEAR_TIES = [(r, t, 0) for r in (-_A9, _A9) for t in (-1.0, 0.0, 1.0)] + \
+                    [(t, s, 1) for s in (-_A9, _A9) for t in (-1.0, 0.0, 1.0)]
+_MITC9_SHEAR_INV = np.linalg.inv(np.array([_mitc9_shear_basis(r, s)[k] for r, s, k in _MITC9_SHEAR_TIES]))
+
+
+def _basis_rr(r, s):
+    return np.array([1.0, r, s, r * s, s * s, r * s * s])
+
+
+def _basis_ss(r, s):
+    return np.array([1.0, s, r, r * s, r * r, r * r * s])
+
+
+def _basis_rs(r, s):
+    return np.array([1.0, r, s, r * s])
+
+
+#: MITC9 in-plane tying (Chapelle and Bathe 2011, Fig. 8.9), used for membrane strains and curvatures alike.
+_MITC9_PLANE = tuple(
+    (comp, pts, f, np.linalg.inv(np.array([f(r, s) for r, s in pts])))
+    for comp, f, pts in (
+        ("rr", _basis_rr, [(r, s) for r in (-_A9, _A9) for s in (-_B9, 0.0, _B9)]),
+        ("ss", _basis_ss, [(r, s) for s in (-_A9, _A9) for r in (-_B9, 0.0, _B9)]),
+        ("rs", _basis_rs, [(r, s) for r in (-_A9, _A9) for s in (-_A9, _A9)]),
+    )
+)
+
+
+class _MITC9Mixin:
+    """MITC9 tying (Bucalem and Bathe 1993) of the transverse shear, membrane strains and curvatures.
+
+    The covariant shear is interpolated on 12 coefficients tied at 12 points, the
+    covariant in-plane strains e_rr, e_ss (6 points each) and e_rs (4 points) on the
+    fields of ``_MITC9_PLANE``, for the membrane rows and the curvature rows alike; all
+    from the displacement-based strains of the curved shell at the tying points. 3 x 3
+    Gauss points for every term.
+    """
+
+    if TYPE_CHECKING:  # provided by CurvedShellElement
+
+        def _point(self, xi: float, eta: float) -> dict: ...
+
+        def _standard_rows(self, xi: float, eta: float) -> np.ndarray: ...
+
+    def stiffness_rule(self):
+        return _tensor_rule(3)
+
+    def membrane_rule(self):
+        return _tensor_rule(3)
+
+    def shear_rule(self):
+        return _tensor_rule(3)
+
+    def load_rule(self):
+        return _tensor_rule(3)
+
+    def recovery_rule(self):
+        return _tensor_rule(2)
+
+    def recovery_basis(self, xi, eta):
+        return np.array([1.0, xi, eta, xi * eta])
+
+    def _mitc9_shear_coefficients(self) -> np.ndarray:
+        cached = getattr(self, "_mitc9_shear", None)
+        if cached is None:
+            rows = []
+            for r, s, k in _MITC9_SHEAR_TIES:
+                g = self._standard_rows(r, s)[6:8]  # [gamma_yz; gamma_xz]
+                rows.append((self._point(r, s)["J"] @ g[[1, 0]])[k])  # a_r . gamma or a_s . gamma
+            cached = _MITC9_SHEAR_INV @ np.array(rows)
+            self._mitc9_shear = cached
+        return cached
+
+    def _gamma0_operator(self, xi, eta):
+        c = self._mitc9_shear_coefficients()
+        f_r, f_s = _mitc9_shear_basis(xi, eta)
+        cartesian = np.linalg.solve(self._point(xi, eta)["J"], np.vstack([f_r @ c, f_s @ c]))  # [xz; yz]
+        return cartesian[[1, 0]]
+
+    def _mitc9_plane_coefficients(self) -> list:
+        cached = getattr(self, "_mitc9_plane", None)
+        if cached is None:
+            cached = []
+            for first in (0, 3):  # membrane rows, then curvature rows
+                parts = {}
+                for comp, pts, f, inv in _MITC9_PLANE:
+                    u, v = {"rr": (0, 0), "ss": (1, 1), "rs": (0, 1)}[comp]
+                    measured = []
+                    for r, s in pts:
+                        rows = self._standard_rows(r, s)[first:first + 3]
+                        J = self._point(r, s)["J"]
+                        gu, gv = J[u], J[v]
+                        measured.append(gu[0] * gv[0] * rows[0] + gu[1] * gv[1] * rows[1]
+                                        + 0.5 * (gu[0] * gv[1] + gu[1] * gv[0]) * rows[2])
+                    parts[comp] = (f, inv @ np.array(measured))
+                cached.append(parts)
+            self._mitc9_plane = cached
+        return cached
+
+    def _mitc9_plane_rows(self, xi: float, eta: float) -> np.ndarray:
+        """Tied in-plane rows (6 x 6n): [e_xx, e_yy, 2 e_xy, k_xx, k_yy, 2 k_xy] in the point frame."""
+        P = np.linalg.inv(self._point(xi, eta)["J"])  # P[c, r]
+        out = []
+        for parts in self._mitc9_plane_coefficients():
+            e = {comp: f(xi, eta) @ coeff for comp, (f, coeff) in parts.items()}
+            e_rr, e_ss, e_rs = e["rr"], e["ss"], e["rs"]
+            out += [
+                P[0, 0] ** 2 * e_rr + 2 * P[0, 0] * P[0, 1] * e_rs + P[0, 1] ** 2 * e_ss,
+                P[1, 0] ** 2 * e_rr + 2 * P[1, 0] * P[1, 1] * e_rs + P[1, 1] ** 2 * e_ss,
+                2 * (P[0, 0] * P[1, 0] * e_rr + (P[0, 0] * P[1, 1] + P[0, 1] * P[1, 0]) * e_rs
+                     + P[0, 1] * P[1, 1] * e_ss),
+            ]
+        return np.array(out)
+
+    def in_plane_operator(self, xi: float, eta: float) -> np.ndarray:
+        B = super().in_plane_operator(xi, eta)  # type: ignore[misc]
+        B[:6] = self._expand_standard(self._mitc9_plane_rows(xi, eta))  # type: ignore[attr-defined]
+        return B
+
+
+class MITC9Quad8ShellElement(_MITC9Mixin, CurvedQuad8ShellElement):
+    """The MITC9 tying on the 8-node curved serendipity quad: ``"quad8_mitc9"``.
+
+    The tying of ``_MITC9Mixin`` (Bucalem and Bathe 1993) on ``quad8_curved``'s
+    geometry and directors, 3 x 3 Gauss points throughout. On a flat element it equals
+    OpenSG's 8-node MITC9 to round-off ([V10]).
+    """
+
+    TOPOLOGY = "quad8_mitc9"
+
+    def __init__(self, *args, **kwargs):
+        kwargs.pop("integration", None)
+        super().__init__(*args, integration="full", **kwargs)
+
+
+_Q9_NODES = np.vstack([_Q8_NODES, [[0.0, 0.0]]])
+
+
+class MITC9ShellElement(_MITC9Mixin, CurvedShellElement):
+    """The MITC9 shell (Bucalem and Bathe 1993): 9-node curved Lagrange quad, ``"quad9_mitc9"``.
+
+    Node order: corners counter-clockwise, mid-sides 12, 23, 34, 41, then the centre
+    (Gmsh's 9-node quad). Directors from the element's own biquadratic surface. On a
+    flat element it equals OpenSG's MITC9 to round-off ([V10]).
+
+    Reference: M. L. Bucalem and K.-J. Bathe, "Higher-order MITC general shell
+    elements", Int. J. Numer. Meth. Engng 36 (1993) 3729-3754.
+    """
+
+    TOPOLOGY = "quad9_mitc9"
+    N_NODES = 9
+    N_CORNERS = 4
+    NATURAL_NODES = _Q9_NODES
+    NATURAL_CENTROID = (0.0, 0.0)
+    EDGES = ((0, 4, 1), (1, 5, 2), (2, 6, 3), (3, 7, 0))
+
+    @staticmethod
+    def _lagrange(x: float) -> Tuple[np.ndarray, np.ndarray]:
+        """Quadratic Lagrange values and derivatives at the points -1, 0, 1."""
+        return (np.array([0.5 * x * (x - 1.0), 1.0 - x * x, 0.5 * x * (x + 1.0)]),
+                np.array([x - 0.5, -2.0 * x, x + 0.5]))
+
+    def shape_functions(self, xi, eta):
+        lr, dr = self._lagrange(xi)
+        ls, ds = self._lagrange(eta)
+        N, dN = np.zeros(9), np.zeros((2, 9))
+        for i, (a, b) in enumerate(_Q9_NODES):
+            ia, ib = int(a) + 1, int(b) + 1
+            N[i] = lr[ia] * ls[ib]
+            dN[0, i] = dr[ia] * ls[ib]
+            dN[1, i] = lr[ia] * ds[ib]
+        return N, dN
 
 
 _T7A, _T7B = (6.0 - np.sqrt(15.0)) / 21.0, (6.0 + np.sqrt(15.0)) / 21.0
@@ -840,7 +1035,7 @@ class MITC3PlusShellElement(CurvedShellElement):
 
 
 __all__ = ["CurvedQuad4ShellElement", "CurvedShellElement", "CurvedQuad8ShellElement", "MITC3PlusShellElement",
-           "MITC4PlusShellElement", "Tri6ShellElement"]
+           "MITC4PlusShellElement", "MITC9Quad8ShellElement", "MITC9ShellElement", "Tri6ShellElement"]
 
 
 def _register() -> None:
@@ -855,6 +1050,9 @@ def _register() -> None:
         DEFAULT_ELEMENTS.register(MITC4PlusShellElement)
     if "tri3_mitc3p" not in DEFAULT_ELEMENTS.names():
         DEFAULT_ELEMENTS.register(MITC3PlusShellElement)
+    if "quad9_mitc9" not in DEFAULT_ELEMENTS.names():
+        DEFAULT_ELEMENTS.register(MITC9Quad8ShellElement)
+        DEFAULT_ELEMENTS.register(MITC9ShellElement)
 
 
 _register()

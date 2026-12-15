@@ -11,7 +11,8 @@ membrane), ``"tri3"`` (each cell split along its diagonal), ``"tri3_mitc3p"`` (t
 MITC3+ shells with the exact surface's normals as directors), ``"tri3_dkt"`` (the same
 triangles as Kirchhoff-Love DKT shells, which need ``CLPTModel``), ``"quad4_dkq"`` (the
 Kirchhoff-Love quad, also ``CLPTModel``), ``"quad8"``
-(flat 8-node) or ``"tri6"`` (curved 6-node triangles). Quadratic elements put their
+(flat 8-node), ``"quad8_mitc9"`` and ``"quad9_mitc9"`` (MITC9 tying on the curved 8- and
+9-node quads) or ``"tri6"`` (curved 6-node triangles). Quadratic elements put their
 mid-side nodes on the exact geometry, so the curved elements follow it.
 """
 
@@ -52,7 +53,8 @@ class NamedMesh:
             raise KeyError(f"No element set '{name}'. Available: {', '.join(self.element_sets)}") from exc
 
 
-ELEMENT_CHOICES = ("quad4", "quad4_curved", "quad4_mitc4p", "quad4_dkq", "tri3", "tri3_dkt", "tri3_mitc3p", "quad8", "quad8_curved", "tri6")
+ELEMENT_CHOICES = ("quad4", "quad4_curved", "quad4_mitc4p", "quad4_dkq", "tri3", "tri3_dkt", "tri3_mitc3p", "quad8", "quad8_curved",
+                   "quad8_mitc9", "quad9_mitc9", "tri6")
 
 
 def _surface_normal(point: Callable[[float, float], np.ndarray], s: float, t: float, h: float = 1e-6) -> np.ndarray:
@@ -113,14 +115,14 @@ def _structured(
     if periodic_u and nu < 3:
         raise ValueError("a closed mesh needs at least 3 elements around")
     mesh = FEAMesh()
-    quadratic = element in ("quad8", "quad8_curved", "tri6")
+    quadratic = element in ("quad8", "quad8_curved", "quad8_mitc9", "quad9_mitc9", "tri6")
     step = 2 if quadratic else 1
     imax, jmax = step * nu, step * nv
     grid: Dict[Tuple[int, int], int] = {}
     node = 1
     for j in range(jmax + 1):
         for i in range(imax + (0 if periodic_u else 1)):
-            if element in ("quad8", "quad8_curved") and i % 2 == 1 and j % 2 == 1:
+            if element in ("quad8", "quad8_curved", "quad8_mitc9") and i % 2 == 1 and j % 2 == 1:
                 continue  # serendipity: no centre node
             mesh.add_node(node, point(i / imax, j / jmax))
             grid[(i, j)] = node
@@ -129,8 +131,8 @@ def _structured(
     def g(i, j):
         return grid[(i % imax if periodic_u else i, j)]
 
-    element_type = element if element in ("quad4_curved", "quad4_mitc4p", "quad8_curved", "tri3_dkt", "tri3_mitc3p",
-                                          "quad4_dkq") else None
+    element_type = element if element in ("quad4_curved", "quad4_mitc4p", "quad8_curved", "quad8_mitc9",
+                                          "quad9_mitc9", "tri3_dkt", "tri3_mitc3p", "quad4_dkq") else None
     normals: Dict[Tuple[int, int], np.ndarray] = {}
     if element in ("quad4_curved", "quad4_mitc4p", "tri3_mitc3p"):  # curvature from the exact surface's normals
         normals = {(i, j): _surface_normal(point, i / imax, j / jmax) for (i, j) in grid}
@@ -148,6 +150,8 @@ def _structured(
                 else:
                     conn = [g(a, b), g(a + 2, b), g(a + 2, b + 2), g(a, b + 2),
                             g(a + 1, b), g(a + 2, b + 1), g(a + 1, b + 2), g(a, b + 1)]
+                    if element == "quad9_mitc9":
+                        conn.append(g(a + 1, b + 1))
                     mesh.add_element(eid, conn, laminate, kinematics, element_type=element_type, **element_options)
                     eid += 1
                 continue

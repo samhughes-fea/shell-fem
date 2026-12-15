@@ -978,6 +978,18 @@
   "members": {},
   "signature": "(*args, directors: 'Optional[np.ndarray]' = None, membrane: 'str' = 'mitc4+', **kwargs)"
  },
+ "shell_fem.MITC9Quad8ShellElement": {
+  "kind": "class",
+  "members": {},
+  "signature": "(*args, **kwargs)"
+ },
+ "shell_fem.MITC9ShellElement": {
+  "kind": "class",
+  "members": {
+   "shape_functions": "(self, xi, eta)"
+  },
+  "signature": "(element_id: 'int', node_ids: 'Sequence[int]', coordinates: 'np.ndarray', laminate: 'Laminate', kinematics: 'KinematicModel', integration_order: 'Optional[int]' = None, drilling_factor: 'float' = 0.001, hygrothermal_engine: 'Optional[HygrothermalEngine]' = None, material_axis=None, warn_warping: 'bool' = True, warping_correction: 'bool' = True)"
+ },
  "shell_fem.MaterialCard": {
   "kind": "class",
   "members": {
@@ -1640,7 +1652,7 @@
    "shear_rule": "(self)",
    "stiffness_rule": "(self)"
   },
-  "signature": "(*args, membrane: 'str' = 'mitc', **kwargs)"
+  "signature": "(*args, membrane: 'str' = 'mitc', tying: 'str' = 'mitc', **kwargs)"
  },
  "shell_fem.TsaiHillCriterion": {
   "kind": "class",
