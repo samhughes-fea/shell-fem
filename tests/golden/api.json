@@ -98,10 +98,22 @@
   "members": {
    "elements": "(self, name: 'str') -> 'List[int]'",
    "nodes": "(self, name: 'str') -> 'List[int]'",
-   "section_nodes": "(self, z: 'float', tol: 'float' = 1e-09) -> 'List[int]'",
+   "section": "(self, z: 'Optional[float]' = None, *, origin=None, normal=None) -> \"'BladeSection'\"",
+   "section_nodes": "(self, z: 'float', tol: 'Optional[float]' = None) -> 'List[int]'",
    "surface": ""
   },
   "signature": "(mesh: \"'FEAMesh'\", node_sets: 'Dict[str, List[int]]' = <factory>, element_sets: 'Dict[str, List[int]]' = <factory>, stations: 'Tuple[Station, ...]' = (), span_positions: 'np.ndarray' = <factory>, geometry: 'Optional[object]' = None, shell_mesh: 'Optional[object]' = None, source_elements: 'Tuple[Tuple[int, ...], ...]' = ()) -> None"
+ },
+ "shell_fem.BladeSection": {
+  "kind": "class",
+  "members": {
+   "contour_nodes": "",
+   "interpolate": "(self, nodal: 'Callable[[int], np.ndarray]') -> 'np.ndarray'",
+   "node_weights": "(self, density: 'Optional[Callable[[SectionSegment], float]]' = None) -> 'Dict[int, float]'",
+   "nodes": "",
+   "z": ""
+  },
+  "signature": "(origin: 'np.ndarray', normal: 'np.ndarray', segments: 'Tuple[SectionSegment, ...]', at_station: 'bool', flat_nodes: 'Tuple[int, ...]' = (), probed: 'bool' = True, _plane_nodes: 'Tuple[int, ...]' = ()) -> None"
  },
  "shell_fem.BodyLoad": {
   "kind": "class",
@@ -238,6 +250,7 @@
  "shell_fem.CurvedQuad4ShellElement": {
   "kind": "class",
   "members": {
+   "in_plane_operator": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
    "load_rule": "(self)",
    "recovery_basis": "(self, xi, eta)",
    "recovery_rule": "(self)",
@@ -291,7 +304,7 @@
    "build": "(self, laminate: 'Laminate', kinematics: 'KinematicModel', **element_options)",
    "build_named": "(self, laminate: 'Laminate', kinematics: 'KinematicModel', **element_options) -> 'NamedMesh'"
   },
-  "signature": "(radius: 'float', length: 'float', n_axial: 'int', n_hoop: 'int', phi_start: 'float' = 0.0, phi_end: 'float' = 90.0, element: 'str' = 'quad8_curved') -> None"
+  "signature": "(radius: 'float', length: 'float', n_axial: 'int', n_hoop: 'int', phi_start: 'float' = 0.0, phi_end: 'float' = 90.0, element: 'str' = 'quad8_curved', distortion: 'float' = 0.0) -> None"
  },
  "shell_fem.DEFAULT_ELEMENTS": {
   "kind": "ElementRegistry",
@@ -946,6 +959,37 @@
   },
   "signature": "(name: 'str', factors: 'Mapping[str, float]') -> None"
  },
+ "shell_fem.MITC3PlusShellElement": {
+  "kind": "class",
+  "members": {
+   "load_rule": "(self)",
+   "local_stiffness_matrix": "(self) -> 'np.ndarray'",
+   "recovery_basis": "(self, xi, eta)",
+   "recovery_rule": "(self)",
+   "shape_functions": "(self, xi, eta)",
+   "shear_rule": "(self)",
+   "stiffness_rule": "(self)",
+   "strain_state": "(self, u_elem: 'np.ndarray', xi: 'float', eta: 'float') -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "signature": "(*args, directors: 'Optional[np.ndarray]' = None, **kwargs)"
+ },
+ "shell_fem.MITC4PlusShellElement": {
+  "kind": "class",
+  "members": {},
+  "signature": "(*args, directors: 'Optional[np.ndarray]' = None, membrane: 'str' = 'mitc4+', **kwargs)"
+ },
+ "shell_fem.MITC9Quad8ShellElement": {
+  "kind": "class",
+  "members": {},
+  "signature": "(*args, **kwargs)"
+ },
+ "shell_fem.MITC9ShellElement": {
+  "kind": "class",
+  "members": {
+   "shape_functions": "(self, xi, eta)"
+  },
+  "signature": "(element_id: 'int', node_ids: 'Sequence[int]', coordinates: 'np.ndarray', laminate: 'Laminate', kinematics: 'KinematicModel', integration_order: 'Optional[int]' = None, drilling_factor: 'float' = 0.001, hygrothermal_engine: 'Optional[HygrothermalEngine]' = None, material_axis=None, warn_warping: 'bool' = True, warping_correction: 'bool' = True)"
+ },
  "shell_fem.MaterialCard": {
   "kind": "class",
   "members": {
@@ -1338,6 +1382,14 @@
   },
   "signature": "()"
  },
+ "shell_fem.SectionSegment": {
+  "kind": "class",
+  "members": {
+   "end_nodes": "",
+   "length": ""
+  },
+  "signature": "(element: 'int', shell_elements: 'Tuple[int, ...]', partition: 'str', surface: 'str', points: 'np.ndarray', edges: 'np.ndarray', weights: 'np.ndarray', layers: 'Tuple[str, ...]' = (), layer_thicknesses: 'Tuple[float, ...]' = (), mid_node: 'Optional[int]' = None) -> None"
+ },
  "shell_fem.SectionStiffness": {
   "kind": "class",
   "members": {
@@ -1600,7 +1652,7 @@
    "shear_rule": "(self)",
    "stiffness_rule": "(self)"
   },
-  "signature": "(*args, membrane: 'str' = 'mitc', **kwargs)"
+  "signature": "(*args, membrane: 'str' = 'mitc', tying: 'str' = 'mitc', **kwargs)"
  },
  "shell_fem.TsaiHillCriterion": {
   "kind": "class",
@@ -1695,7 +1747,7 @@
  },
  "shell_fem.deflection_profile": {
   "kind": "function",
-  "signature": "(solution: 'SolutionResult', axis: 'int' = 2, stations: 'Optional[Sequence[float]]' = None, tol: 'float' = 1e-09) -> 'DeflectionProfile'"
+  "signature": "(solution: 'SolutionResult', axis: 'int' = 2, stations: 'Optional[Sequence[float]]' = None, tol: 'float' = 1e-09, station_nodes: 'Optional[Sequence[Sequence[int]]]' = None) -> 'DeflectionProfile'"
  },
  "shell_fem.distributing_link": {
   "kind": "function",
@@ -1993,9 +2045,10 @@
  "shell_fem.processing.static.results.section_loads.SectionLoadIntegrator": {
   "kind": "class",
   "members": {
+   "from_blade": "(cls, blade, stations: 'Optional[Sequence[float]]' = None, reference: 'Sequence[float]' = (0.0, 0.0), assembler: 'Optional[GlobalAssembler]' = None) -> \"'SectionLoadIntegrator'\"",
    "integrate": "(self, solution: 'SolutionResult', load_case: 'Optional[LoadCase]' = None) -> 'SectionLoads'"
   },
-  "signature": "(mesh, stations: 'Sequence[float]', reference: 'Sequence[float]' = (0.0, 0.0), axis: 'int' = 2, assembler: 'Optional[GlobalAssembler]' = None, tol: 'float' = 1e-09)"
+  "signature": "(mesh, stations: 'Sequence[float]', reference: 'Sequence[float]' = (0.0, 0.0), axis: 'int' = 2, assembler: 'Optional[GlobalAssembler]' = None, tol: 'float' = 1e-09, cut_nodes: 'Optional[Sequence[Sequence[int]]]' = None)"
  },
  "shell_fem.processing.static.results.section_loads.SectionLoads": {
   "kind": "class",
@@ -2219,21 +2272,29 @@
   "kind": "function",
   "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, **element_options) -> 'BenchmarkResult'"
  },
+ "shell_fem.verification.isogeometric_benchmarks.hyperboloid": {
+  "kind": "function",
+  "signature": "(degree: 'int', n: 'int', laminate, ends: 'str', pressure: 'float', distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
+ },
  "shell_fem.verification.isogeometric_benchmarks.iga_degree": {
   "kind": "function",
   "signature": "(element: 'str') -> 'Optional[int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.pinched_cylinder": {
   "kind": "function",
-  "signature": "(degree: 'int', n: 'int', laminate, **options) -> 'Tuple[float, int]'"
+  "signature": "(degree: 'int', n: 'int', laminate, distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.pinched_hemisphere": {
   "kind": "function",
-  "signature": "(degree: 'int', n: 'int', laminate, **options) -> 'Tuple[float, int]'"
+  "signature": "(degree: 'int', n: 'int', laminate, distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.scordelis_lo": {
   "kind": "function",
-  "signature": "(degree: 'int', n: 'int', laminate, **options) -> 'Tuple[float, int]'"
+  "signature": "(degree: 'int', n: 'int', laminate, distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
+ },
+ "shell_fem.verification.isogeometric_benchmarks.simply_supported_plate": {
+  "kind": "function",
+  "signature": "(degree: 'int', n: 'int', laminate, span: 'float', pressure: 'float', distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.twisted_beam": {
   "kind": "function",
@@ -2320,21 +2381,29 @@
   "kind": "tuple",
   "signature": ""
  },
+ "shell_fem.verification.shell_benchmarks.hyperboloid": {
+  "kind": "function",
+  "signature": "(element: 'str', n: 'int', ends: 'str' = 'clamped', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 0.01, distortion: 'float' = 0.0, **element_options) -> 'BenchmarkResult'"
+ },
  "shell_fem.verification.shell_benchmarks.isotropic_laminate": {
   "kind": "function",
   "signature": "(E: 'float', nu: 'float', t: 'float', alpha: 'float' = 0.0, density: 'float' = 1.0) -> 'Laminate'"
  },
  "shell_fem.verification.shell_benchmarks.locking_sweep": {
   "kind": "function",
-  "signature": "(problem: 'str', element: 'str', n: 'int' = 8, slenderness: 'Sequence[float]' = (10.0, 100.0, 1000.0), kinematics: 'Optional[KinematicModel]' = None, reference_n: 'int' = 48, **element_options) -> 'List[LockingPoint]'"
+  "signature": "(problem: 'str', element: 'str', n: 'int' = 8, slenderness: 'Sequence[float]' = (10.0, 100.0, 1000.0), kinematics: 'Optional[KinematicModel]' = None, reference_n: 'int' = 48, distortion: 'float' = 0.0, **element_options) -> 'List[LockingPoint]'"
+ },
+ "shell_fem.verification.shell_benchmarks.navier_plate_centre": {
+  "kind": "function",
+  "signature": "(laminate: 'Laminate', span: 'float', pressure: 'float', kinematics: 'Optional[KinematicModel]' = None, terms: 'int' = 101) -> 'float'"
  },
  "shell_fem.verification.shell_benchmarks.pinched_cylinder": {
   "kind": "function",
-  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 3.0, **element_options) -> 'BenchmarkResult'"
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 3.0, distortion: 'float' = 0.0, **element_options) -> 'BenchmarkResult'"
  },
  "shell_fem.verification.shell_benchmarks.pinched_hemisphere": {
   "kind": "function",
-  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 0.04, **element_options) -> 'BenchmarkResult'"
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 0.04, distortion: 'float' = 0.0, **element_options) -> 'BenchmarkResult'"
  },
  "shell_fem.verification.shell_benchmarks.run_obstacle_course": {
   "kind": "function",
@@ -2342,7 +2411,11 @@
  },
  "shell_fem.verification.shell_benchmarks.scordelis_lo": {
   "kind": "function",
-  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 0.25, **element_options) -> 'BenchmarkResult'"
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 0.25, distortion: 'float' = 0.0, **element_options) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.shell_benchmarks.simply_supported_plate": {
+  "kind": "function",
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 0.01, distortion: 'float' = 0.0, **element_options) -> 'BenchmarkResult'"
  },
  "shell_fem.verification.shell_benchmarks.twisted_beam": {
   "kind": "function",

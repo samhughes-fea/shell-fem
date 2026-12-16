@@ -9,7 +9,7 @@ structures, blades above all: the high-fidelity reference model of the suite.
 
 ## In scope
 
-- Shell (Tri3, Quad4, Quad8, curved Quad8 / Tri6) and layered solid (Hex8 /
+- Shell (Tri3, Quad4, Quad8, curved Quad8 / Tri6, curved MITC4, MITC4+, MITC3+ and MITC9) and layered solid (Hex8 /
   Hex20) elements, links, springs and supports.
 - Building a full 3D blade model from the geometry kernel's lofted geometry and
   shell mesh, with the laminates a ply book tool hands in through laminate maps

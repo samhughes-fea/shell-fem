@@ -4,6 +4,8 @@ Public API overview
 -------------------
 Elements        ShellElement: Quad4ShellElement (alias CompositePlateElement), Tri3ShellElement,
                 Quad8ShellElement, CurvedQuad8ShellElement, CurvedQuad4ShellElement (MITC4),
+                MITC4PlusShellElement (MITC4+), MITC3PlusShellElement (MITC3+),
+                MITC9ShellElement and MITC9Quad8ShellElement (MITC9),
                 Tri6ShellElement; DKTShellElement, DKQShellElement; ElementRegistry;
                 isogeometric Kirchhoff-Love patch KirchhoffLovePatch over ParametricSurface or
                 KernelPatchSurface, joined patches KirchhoffLoveShell, KernelBladeShell;
@@ -133,7 +135,10 @@ from shell_fem.processing.static.results.stress_recovery import ExactStressRecov
 from shell_fem.processing.static.results.deflection import DeflectionProfile, deflection_profile
 from shell_fem.processing.static.results.outer_ply import OuterPlyField, outer_ply_stress_strain
 from shell_fem.pre_processing.element_library.curved_shell import (CurvedQuad4ShellElement, CurvedQuad8ShellElement,
-                                                                  CurvedShellElement, Tri6ShellElement)
+                                                                  CurvedShellElement, MITC3PlusShellElement,
+                                                                  MITC4PlusShellElement, MITC9Quad8ShellElement,
+                                                                  MITC9ShellElement,
+                                                                  Tri6ShellElement)
 from shell_fem.pre_processing.element_library.kirchhoff_shell import DKQShellElement, DKTShellElement
 from shell_fem.processing.isogeometric import (KernelBladeShell, KernelPatchSurface, KirchhoffLovePatch,
                                                KirchhoffLoveShell, KirchhoffLoveSolution, ParametricSurface)
@@ -151,6 +156,7 @@ from shell_fem.pre_processing.element_library.solid import (
 )
 from shell_fem.post_processing.vtk import VTKExporter, write_pvd, write_vtu
 from shell_fem.pre_processing.mesh_library.blade import BladeBuilder, BladeMesh
+from shell_fem.pre_processing.mesh_library.blade_section import BladeSection, SectionSegment
 from shell_fem.post_processing.beam_section_properties import (
     BeamSectionProperties,
     beam_section_properties,

@@ -6,10 +6,13 @@ General geometry is meshed with Gmsh (``laminate_gmsh``).
 
 ``element`` selects the element type: ``"quad8_curved"`` (curved 8-node shell, the
 default), ``"quad4"``, ``"quad4_curved"`` (the MITC4 degenerated shell, its nodal
-directors the normals of the exact surface), ``"tri3"`` (each cell split along its diagonal), ``"tri3_dkt"`` (the same
+directors the normals of the exact surface), ``"quad4_mitc4p"`` (the same with the MITC4+
+membrane), ``"tri3"`` (each cell split along its diagonal), ``"tri3_mitc3p"`` (the same triangles as
+MITC3+ shells with the exact surface's normals as directors), ``"tri3_dkt"`` (the same
 triangles as Kirchhoff-Love DKT shells, which need ``CLPTModel``), ``"quad4_dkq"`` (the
 Kirchhoff-Love quad, also ``CLPTModel``), ``"quad8"``
-(flat 8-node) or ``"tri6"`` (curved 6-node triangles). Quadratic elements put their
+(flat 8-node), ``"quad8_mitc9"`` and ``"quad9_mitc9"`` (MITC9 tying on the curved 8- and
+9-node quads) or ``"tri6"`` (curved 6-node triangles). Quadratic elements put their
 mid-side nodes on the exact geometry, so the curved elements follow it.
 """
 
@@ -50,7 +53,8 @@ class NamedMesh:
             raise KeyError(f"No element set '{name}'. Available: {', '.join(self.element_sets)}") from exc
 
 
-ELEMENT_CHOICES = ("quad4", "quad4_curved", "quad4_dkq", "tri3", "tri3_dkt", "quad8", "quad8_curved", "tri6")
+ELEMENT_CHOICES = ("quad4", "quad4_curved", "quad4_mitc4p", "quad4_dkq", "tri3", "tri3_dkt", "tri3_mitc3p", "quad8", "quad8_curved",
+                   "quad8_mitc9", "quad9_mitc9", "tri6")
 
 
 def _surface_normal(point: Callable[[float, float], np.ndarray], s: float, t: float, h: float = 1e-6) -> np.ndarray:
@@ -63,6 +67,22 @@ def _surface_normal(point: Callable[[float, float], np.ndarray], s: float, t: fl
     return n / np.linalg.norm(n)
 
 
+def _distort(point: Callable[[float, float], np.ndarray], ds: float, dt: float) -> Callable[[float, float], np.ndarray]:
+    """``point`` on the parameters s + ds sin(2 pi s) sin(pi t), t + dt sin(pi s) sin(2 pi t).
+
+    The shift vanishes on the four edges and at the centre, so edge node sets, load
+    points and symmetry planes are unchanged, while interior quads turn into general
+    quadrilaterals: on a curved surface they are warped, which a mesh along the
+    lines of curvature never is.
+    """
+
+    def distorted(s: float, t: float) -> np.ndarray:
+        return point(s + ds * np.sin(2.0 * np.pi * s) * np.sin(np.pi * t),
+                     t + dt * np.sin(np.pi * s) * np.sin(2.0 * np.pi * t))
+
+    return distorted
+
+
 def _structured(
     nu: int,
     nv: int,
@@ -73,12 +93,19 @@ def _structured(
     edge_names: Tuple[str, str, str, str],
     element_options: dict,
     periodic_u: bool = False,
+    distortion: float = 0.0,
 ) -> NamedMesh:
     """Mesh the parameter square [0, 1]^2 mapped by ``point(s, t)``; edges named (s=0, s=1, t=0, t=1).
 
     ``periodic_u`` closes the mesh in s (s = 1 is s = 0), for full barrels; the s
-    edges then have no names.
+    edges then have no names. ``distortion`` moves the interior nodes off the
+    parameter lines, by up to that fraction of an element (``_distort``); the
+    boundary nodes and the centre stay where they are.
     """
+    if distortion:
+        if periodic_u:
+            raise ValueError("a closed mesh cannot be distorted")
+        point = _distort(point, distortion / nu, distortion / nv)
     from shell_fem.pre_processing.containers.mesh import FEAMesh
 
     if nu < 1 or nv < 1:
@@ -88,14 +115,14 @@ def _structured(
     if periodic_u and nu < 3:
         raise ValueError("a closed mesh needs at least 3 elements around")
     mesh = FEAMesh()
-    quadratic = element in ("quad8", "quad8_curved", "tri6")
+    quadratic = element in ("quad8", "quad8_curved", "quad8_mitc9", "quad9_mitc9", "tri6")
     step = 2 if quadratic else 1
     imax, jmax = step * nu, step * nv
     grid: Dict[Tuple[int, int], int] = {}
     node = 1
     for j in range(jmax + 1):
         for i in range(imax + (0 if periodic_u else 1)):
-            if element in ("quad8", "quad8_curved") and i % 2 == 1 and j % 2 == 1:
+            if element in ("quad8", "quad8_curved", "quad8_mitc9") and i % 2 == 1 and j % 2 == 1:
                 continue  # serendipity: no centre node
             mesh.add_node(node, point(i / imax, j / jmax))
             grid[(i, j)] = node
@@ -104,9 +131,10 @@ def _structured(
     def g(i, j):
         return grid[(i % imax if periodic_u else i, j)]
 
-    element_type = element if element in ("quad4_curved", "quad8_curved", "tri3_dkt", "quad4_dkq") else None
+    element_type = element if element in ("quad4_curved", "quad4_mitc4p", "quad8_curved", "quad8_mitc9",
+                                          "quad9_mitc9", "tri3_dkt", "tri3_mitc3p", "quad4_dkq") else None
     normals: Dict[Tuple[int, int], np.ndarray] = {}
-    if element == "quad4_curved":  # the curvature lives in nodal directors from the exact surface
+    if element in ("quad4_curved", "quad4_mitc4p", "tri3_mitc3p"):  # curvature from the exact surface's normals
         normals = {(i, j): _surface_normal(point, i / imax, j / jmax) for (i, j) in grid}
     eid = 1
     for j in range(nv):
@@ -122,11 +150,13 @@ def _structured(
                 else:
                     conn = [g(a, b), g(a + 2, b), g(a + 2, b + 2), g(a, b + 2),
                             g(a + 1, b), g(a + 2, b + 1), g(a + 1, b + 2), g(a, b + 1)]
+                    if element == "quad9_mitc9":
+                        conn.append(g(a + 1, b + 1))
                     mesh.add_element(eid, conn, laminate, kinematics, element_type=element_type, **element_options)
                     eid += 1
                 continue
             n1, n2, n3, n4 = g(i, j), g(i + 1, j), g(i + 1, j + 1), g(i, j + 1)
-            if element == "quad4_curved":
+            if element in ("quad4_curved", "quad4_mitc4p"):
                 cells = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
                 directors = [normals[(c % imax if periodic_u else c, d)] for c, d in cells]
                 mesh.add_element(eid, (n1, n2, n3, n4), laminate, kinematics, element_type=element_type,
@@ -136,6 +166,14 @@ def _structured(
                 mesh.add_element(eid, (n1, n2, n3, n4), laminate, kinematics, element_type=element_type,
                                  **element_options)
                 eid += 1
+            elif element == "tri3_mitc3p":
+                c = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+                dirs = [normals[(a % imax if periodic_u else a, b)] for a, b in c]
+                mesh.add_element(eid, (n1, n2, n3), laminate, kinematics, element_type=element_type,
+                                 directors=[dirs[0], dirs[1], dirs[2]], **element_options)
+                mesh.add_element(eid + 1, (n1, n3, n4), laminate, kinematics, element_type=element_type,
+                                 directors=[dirs[0], dirs[2], dirs[3]], **element_options)
+                eid += 2
             else:
                 mesh.add_element(eid, (n1, n2, n3), laminate, kinematics, element_type=element_type, **element_options)
                 mesh.add_element(eid + 1, (n1, n3, n4), laminate, kinematics, element_type=element_type,
@@ -184,7 +222,8 @@ class CylindricalPanelBuilder:
     span the arc and ``n_axial`` the length. A full 360-degree span closes the seam.
 
     Node sets: ``x0`` and ``x1`` (the two ends) and, for open panels, ``phi0`` and
-    ``phi1`` (the straight edges).
+    ``phi1`` (the straight edges). ``distortion`` moves an open panel's interior
+    nodes off the grid lines (see ``_structured``).
     """
 
     radius: float
@@ -194,6 +233,7 @@ class CylindricalPanelBuilder:
     phi_start: float = 0.0
     phi_end: float = 90.0
     element: str = "quad8_curved"
+    distortion: float = 0.0
 
     def build_named(self, laminate: Laminate, kinematics: KinematicModel, **element_options) -> NamedMesh:
         span = self.phi_end - self.phi_start
@@ -206,7 +246,7 @@ class CylindricalPanelBuilder:
             return np.array([t * self.length, self.radius * np.cos(phi), self.radius * np.sin(phi)])
 
         named = _structured(self.n_hoop, self.n_axial, point, laminate, kinematics, self.element,
-                            ("phi0", "phi1", "x0", "x1"), element_options)
+                            ("phi0", "phi1", "x0", "x1"), element_options, distortion=self.distortion)
         return named
 
     def _closed(self, laminate, kinematics, element_options) -> NamedMesh:

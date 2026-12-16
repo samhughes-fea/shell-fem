@@ -61,6 +61,25 @@ to the same 2 × 2 rule as the membrane keeps the stiffness positive semi-defini
 single element keeps the serendipity quad's one non-communicable membrane mode, as
 S8R does; a mesh of two or more has exactly six rigid-body modes.
 
+### 3.2a MITC9
+
+The MITC9 shell of {cite:t}`bucalem1993` (`quad9_mitc9`, the 9-node Lagrange quad, and
+`quad8_mitc9`, the same tying on the curved serendipity quad) ties all three strain
+families. The covariant transverse shears are interpolated as
+
+\begin{equation*}
+e_{rt} \in \{1, r, s, rs, s^2, rs^2\},\qquad e_{st} \in \{1, s, r, rs, r^2, r^2 s\},
+\tag{R3.2a}
+\end{equation*}
+
+$e_{rt}$ tied at $r = \pm 1/\sqrt3$, $s = -1, 0, 1$ and $e_{st}$ at $s = \pm 1/\sqrt3$,
+$r = -1, 0, 1$. The covariant in-plane strains, membrane and curvature alike, take
+$e_{rr}$ on the first field of (R3.2a) tied at $r = \pm 1/\sqrt3$, $s = 0, \pm\sqrt{3/5}$,
+$e_{ss}$ on the second tied at $s = \pm 1/\sqrt3$, $r = 0, \pm\sqrt{3/5}$, and $e_{rs}$
+bilinear tied at $r, s = \pm 1/\sqrt3$ (the tying of {cite:t}`chapelle2011`, Fig. 8.9).
+Every term is integrated on 3 × 3 points. On a flat element both versions equal
+OpenSG's MITC9 to round-off ([V10](../v/V10_opensg_elements.md)).
+
 ### 3.3 Curved MITC4
 
 On a bilinear quad the surface carries no curvature of its own, so it comes from the
@@ -68,6 +87,70 @@ directors: $\mathbf d_a$ are the normals of the true surface at the nodes, share
 neighbouring elements (`directors=`). The transverse shear is tied as in (R2.1), now on
 the covariant components of (R3.3) {cite:p}`dvorkin1984`, and the membrane takes the
 incompatible modes of (R2.2).
+
+### 3.3a MITC4+
+
+On a warped quad, which a mesh not aligned with the lines of curvature always has,
+the bilinear membrane locks in bending-dominated thin shells. The MITC4+ element of
+{cite:t}`ko2017` (`quad4_mitc4p`, or `membrane="mitc4+"`) keeps the MITC4 shear and
+ties the covariant membrane strains instead: $e_{rr}$ at A $(0, 1)$ and B $(0, -1)$,
+$e_{ss}$ at C $(1, 0)$ and D $(-1, 0)$, $e_{rs}$ at the centre E, each from the
+displacement-based strains of (R3.1) at that point, and interpolates them with
+coefficients of the element's distortion. With $\mathbf x_r$, $\mathbf x_s$ and
+$\mathbf x_d = \tfrac14\sum_i r_i s_i \mathbf x_i$ the geometric vectors of the
+bilinear quad and $\mathbf m_r$, $\mathbf m_s$ their duals in the plane of
+$\mathbf x_r$, $\mathbf x_s$, let $c_r = \mathbf x_d\cdot\mathbf m_r$,
+$c_s = \mathbf x_d\cdot\mathbf m_s$ and $d = c_r^2 + c_s^2 - 1$; then
+
+\begin{equation*}
+a_A = \frac{c_r (c_r - 1)}{2d},\quad a_B = \frac{c_r (c_r + 1)}{2d},\quad
+a_C = \frac{c_s (c_s - 1)}{2d},\quad a_D = \frac{c_s (c_s + 1)}{2d},\quad
+a_E = \frac{2 c_r c_s}{d}
+\tag{R3.3a}
+\end{equation*}
+
+and
+
+\begin{align*}
+e_{rr} &= \tfrac12 (1 - 2a_A + s + 2a_A s^2)\, e^A_{rr} + \tfrac12 (1 - 2a_B - s + 2a_B s^2)\, e^B_{rr}
+          + (s^2 - 1)(a_C e^C_{ss} + a_D e^D_{ss} + a_E e^E_{rs}), \\
+e_{ss} &= (r^2 - 1)(a_A e^A_{rr} + a_B e^B_{rr} + a_E e^E_{rs})
+          + \tfrac12 (1 - 2a_C + r + 2a_C r^2)\, e^C_{ss} + \tfrac12 (1 - 2a_D - r + 2a_D r^2)\, e^D_{ss}, \\
+e_{rs} &= \tfrac14 (r + 4a_A rs)\, e^A_{rr} + \tfrac14 (-r + 4a_B rs)\, e^B_{rr}
+          + \tfrac14 (s + 4a_C rs)\, e^C_{ss} + \tfrac14 (-s + 4a_D rs)\, e^D_{ss} + (1 + a_E rs)\, e^E_{rs}
+\tag{R3.3b}
+\end{align*}
+
+(Ko, Lee and Bathe, Eq. 27), turned back to the tangent frame of the Gauss point by
+the inverse Jacobian. On a flat element, distorted or not, (R3.3b) gives the bilinear
+membrane back, so the element differs from the bilinear `quad4_curved` only where the
+quad is warped; it equals OpenSG's MITC4+ on flat elements to round-off
+([V10](../v/V10_opensg_elements.md)).
+
+### 3.3b MITC3+
+
+The linear triangle locks in shear and, with MITC3 tying alone, stays too stiff in
+bending. The MITC3+ element of {cite:t}`lee2014` (`tri3_mitc3p`) enriches the
+rotations with the cubic bubble $f_4 = 27 rs(1-r-s)$ on two amplitudes about axes in
+the tangent plane at the centroid, so that
+$\boldsymbol\beta = \sum_i N_i\,\boldsymbol\theta_i\times\mathbf d_i + f_4\,\mathbf q\times\mathbf d$,
+and ties the covariant transverse shear of the corner and bubble columns alike at the
+points A $(\tfrac16, \tfrac23)$, B $(\tfrac23, \tfrac16)$, C $(\tfrac16, \tfrac16)$ and
+D, E, F at the offset $d = 10^{-4}$ round the centroid:
+
+\begin{align*}
+e_{rt} &= \tfrac23\left(e^B_{rt} - \tfrac12 e^B_{st}\right) + \tfrac13\left(e^C_{rt} + e^C_{st}\right) + \tfrac13\,\hat c\,(3s - 1), \\
+e_{st} &= \tfrac23\left(e^A_{st} - \tfrac12 e^A_{rt}\right) + \tfrac13\left(e^C_{rt} + e^C_{st}\right) + \tfrac13\,\hat c\,(1 - 3r), \\
+\hat c &= e^F_{rt} - e^D_{rt} - e^F_{st} + e^E_{st}
+\tag{R3.3c}
+\end{align*}
+
+(Lee, Lee and Bathe, Eq. 16–17). The membrane is displacement-based; every term is
+integrated on the 7-point rule and the bubble amplitudes are condensed out element by
+element. A single element has six zero eigenvalues and an in-plane twisting mode of
+order $d^2$, as published {cite:p}`jeon2015`. On a flat triangle the element equals
+OpenSG's MITC3+ to round-off ([V10](../v/V10_opensg_elements.md)); the directors
+give it single and double curvature.
 
 ### 3.4 MITC6 Tri6
 
@@ -94,8 +177,13 @@ rules above. Results are sampled at the 2 × 2 points (quads) or 3 points (trian
 ## 5. Implementation
 
 {py:class}`~shell_fem.CurvedShellElement` and its subclasses {py:class}`~shell_fem.CurvedQuad8ShellElement` (`"quad8_curved"`),
-{py:class}`~shell_fem.CurvedQuad4ShellElement` (`"quad4_curved"`, `membrane=`, `directors=`) and
-{py:class}`~shell_fem.Tri6ShellElement` (`"tri6"`, `membrane="mitc"` or `"standard"`) in
+{py:class}`~shell_fem.CurvedQuad4ShellElement` (`"quad4_curved"`, `membrane=`, `directors=`),
+{py:class}`~shell_fem.MITC4PlusShellElement` (`"quad4_mitc4p"`),
+{py:class}`~shell_fem.MITC3PlusShellElement` (`"tri3_mitc3p"`),
+{py:class}`~shell_fem.MITC9ShellElement` (`"quad9_mitc9"`),
+{py:class}`~shell_fem.MITC9Quad8ShellElement` (`"quad8_mitc9"`) and
+{py:class}`~shell_fem.Tri6ShellElement` (`"tri6"`, `membrane="mitc"` or `"standard"`; `tying="none"`
+for the untied Tri6, every term on the 6-point rule, as OpenSG's) in
 `shell_fem.pre_processing.element_library.curved_shell`. {py:meth}`~shell_fem.CurvedShellElement.curvature`
 returns the principal curvatures of the element surface.
 
@@ -105,7 +193,9 @@ Nodal directors come from each element's own geometry unless given, so neighbour
 directors agree only as well as the mesh resolves the surface. With curved in-plane
 edges the MITC6 membrane reproduces a constant membrane strain only approximately, a
 few percent on strongly curved edges. The curved MITC4 keeps a mild membrane locking on
-the thin pinched cylinder at coarse meshes, as every MITC4 does.
+the thin pinched cylinder at coarse meshes, as every MITC4 does; MITC4+ does too, since
+that mesh's quads are flat, and the drop is mostly resolution of the load
+([V3](../v/V3_shell_obstacle_course.md)).
 
 ## 7. Verification
 
@@ -115,4 +205,4 @@ S8R/S6: [V7](../v/V7_calculix.md).
 
 ## 8. References
 
-{cite:t}`ahmad1970`, {cite:t}`dvorkin1984`, {cite:t}`lee2004`.
+{cite:t}`ahmad1970`, {cite:t}`dvorkin1984`, {cite:t}`bucalem1993`, {cite:t}`chapelle2011`, {cite:t}`jeon2015`, {cite:t}`ko2017`, {cite:t}`lee2004`, {cite:t}`lee2014`.

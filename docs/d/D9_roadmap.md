@@ -6,6 +6,21 @@ page says why.
 
 ## Next
 
+- **The MITC family, flat and curved ([V10](../v/V10_opensg_elements.md)).** Offer
+  OpenSG's element family with both the Mindlin-Reissner (FSDT) and Kirchhoff-Love
+  (CLPT) sections: MITC4+ (done: `quad4_mitc4p`, curved Quad4 with the MITC4+ membrane tying), MITC3+ (done: `tri3_mitc3p`, curved
+  Tri3 with the cubic rotation bubble), MITC9 on 8- and 9-node quads (done: `quad9_mitc9`,
+  `quad8_mitc9`) and an untied Tri6 option (done: `tying="none"`). Each element is built on the curved degenerated-shell base
+  of [R3](../r/R3_curved_shells.md), so it models doubly curved shells, which OpenSG's
+  flat elements do not; on a flat element each must equal OpenSG's to round-off (V10),
+  and on curved ones pass the obstacle course and the doubly curved (hyperboloid)
+  locking tests ([V3](../v/V3_shell_obstacle_course.md)). Beyond parity (Sam, Dec 2026):
+  every element, and the isogeometric shell, is shown on flat, singly curved and
+  doubly curved shells (positive and negative Gaussian curvature), on regular and
+  distorted meshes, in one V-manual matrix (done: [V11](../v/V11_curvature_matrix.md),
+  Example 39). Open from it: MITC4+ and MITC3+ converge slowly on the thin pinched
+  cylinder (0.90 and 0.87 at 32 × 32, R/t = 1000). A Reissner-Mindlin isogeometric
+  shell is the next step on the spline side.
 - **Multi-patch isogeometric shells.** Join kernel partitions into one Kirchhoff-Love
   shell with bending strips or Nitsche coupling, so a whole blade can run on splines
   ([R5](../r/R5_isogeometric.md)).
@@ -13,6 +28,9 @@ page says why.
   the verification functions, as the constitutive model does, so they cannot drift
   from the code.
 - **Close the open bug log entries** ([D6](D6_bug_log.md)).
+- **Examples bind laminates by wall label.** Examples 20, 21, 24, 29, 34 and 36 still
+  give `build` a laminate per wall kind, which is deprecated (#118) and removed in
+  0.4.0: move them to the kernel's wall labels or to `build_layered` with a ply book.
 
 ## Reference cases for the section model
 

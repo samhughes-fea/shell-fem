@@ -15,16 +15,18 @@
 - normals are the kernel's: out of the section on the skin, towards the trailing
   edge on webs, along +z on ribs and the tip closure.
 
-Each element carries the partition the kernel cut it from. Its laminate is looked up
-per layer by wall label, then the label before ``:``, then kind:
-``{"skin": ..., "cap": ..., "web": ..., "rib": ...}``
-or ``{"skin_suction_surface:bay_0": ..., "shear_web_1": ..., "rib_2": ...}``. The
-tip closure is skin: it looks up ``"tip_closure"`` and then ``"skin"``. A value may
+Each element carries the partition the kernel cut it from. ``build`` looks its laminate
+up per layer by wall label, then the label before ``:``:
+``{"skin_suction_surface:bay_0": ..., "shear_web_1": ..., "rib_2": ...}``. The last
+resort, by kind (``{"skin": ..., "cap": ..., "web": ..., "rib": ...}``, and ``"skin"``
+for the tip closure), is deprecated and removed in 0.4.0: name the labels, or bind the
+kernel's layer keys through ``build_layered``. A value may
 be a ``Laminate`` or a function of z returning one (evaluated at the element's
 centroid). Where a spar cap is bonded to the skin the element's layers are the cap
 then the skin: their plies are stacked (cap inside) and the stack takes the offset
-the kernel gives, ``-eccentricity``, so its mid-plane lies inside the skin
-mid-surface where the nodes are. Skin, cap, rib and tip laminates must match the
+the kernel's layer intervals give (``implicit_geometry_kernel.mesh.layer_intervals``,
+the stack's mid-plane at ``-eccentricity``), so it lies inside the skin mid-surface where
+the nodes are. Skin, cap, rib and tip laminates must match the
 mesh's layer thicknesses (within ``thickness_tol``).
 
 ``build_layered`` takes one function, ``laminate_for(keys, thicknesses, z)``, and
@@ -151,10 +153,14 @@ class KernelMeshBladeBuilder:
         """The ``BladeMesh``. ``laminates`` maps labels, regions or kinds to laminates (or functions of z)."""
         sm = self.shell_mesh
 
+        by_kind: Dict[str, None] = {}
+
         def laminate_of(keys: Sequence[str], z: float) -> Laminate:
-            for key in keys:
+            for k, key in enumerate(keys):
                 if hasattr(laminates, "get") and key in laminates:
                     lam = laminates[key]
+                    if k == len(keys) - 1 and len(keys) > 1:
+                        by_kind[f"{keys[0]} -> {key}"] = None
                     break
             else:
                 if isinstance(laminates, Laminate):
@@ -178,15 +184,26 @@ class KernelMeshBladeBuilder:
                 parts.append(lam)
             if len(parts) == 1:
                 return parts[0]
-            offset = parts[-1].offset - float(sm.eccentricity[i])
+            offset = parts[-1].offset + mid_planes[i]
             key = (tuple(id(p) for p in parts), round(offset, 15))
             if key not in stacks:
                 stacks[key] = Laminate([ply for p in parts for ply in p.plies], "+".join(p.name for p in parts),
                                        offset=offset)
             return stacks[key]
 
+        mid_planes = self._mid_planes()
         caps = [sm.surface[i] == "skin" and len(sm.layers[i]) > 1 for i in range(len(sm.elements))]
-        return self._assemble(laminate_for, kinematics, caps, None, element_options)
+        blade = self._assemble(laminate_for, kinematics, caps, None, element_options)
+        if by_kind:
+            import warnings
+
+            warnings.warn(
+                "build() found laminates by wall kind ('skin', 'cap', 'web', 'rib') for "
+                f"{', '.join(list(by_kind)[:4])}{' ...' if len(by_kind) > 4 else ''}. The label-to-kind fallback is "
+                "deprecated and removed in shell-fem 0.4.0: name each wall label or region, or bind the kernel's "
+                "layer keys with build_layered(laminate_for) (a ply book's PlyBook.laminate fits it) "
+                "(docs/conventions/DEPRECATED.md).", DeprecationWarning, stacklevel=2)
+        return blade
 
     def build_layered(self, laminate_for, kinematics: KinematicModel, thickness_tol=0.01, **element_options):
         """The ``BladeMesh`` from one laminate per element, made from the element's own layers.
@@ -201,8 +218,9 @@ class KernelMeshBladeBuilder:
         reads one. Elements with equal keys, thicknesses and ``z`` share one call.
 
         The stack is placed by the mesh: its offset is the returned laminate's
-        ``offset`` less the element's ``eccentricity``, so a capped skin's mid-plane
-        lies inside the node surface by the kernel's eccentricity. Every element's
+        ``offset`` plus the stack mid-plane of the kernel's layer intervals
+        (``-eccentricity``), so a capped skin's mid-plane lies inside the node surface by
+        the kernel's eccentricity. Every element's
         laminate must be the sum of its layer thicknesses within ``thickness_tol``
         (a fraction); ``None`` skips the check. Skin elements with a nonzero
         eccentricity are in the ``caps`` set.
@@ -225,17 +243,36 @@ class KernelMeshBladeBuilder:
                                      f"z = {z:g} in the mesh but their laminate is {lam.thickness * 1e3:.4g} mm")
                 calls[call] = lam
             lam = calls[call]
-            ecc = float(sm.eccentricity[i])
-            if ecc == 0.0:
+            if mid_planes[i] == 0.0:
                 return lam
-            offset = lam.offset - ecc
+            offset = lam.offset + mid_planes[i]
             key = (id(lam), round(offset, 15))
             if key not in stacks:
                 stacks[key] = Laminate(list(lam.plies), lam.name, offset=offset)
             return stacks[key]
 
-        caps = [sm.surface[i] == "skin" and float(sm.eccentricity[i]) != 0.0 for i in range(len(sm.elements))]
+        mid_planes = self._mid_planes()
+        caps = [sm.surface[i] == "skin" and mid_planes[i] != 0.0 for i in range(len(sm.elements))]
         return self._assemble(laminate_at, kinematics, caps, None, element_options)
+
+    def _mid_planes(self) -> np.ndarray:
+        """Where each element's stack mid-plane lies along its normal, from the kernel's layer intervals.
+
+        ``implicit_geometry_kernel.mesh.layer_intervals`` (kernel decision 0036) gives
+        each layer's ``(n0, n1)`` through the wall; the stack's mid-plane is halfway
+        between the innermost ``n0`` and the outermost ``n1`` (``-eccentricity``).
+        """
+        from implicit_geometry_kernel.mesh import layer_intervals
+
+        sm = self.shell_mesh
+        mesh = getattr(sm, "linear", sm)
+        out = np.zeros(len(mesh.elements))
+        for i, iv in enumerate(layer_intervals(mesh)):
+            if len(iv):
+                mid = 0.5 * (float(iv[0, 0]) + float(iv[-1, 1]))
+                total = float(iv[-1, 1] - iv[0, 0])
+                out[i] = 0.0 if abs(mid) <= 1e-12 * total else mid  # round-off of a centred stack
+        return out
 
     def build_pcomp(self, assignments: Sequence[PcompAssignment], kinematics: KinematicModel,
                     material_axes=None, **element_options):
@@ -339,23 +376,20 @@ class KernelMeshBladeBuilder:
         unused = [k + 1 for k in range(len(xyz)) if k + 1 not in used]
         if unused:
             mesh.remove_nodes(unused)
-        all_nodes = mesh.node_ids
-        zs = xyz[:, 2]
-        z0, z1 = float(zs.min()), float(zs.max())
-        tol = 1e-9 * max(1.0, abs(z0), abs(z1))
-        node_sets: Dict[str, List[int]] = {
-            "root": [k + 1 for k in np.flatnonzero(np.abs(zs - z0) <= tol) if k + 1 in used],
-            "tip": [k + 1 for k in np.flatnonzero(np.abs(zs - z1) <= tol) if k + 1 in used],
-            "all": all_nodes,
-        }
+        node_sets: Dict[str, List[int]] = {"all": mesh.node_ids}
         for i, surface in enumerate(sm.surface):
-            if surface == "web":
+            if surface == "web" and source[i]:
                 node_sets.setdefault(sm.partition[i], []).extend(k + 1 for k in sm.elements[i])
         node_sets = {k: list(dict.fromkeys(v)) for k, v in node_sets.items()}
         elements["all"] = mesh.element_ids
         stations = tuple(self.geometry.stations) if self.geometry is not None else ()
-        return BladeMesh(mesh, node_sets, elements, stations, np.asarray(sm.stations, dtype=float),
-                         geometry=self.geometry, shell_mesh=sm, source_elements=tuple(source))
+        blade = BladeMesh(mesh, node_sets, elements, stations, np.asarray(sm.stations, dtype=float),
+                          geometry=self.geometry, shell_mesh=sm, source_elements=tuple(source))
+        # root and tip are the kernel's first and last stations, read with its mesh probe
+        span = blade.span_positions
+        blade.node_sets["root"] = list(blade.section(float(span[0])).nodes)
+        blade.node_sets["tip"] = list(blade.section(float(span[-1])).nodes)
+        return blade
 
     def _flat_axes(self) -> Dict[int, np.ndarray]:
         """The kernel's 0-degree direction on each rib and tip-closure element, by kernel element.

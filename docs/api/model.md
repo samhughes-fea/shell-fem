@@ -127,6 +127,12 @@ The mesh and its DOFs, supports and constraints, loads, lay-ups and material dir
 .. autoclass:: BladeMesh
    :members:
 
+.. autoclass:: BladeSection
+   :members:
+
+.. autoclass:: SectionSegment
+   :members:
+
 ```
 
 ```{eval-rst}

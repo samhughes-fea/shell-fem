@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from _kernel_labels import by_label
+
 from conftest import simply_supported
 from shell_fem import (
     DOF,
@@ -197,7 +199,7 @@ def _clamped_blade_with_gravity(cfrp):
                         shear_web_thickness=skin.thickness, web_positions=(0.2, 0.5), pitch_axis=0.3)
     mesh = kernel_mesh.shell_mesh(geo, h=0.12, zs=list(np.linspace(0.0, 4.0, 9)))
     blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
-        {"skin": skin, "web": skin, "cap": cap}, FSDTModel())
+        by_label(mesh, skin=skin, web=skin, cap=cap), FSDTModel())
     bcs = BoundaryConditions().clamp(blade.nodes("root"))
     loads = LoadCase().add_body_load((0.0, -9.81 * 50, 0.0))  # 50 g, so the deflection is not tiny
     tip = blade.nodes("tip")[0]

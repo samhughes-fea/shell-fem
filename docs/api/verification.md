@@ -43,6 +43,20 @@ Mesh convergence and the grid convergence index, the stress-distribution verifie
    :members:
 ```
 
+### <span class="sf-badge sf-module">mod</span> `verification.opensg_elements`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.opensg_elements
+   :members:
+```
+
+### <span class="sf-badge sf-module">mod</span> `verification.curvature_matrix`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.curvature_matrix
+   :members:
+```
+
 ### <span class="sf-badge sf-module">mod</span> `verification.buckling_benchmarks`
 
 ```{eval-rst}

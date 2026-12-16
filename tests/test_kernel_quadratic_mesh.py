@@ -2,6 +2,8 @@
 
 import pytest
 
+from _kernel_labels import by_label
+
 import implicit_geometry_kernel.mesh as kernel_mesh
 from shell_fem import BladeBuilder, FSDTModel, Laminate, beam_section_properties
 
@@ -22,8 +24,8 @@ def blade_geometry():
 def test_curved_kernel_mesh_converges_faster_than_flat_facets(aluminium, blade_geometry):
     geo = blade_geometry
     lam = Laminate.from_angles(aluminium, [0], 4e-3)
-    lams = {"skin": lam, "cap": lam, "web": lam}
     linear = kernel_mesh.shell_mesh(geo, h=0.2, method="partition")
+    lams = by_label(linear, skin=lam, cap=lam, web=lam)
     curved = kernel_mesh.quadratic_shell_mesh(linear, geo)
     blade = BladeBuilder.from_shell_mesh(curved, geo).build(lams, FSDTModel())
     types = {type(e).__name__ for e in blade.mesh.shell_elements}
@@ -44,8 +46,8 @@ def test_curved_kernel_mesh_converges_faster_than_flat_facets(aluminium, blade_g
 def test_exclude_leaves_the_tip_closure_out(aluminium, blade_geometry):
     geo = blade_geometry
     lam = Laminate.from_angles(aluminium, [0], 4e-3)
-    lams = {"skin": lam, "cap": lam, "web": lam}
     curved = kernel_mesh.quadratic_shell_mesh(kernel_mesh.shell_mesh(geo, h=0.2, method="partition"), geo)
+    lams = by_label(curved, skin=lam, cap=lam, web=lam)
     closed = BladeBuilder.from_shell_mesh(curved, geo).build(lams, FSDTModel())
     open_ = BladeBuilder.from_shell_mesh(curved, geo, exclude=("tip_closure",)).build(lams, FSDTModel())
     n_tip = sum(s == "tip_closure" for s in curved.surface)

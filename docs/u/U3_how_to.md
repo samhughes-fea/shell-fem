@@ -62,10 +62,23 @@ geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=c
                     shear_web_thickness=web.thickness, web_positions=(0.2, 0.5), pitch_axis=0.35)
 mesh = quadratic_shell_mesh(shell_mesh(geo, h=0.05, method="partition"), geo)
 blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
-    {"skin": skin, "cap": cap, "web": web}, FSDTModel())
+    {"skin_suction_surface": skin, "skin_pressure_surface": skin,
+     "spar_cap_suction_surface": cap, "spar_cap_pressure_surface": cap,
+     "shear_web_0": web, "shear_web_1": web}, FSDTModel())
 
 bcs = BoundaryConditions().clamp(blade.nodes("root"))
 ```
+
+- **Sections.** `blade.section(z)` is the kernel's mesh probe
+  (`implicit_geometry_kernel.mesh.probe`): the segments where the plane crosses skin
+  and web elements, with the edge and weight of each end. At a mesh station (one of
+  `blade.span_positions`) `.nodes` are the station's nodes, with any rib or tip
+  closure there; between stations `.interpolate(solution.node_displacement)` reads a
+  nodal field on the section and `.node_weights()` spreads a contour integral onto the
+  edge nodes. `blade.section(origin=..., normal=...)` cuts any plane. The `root` and
+  `tip` node sets, `beam_section_properties`, and the section loads and deflections of
+  `BladeStaticRunner` all read sections this way: none finds nodes by their distance
+  from a station.
 
 !!! tip
     Use the kernel's partition mesher (`method="partition"`) with
@@ -76,16 +89,18 @@ bcs = BoundaryConditions().clamp(blade.nodes("root"))
   thickness, with the pitch axis at x = 0. Skin nodes lie on the skin mid-surface,
   half the skin thickness inside the outer mould line.
 - **Laminates.** `build` looks laminates up by the kernel's layer label, then the label
-  before `:`, then kind: `{"skin": ..., "cap": ..., "web": ..., "rib": ...}` or
-  `{"spar_cap_suction_surface": ..., "shear_web_1": ...}`, so the two caps can differ
-  (bend-twist or extension-twist coupling). A spar cap is stacked on the skin inside it
-  and the stack takes the kernel's offset. `build_pcomp` takes one `PcompAssignment`
+  before `:`: `{"skin_suction_surface": ..., "spar_cap_suction_surface": ...,
+  "shear_web_1": ..., "tip_closure": ...}`, so the two caps can differ (bend-twist or
+  extension-twist coupling). Looking up by kind (`{"skin": ..., "cap": ..., "web": ...}`)
+  still works with a `DeprecationWarning` and is removed in 0.4.0. A spar cap is stacked
+  on the skin inside it, and the stack's mid-plane is the middle of the kernel's layer
+  intervals (`implicit_geometry_kernel.mesh.layer_intervals`, `-eccentricity`). `build_pcomp` takes one `PcompAssignment`
   (plies inside to outside, offset) per kernel element instead, for laminates that
   change from partition to partition, such as the kernel's stepped sub-partitions
   carrying PreComp sectors (examples 24 and 25).
   `build_layered(laminate_for, kinematics)` calls `laminate_for(keys, thicknesses, z)` once
   per element with its own layer keys and thicknesses, innermost first, at its centroid,
-  and offsets the stack it returns by the mesh eccentricity. Use it with the kernel's
+  and places the stack it returns on the kernel's layer intervals. Use it with the kernel's
   layer extents (`apply_layer_extents`), where each element carries the plies that
   cover it; a ply book such as plybook's `PlyBook.laminate` fits as it is.
 - **Sets.** An element set per kernel region and partition (`spar_cap_suction_surface`,
