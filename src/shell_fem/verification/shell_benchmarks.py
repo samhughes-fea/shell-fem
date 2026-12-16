@@ -8,6 +8,9 @@ bending behaviour, curved geometry, warped elements and locking:
 ======================  ==========================================  =======================
 problem                 tests                                       reference
 ======================  ==========================================  =======================
+``simply_supported_``   flat: bending and transverse shear, no      Navier series (CLPT for
+``plate``               curvature                                   Kirchhoff-Love, FSDT
+                                                                    otherwise)
 ``scordelis_lo``        membrane-dominated curved shell             MacNeal & Harder (1985)
 ``pinched_cylinder``    inextensional bending with membrane         Belytschko et al. (1985)
                         locking risk
@@ -48,7 +51,7 @@ import numpy as np
 
 from laminate_constitutive_model import (ElasticProperties3D, HygrothermalProperties, Laminate, MaterialCard,
                                          StrengthProperties3D)
-from laminate_constitutive_model.laminate_kinematics import FSDTModel, KinematicModel
+from laminate_constitutive_model.laminate_kinematics import CLPTModel, FSDTModel, KinematicModel
 from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
 from shell_fem.pre_processing.containers.mesh import DOF
 from shell_fem.pre_processing.element_library.connectors import add_reference_node, distributing_link
@@ -87,6 +90,73 @@ def _closest(named: NamedMesh, point) -> int:
     return named.mesh.closest_node(point)
 
 
+def navier_plate_centre(laminate: Laminate, span: float, pressure: float,
+                        kinematics: Optional[KinematicModel] = None, terms: int = 101) -> float:
+    """Centre deflection of a simply supported square plate under uniform pressure (Navier series).
+
+    Specially orthotropic lay-ups (D16 = D26 = 0). With ``CLPTModel`` the Kirchhoff
+    series; with an FSDT model the Reissner-Mindlin series of Reddy (2004, sec. 6.3)
+    with that model's transverse shear stiffness, for the hard support (w = 0 and the
+    rotation along the edge held).
+    """
+    kinematics = kinematics or FSDTModel()
+    from shell_fem import integrate_abd
+
+    D = integrate_abd(laminate)[3:, 3:]
+    shear = None if isinstance(kinematics, CLPTModel) else kinematics.transverse_shear_matrix(laminate)
+    w = 0.0
+    for m in range(1, terms + 1, 2):
+        for n in range(1, terms + 1, 2):
+            al, be = m * np.pi / span, n * np.pi / span
+            q = 16.0 * pressure / (np.pi ** 2 * m * n)
+            sign = np.sin(m * np.pi / 2) * np.sin(n * np.pi / 2)
+            bending = D[0, 0] * al ** 4 + 2 * (D[0, 1] + 2 * D[2, 2]) * al ** 2 * be ** 2 + D[1, 1] * be ** 4
+            if shear is None:
+                w += q / bending * sign
+                continue
+            A44, A55 = shear[0, 0], shear[1, 1]  # [yz, xz]
+            K = np.array([[A55 * al ** 2 + A44 * be ** 2, A55 * al, A44 * be],
+                          [A55 * al, D[0, 0] * al ** 2 + D[2, 2] * be ** 2 + A55, (D[0, 1] + D[2, 2]) * al * be],
+                          [A44 * be, (D[0, 1] + D[2, 2]) * al * be, D[2, 2] * al ** 2 + D[1, 1] * be ** 2 + A44]])
+            w += np.linalg.solve(K, np.array([q, 0.0, 0.0]))[0] * sign
+    return float(w)
+
+
+def simply_supported_plate(element: str, n: int, kinematics: Optional[KinematicModel] = None, thickness: float = 0.01,
+                           distortion: float = 0.0, **element_options) -> BenchmarkResult:
+    """Square plate, simply supported on all four edges, under uniform pressure; centre deflection.
+
+    a = 1, E = 1e7, nu = 0.3, pressure t^3 (so the answer stays of order one as the
+    plate thins). The full plate is meshed. The support is the hard one of the
+    Navier solution: w = 0 and the rotation along each edge held (the in-plane
+    displacements are held too, which a flat symmetric plate does not feel). The
+    reference is the Navier series of the element's own theory: Kirchhoff (CLPT) for
+    the isogeometric Kirchhoff-Love patch and for ``CLPTModel``, Reissner-Mindlin
+    (FSDT) otherwise, so it is exact at every a/t. ``thickness`` sets a/t.
+    """
+    a = 1.0
+    lam = isotropic_laminate(1.0e7, 0.3, thickness)
+    q = thickness ** 3
+    if (degree := _iga.iga_degree(element)) is not None:
+        value, n_dof = _iga.simply_supported_plate(degree, n, lam, a, q, distortion=distortion, **element_options)
+        return BenchmarkResult("simply_supported_plate", element, n, n_dof, value,
+                               navier_plate_centre(lam, a, q, CLPTModel()))
+    kinematics = kinematics or FSDTModel()
+
+    def point(s, t):
+        return np.array([a * s, a * t, 0.0])
+
+    named = _structured(n, n, point, lam, kinematics, element, ("x0", "x1", "y0", "y1"), element_options,
+                        distortion=distortion)
+    mesh = named.mesh
+    bcs = BoundaryConditions()
+    bcs.fix(named.nodes("x0") + named.nodes("x1"), [DOF.UX, DOF.UY, DOF.UZ, DOF.RX])
+    bcs.fix(named.nodes("y0") + named.nodes("y1"), [DOF.UX, DOF.UY, DOF.UZ, DOF.RY])
+    sol = StructuralGlobalSolver().solve(mesh, bcs, LoadCase().add_pressure(q))
+    w = abs(sol.node_displacement(_closest(named, (a / 2, a / 2, 0.0)))[2])
+    return BenchmarkResult("simply_supported_plate", element, n, mesh.n_dof, w, navier_plate_centre(lam, a, q, kinematics))
+
+
 def scordelis_lo(element: str, n: int, kinematics: Optional[KinematicModel] = None, thickness: float = 0.25,
                  distortion: float = 0.0, **element_options) -> BenchmarkResult:
     """Barrel vault under its own weight; vertical deflection at the middle of the free edge.
@@ -99,7 +169,7 @@ def scordelis_lo(element: str, n: int, kinematics: Optional[KinematicModel] = No
     R, L = 25.0, 50.0
     lam = isotropic_laminate(4.32e8, 0.0, thickness)
     if (degree := _iga.iga_degree(element)) is not None:
-        value, n_dof = _iga.scordelis_lo(degree, n, lam, **element_options)
+        value, n_dof = _iga.scordelis_lo(degree, n, lam, distortion=distortion, **element_options)
         return BenchmarkResult("scordelis_lo", element, n, n_dof, value, 0.3024)
     named = CylindricalPanelBuilder(R, L, n, n, 50.0, 130.0, element=element, distortion=distortion).build_named(
         lam, kinematics or FSDTModel(), **element_options)
@@ -124,7 +194,7 @@ def pinched_cylinder(element: str, n: int, kinematics: Optional[KinematicModel] 
     R, L = 300.0, 600.0
     lam = isotropic_laminate(3.0e6, 0.3, thickness)
     if (degree := _iga.iga_degree(element)) is not None:
-        value, n_dof = _iga.pinched_cylinder(degree, n, lam, **element_options)
+        value, n_dof = _iga.pinched_cylinder(degree, n, lam, distortion=distortion, **element_options)
         return BenchmarkResult("pinched_cylinder", element, n, n_dof, value, 1.8248e-5)
     named = CylindricalPanelBuilder(R, L / 2, n, n, 0.0, 90.0, element=element, distortion=distortion).build_named(
         lam, kinematics or FSDTModel(), **element_options)
@@ -151,7 +221,7 @@ def pinched_hemisphere(element: str, n: int, kinematics: Optional[KinematicModel
     R = 10.0
     lam = isotropic_laminate(6.825e7, 0.3, thickness)
     if (degree := _iga.iga_degree(element)) is not None:
-        value, n_dof = _iga.pinched_hemisphere(degree, n, lam, **element_options)
+        value, n_dof = _iga.pinched_hemisphere(degree, n, lam, distortion=distortion, **element_options)
         return BenchmarkResult("pinched_hemisphere", element, n, n_dof, value, 0.094)
     theta0 = np.radians(18.0)
 
@@ -190,6 +260,9 @@ def hyperboloid(element: str, n: int, ends: str = "clamped", kinematics: Optiona
         raise ValueError("ends must be 'clamped' or 'free'")
     lam = isotropic_laminate(2.0e11, 1.0 / 3.0, thickness)
     p0 = 1.0e6 * (thickness ** 3 if ends == "free" else thickness)
+    if (degree := _iga.iga_degree(element)) is not None:
+        value, n_dof = _iga.hyperboloid(degree, n, lam, ends, p0, distortion=distortion, **element_options)
+        return BenchmarkResult(f"hyperboloid_{ends}", element, n, n_dof, value, float("nan"))
 
     def point(s, t):  # s round the eighth (theta from the x axis to the z axis), t along y
         theta, y = 0.5 * np.pi * s, t
@@ -255,6 +328,7 @@ PROBLEMS: Dict[str, Callable[..., BenchmarkResult]] = {
 
 SLENDERNESS = (10.0, 100.0, 1000.0)
 LOCKING_PROBLEMS: Dict[str, tuple] = {
+    "simply_supported_plate": (simply_supported_plate, 1.0),
     "scordelis_lo": (scordelis_lo, 25.0),
     "pinched_cylinder": (pinched_cylinder, 300.0),
     "pinched_hemisphere": (pinched_hemisphere, 10.0),
@@ -280,6 +354,8 @@ class LockingPoint:
 @lru_cache(maxsize=None)
 def _locking_reference(problem: str, slenderness: float, reference_n: int) -> float:
     build, radius = LOCKING_PROBLEMS[problem]
+    if problem == "simply_supported_plate":  # a closed form: no fine mesh needed
+        return build("quad4", 1, thickness=radius / slenderness).reference
     return build("quad8_curved", reference_n, thickness=radius / slenderness).value
 
 
@@ -317,5 +393,5 @@ def run_obstacle_course(meshes: Sequence[int] = (4, 8, 16), elements: Sequence[s
 
 
 __all__ = ["BenchmarkResult", "ELEMENTS", "LOCKING_PROBLEMS", "LockingPoint", "PROBLEMS", "SLENDERNESS",
-           "hyperboloid", "isotropic_laminate", "locking_sweep", "pinched_cylinder",
-           "pinched_hemisphere", "run_obstacle_course", "scordelis_lo", "twisted_beam"]
+           "hyperboloid", "isotropic_laminate", "locking_sweep", "navier_plate_centre", "pinched_cylinder",
+           "pinched_hemisphere", "run_obstacle_course", "scordelis_lo", "simply_supported_plate", "twisted_beam"]

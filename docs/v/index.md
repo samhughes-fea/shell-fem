@@ -20,10 +20,12 @@ V document that checks it, and each V document links back.
 | [V8](V8_mesh_convergence.md) | Mesh convergence of the blade | Observed order, extrapolation and GCI on two mesh ladders | R11 | `test_mesh_convergence.py`; example 30 |
 | [V9](V9_vibration.md) | Free vibration | Plates and a cylinder against Leissa, Navier and Sanders, consistent and lumped mass | R12 | `test_vibration_benchmarks.py`; example 38 |
 | [V10](V10_opensg_elements.md) | OpenSG's MITC shell elements | Each flat element's stiffness against OpenSG's MITC3+, MITC4+, MITC9 and Tri6 on the same nodes and wall law | R2 | `test_opensg_elements.py` (`external`) |
+| [V11](V11_curvature_matrix.md) | The curvature matrix | Every MITC element and the isogeometric shell on flat, singly and doubly curved shells, R/t 10 to 1000, regular and distorted meshes | R2, R3, R5 | `test_curvature_matrix.py`; example 39 |
 
 The numbers on V1–V8 are those of the committed examples and tests at the time of
 writing; the tests assert them within the tolerances stated. V9's table is written from
-its example's saved results at each build (`docs/_ext/example_results.py`). Generating the tables from
+its example's saved results at each build (`docs/_ext/example_results.py`), and so are
+V11's. Generating the tables from
 the code at each docs build, as the constitutive model does, is on the roadmap
 ([D9](../d/D9_roadmap.md)).
 
@@ -41,4 +43,5 @@ V7_calculix
 V8_mesh_convergence
 V9_vibration
 V10_opensg_elements
+V11_curvature_matrix
 ```

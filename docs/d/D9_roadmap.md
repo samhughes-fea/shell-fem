@@ -17,8 +17,10 @@ page says why.
   locking tests ([V3](../v/V3_shell_obstacle_course.md)). Beyond parity (Sam, Dec 2026):
   every element, and the isogeometric shell, is shown on flat, singly curved and
   doubly curved shells (positive and negative Gaussian curvature), on regular and
-  distorted meshes, in one V-manual matrix; a Reissner-Mindlin isogeometric shell is
-  the next step on the spline side.
+  distorted meshes, in one V-manual matrix (done: [V11](../v/V11_curvature_matrix.md),
+  Example 39). Open from it: MITC4+ and MITC3+ converge slowly on the thin pinched
+  cylinder (0.90 and 0.87 at 32 × 32, R/t = 1000). A Reissner-Mindlin isogeometric
+  shell is the next step on the spline side.
 - **Multi-patch isogeometric shells.** Join kernel partitions into one Kirchhoff-Love
   shell with bending strips or Nitsche coupling, so a whole blade can run on splines
   ([R5](../r/R5_isogeometric.md)).

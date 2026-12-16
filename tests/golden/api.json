@@ -2272,21 +2272,29 @@
   "kind": "function",
   "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, **element_options) -> 'BenchmarkResult'"
  },
+ "shell_fem.verification.isogeometric_benchmarks.hyperboloid": {
+  "kind": "function",
+  "signature": "(degree: 'int', n: 'int', laminate, ends: 'str', pressure: 'float', distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
+ },
  "shell_fem.verification.isogeometric_benchmarks.iga_degree": {
   "kind": "function",
   "signature": "(element: 'str') -> 'Optional[int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.pinched_cylinder": {
   "kind": "function",
-  "signature": "(degree: 'int', n: 'int', laminate, **options) -> 'Tuple[float, int]'"
+  "signature": "(degree: 'int', n: 'int', laminate, distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.pinched_hemisphere": {
   "kind": "function",
-  "signature": "(degree: 'int', n: 'int', laminate, **options) -> 'Tuple[float, int]'"
+  "signature": "(degree: 'int', n: 'int', laminate, distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.scordelis_lo": {
   "kind": "function",
-  "signature": "(degree: 'int', n: 'int', laminate, **options) -> 'Tuple[float, int]'"
+  "signature": "(degree: 'int', n: 'int', laminate, distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
+ },
+ "shell_fem.verification.isogeometric_benchmarks.simply_supported_plate": {
+  "kind": "function",
+  "signature": "(degree: 'int', n: 'int', laminate, span: 'float', pressure: 'float', distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.twisted_beam": {
   "kind": "function",
@@ -2385,6 +2393,10 @@
   "kind": "function",
   "signature": "(problem: 'str', element: 'str', n: 'int' = 8, slenderness: 'Sequence[float]' = (10.0, 100.0, 1000.0), kinematics: 'Optional[KinematicModel]' = None, reference_n: 'int' = 48, distortion: 'float' = 0.0, **element_options) -> 'List[LockingPoint]'"
  },
+ "shell_fem.verification.shell_benchmarks.navier_plate_centre": {
+  "kind": "function",
+  "signature": "(laminate: 'Laminate', span: 'float', pressure: 'float', kinematics: 'Optional[KinematicModel]' = None, terms: 'int' = 101) -> 'float'"
+ },
  "shell_fem.verification.shell_benchmarks.pinched_cylinder": {
   "kind": "function",
   "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 3.0, distortion: 'float' = 0.0, **element_options) -> 'BenchmarkResult'"
@@ -2400,6 +2412,10 @@
  "shell_fem.verification.shell_benchmarks.scordelis_lo": {
   "kind": "function",
   "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 0.25, distortion: 'float' = 0.0, **element_options) -> 'BenchmarkResult'"
+ },
+ "shell_fem.verification.shell_benchmarks.simply_supported_plate": {
+  "kind": "function",
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 0.01, distortion: 'float' = 0.0, **element_options) -> 'BenchmarkResult'"
  },
  "shell_fem.verification.shell_benchmarks.twisted_beam": {
   "kind": "function",
