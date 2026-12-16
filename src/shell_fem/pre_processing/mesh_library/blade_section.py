@@ -1,7 +1,8 @@
 """A section of a blade shell model, read from the geometry kernel's mesh probe.
 
 ``BladeMesh.section(z)`` (or ``section(origin=..., normal=...)`` for any plane) asks
-the kernel's mesh probe (``implicit_geometry_kernel.mesh.probe``, kernel decision 0041)
+the kernel's mesh probe (``implicit_geometry_kernel.mesh.probe_mesh``; ``mesh.probe``
+before kernel 0.9.15; kernel decision 0041)
 where the plane crosses the skin and web elements. Each crossing is a kernel
 ``MeshSegment``: the element, its partition and laminate data, and for each end the
 mesh edge it lies on with its weight. Nothing is found by its distance from the plane.
@@ -159,7 +160,10 @@ def probe_blade(blade, z: Optional[float] = None, *, origin: Optional[Sequence[f
         raise ValueError("give z, or origin and normal")
     if sm is None:
         return _plane_section(blade, z, origin, normal)
-    from implicit_geometry_kernel.mesh import probe
+    try:  # kernel >= 0.9.15 names it probe_mesh; mesh.probe warns until 0.9.16
+        from implicit_geometry_kernel.mesh import probe_mesh as probe
+    except ImportError:
+        from implicit_geometry_kernel.mesh import probe
     from implicit_geometry_kernel.tolerance import DEFAULT_TOLERANCES
 
     linear = getattr(sm, "linear", sm)
