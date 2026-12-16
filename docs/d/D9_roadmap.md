@@ -34,9 +34,9 @@ page says why.
 
 ## Reference cases for the section model
 
-shell-fem has no plan of its own in this round. Its next work is the verification
-cases that the generalised anisotropic-section-model compares with, in the order the
-section model needs them. The section-model item each case checks is named in that
+Beside its own element work above, shell-fem owes the generalised
+anisotropic-section-model the verification cases it compares with, listed in the order
+the section model needs them. The section-model item each case checks is named in that
 repository's long-term roadmap. Each case is a shell-fem verification case and an
 example; its results are compared, never handed to the section model as inputs
 ([SCOPE.md](../../SCOPE.md#boundaries-with-the-neighbours)).
