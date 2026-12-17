@@ -112,9 +112,24 @@ $\tfrac12(\mathbf e_2 \cdot \mathbf u_{,1} - \mathbf e_1 \cdot \mathbf u_{,2})$,
 exactly the six rigid-body modes. Three global rotations, rather than two about local
 axes, let patches that meet at a kink share their control points' rotations.
 
-The patch is the pure displacement form, with $p + 1$ Gauss points a span. It converges
-(section 7), and it locks in transverse shear and in membrane on thin shells at coarse
-spans, as the pure displacement Kirchhoff-Love patch locks in membrane (section 3.1).
+The pure displacement form locks twice on thin shells at coarse spans: in transverse
+shear, because $\gamma_\alpha$ of (R5.5) cannot vanish in bending, and in membrane, as in
+section 3.1. Both strains are therefore $L^2$-projected on reduced spline spaces
+{cite:p}`bouclier2012,bouclier2013`, one degree lower in the direction each strain
+differentiates: the membrane strains on the spaces of (R5.3) and the covariant shear
+strains on
+
+\begin{equation*}
+\gamma_s \in S^{p-1,\,p},\qquad \gamma_t \in S^{p,\,p-1}.
+\tag{R5.6}
+\end{equation*}
+
+The projection keeps exactly the six rigid-body modes at degrees 2 to 4, flat and
+doubly curved, and each of the two is needed: at R/t = 1000 on 8 × 8 spans of degree 3
+the pinched hemisphere reads 0.70 with neither, 0.93 with the membrane projected
+alone, 0.74 with the shear alone and 0.99 with both. `shear="standard"` and
+`membrane="standard"` give the displacement form of either strain. The projection is
+global over the patch, so the stiffness is dense, as for the Kirchhoff-Love patch.
 Its boundary conditions act on the first row of control points only: a clamp holds the
 six unknowns, and a symmetry plane holds the displacement along its normal and the
 rotations about the other two axes.
@@ -147,9 +162,8 @@ partition: skin runs, spar caps stacked at their eccentricity, webs) in
 Seams need matching splines along them. `KernelBladeShell` takes one laminate per
 partition (no ply drops along the span), no ribs and no tip closure. The projection is
 global over each patch, so each patch's stiffness is dense. Degree 2 still shows membrane locking on thin curved shells at
-coarse spans; degree 3 is the default. The Reissner-Mindlin patch is a single patch in the
-pure displacement form: at R/t = 1000 on 8 × 8 spans of degree 3 it reads 0.70 on the
-pinched hemisphere, where the projected Kirchhoff-Love patch reads 0.98.
+coarse spans; degree 3 is the default. The Reissner-Mindlin patch is a single patch; on the
+thin pinched cylinder (R/t = 1000) it reads 0.85 on 8 × 8 spans and 0.97 on 16 × 16.
 
 ## 7. Verification
 
@@ -165,11 +179,22 @@ shear stiffened 100 times in the Quad8 model it is 0.3%.
 
 The Reissner-Mindlin patch (`"iga3_rm"`): six exact rigid-body modes on a doubly curved
 patch, the FSDT Navier plate within $10^{-4}$ at a/t = 10 and 100 and $10^{-3}$ at 1000 on
-16 × 16 spans, a Timoshenko cantilever and its resultants, and the obstacle course at
-16 × 16 spans of degree 3 (Scordelis-Lo 0.996, pinched hemisphere 0.992, twisted beam
-0.998 and 1.000) in `tests/test_isogeometric_reissner_mindlin.py`.
+16 × 16 spans (and within $10^{-3}$ at a/t = 1000 on 4 × 4), a Timoshenko cantilever
+and its resultants, the obstacle course at 8 × 8 spans of degree 3 (Scordelis-Lo
+0.996, pinched hemisphere 0.993, twisted beam 0.998 and 1.000) and the locking sweep
+below in `tests/test_isogeometric_reissner_mindlin.py`.
+
+| `"iga3_rm"`, computed over converged at R/t = 10 / 100 / 1000 | 8 × 8 spans | 16 × 16 spans |
+|---|---|---|
+| Pinched hemisphere | 0.995 / 0.997 / 0.991 | 0.998 / 0.998 / 0.998 |
+| Pinched cylinder | 0.950 / 0.982 / 0.853 | 0.978 / 0.997 / 0.965 |
+| Scordelis-Lo roof | 0.999 / 0.997 / 1.000 | 1.000 / 0.997 / 1.000 |
+
+The reference is the 48 × 48 curved Quad8 of the [V3](../v/V3_shell_obstacle_course.md)
+locking sweep; the thick pinched cylinder has no converged Reissner-Mindlin value
+under its point load ([V11](../v/V11_curvature_matrix.md)).
 
 ## 8. References
 
-{cite:t}`kiendl2009`, {cite:t}`bouclier2012`, {cite:t}`herrema2019`, {cite:t}`benson2010`,
+{cite:t}`kiendl2009`, {cite:t}`bouclier2012`, {cite:t}`bouclier2013`, {cite:t}`herrema2019`, {cite:t}`benson2010`,
 {cite:t}`dornisch2013`.

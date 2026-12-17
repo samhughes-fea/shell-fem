@@ -121,18 +121,50 @@ def test_point_moment_twists_a_strip(aluminium):
 
 
 def test_obstacle_course():
-    assert scordelis_lo("iga3_rm", 16).ratio == pytest.approx(0.996, abs=0.003)
-    assert pinched_hemisphere("iga3_rm", 16).ratio == pytest.approx(0.992, abs=0.003)
+    assert scordelis_lo("iga3_rm", 8).ratio == pytest.approx(0.996, abs=0.003)
+    assert pinched_hemisphere("iga3_rm", 8).ratio == pytest.approx(0.993, abs=0.003)
     assert twisted_beam("iga3_rm", 12).ratio == pytest.approx(0.998, abs=0.003)
     assert twisted_beam("iga3_rm", 12, direction="out_of_plane").ratio == pytest.approx(1.000, abs=0.003)
 
 
-def test_displacement_form_locks_on_the_thin_hemisphere_at_coarse_spans():
+def sweep(**options):
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
-        thick, _, thin = (p.ratio for p in locking_sweep("pinched_hemisphere", "iga3_rm", n=8))
+        return [p.ratio for p in locking_sweep("pinched_hemisphere", "iga3_rm", n=8, **options)]
+
+
+def test_projected_strains_hold_the_thin_hemisphere():
+    assert sweep() == pytest.approx([1.0, 1.0, 1.0], abs=0.015)  # R/t = 10, 100, 1000 on 8 x 8 spans
+
+
+def test_each_projection_is_needed_on_the_thin_hemisphere():
+    assert sweep(shear="standard")[2] < 0.95
+    assert sweep(membrane="standard")[2] < 0.80
+    thick, _, thin = sweep(shear="standard", membrane="standard")
     assert thick == pytest.approx(1.0, abs=0.02)
-    assert thin < 0.8
+    assert thin < 0.75
+
+
+def test_projected_shear_holds_the_thin_plate_on_four_spans():
+    assert simply_supported_plate("iga3_rm", 4, thickness=1.0e-3).ratio == pytest.approx(1.0, abs=1e-3)
+    assert simply_supported_plate("iga3_rm", 4, thickness=1.0e-3, shear="standard").ratio < 0.9
+
+
+@pytest.mark.parametrize("degree", [2, 3, 4])
+@pytest.mark.parametrize("point", [saddle, lambda s, t: np.array([s, t, 0.0])], ids=["saddle", "flat"])
+def test_projection_keeps_exactly_the_rigid_body_modes(degree, point):
+    patch = ReissnerMindlinPatch(ParametricSurface(point), isotropic_laminate(7.0e10, 0.3, 0.01), 3, degree)
+    eigenvalues = np.linalg.eigvalsh(patch.stiffness_matrix())
+    assert np.all(np.abs(eigenvalues[:6]) < 1e-11 * eigenvalues[-1])
+    assert eigenvalues[6] > 1e-10 * eigenvalues[-1]
+
+
+def test_projected_shear_force_is_uniform_along_a_thin_cantilever():
+    patch = ReissnerMindlinPatch(plate(1.0, 0.2), isotropic_laminate(7.0e10, 0.0, 0.02), (8, 2), 3).clamp("s0")
+    solution = patch.add_edge_load("s1", (0.0, 0.0, 10.0)).solve()
+    shear = [solution.resultants(s, 0.5)[2][1] for s in np.linspace(0.05, 0.95, 10)]
+    assert np.allclose(np.abs(shear), 50.0, rtol=1e-6)
+    assert patch.shear_strains(solution.u, 0.5, 0.5)[1] == pytest.approx(shear[5] / patch.section.C_ss[1, 1])
 
 
 def test_input_checks(cfrp):
@@ -143,6 +175,10 @@ def test_input_checks(cfrp):
         ReissnerMindlinPatch(plate(1.0), lam, 4, 1)
     patch = ReissnerMindlinPatch(plate(1.0), lam, 2, 2, kinematics=CLPTModel())
     assert patch.n_dof == 6 * patch.n_control
+    with pytest.raises(ValueError, match="shear must be"):
+        ReissnerMindlinPatch(plate(1.0), lam, 4, 3, shear="reduced")
+    with pytest.raises(ValueError, match="membrane must be"):
+        ReissnerMindlinPatch(plate(1.0), lam, 4, 3, membrane="reduced")
     with pytest.raises(ValueError, match="edge must be one of"):
         patch.clamp("u0")
     patch.symmetry("s0", "x")

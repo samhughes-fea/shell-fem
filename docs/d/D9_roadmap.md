@@ -23,7 +23,8 @@ page says why.
 - **The Reissner-Mindlin isogeometric shell ([R5](../r/R5_isogeometric.md)).** So the
   spline element has both theories, in four steps: the single patch in the displacement
   form (done: `ReissnerMindlinPatch`, `"iga3_rm"`); the projection of its transverse
-  shear and membrane strains against locking; joined patches and the blade, where it
+  shear and membrane strains against locking (done: `shear="projected"`,
+  `membrane="projected"`, the defaults); joined patches and the blade, where it
   should close the 1.4% twist gap of the Kirchhoff-Love blade; its row in the curvature
   matrix ([V11](../v/V11_curvature_matrix.md)).
 - **Multi-patch isogeometric shells.** Join kernel partitions into one Kirchhoff-Love
