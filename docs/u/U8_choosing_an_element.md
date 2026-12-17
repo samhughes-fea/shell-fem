@@ -37,7 +37,9 @@ flat, singly and doubly curved shells: `quad9_mitc9` and the patch cover all thr
 R/t up to 1000, regular and distorted; `quad4_mitc4p` and `tri3_mitc3p` flat and doubly
 curved shells, and converge slowly on the thin pinched cylinder, as does the default
 `tri6`; the untied Tri6 (`tying="none"`) locks in shear and is for parity with OpenSG
-only, and `ModelChecker` warns when it is used on a shell thinner than span/100.
+only, and `ModelChecker` warns when it is used on a shell thinner than span/100. Of
+the flat Kirchhoff-Love facets, `quad4_dkq` covers all three at 32 × 32 and `tri3_dkt`
+flat and doubly curved shells (the thin Scordelis-Lo roof reads 0.87).
 
 ## How to choose
 

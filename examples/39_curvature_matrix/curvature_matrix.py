@@ -10,7 +10,7 @@ elements each MITC element is also set beside OpenSG's (V10), when OpenSG is ins
 
 Writes figures/curvature_matrix.png and results.json (every run, read by the V11 page
 of the docs). ``--replot`` redraws from results.json without solving; ``--workers N``
-sets the processes (default: all cores); ``--only KEY`` reruns one element against the
+sets the processes (default: all cores); ``--only KEY`` (or ``KEY,KEY``) reruns those elements against the
 references saved in results.json and keeps every other run.
 """
 
@@ -153,11 +153,11 @@ def main():
     else:
         workers = int(sys.argv[sys.argv.index("--workers") + 1]) if "--workers" in sys.argv else os.cpu_count()
         if "--only" in sys.argv:
-            key = sys.argv[sys.argv.index("--only") + 1]
+            keys = sys.argv[sys.argv.index("--only") + 1].split(",")
             old = json.loads((HERE / "results.json").read_text(encoding="utf-8"))
             references = {(r["problem"], r["slenderness"], r["theory"]): r["value"] for r in old["references_values"]}
-            new, gaps, references = run_all(workers, [cm.element(key)], references)
-            runs = [r for r in old["runs"] if r["element"] != key] + new
+            new, gaps, references = run_all(workers, [cm.element(key) for key in keys], references)
+            runs = [r for r in old["runs"] if r["element"] not in keys] + new
             order = {e.key: i for i, e in enumerate(cm.ELEMENTS)}
             runs.sort(key=lambda r: order[r["element"]])
             opensg = old["opensg"]

@@ -18,6 +18,8 @@ is the evidence for what shell-fem adds on top of that parity.
 | MITC9 on 8 nodes | `quad8_mitc9` | Reissner-Mindlin |
 | Tri6 with MITC6-type tying (the default, not an OpenSG element) | `tri6` | Reissner-Mindlin |
 | Untied Tri6 | `tri6`, `tying="none"` | Reissner-Mindlin |
+| DKT {cite:p}`batoz1980`, a flat facet | `tri3_dkt` | Kirchhoff-Love |
+| DKQ {cite:p}`batoz1982`, a flat facet | `quad4_dkq` | Kirchhoff-Love |
 | Isogeometric Kirchhoff-Love patch, p = 3 {cite:p}`kiendl2009` | `KirchhoffLovePatch` (`"iga3"`) | Kirchhoff-Love |
 | Isogeometric Reissner-Mindlin patch, p = 3 {cite:p}`benson2010` | `ReissnerMindlinPatch` (`"iga3_rm"`) | Reissner-Mindlin |
 
@@ -129,6 +131,16 @@ How far the two theories' converged answers are apart, R/t = 10 / 100 / 1000:
   16 × 16, where the untied element reads 0.64 and 0.12. On the thin pinched cylinder
   it reads 0.85, the slow convergence of [the section below](#thin-shell-convergence);
   the thin roof is within 1.8%.
+- **The discrete Kirchhoff facets hold curved shells: DKQ all three curvatures, DKT
+  flat and doubly curved.** Both are flat elements with no curvature terms
+  ([R4](../r/R4_discrete_kirchhoff.md)), against the Kirchhoff-Love converged solution.
+  At 32 × 32 DKQ is within 1% on every problem at every R/t, regular and distorted,
+  and reads 1.006 on the thin pinched cylinder, where MITC4+ on the same nodes reads
+  0.90: its rotations are quadratic along the edges. DKT is within 1% on the plate,
+  the hemisphere and the hyperboloids and reads 0.958 on the thin pinched cylinder,
+  but its constant-strain membrane leaves the thin Scordelis-Lo roof at 0.87, as
+  MITC3+'s does (0.86). On coarse thin meshes DKQ overshoots the roof (1.29 at 8 × 8,
+  R/t = 1000, 1.04 at 16 × 16), so a coarse DKQ answer there is not a lower bound.
 - **The isogeometric patches are insensitive to a distorted parametrisation** once the
   symmetry edges are respected (below): fine-mesh ratios within 1.5% on every problem.
   Their weak point is the thin pinched cylinder on 8 × 8 spans: 0.63 for the
