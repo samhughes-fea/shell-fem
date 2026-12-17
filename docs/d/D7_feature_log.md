@@ -32,6 +32,7 @@ pull request.
 | FD-022 | MITC3+ shell `tri3_mitc3p` | [R3](../r/R3_curved_shells.md) | [V3](../v/V3_shell_obstacle_course.md), [V10](../v/V10_opensg_elements.md) | #133 | Unreleased |
 | FD-023 | MITC9 shells `quad9_mitc9`, `quad8_mitc9`; untied Tri6 (`tying="none"`) | [R3](../r/R3_curved_shells.md) | [V3](../v/V3_shell_obstacle_course.md), [V10](../v/V10_opensg_elements.md) | #133 | Unreleased |
 | FD-024 | Curvature matrix: every MITC element and the isogeometric patch on flat, singly and doubly curved shells; Navier plate and isogeometric hyperboloid benchmarks | [R3](../r/R3_curved_shells.md), [R5](../r/R5_isogeometric.md) | [V11](../v/V11_curvature_matrix.md) | #135 | Unreleased |
+| FD-025 | Isogeometric Reissner-Mindlin patch `ReissnerMindlinPatch` (`"iga3_rm"`), displacement form | [R5](../r/R5_isogeometric.md) | [R5 §7](../r/R5_isogeometric.md) | #139 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under
