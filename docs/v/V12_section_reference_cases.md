@@ -14,7 +14,7 @@ them as inputs. This page grows one case at a time, R1 to R7.
 | R2 | Curved and pretwisted closed tubes, isotropic and laminated | below |
 | R3 | Tapered and cored closed tubes | below |
 | R4 | Heated and moisture-loaded closed tubes | below |
-| R5 | End effects | open |
+| R5 | Stress near a clamp and at a ply drop | below |
 | R6 | Fibre angles from a ply book's rules: a tube with a geodesic tape | below |
 | R7 | A ply of a general anisotropic material | open |
 
@@ -322,6 +322,112 @@ shell has, so it is not run. The tube is straight and uniform. The comparison is
 the free state, so it checks the loads and the wall's coefficients, not the stress
 the clamp sets up, which R5 takes up.
 
+## R5 · Stress near a clamp and at a ply drop
+
+### Method
+
+The R1 box, with every load put on over the last 0.1 m of its span (`TIP_REGION`) so
+that the clamp and the drop are far from it. `wall_state` evaluates the element that
+holds a point of the top wall, so a reading stays at the same place on every mesh.
+
+**Clamp** (`box_clamp_stress`, aluminium wall). A shear force along y, as a traction on
+the two webs, and a torque, as a Bredt shear flow on the four walls. The spanwise
+membrane force of the top wall is read at 0.1, 0.2, 0.4 and 0.6 m from the root
+(`CLAMP_STATIONS`) and on the clamp line: under the force over the beam's
+$M c\,t / I$, at the corner and at the middle of the wall; under the torque over the
+shear flow $T/(2A)$, at the corner and a quarter of the width in. A beam whose section
+is free to warp has no axial stress in torsion, so the second pair is all end effect.
+
+**Ply drop** (`box_ply_drop`). The walls are T300/5208 in 1 mm plies,
+[0₃/90/0₂/90/0] from the inner face, and lose the two inner 0° plies at z = 0.6 m
+(`PLY_DROP_STACK`, `PLY_DROP`, `ply_drop_walls`). The outer face stays where it is: the thin wall keeps
+the reference surface and sits 1 mm off it. The box is pulled with 100 kN. Readings at
+the middle of the top wall at `PLY_DROP_STATIONS`: the membrane force over the mean
+$F/P$, and the spanwise strain of the outer surface over that of a uniform wall of the
+same stack under the same force.
+
+Each runs on n = 2, 4 and 8 elements across the height (0.1, 0.05 and 0.025 m).
+
+```{figure} ../../examples/44_section_reference_end_effects/figures/section_reference_end_effects.png
+:width: 100%
+
+**Figure V12.5.** Top-wall stress near the clamp under a tip force and a tip torque,
+and the outer strain through the ply drop, on three meshes. Drawn by
+`examples/44_section_reference_end_effects`.
+```
+
+### Results
+
+Clamp, tip shear force: top wall's membrane force over the beam's.
+
+| Distance from the clamp | corner n = 2 | n = 4 | n = 8 | centre n = 2 | n = 4 | n = 8 |
+|---|---|---|---|---|---|---|
+| 0 (clamp line) | 1.374 | 1.569 | 1.798 | 0.836 | 0.823 | 0.823 |
+| 0.1 m | 1.116 | 1.001 | 1.038 | 0.913 | 0.930 | 0.930 |
+| 0.2 m | 0.962 | 0.991 | 0.993 | 1.001 | 0.993 | 0.990 |
+| 0.4 m | 0.989 | 0.990 | 0.990 | 1.008 | 1.007 | 1.007 |
+| 0.6 m | 0.999 | 0.999 | 0.999 | 1.001 | 1.001 | 1.001 |
+
+Clamp, tip torque: top wall's membrane force over the shear flow.
+
+| Distance from the clamp | corner n = 2 | n = 4 | n = 8 | quarter width n = 2 | n = 4 | n = 8 |
+|---|---|---|---|---|---|---|
+| 0.1 m | -0.212 | -0.184 | -0.185 | -0.110 | -0.087 | -0.091 |
+| 0.2 m | -0.160 | -0.157 | -0.157 | -0.089 | -0.078 | -0.079 |
+| 0.4 m | -0.104 | -0.103 | -0.103 | -0.055 | -0.053 | -0.053 |
+| 0.6 m | -0.059 | -0.058 | -0.058 | -0.031 | -0.031 | -0.031 |
+
+Ply drop: outer-surface strain at the middle of the top wall over the uniform wall's.
+
+| Span position | n = 2 | n = 4 | n = 8 |
+|---|---|---|---|
+| 0.3 m (full stack) | 1.057 | 1.052 | 1.052 |
+| 0.5 m | 1.387 | 1.402 | 1.402 |
+| 0.55 m | 1.546 | 1.516 | 1.517 |
+| 0.6 m, full stack side | 1.661 | 1.632 | 1.632 |
+| 0.6 m, thin side | 0.606 | 0.606 | 0.604 |
+| 0.65 m (thin) | 0.691 | 0.713 | 0.713 |
+| 0.7 m | 0.776 | 0.810 | 0.811 |
+| 0.9 m | 0.873 | 0.876 | 0.875 |
+
+The membrane force stays within 1.3% of $F/P$ at every station. The tip extends by
+109.45 µm, 2.9% more than two bars in series with each wall's axial stiffness.
+
+### Findings
+
+- **Shear lag at the clamp is resolved; the corner on the clamp line is not.** The
+  middle of the wall carries 0.823 of the beam's stress at the root and the value does
+  not move with the mesh. The corner reads 1.37, 1.57 and 1.80 on the three meshes:
+  the clamped corner is singular, and no shell or solid mesh gives it a value. From
+  0.2 m out (half the width) the three meshes agree within 0.3%, and the beam's
+  stress holds within 1% from there.
+- **A clamped box in torsion carries axial stress that a free-warping beam lacks.**
+  At the corner it is 0.185 of the shear flow at 0.1 m and still 0.058 at 0.6 m, half
+  the span: it falls by a factor of 3.2 over 0.5 m, a decay length of about 0.43 m,
+  one box width. The meshes agree within 0.5% from n = 4.
+- **A ply drop on one face bends the wall.** The dropped plies sit on the inner face,
+  so the wall's neutral plane steps outward and the axial force bends the wall where
+  it crosses. The outer surface strains 1.63 times the uniform wall's just before the
+  drop and 0.60 just after, and the bending is still 5% at 0.3 m before and 12% at
+  0.3 m after: the wide wall spans 0.4 m between the webs and holds little against
+  it. The meshes agree within 0.1% at n = 4.
+- **The force passes through the drop unchanged**, so a section model that steps its
+  axial stiffness gets the resultant and, within 3%, the extension; it does not get
+  the surface strain, which governs the strength of the plies either side.
+- **At the corner the drop converges slowly** (1.41, 1.51, 1.57 on the thick side):
+  the line where the neutral plane steps meets the web there.
+
+### Limits
+
+Two things the shell does not resolve. The stress at the clamped corner is singular
+in the model; the readings start 0.1 m from the root. And the dropped plies hand
+their load to the wall through interlaminar shear and peel over a few ply
+thicknesses, which a shell has no way to show: the layered-solid detail of
+`examples/22_ply_drop_solid_detail` gives those for a flat cap strip with a two-ply
+drop (interface shear rising over the last 2 mm, its integral within 3% of the force
+in the dropped plies). That detail has not been put into this box. One box, one drop,
+one stack; the clamp is ideal (every degree of freedom held).
+
 ## R6 · Fibre angles from a ply book's rules
 
 ### Method
@@ -418,3 +524,6 @@ meridian (kernel decision 0044 concerns bent axes). Linear statics only.
 | R4 free strain of the aluminium wall is alpha dT; heated aluminium tube on the coarse mesh: extension 1.006, growth 1.004 of free, distortion under 3%, on flat facets and on the curved mesh | exact; 0.002; 0.003 |
 | R4 heated off-axis tube: twist 0.987 and extension 1.003 of free; moisture gives the same twist ratio | 0.003; 0.002; 0.1% |
 | R4 a gradient through the sandwich wall moves extension and growth by less than 0.5% of the heated values | bound |
+| R5 `wall_state` reads F / P on a uniformly pulled box, either side of an element line | 0.5% |
+| R5 clamp at n = 2: centre 0.836 at the root, beam stress from 0.4 m, torque's axial force -0.212 to -0.059 and decaying | 0.005; 0.003; 0.004 |
+| R5 ply drop at n = 2: force carried through, outer strain 1.66 and 0.606 either side, extension 1.028 of the bars | 1.5%; 0.02, 0.01; 0.004 |

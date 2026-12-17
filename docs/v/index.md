@@ -21,7 +21,7 @@ V document that checks it, and each V document links back.
 | [V9](V9_vibration.md) | Free vibration | Plates and a cylinder against Leissa, Navier and Sanders, consistent and lumped mass | R12 | `test_vibration_benchmarks.py`; example 38 |
 | [V10](V10_opensg_elements.md) | OpenSG's MITC shell elements | Each flat element's stiffness against OpenSG's MITC3+, MITC4+, MITC9 and Tri6 on the same nodes and wall law | R2 | `test_opensg_elements.py` (`external`) |
 | [V11](V11_curvature_matrix.md) | The curvature matrix | Every MITC element and the isogeometric shell on flat, singly and doubly curved shells, R/t 10 to 1000, regular and distorted meshes | R2, R3, R5 | `test_curvature_matrix.py`; example 39 |
-| [V12](V12_section_reference_cases.md) | Reference cases for the section model | R1: a short cantilever box under gravity, rotation and internal pressure; R2: curved and pretwisted elliptical tubes, isotropic and laminated; R3: tapered and cored tubes; R4: heated and moisture-loaded tubes; by mesh convergence, beam theory and the walls' free strains | R6, R11 | `test_section_reference_cases.py`; examples 40 to 43 |
+| [V12](V12_section_reference_cases.md) | Reference cases for the section model | R1: a short cantilever box under gravity, rotation and internal pressure; R2: curved and pretwisted elliptical tubes, isotropic and laminated; R3: tapered and cored tubes; R4: heated and moisture-loaded tubes; R5: stress near a clamp and at a ply drop; by mesh convergence, beam theory and the walls' free strains | R6, R11 | `test_section_reference_cases.py`; examples 40 to 44 |
 
 The numbers on V1–V8 are those of the committed examples and tests at the time of
 writing; the tests assert them within the tolerances stated. V9's table is written from
