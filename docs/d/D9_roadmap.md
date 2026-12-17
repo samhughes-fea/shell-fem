@@ -57,7 +57,7 @@ example; its results are compared, never handed to the section model as inputs
 
 | Ref | Case | Section-model item it checks | Check on the shell-fem side |
 | --- | --- | --- | --- |
-| R1 | Short cantilever boxes with pressure, gravity and centrifugal loads | P4 (merged there) | Converges with mesh; matches a closed form for a pressurised tube |
+| R1 | Short cantilever boxes with pressure, gravity and centrifugal loads (done: [V12](../v/V12_section_reference_cases.md), Example 40) | P4 (merged there) | Converges with mesh; matches a closed form for a pressurised tube |
 | R2 | Curved and pretwisted closed boxes, isotropic and laminated, including ±45 stacks | P6 general operator, G1, G5 | Converges with mesh on quadratic elements |
 | R3 | Tapered and cored boxes (follow-up E5) | P6 taper, G12 | Converges with mesh |
 | R4 | Heated and moisture-loaded boxes: uniform, linear and per-ply through the wall, with the existing temperature loads | Steps 6.1 to 6.3, G14 | Matches a heated-tube closed form |
@@ -72,7 +72,7 @@ callback that exists today:
 - **R7:** the general material of laminate-constitutive-model, once its 0.10.0 ships
   (bump the pin per hard rule 19).
 
-Status: all seven open. Boundaries checked on `main` at bf859e2 (v0.2.0).
+Status: R1 done, R2 to R7 open. Boundaries checked on `main` at bf859e2 (v0.2.0).
 
 ## Later
 
