@@ -4,7 +4,7 @@
 
 Shows each element of OpenSG's MITC family, as shell-fem builds it on the curved
 director base of [R3](../r/R3_curved_shells.md), and the isogeometric Kirchhoff-Love
-shell of [R5](../r/R5_isogeometric.md), at three levels of curvature: flat, singly
+and Reissner-Mindlin patches of [R5](../r/R5_isogeometric.md), at three levels of curvature: flat, singly
 curved and doubly curved (positive and negative Gaussian curvature). Every element runs
 the same problems at R/t = 10, 100 and 1000, on regular and distorted meshes, at three
 mesh densities. OpenSG's elements are flat ([V10](V10_opensg_elements.md)); this page
@@ -18,6 +18,7 @@ is the evidence for what shell-fem adds on top of that parity.
 | MITC9 on 8 nodes | `quad8_mitc9` | Reissner-Mindlin |
 | Untied Tri6 | `tri6`, `tying="none"` | Reissner-Mindlin |
 | Isogeometric Kirchhoff-Love patch, p = 3 {cite:p}`kiendl2009` | `KirchhoffLovePatch` (`"iga3"`) | Kirchhoff-Love |
+| Isogeometric Reissner-Mindlin patch, p = 3 {cite:p}`benson2010` | `ReissnerMindlinPatch` (`"iga3_rm"`) | Reissner-Mindlin |
 
 ## Method
 
@@ -99,8 +100,9 @@ How far the two theories' converged answers are apart, R/t = 10 / 100 / 1000:
 - **On flat elements every MITC element is OpenSG's**, to round-off, and every element
   but the untied Tri6 reaches the Navier plate within 0.3% on its fine mesh at every
   a/t, regular or distorted.
-- **The 9-node MITC9 and the isogeometric patch cover all three curvatures.** Both are
-  within 1.5% on every fine mesh and every R/t, distorted or not. MITC9 is the only
+- **The 9-node MITC9 and the two isogeometric patches cover all three curvatures.** All
+  three are within 1.5% on every fine mesh and every R/t, distorted or not; the
+  Reissner-Mindlin patch, with its projected shear and membrane strains, within 0.7%. MITC9 is the only
   Reissner-Mindlin element to hold the thin pinched cylinder (0.998 at 16 × 16 against
   0.90 for MITC4+ at the same number of nodes).
 - **MITC4+ and MITC3+ cover flat and doubly curved shells; on singly curved ones they
@@ -118,9 +120,11 @@ How far the two theories' converged answers are apart, R/t = 10 / 100 / 1000:
   shear locks: the thin plate reads 0.64 and the thin hemisphere 0.12 at 16 × 16. It is
   OpenSG's element and is right on its own terms (equal to OpenSG to round-off); for
   analysis, use `tri6` with its default MITC6-type tying ([V3](V3_shell_obstacle_course.md)).
-- **The isogeometric patch is insensitive to a distorted parametrisation** once the
+- **The isogeometric patches are insensitive to a distorted parametrisation** once the
   symmetry edges are respected (below): fine-mesh ratios within 1.5% on every problem.
-  Its weak point is the thin pinched cylinder on 8 × 8 spans (0.63), as in V3.
+  Their weak point is the thin pinched cylinder on 8 × 8 spans: 0.63 for the
+  Kirchhoff-Love patch, as in V3, and 0.85 for the Reissner-Mindlin patch, which reads
+  0.965 at 16 × 16 where the Kirchhoff-Love patch reads 0.896.
 - **The theories part on thick shells under concentrated loads.** At R/t = 10 the
   Kirchhoff-Love pinched cylinder is 21% stiffer than Reissner-Mindlin and the
   hemisphere 7%; the plate at a/t = 10 is 5% stiffer. By R/t = 1000 they agree within
@@ -136,12 +140,14 @@ finer meshes (V3). All shells are isotropic single plies with FSDT (or Kirchhoff
 sections; laminated walls are checked element by element against OpenSG
 ([V10](V10_opensg_elements.md)).
 
-The patch's symmetry condition ties the second row of control points to the first,
+The Kirchhoff-Love patch's symmetry condition ties the second row of control points to the first,
 which holds the slope along the parameter line that crosses the edge. That line must
 be normal to the symmetry plane. The patch's distortion is therefore shaped to leave
 the parameter lines normal at the edges (`_distort_square`); the finite element
 meshes' own shift, which tilts them, made the patch read up to 3% low on the fine mesh (6% on
-the coarse one) at every R/t on the pinched problems before this was found.
+the coarse one) at every R/t on the pinched problems before this was found. The
+Reissner-Mindlin patch holds a symmetry plane through its rotations on the edge itself
+and has no such condition; it runs the same parametrisation.
 
 ## In CI
 

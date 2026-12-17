@@ -114,7 +114,7 @@ def curvature_tables(results: dict) -> tuple[Dict[str, str], List[str]]:
         osg = results.get("opensg", {}).get(e["key"])
         osg_cell = f"{osg:.0e}" if osg is not None else "—"
         name = "Kirchhoff-Love" if e["theory"] == "kirchhoff_love" else "Reissner-Mindlin"
-        meshes = ", ".join(str(n) for n in e["meshes"]) + (" spans" if e["theory"] == "kirchhoff_love" else "")
+        meshes = ", ".join(str(n) for n in e["meshes"]) + (" spans" if e["element"].startswith("iga") else "")
         lines.append(f"| {e['label']} | {name} | {meshes} | {osg_cell} | " + " | ".join(cells) + " |")
     summary = "\n".join(lines) + "\n"
 

@@ -27,7 +27,8 @@ page says why.
   `membrane="projected"`, the defaults); joined patches and the blade (done: `ReissnerMindlinShell`,
   `KernelBladeReissnerMindlinShell`; the blade's twist is within 0.3% of curved Quad8,
   against 1.5% for the Kirchhoff-Love blade, Example 34); its row in the curvature
-  matrix ([V11](../v/V11_curvature_matrix.md)).
+  matrix (done: it covers flat, singly and doubly curved shells within 0.7% on the fine
+  mesh, [V11](../v/V11_curvature_matrix.md)). All four steps are done.
 - **Multi-patch isogeometric shells.** Join kernel partitions into one Kirchhoff-Love
   shell with bending strips or Nitsche coupling, so a whole blade can run on splines
   ([R5](../r/R5_isogeometric.md)).
