@@ -36,6 +36,7 @@ pull request.
 | FD-026 | Projected transverse shear and membrane strains of the isogeometric Reissner-Mindlin patch (B-bar) | [R5](../r/R5_isogeometric.md) | [R5 §7](../r/R5_isogeometric.md) | #143 | Unreleased |
 | FD-027 | Joined isogeometric Reissner-Mindlin patches and the blade (`ReissnerMindlinShell`, `KernelBladeReissnerMindlinShell`) | [R5](../r/R5_isogeometric.md) | [V6](../v/V6_blades.md) | #145 | Unreleased |
 | FD-028 | The isogeometric Reissner-Mindlin patch in the curvature matrix | [R5](../r/R5_isogeometric.md) | [V11](../v/V11_curvature_matrix.md) | #147 | Unreleased |
+| FD-029 | Thin-shell convergence study: mesh ladders, published values and the graded pinched cylinder (`thin_shell_convergence`, `pinched_cylinder(grading=)`) | [R3](../r/R3_curved_shells.md) | [V11](../v/V11_curvature_matrix.md) | #150 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under

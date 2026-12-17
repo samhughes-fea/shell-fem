@@ -108,7 +108,9 @@ How far the two theories' converged answers are apart, R/t = 10 / 100 / 1000:
 - **MITC4+ and MITC3+ cover flat and doubly curved shells; on singly curved ones they
   converge, but slowly at R/t = 1000.** On the thin pinched cylinder MITC4+ reads 0.90
   and MITC3+ 0.87 at 32 × 32, and MITC3+ 0.86 on the thin Scordelis-Lo roof, where its
-  constant-strain membrane converges slowly {cite:p}`lee2014`. Both are lock-free on
+  constant-strain membrane converges slowly {cite:p}`lee2014`. On the cylinder this
+  is resolution of the load, not locking, and a mesh graded toward the load reaches
+  0.98 at 32 × 32 ([below](#thin-shell-convergence)). Both are lock-free on
   the hemisphere and the hyperboloids, regular and distorted (0.985 or better at 32 ×
   32). Distortion changes them by less than 1% anywhere, which is what the MITC4+
   membrane tying and the MITC3+ bubble are for.
@@ -129,6 +131,79 @@ How far the two theories' converged answers are apart, R/t = 10 / 100 / 1000:
   Kirchhoff-Love pinched cylinder is 21% stiffer than Reissner-Mindlin and the
   hemisphere 7%; the plate at a/t = 10 is 5% stiffer. By R/t = 1000 they agree within
   0.3%.
+
+(thin-shell-convergence)=
+## Thin-shell convergence
+
+Why MITC4+ and MITC3+ are short on the pinched cylinder at R/t = 1000, from
+`shell_fem.verification.thin_shell_convergence`.
+
+**They converge; they do not lock.** Computed over the converged deflection (curved
+Quad8 on 96 × 96, which the 9-node MITC9 on 64 × 64 matches within 0.1%; the matrix
+above divides by the 48 × 48 value, 0.9% lower, hence its 0.90 for the 0.893 here), on
+uniform meshes:
+
+| n × n | 8 | 16 | 32 | 64 | 128 | Observed order between rungs |
+|---|---|---|---|---|---|---|
+| `quad4_mitc4p` | 0.366 | 0.693 | 0.893 | 0.971 | 0.993 | 1.0, 1.5, 1.9, 2.1 |
+| `tri3_mitc3p` | 0.338 | 0.676 | 0.868 | 0.954 | 0.986 | 1.0, 1.3, 1.5, 1.7 |
+| `quad4_mitc4p`, distorted | | | 0.890 | 0.970 | | |
+| `tri3_mitc3p`, distorted | | | 0.862 | 0.953 | | |
+| `quad9_mitc9` | | 0.989 | 0.998 | 1.001 | | |
+
+An element that locks stalls as the mesh is refined; these gain order with every rung
+and reach the second order of a linear element by 64 × 64. Distortion changes them by
+less than 1%. The load makes a dimple about √(Rt) = 9.5 wide, and the element of a
+uniform 32 × 32 mesh is 14.7 wide: the bilinear rotations of these elements have less
+than one element across the bending they must carry.
+
+**A mesh graded toward the load reaches the gate.** `pinched_cylinder(grading=β)`
+puts mesh line k of n at 1 − (1 − k/n)^β of the arc and of the axis:
+
+| n × n, R/t = 1000 | 8 | 16 | 32 | Observed order |
+|---|---|---|---|---|
+| `quad4_mitc4p`, β = 1.5 | | 0.889 | 0.973 | |
+| `quad4_mitc4p`, β = 2 | 0.706 | 0.928 | 0.984 | 2.0, 2.1 |
+| `tri3_mitc3p`, β = 1.5 | | 0.858 | 0.962 | |
+| `tri3_mitc3p`, β = 2 | 0.668 | 0.903 | 0.976 | 1.8, 2.0 |
+| `quad4_curved`, β = 2 | 0.720 | 0.933 | 0.985 | 2.1, 2.1 |
+
+With β = 2 both elements are past 0.95 at 32 × 32 and converge at second order from
+the coarsest mesh. β = 3 makes the elements at the far corner so long that the
+stiffness matrix is singular to working precision; 1.5 to 2 is the useful range.
+
+**The elements reproduce the published values.** {cite:t}`ko2017benchmarks` print
+the same problems at R/t = 100 (their N; the roof here is meshed whole, so n = 2N):
+
+| Problem, published element | shell-fem element | N = 4 | 8 | 16 | 32 |
+|---|---|---|---|---|---|
+| Cylinder, MITC4+ | `quad4_curved` | 0.392 (0.390) | 0.757 (0.755) | 0.933 (0.931) | 0.990 (0.988) |
+| Cylinder, MITC4 | `quad4_curved`, `membrane="standard"` | 0.376 (0.379) | 0.747 (0.747) | 0.930 (0.929) | 0.989 (0.987) |
+| Cylinder, MITC3+ | `tri3_mitc3p` | 0.361 (0.407) | 0.705 (0.768) | 0.892 (0.931) | 0.971 (0.985) |
+| Roof, MITC4+ | `quad4_curved` | 1.051 (1.048) | 1.006 (1.005) | 0.998 (0.997) | 0.997 (0.996) |
+| Roof, MITC4 | `quad4_curved`, `membrane="standard"` | 0.946 (0.943) | 0.974 (0.973) | 0.989 (0.989) | 0.994 (0.994) |
+| Roof, MITC3+ | `tri3_mitc3p` | 0.694 (0.670) | 0.863 (0.858) | 0.957 (0.955) | 0.986 (0.985) |
+
+Published values in brackets. Three things follow.
+
+- The published MITC4+ is two improvements: the tying against membrane locking on
+  warped elements {cite:p}`ko2017` and a better in-plane membrane
+  {cite:p}`ko2017membrane`. `quad4_mitc4p` is the first alone, as OpenSG's element is
+  ([V10](V10_opensg_elements.md)), and is the bilinear membrane on a flat quad. The
+  structured meshes of both problems have flat quads, so on them `quad4_mitc4p` reads
+  as the published MITC4 (roof 0.946 at N = 4) and the published MITC4+ is matched
+  within 0.3% by `quad4_curved` with its default incompatible membrane.
+- The quads are within 0.3% of the published values on both problems, so the slow
+  convergence on the thin cylinder is the published behaviour of these elements on a
+  uniform mesh.
+- `tri3_mitc3p` matches on the roof from N = 8 but is 1 to 6% below the published
+  MITC3+ on the cylinder (4.6% at N = 4, 1.4% at N = 32, 0.3% at N = 64). It converges
+  to the same limit. The cause is not found: logged as
+  [SO-001](../d/D6_bug_log.md#so-001).
+
+**What to do.** On a thin singly curved shell under a concentrated load, grade the
+mesh toward the load or use `quad9_mitc9` or an isogeometric patch. No change to
+MITC4+ or MITC3+ is called for by this problem.
 
 ## Limits
 
@@ -158,6 +233,8 @@ and has no such condition; it runs the same parametrisation.
 | The untied Tri6 locks on the thin plate, the tied Tri6 does not | below 0.5; within 2% |
 | The patch's hyperboloid converges and is the same on a distorted parametrisation | 1% |
 | The coverage logic, and the saved results support `CLAIMS` | exact |
+| MITC4+ on the thin pinched cylinder: 0.366, 0.693, 0.893 with rising order; graded 16 × 16 past 0.9 for MITC4+ and 0.88 for MITC3+ (`tests/test_thin_shell_convergence.py`) | 0.005; bounds |
+| The counterparts of the published MITC4+, MITC4 and MITC3+ at N = 4 and 8 | 1% (quads), 3% (MITC3+ roof), 7% (MITC3+ cylinder, SO-001) |
 | Three saved runs reproduce | 1e-8 relative |
 | Each MITC element equals OpenSG on a flat element | 1e-12 (`tests/test_opensg_elements.py`, `external`) |
 

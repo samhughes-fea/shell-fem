@@ -2441,7 +2441,7 @@
  },
  "shell_fem.verification.shell_benchmarks.pinched_cylinder": {
   "kind": "function",
-  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 3.0, distortion: 'float' = 0.0, **element_options) -> 'BenchmarkResult'"
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 3.0, distortion: 'float' = 0.0, grading: 'float' = 1.0, **element_options) -> 'BenchmarkResult'"
  },
  "shell_fem.verification.shell_benchmarks.pinched_hemisphere": {
   "kind": "function",

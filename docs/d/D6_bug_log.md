@@ -9,6 +9,7 @@ deleted. GitHub issues stays the live tracker.
 |---|---|---|---|---|
 | [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Open | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Open | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
+| [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Open | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -28,6 +29,24 @@ gives it can come from different stations near a ply drop. See the issue.
 
 **Status:** Open. A tie in the drape table lookup makes the test order-dependent. See
 the issue.
+
+## Solvers (SO)
+
+### SO-001
+
+**Symptom:** on the pinched cylinder at R/t = 100, regular meshes of N = 4, 8, 16, 32
+and 64, `tri3_mitc3p` reads 0.361, 0.705, 0.892, 0.971 and 0.999 of the reference where
+{cite:t}`ko2017benchmarks` print 0.407, 0.768, 0.931, 0.985 and 1.002 for MITC3+.
+
+**Evidence:** the same element is within 0.6% of the published values on the
+Scordelis-Lo roof from N = 8, equals OpenSG's MITC3+ on a flat triangle to round-off
+and converges to the same limit on the cylinder. Flipping the mesh diagonals does not
+close the gap (0.346, 0.703, 0.898, 0.975), nor does the drilling factor between 1e-5
+and 1e-1. Not yet checked: the paper's five unknowns per node against six here, and
+its mesh pattern at the loaded corner ([V11](../v/V11_curvature_matrix.md#thin-shell-convergence)).
+
+**Status:** Open. `tests/test_thin_shell_convergence.py` holds the gap inside 7% so
+that it cannot grow unseen.
 
 ## Packaging (PK)
 
