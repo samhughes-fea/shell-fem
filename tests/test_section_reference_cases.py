@@ -111,3 +111,45 @@ def test_off_axis_wall_couples_extension_and_twist():
     assert abs(r["mz"][2]) > 1e-5                             # extension under torque
     assert rc.tube_wall("off_axis").thickness == pytest.approx(rc.TUBE["wall"])
     assert rc.tube_wall("aluminium").thickness == pytest.approx(rc.TUBE["wall"])
+
+
+# ------------------------------------------------------------------------------------- R3
+def test_tapered_beam_theory_reduces_to_the_uniform_tube():
+    uniform, same = rc.tube_beam_theory(), rc.tube_beam_theory(taper=1.0)
+    assert uniform == same
+    L, t = rc.TUBE["length"], rc.TUBE["wall"]
+    a, b = (rc.TUBE["chord"] - t) / 2.0, (rc.TUBE["chord"] * rc.TUBE["thickness_ratio"] - t) / 2.0
+    h = ((a - b) / (a + b)) ** 2
+    perimeter = np.pi * (a + b) * (1.0 + 3.0 * h / (10.0 + np.sqrt(4.0 - 3.0 * h)))          # Ramanujan
+    assert uniform["fz"] == pytest.approx(rc.TUBE_LOAD * L ** 2 / (2.0 * rc.E * perimeter * t), rel=1e-5)
+    tapered = rc.tube_beam_theory(taper=0.5)
+    assert all(tapered[name] > uniform[name] for name in rc.TUBE_LOADS)
+
+
+def test_tapered_aluminium_tube_against_the_stationwise_beam():
+    """Taper stiffens bending by 1 to 2% over a beam with each station's section; extension and torsion agree."""
+    pytest.importorskip("implicit_geometry_kernel")
+    r, beam = rc.tube_response("tapered", "aluminium", 0.3), rc.tube_beam_theory(taper=0.5)
+    ratios = {name: r[name][k] / beam[name] for k, name in enumerate(rc.TUBE_LOADS)}
+    assert ratios["fx"] == pytest.approx(0.984, abs=0.004)      # 0.988 on the example's fine mesh
+    assert ratios["fy"] == pytest.approx(0.974, abs=0.004)      # 0.978
+    assert ratios["fz"] == pytest.approx(0.997, abs=0.004)      # 0.999
+    assert ratios["mz"] == pytest.approx(0.997, abs=0.004)      # 1.004
+
+
+def test_bredt_torque_follows_the_taper():
+    pytest.importorskip("implicit_geometry_kernel")
+    blade = rc.tube_blade("tapered", "aluminium", 0.3)
+    root, tip = rc.enclosed_area(blade, 0.0), rc.enclosed_area(blade, rc.TUBE["length"])
+    assert tip < 0.3 * root
+    result = rc._run(blade, rc.add_bredt_torque(LoadCase("mz"), blade, 1000.0))
+    assert result.applied_load[5] == pytest.approx(1000.0 * rc.TUBE["length"], rel=0.01)
+
+
+def test_sandwich_wall_is_the_tube_wall_thickness_and_softer_in_torsion():
+    pytest.importorskip("implicit_geometry_kernel")
+    wall = rc.tube_wall("sandwich")
+    assert wall.thickness == pytest.approx(rc.TUBE["wall"])
+    assert len(wall.plies) == 5
+    sandwich, cross_ply = rc.tube_response("straight", "sandwich", 0.3), rc.tube_response("straight", "cross_ply", 0.3)
+    assert sandwich["mz"][3] / cross_ply["mz"][3] == pytest.approx(3.84, abs=0.05)   # a quarter of the carbon

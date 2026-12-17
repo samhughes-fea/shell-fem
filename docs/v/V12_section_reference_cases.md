@@ -12,7 +12,8 @@ them as inputs. This page grows one case at a time, R1 to R7.
 |---|---|---|
 | R1 | Short cantilever boxes with pressure, gravity and centrifugal loads | below |
 | R2 | Curved and pretwisted closed tubes, isotropic and laminated | below |
-| R3 to R5 | Taper and cores, heat and moisture, end effects | open |
+| R3 | Tapered and cored closed tubes | below |
+| R4, R5 | Heat and moisture, end effects | open |
 | R6 | Fibre angles from a ply book's rules: a tube with a geodesic tape | below |
 | R7 | A ply of a general anisotropic material | open |
 
@@ -170,6 +171,62 @@ so nothing holds the tip section's shape. The tip twist is the rigid rotation of
 tip section fitted to its nodes' translations. Uniform loads only: tip values under
 two different loads are not reciprocal, their integrals along the span are.
 
+## R3 · Tapered and cored closed tubes
+
+### Method
+
+The R2 tube, straight and with its chord tapering linearly to half at the tip
+(`TUBE_VARIANTS["tapered"]`; the section keeps its shape and the wall its 8 mm), with
+the aluminium wall and a sandwich wall: [0/90] faces of T300/5208 in 0.5 mm plies on
+6 mm of PVC foam (`TUBE_WALLS["sandwich"]`, `SANDWICH`). The loads are R2's; the Bredt
+shear flow follows the enclosed area along the taper. Each tube runs on 20 and 40
+sections along the span. `tube_beam_theory(taper=)` integrates the beam equations
+along the span with each station's own thin-wall section.
+
+```{figure} ../../examples/42_section_reference_taper_core/figures/section_reference_taper_core.png
+:width: 80%
+
+**Figure V12.3.** The aluminium tubes over beam theory, and the tapered tube over the
+straight one for both walls. Drawn by `examples/42_section_reference_taper_core`.
+```
+
+### Results
+
+| Wall | Shape | u under fx (µm) | v under fy (µm) | w under fz (µm) | twist under mz (µrad) | Change from the coarser mesh |
+|---|---|---|---|---|---|---|
+| Aluminium | straight | 249.07 | 745.58 | 3.773 | 636.9 | 0.002% |
+| Aluminium | tapered | 359.09 | 1069.51 | 4.671 | 1303.9 | 0.065% |
+| Sandwich | straight | 887.28 | 2642.50 | 10.999 | 9273.8 | 0.001% |
+| Sandwich | tapered | 1177.98 | 3326.09 | 13.656 | 19002.7 | 0.066% |
+
+| Aluminium, shell over beam theory | fx | fy | fz | mz |
+|---|---|---|---|---|
+| straight | 1.0017 | 1.0024 | 0.9977 | 1.0151 |
+| tapered (beam integrated along the tapering section) | 0.9877 | 0.9775 | 0.9995 | 1.0049 |
+
+### Findings
+
+- **Every tube is converged**: doubling the sections along the span changes the direct
+  terms by less than 0.07%.
+- **Taper stiffens bending beyond what the local section gives.** A beam that takes
+  each station's own section is 1.2% (fx) and 2.3% (fy) more flexible than the shell,
+  where the straight tube agrees within 0.25%. The walls of a tapering tube are
+  inclined to the axis, so their direct stress carries part of the shear force, which
+  a stationwise beam leaves out. Extension (0.05%) and torsion (0.5%) agree.
+- **Halving the chord doubles the twist** under the same torque per span (2.05 for
+  both walls) and raises the bending deflections by 43 to 44% for aluminium and 26 to
+  33% for the sandwich, whose in-plane shear takes a larger share of the deflection.
+- **The sandwich wall is 3.5 times as flexible as aluminium in bending and 14.6 times
+  in torsion.** Its 2 mm of carbon carries the load and the foam holds the faces
+  apart; against the solid [0/90]s wall of R2 with four times the carbon it twists
+  3.84 times as much, so the core adds 4% to the torsional stiffness of the faces.
+
+### Limits
+
+One taper ratio and one sandwich. The sandwich wall is one first-order shell through
+faces and core, so the core's transverse shear is smeared with the faces'
+([V2](V2_plates.md)); nothing here loads the wall in bending enough to test that.
+
 ## R6 · Fibre angles from a ply book's rules
 
 ### Method
@@ -261,3 +318,5 @@ meridian (kernel decision 0044 concerns bent axes). Linear statics only.
 | R2 straight aluminium tube against beam theory, coarse kernel mesh (h = 0.3) | 0.3% bending and extension; 1.5 ± 0.5% torsion |
 | R2 straight tube has no coupling; the Bredt flow carries the torque and no force | 1e-4 of the direct term; 1% |
 | R2 pretwist raises the twist under torque by 29.8%; the off-axis wall couples extension and twist | 1%; present |
+| R3 tapered aluminium tube over the stationwise beam on the coarse mesh: 0.984, 0.974, 0.997, 0.997 | 0.004 |
+| R3 the Bredt flow carries the torque along the taper; the sandwich twists 3.84 times the solid cross-ply | 1%; 0.05 |
