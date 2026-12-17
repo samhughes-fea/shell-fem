@@ -73,7 +73,10 @@ IEA 15 MW, shell model over PreComp:
   blade within 0.1% in flap and edge bending with about 3,000 DOFs against 54,000.**
   Its tip twist is 1.4% stiffer. The difference is the transverse shear that the
   Kirchhoff-Love shell leaves out, acting through the thick spar caps stacked inside
-  the skin: with the caps centred on the skin the two agree within 0.14%.
+  the skin: with the caps centred on the skin the two agree within 0.14%. The
+  Reissner-Mindlin spline blade (`KernelBladeReissnerMindlinShell`), which carries that
+  shear, twists within 0.3% of the Quad8 blade (0.4493° against 0.4506°, 10,074 DOFs)
+  and bends within 0.03%.
 
 - **Kirchhoff-Love blades agree with the curved Quad8 within 1%** in flap and twist
   under the Example 29 loads (example 36): the spline blade within 0.1% in flap with 3,105

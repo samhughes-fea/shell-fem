@@ -684,13 +684,14 @@
   "members": {},
   "signature": "(element_id: 'int', interface: 'int', z: 'float', sigma_z: 'float', tau_xz: 'float', tau_yz: 'float', result: 'FailureResult', governing_ply: 'int') -> None"
  },
+ "shell_fem.KernelBladeReissnerMindlinShell": {
+  "kind": "class",
+  "members": {},
+  "signature": "(geometry, laminates: 'Mapping[str, Laminate]', zs: 'Sequence[float]', spans_along: 'int', h_around: 'float', degree: 'int' = 3, membrane: 'str' = 'projected', shear: 'str' = 'projected', material_axis: 'Sequence[float]' = (0.0, 0.0, 1.0), min_around: 'int' = 2, drilling_factor: 'float' = 0.001, kinematics=None) -> 'None'"
+ },
  "shell_fem.KernelBladeShell": {
   "kind": "class",
-  "members": {
-   "add_traction": "(self, traction, kinds: 'Optional[Sequence[str]]' = None) -> \"'KernelBladeShell'\"",
-   "clamp_root": "(self) -> \"'KernelBladeShell'\"",
-   "patch": "(self, name: 'str') -> 'KirchhoffLovePatch'"
-  },
+  "members": {},
   "signature": "(geometry, laminates: 'Mapping[str, Laminate]', zs: 'Sequence[float]', spans_along: 'int', h_around: 'float', degree: 'int' = 3, membrane: 'str' = 'projected', alpha: 'float' = 1000.0, material_axis: 'Sequence[float]' = (0.0, 0.0, 1.0), min_around: 'int' = 2) -> 'None'"
  },
  "shell_fem.KernelPatchSurface": {
@@ -1360,6 +1361,19 @@
    "symmetry": "(self, edge: 'str', axis: 'str') -> \"'ReissnerMindlinPatch'\""
   },
   "signature": "(surface, laminate: 'Laminate', spans=8, degree: 'int' = 3, material_axis: 'Sequence[float]' = (1.0, 0.0, 0.0), drilling_factor: 'float' = 0.001, kinematics=None, membrane: 'str' = 'projected', shear: 'str' = 'projected') -> 'None'"
+ },
+ "shell_fem.ReissnerMindlinShell": {
+  "kind": "class",
+  "members": {},
+  "signature": "(patches: 'Sequence[KirchhoffLovePatch]', seams: 'Sequence[Seam]' = (), alpha: 'float' = 1000.0) -> 'None'"
+ },
+ "shell_fem.ReissnerMindlinShellSolution": {
+  "kind": "class",
+  "members": {
+   "resultants": "(self, patch: 'int', s: 'float', t: 'float')",
+   "rotation": "(self, patch: 'int', s: 'float', t: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(shell: 'KirchhoffLoveShell', control_displacements: 'np.ndarray') -> 'None'"
  },
  "shell_fem.ReissnerMindlinSolution": {
   "kind": "class",

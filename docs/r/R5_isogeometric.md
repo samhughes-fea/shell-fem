@@ -134,6 +134,12 @@ Its boundary conditions act on the first row of control points only: a clamp hol
 six unknowns, and a symmetry plane holds the displacement along its normal and the
 rotations about the other two axes.
 
+Reissner-Mindlin patches are joined more simply ({py:class}`~shell_fem.ReissnerMindlinShell`).
+Each control point carries its rotation vector in global components, so merging the
+control points of a matched seam makes the displacement and the rotation continuous
+together: the angle between the patches is held exactly at smooth seams, kinks and
+T-junctions, and (R5.4) and its penalty are not needed.
+
 ## 4. Algorithm
 
 Evaluate the surface map and its derivatives at every quadrature point; the spline basis
@@ -154,15 +160,17 @@ patches are assembled into one sparse system with the seam penalties.
 {py:class}`~shell_fem.KernelPatchSurface` (the geometry kernel's partition patch) in
 {py:mod}`shell_fem.processing.isogeometric.surface`; {py:class}`~shell_fem.KirchhoffLoveShell` and {py:class}`~shell_fem.processing.isogeometric.multipatch.Seam` in
 `shell_fem.processing.isogeometric.multipatch`; {py:class}`~shell_fem.KernelBladeShell` (one patch per kernel
-partition: skin runs, spar caps stacked at their eccentricity, webs) in
-`shell_fem.processing.isogeometric.blade`.
+partition: skin runs, spar caps stacked at their eccentricity, webs) and its shear-deformable
+counterpart {py:class}`~shell_fem.KernelBladeReissnerMindlinShell` in
+`shell_fem.processing.isogeometric.blade`; {py:class}`~shell_fem.ReissnerMindlinShell` beside
+`KirchhoffLoveShell` in `multipatch`.
 
 ## 6. Limits
 
 Seams need matching splines along them. `KernelBladeShell` takes one laminate per
 partition (no ply drops along the span), no ribs and no tip closure. The projection is
 global over each patch, so each patch's stiffness is dense. Degree 2 still shows membrane locking on thin curved shells at
-coarse spans; degree 3 is the default. The Reissner-Mindlin patch is a single patch; on the
+coarse spans; degree 3 is the default. On the
 thin pinched cylinder (R/t = 1000) it reads 0.85 on 8 × 8 spans and 0.97 on 16 × 16.
 
 ## 7. Verification
@@ -182,7 +190,12 @@ patch, the FSDT Navier plate within $10^{-4}$ at a/t = 10 and 100 and $10^{-3}$ 
 16 × 16 spans (and within $10^{-3}$ at a/t = 1000 on 4 × 4), a Timoshenko cantilever
 and its resultants, the obstacle course at 8 × 8 spans of degree 3 (Scordelis-Lo
 0.996, pinched hemisphere 0.993, twisted beam 0.998 and 1.000) and the locking sweep
-below in `tests/test_isogeometric_reissner_mindlin.py`.
+below in `tests/test_isogeometric_reissner_mindlin.py`. Joined Reissner-Mindlin patches
+repeat the Kirchhoff-Love cases without a penalty (split plate, four-patch tube within
+1% of Timoshenko beam theory, kinked box within 1% of Bredt, six rigid modes of a
+T-junction) in `tests/test_isogeometric_reissner_mindlin_multipatch.py`, and the blade
+of [Example 34](../../examples/34_isogeometric_blade/) twists within 0.3% of the curved
+Quad8 mesh, against 1.5% for the Kirchhoff-Love blade.
 
 | `"iga3_rm"`, computed over converged at R/t = 10 / 100 / 1000 | 8 × 8 spans | 16 × 16 spans |
 |---|---|---|

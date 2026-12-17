@@ -66,7 +66,10 @@
   ribs and no tip closure. Its tip twist on the Example 29 blade is 1.4% below the
   curved Quad8 mesh: Kirchhoff-Love has no transverse shear, and the thick spar caps,
   offset from the skin mid-surface, make that shear matter in torsion (0.14% with the
-  caps centred; [Example 34](../../examples/34_isogeometric_blade/)).
+  caps centred; [Example 34](../../examples/34_isogeometric_blade/)). The Reissner-Mindlin
+  blade, `KernelBladeReissnerMindlinShell`, is within 0.3% there; its patch stiffnesses
+  are dense too, and with six unknowns a control point it takes longer (about two and a
+  half minutes for 10,074 DOFs).
 
 ## Performance
 

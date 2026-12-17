@@ -19,13 +19,14 @@ The tip closure and ribs are not modelled; the tip is open.
 
 from __future__ import annotations
 
-from typing import Dict, List, Mapping, Optional, Sequence
+from typing import Callable, Dict, List, Mapping, Optional, Sequence
 
 import numpy as np
 
 from laminate_constitutive_model.laminate_mechanics import Laminate
 from shell_fem.processing.isogeometric.kirchhoff_love import KirchhoffLovePatch
-from shell_fem.processing.isogeometric.multipatch import KirchhoffLoveShell
+from shell_fem.processing.isogeometric.multipatch import KirchhoffLoveShell, ReissnerMindlinShell
+from shell_fem.processing.isogeometric.reissner_mindlin import ReissnerMindlinPatch
 from shell_fem.processing.isogeometric.surface import KernelPatchSurface
 
 
@@ -52,7 +53,66 @@ def _run_laminate(run, laminates: Mapping[str, Laminate]) -> Laminate:
     return Laminate([ply for p in parts for ply in p.plies], "+".join(p.name for p in parts), offset=offset)
 
 
-class KernelBladeShell(KirchhoffLoveShell):
+class _KernelBlade:
+    """What the two blade shells share: the partitions as patches, their names and the blade's loads."""
+
+    names: List[str]
+    kinds: Dict[str, str]
+    laminates: Dict[str, Laminate]
+    patches: list
+
+    def _build_patches(self, geometry, laminates: Mapping[str, Laminate], zs: Sequence[float], spans_along: int,
+                       h_around: float, min_around: int, make_patch: Callable) -> list:
+        """One patch per kernel partition, from ``make_patch(surface, laminate, spans)``."""
+        from implicit_geometry_kernel.blade.patch import PartitionPatch
+
+        zs = [float(z) for z in zs]
+        graph = geometry.section_at(zs[0]).shell_graph()
+        centre = np.mean(np.vstack([np.asarray(r.points, float)[:, :2] for r in graph.loop]), axis=0)
+        self.names = []
+        self.kinds = {}
+        self.laminates = {}
+        patches = []
+        for run in graph.loop + graph.webs:
+            partition = PartitionPatch(geometry, run.name, zs)
+            surface = KernelPatchSurface(partition)
+            if run.surface != "web":
+                g = surface.derivatives(0.5, 0.0)
+                outward = np.asarray(g["x"][:2], float) - centre
+                if float(np.cross(g["x_s"], g["x_t"])[:2] @ outward) < 0.0:
+                    surface = KernelPatchSurface(partition, reverse=True)
+            points = np.asarray(run.points, float)[:, :2]
+            width = float(np.sum(np.linalg.norm(np.diff(points, axis=0), axis=1)))
+            around = max(int(min_around), int(np.ceil(width / float(h_around))))
+            lam = _run_laminate(run, laminates)
+            patches.append(make_patch(surface, lam, (around, int(spans_along))))
+            self.names.append(run.name)
+            self.kinds[run.name] = "web" if run.surface == "web" else ("cap" if run.kind == "cap" else "skin")
+            self.laminates[run.name] = lam
+        return patches
+
+    def patch(self, name: str):
+        """The patch of the kernel partition ``name``."""
+        return self.patches[self.names.index(name)]
+
+    def clamp_root(self):
+        """Clamp every patch at the first station (t = 0)."""
+        for p in self.patches:
+            p.clamp("t0")
+        return self
+
+    def add_traction(self, traction, kinds: Optional[Sequence[str]] = None):
+        """A load per unit area (global 3-vector, or function of the point) on the patches of ``kinds``.
+
+        ``kinds`` picks from ``skin``, ``cap`` and ``web`` (all of them by default).
+        """
+        for name, p in zip(self.names, self.patches):
+            if kinds is None or self.kinds[name] in kinds:
+                p.add_area_load(traction)
+        return self
+
+
+class KernelBladeShell(_KernelBlade, KirchhoffLoveShell):
     """The blade's partitions as joined Kirchhoff-Love patches.
 
     Parameters
@@ -80,54 +140,42 @@ class KernelBladeShell(KirchhoffLoveShell):
     def __init__(self, geometry, laminates: Mapping[str, Laminate], zs: Sequence[float], spans_along: int,
                  h_around: float, degree: int = 3, membrane: str = "projected", alpha: float = 1.0e3,
                  material_axis: Sequence[float] = (0.0, 0.0, 1.0), min_around: int = 2) -> None:
-        from implicit_geometry_kernel.blade.patch import PartitionPatch
-
-        zs = [float(z) for z in zs]
-        graph = geometry.section_at(zs[0]).shell_graph()
-        centre = np.mean(np.vstack([np.asarray(r.points, float)[:, :2] for r in graph.loop]), axis=0)
-        self.names: List[str] = []
-        self.kinds: Dict[str, str] = {}
-        self.laminates: Dict[str, Laminate] = {}
-        patches = []
-        for run in graph.loop + graph.webs:
-            partition = PartitionPatch(geometry, run.name, zs)
-            surface = KernelPatchSurface(partition)
-            if run.surface != "web":
-                g = surface.derivatives(0.5, 0.0)
-                outward = np.asarray(g["x"][:2], float) - centre
-                if float(np.cross(g["x_s"], g["x_t"])[:2] @ outward) < 0.0:
-                    surface = KernelPatchSurface(partition, reverse=True)
-            points = np.asarray(run.points, float)[:, :2]
-            width = float(np.sum(np.linalg.norm(np.diff(points, axis=0), axis=1)))
-            around = max(int(min_around), int(np.ceil(width / float(h_around))))
-            lam = _run_laminate(run, laminates)
-            patches.append(KirchhoffLovePatch(surface, lam, spans=(around, int(spans_along)), degree=degree,
-                                              material_axis=material_axis, membrane=membrane))
-            self.names.append(run.name)
-            self.kinds[run.name] = "web" if run.surface == "web" else ("cap" if run.kind == "cap" else "skin")
-            self.laminates[run.name] = lam
-        super().__init__(patches, alpha=alpha)
+        patches = self._build_patches(
+            geometry, laminates, zs, spans_along, h_around, min_around,
+            lambda surface, lam, spans: KirchhoffLovePatch(surface, lam, spans=spans, degree=degree,
+                                                           material_axis=material_axis, membrane=membrane))
+        KirchhoffLoveShell.__init__(self, patches, alpha=alpha)
         self.connect()
 
-    def patch(self, name: str) -> KirchhoffLovePatch:
-        """The patch of the kernel partition ``name``."""
-        return self.patches[self.names.index(name)]
 
-    def clamp_root(self) -> "KernelBladeShell":
-        """Clamp every patch at the first station (t = 0)."""
-        for p in self.patches:
-            p.clamp("t0")
-        return self
+class KernelBladeReissnerMindlinShell(_KernelBlade, ReissnerMindlinShell):
+    """The blade's partitions as joined Reissner-Mindlin patches.
 
-    def add_traction(self, traction, kinds: Optional[Sequence[str]] = None) -> "KernelBladeShell":
-        """A load per unit area (global 3-vector, or function of the point) on the patches of ``kinds``.
+    The shear-deformable counterpart of :class:`KernelBladeShell`, with the same
+    partitions, seams, laminate lookup and loads. The patches share their rotations
+    along every seam, so the trailing-edge kink and the web junctions need no penalty,
+    and the transverse shear through the wall (and through spar caps stacked off the
+    skin mid-surface) is carried.
 
-        ``kinds`` picks from ``skin``, ``cap`` and ``web`` (all of them by default).
-        """
-        for name, p in zip(self.names, self.patches):
-            if kinds is None or self.kinds[name] in kinds:
-                p.add_area_load(traction)
-        return self
+    Parameters
+    ----------
+    geometry, laminates, zs, spans_along, h_around, material_axis, min_around:
+        As for :class:`KernelBladeShell`.
+    degree, membrane, shear, drilling_factor, kinematics:
+        As for :class:`~shell_fem.ReissnerMindlinPatch`.
+    """
+
+    def __init__(self, geometry, laminates: Mapping[str, Laminate], zs: Sequence[float], spans_along: int,
+                 h_around: float, degree: int = 3, membrane: str = "projected", shear: str = "projected",
+                 material_axis: Sequence[float] = (0.0, 0.0, 1.0), min_around: int = 2,
+                 drilling_factor: float = 1.0e-3, kinematics=None) -> None:
+        patches = self._build_patches(
+            geometry, laminates, zs, spans_along, h_around, min_around,
+            lambda surface, lam, spans: ReissnerMindlinPatch(
+                surface, lam, spans=spans, degree=degree, material_axis=material_axis, membrane=membrane,
+                shear=shear, drilling_factor=drilling_factor, kinematics=kinematics))
+        ReissnerMindlinShell.__init__(self, patches)
+        self.connect()
 
 
-__all__ = ["KernelBladeShell"]
+__all__ = ["KernelBladeReissnerMindlinShell", "KernelBladeShell"]

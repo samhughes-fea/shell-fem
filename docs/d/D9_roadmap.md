@@ -24,8 +24,9 @@ page says why.
   spline element has both theories, in four steps: the single patch in the displacement
   form (done: `ReissnerMindlinPatch`, `"iga3_rm"`); the projection of its transverse
   shear and membrane strains against locking (done: `shear="projected"`,
-  `membrane="projected"`, the defaults); joined patches and the blade, where it
-  should close the 1.4% twist gap of the Kirchhoff-Love blade; its row in the curvature
+  `membrane="projected"`, the defaults); joined patches and the blade (done: `ReissnerMindlinShell`,
+  `KernelBladeReissnerMindlinShell`; the blade's twist is within 0.3% of curved Quad8,
+  against 1.5% for the Kirchhoff-Love blade, Example 34); its row in the curvature
   matrix ([V11](../v/V11_curvature_matrix.md)).
 - **Multi-patch isogeometric shells.** Join kernel partitions into one Kirchhoff-Love
   shell with bending strips or Nitsche coupling, so a whole blade can run on splines

@@ -27,6 +27,7 @@ classes plug in through `ElementRegistry`.
 | `iga3`, ... | `KirchhoffLovePatch` | Kirchhoff-Love, isogeometric | – | exact surface | no (projected membrane) | one smooth patch, exact geometry, thin shells | [R5](../r/R5_isogeometric.md) | [V3](../v/V3_shell_obstacle_course.md), [V11](../v/V11_curvature_matrix.md) |
 | `iga3_rm`, ... | `ReissnerMindlinPatch` | Mindlin-Reissner, isogeometric | – | exact surface | no (projected shear and membrane; hemisphere 0.99 at 8 × 8, R/t = 1000) | one smooth patch with transverse shear: thick or sandwich walls, exact geometry | [R5](../r/R5_isogeometric.md) | [R5 §7](../r/R5_isogeometric.md) |
 | – | `KirchhoffLoveShell`, `KernelBladeShell` | Kirchhoff-Love, isogeometric, joined patches | – | exact surface | no (projected membrane) | a blade or other multi-surface thin shell with few DOFs: one patch per kernel partition | [R5](../r/R5_isogeometric.md) | [V6](../v/V6_blades.md) |
+| – | `ReissnerMindlinShell`, `KernelBladeReissnerMindlinShell` | Mindlin-Reissner, isogeometric, joined patches | – | exact surface | no (projected shear and membrane) | a blade with thick or offset spar caps, where transverse shear matters in torsion; seams need no penalty | [R5](../r/R5_isogeometric.md) | [V6](../v/V6_blades.md) |
 
 The isogeometric patch is a separate model, not a mesh element: the shell benchmarks
 accept its names, but the mesh builders do not.
