@@ -1353,12 +1353,13 @@
    "clamp": "(self, edge: 'str', alpha: 'Optional[float]' = None) -> \"'ReissnerMindlinPatch'\"",
    "drilling_modulus": "",
    "membrane_strains": "(self, u: 'np.ndarray', s: 'float', t: 'float') -> 'np.ndarray'",
+   "shear_strains": "(self, u: 'np.ndarray', s: 'float', t: 'float') -> 'np.ndarray'",
    "solve": "(self) -> \"'ReissnerMindlinSolution'\"",
    "stiffness_matrix": "(self) -> 'np.ndarray'",
    "strain_operators": "(self, point: '_Point')",
    "symmetry": "(self, edge: 'str', axis: 'str') -> \"'ReissnerMindlinPatch'\""
   },
-  "signature": "(surface, laminate: 'Laminate', spans=8, degree: 'int' = 3, material_axis: 'Sequence[float]' = (1.0, 0.0, 0.0), drilling_factor: 'float' = 0.001, kinematics=None) -> 'None'"
+  "signature": "(surface, laminate: 'Laminate', spans=8, degree: 'int' = 3, material_axis: 'Sequence[float]' = (1.0, 0.0, 0.0), drilling_factor: 'float' = 0.001, kinematics=None, membrane: 'str' = 'projected', shear: 'str' = 'projected') -> 'None'"
  },
  "shell_fem.ReissnerMindlinSolution": {
   "kind": "class",
