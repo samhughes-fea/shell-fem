@@ -1053,7 +1053,7 @@
   "members": {
    "check": "(self, mesh, bcs=None) -> 'ModelReport'"
   },
-  "signature": "(aspect_ratio: 'float' = 5.0, warping: 'float' = 0.05, jacobian: 'float' = 0.2, element_to_thickness: 'float' = 0.5, clpt_slenderness: 'float' = 20.0)"
+  "signature": "(aspect_ratio: 'float' = 5.0, warping: 'float' = 0.05, jacobian: 'float' = 0.2, element_to_thickness: 'float' = 0.5, clpt_slenderness: 'float' = 20.0, untied_slenderness: 'float' = 100.0)"
  },
  "shell_fem.ModelIssue": {
   "kind": "class",

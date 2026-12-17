@@ -61,6 +61,9 @@ class ModelChecker:
     * ``element_to_thickness``: element size below this multiple of the laminate
       thickness is outside shell theory.
     * ``clpt_slenderness``: span / thickness below which CLPT misses shear deformation.
+    * ``untied_slenderness``: span / thickness above which an element with its strain
+      tying switched off (the Tri6 with ``tying="none"``) locks in transverse shear
+      (V11: 0.64 on the plate at a/t = 1000, 0.12 on the hemisphere).
     """
 
     def __init__(
@@ -70,12 +73,14 @@ class ModelChecker:
         jacobian: float = 0.2,
         element_to_thickness: float = 0.5,
         clpt_slenderness: float = 20.0,
+        untied_slenderness: float = 100.0,
     ):
         self.aspect_ratio = aspect_ratio
         self.warping = warping
         self.jacobian = jacobian
         self.element_to_thickness = element_to_thickness
         self.clpt_slenderness = clpt_slenderness
+        self.untied_slenderness = untied_slenderness
 
     def check(self, mesh, bcs=None) -> ModelReport:
         report = ModelReport()
@@ -123,7 +128,7 @@ class ModelChecker:
         return float(positive[-2] if len(positive) >= 2 else positive[-1])
 
     def _thickness(self, mesh, report: ModelReport) -> None:
-        thick, clpt = [], []
+        thick, clpt, untied = [], [], []
         span = self._span(mesh)
         for element in getattr(mesh, "shell_elements", mesh.elements):
             h = element.laminate.thickness
@@ -131,6 +136,13 @@ class ModelChecker:
                 thick.append(element.element_id)
             if isinstance(element.kinematics, CLPTModel) and span / h < self.clpt_slenderness:
                 clpt.append(element.element_id)
+            if getattr(element, "tying", None) == "none" and span / h > self.untied_slenderness:
+                untied.append(element.element_id)
+        if untied:
+            report.issues.append(ModelIssue("warning", "untied_shear_locking",
+                                            f"Elements without strain tying on a shell with span/thickness above "
+                                            f"{self.untied_slenderness:g} lock in transverse shear; use the default "
+                                            "tying (tying='mitc')", untied))
         if thick:
             report.issues.append(ModelIssue("warning", "thick_element",
                                             "Elements smaller than the laminate thickness; shell results "

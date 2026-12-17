@@ -422,6 +422,25 @@ def test_model_checker_flags_common_mistakes(cfrp):
     assert not report.ok and "error" in str(report)
 
 
+def test_model_checker_warns_of_an_untied_tri6_on_a_thin_shell():
+    """The untied Tri6 locks in shear past a/t = 100 (V11); the tied one, and a thick plate, pass."""
+    from shell_fem.verification.shell_benchmarks import isotropic_laminate
+
+    def codes(thickness, **options):
+        mesh = RectangularPlateBuilder(1.0, 1.0, 4, 4, element="tri6").build(
+            isotropic_laminate(1.0e7, 0.3, thickness), FSDTModel(), **options)
+        return ModelChecker().check(mesh).codes()
+
+    assert "untied_shear_locking" in codes(1.0e-3, tying="none")
+    assert "untied_shear_locking" not in codes(1.0e-3)
+    assert "untied_shear_locking" not in codes(0.05, tying="none")
+    report = ModelChecker(untied_slenderness=10.0)
+    mesh = RectangularPlateBuilder(1.0, 1.0, 2, 2, element="tri6").build(
+        isotropic_laminate(1.0e7, 0.3, 0.05), FSDTModel(), tying="none")
+    issue, = [i for i in report.check(mesh).issues if i.code == "untied_shear_locking"]
+    assert issue.severity == "warning" and len(issue.element_ids) == len(mesh.elements)
+
+
 # ------------------------------------------------------------------- decks
 @pytest.mark.parametrize("element, ccx_type, nastran_card", [("tri3", "S6", "CTRIA3"), ("quad8", "S8R", "CQUAD8")])
 def test_decks_write_tri3_and_quad8(cfrp, tmp_path, element, ccx_type, nastran_card):

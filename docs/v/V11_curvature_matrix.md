@@ -16,6 +16,7 @@ is the evidence for what shell-fem adds on top of that parity.
 | MITC3+ {cite:p}`lee2014` | `tri3_mitc3p` | Reissner-Mindlin |
 | MITC9 on 9 nodes {cite:p}`bucalem1993` | `quad9_mitc9` | Reissner-Mindlin |
 | MITC9 on 8 nodes | `quad8_mitc9` | Reissner-Mindlin |
+| Tri6 with MITC6-type tying (the default, not an OpenSG element) | `tri6` | Reissner-Mindlin |
 | Untied Tri6 | `tri6`, `tying="none"` | Reissner-Mindlin |
 | Isogeometric Kirchhoff-Love patch, p = 3 {cite:p}`kiendl2009` | `KirchhoffLovePatch` (`"iga3"`) | Kirchhoff-Love |
 | Isogeometric Reissner-Mindlin patch, p = 3 {cite:p}`benson2010` | `ReissnerMindlinPatch` (`"iga3_rm"`) | Reissner-Mindlin |
@@ -121,7 +122,13 @@ How far the two theories' converged answers are apart, R/t = 10 / 100 / 1000:
 - **The untied Tri6 covers nothing past a/t = 100.** Without tying, its transverse
   shear locks: the thin plate reads 0.64 and the thin hemisphere 0.12 at 16 × 16. It is
   OpenSG's element and is right on its own terms (equal to OpenSG to round-off); for
-  analysis, use `tri6` with its default MITC6-type tying ([V3](V3_shell_obstacle_course.md)).
+  analysis, use `tri6` with its default MITC6-type tying, and `ModelChecker` warns of
+  the untied element on a shell thinner than span/100 (`untied_shear_locking`).
+- **The tied Tri6, on the same meshes, covers flat and doubly curved shells.** It is
+  within 0.1% on the thin plate and 0.8% on the thin hemisphere and hyperboloids at
+  16 × 16, where the untied element reads 0.64 and 0.12. On the thin pinched cylinder
+  it reads 0.85, the slow convergence of [the section below](#thin-shell-convergence);
+  the thin roof is within 1.8%.
 - **The isogeometric patches are insensitive to a distorted parametrisation** once the
   symmetry edges are respected (below): fine-mesh ratios within 1.5% on every problem.
   Their weak point is the thin pinched cylinder on 8 × 8 spans: 0.63 for the
