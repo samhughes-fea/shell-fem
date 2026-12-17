@@ -186,20 +186,39 @@ def scordelis_lo(element: str, n: int, kinematics: Optional[KinematicModel] = No
 
 
 def pinched_cylinder(element: str, n: int, kinematics: Optional[KinematicModel] = None, thickness: float = 3.0,
-                     distortion: float = 0.0, **element_options) -> BenchmarkResult:
+                     distortion: float = 0.0, grading: float = 1.0, **element_options) -> BenchmarkResult:
     """Cylinder with rigid end diaphragms pinched by two opposite unit loads; deflection under the load.
 
     R = 300, L = 600, t = 3, E = 3e6, nu = 0.3. One octant is meshed (x from the
     diaphragm to mid-length, 90 degrees of arc) with symmetry on the three cut planes,
     and a quarter of the load. Reference 1.8248e-5.
+
+    ``grading`` above 1 draws the mesh lines toward the load: line k of n sits at
+    1 - (1 - k/n)^grading of the way along the arc and along the axis, so the element
+    at the load is smaller than a uniform mesh's by the factor n^(grading - 1). The
+    load makes a local dimple of size about sqrt(R t), which a uniform mesh of linear
+    elements resolves slowly on a thin shell (V11); 1.5 to 2 is the useful range.
+    Finite elements only.
     """
     R, L = 300.0, 600.0
     lam = isotropic_laminate(3.0e6, 0.3, thickness)
+    if grading < 1.0:
+        raise ValueError("grading must be 1 (uniform) or more")
     if _iga.iga_degree(element) is not None:
+        if grading != 1.0:
+            raise ValueError("grading applies to the finite element meshes, not to the isogeometric patches")
         value, n_dof = _iga.pinched_cylinder(element, n, lam, distortion=distortion, **element_options)
         return BenchmarkResult("pinched_cylinder", element, n, n_dof, value, 1.8248e-5)
-    named = CylindricalPanelBuilder(R, L / 2, n, n, 0.0, 90.0, element=element, distortion=distortion).build_named(
-        lam, kinematics or FSDTModel(), **element_options)
+    if grading == 1.0:
+        named = CylindricalPanelBuilder(R, L / 2, n, n, 0.0, 90.0, element=element, distortion=distortion).build_named(
+            lam, kinematics or FSDTModel(), **element_options)
+    else:
+        def point(s, t):
+            phi = 0.5 * np.pi * (1.0 - (1.0 - s) ** grading)
+            return np.array([(1.0 - (1.0 - t) ** grading) * L / 2, R * np.cos(phi), R * np.sin(phi)])
+
+        named = _structured(n, n, point, lam, kinematics or FSDTModel(), element, ("phi0", "phi1", "x0", "x1"),
+                            element_options, distortion=distortion)
     mesh = named.mesh
     bcs = BoundaryConditions()
     bcs.fix(named.nodes("x0"), [DOF.UY, DOF.UZ, DOF.RX])          # diaphragm
