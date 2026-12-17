@@ -2,7 +2,7 @@
 
 Each element that OpenSG offers (MITC4+, MITC3+, MITC9 on 8 and 9 nodes, the untied
 Tri6), built on shell-fem's curved director base, and the isogeometric Kirchhoff-Love
-patch run a simply supported plate (flat), the Scordelis-Lo roof and the pinched
+and Reissner-Mindlin patches run a simply supported plate (flat), the Scordelis-Lo roof and the pinched
 cylinder (singly curved), and the pinched hemisphere and the hyperboloid with free and
 clamped ends (doubly curved), at R/t = 10, 100 and 1000, on regular and distorted
 meshes. The matrix lives in ``shell_fem.verification.curvature_matrix``. On flat

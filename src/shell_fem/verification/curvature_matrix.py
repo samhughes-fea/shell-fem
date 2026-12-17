@@ -1,7 +1,7 @@
 """The curvature validation matrix: each shell element on flat, singly and doubly curved shells.
 
 OpenSG's MITC elements are flat. shell-fem builds the same elements on a curved
-director base, and adds an isogeometric Kirchhoff-Love shell, so each element should
+director base, and adds isogeometric Kirchhoff-Love and Reissner-Mindlin shells, so each element should
 work at three levels of curvature. This module runs that claim as a matrix:
 
 ==========  ===========================================  ==================================
@@ -114,6 +114,7 @@ ELEMENTS: Tuple[MatrixElement, ...] = (
     MatrixElement("mitc9_8", "MITC9, 8 nodes", "quad8_mitc9", (4, 8, 16)),
     MatrixElement("tri6_untied", "Tri6, untied", "tri6", (4, 8, 16), options={"tying": "none"}),
     MatrixElement("iga3", "Isogeometric KL, p = 3", "iga3", (8, 16, 32), theory=KIRCHHOFF_LOVE),
+    MatrixElement("iga3_rm", "Isogeometric RM, p = 3", "iga3_rm", (8, 16, 32)),
 )
 
 #: The curvatures each element covers (see the module docstring), checked at each docs build.
@@ -124,6 +125,7 @@ CLAIMS: Dict[str, Tuple[str, ...]] = {
     "mitc9_8": ("flat", "double"),
     "tri6_untied": (),
     "iga3": ("flat", "single", "double"),
+    "iga3_rm": ("flat", "single", "double"),
 }
 
 

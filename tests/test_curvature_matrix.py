@@ -28,7 +28,8 @@ def test_navier_fsdt_tends_to_kirchhoff_as_the_plate_thins():
         0.00406235 / D, rel=1e-5)  # Timoshenko's 0.00406 q a^4 / D
 
 
-@pytest.mark.parametrize("element, n, options", [("quad4_mitc4p", 8, {}), ("quad9_mitc9", 4, {}), ("iga3", 8, {})])
+@pytest.mark.parametrize("element, n, options", [("quad4_mitc4p", 8, {}), ("quad9_mitc9", 4, {}), ("iga3", 8, {}),
+                                                    ("iga3_rm", 8, {})])
 @pytest.mark.parametrize("distortion", [0.0, 0.3])
 def test_flat_plate_matches_navier_at_every_thickness(element, n, options, distortion):
     for t in (0.1, 0.001):

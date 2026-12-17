@@ -1,8 +1,8 @@
 # 39 · The curvature matrix
 
 Every MITC element shell-fem shares with OpenSG, and the isogeometric Kirchhoff-Love
-patch, on flat, singly curved and doubly curved shells. The 9-node MITC9 and the patch
-are within 1.5% of the converged answer on every problem at R/t up to 1000, on regular
+and Reissner-Mindlin patches, on flat, singly curved and doubly curved shells. The
+9-node MITC9 and the two patches are within 1.5% of the converged answer on every problem at R/t up to 1000, on regular
 and distorted meshes; MITC4+ and MITC3+ hold the flat and doubly curved shells and
 converge slowly on the thin pinched cylinder; the untied Tri6 locks in shear.
 
@@ -65,6 +65,7 @@ its point-load deflection grows as log(1/h) and has no converged value.
 | MITC9, 8 nodes | yes: 0.999 (0.928) | no: 0.950 (0.675) | yes: 0.986 (0.651) |
 | Tri6, untied | no: 0.635 (0.256) | no: 0.181 (0.034) | no: 0.117 (0.008) |
 | Isogeometric KL, p = 3 | yes: 1.000 (1.000) | yes: 0.986 (0.895) | yes: 1.000 (0.991) |
+| Isogeometric RM, p = 3 | yes: 1.000 (1.000) | yes: 1.006 (0.965) | yes: 0.999 (0.998) |
 
 Every MITC element equals OpenSG's on a flat element to 2e-16 to 7e-16. The full
 tables, at each density, R/t and mesh, are on the docs site's
@@ -83,7 +84,10 @@ What the numbers show:
   recovers by 16 × 16; it is there for parity with OpenSG.
 - **The untied Tri6 locks in shear**: 0.64 on the thin plate at 16 × 16. The default
   `tri6` (MITC6-type tying) does not.
-- **The patch covers all three curvatures**, distorted parametrisation included.
+- **Both patches cover all three curvatures**, distorted parametrisation included. The
+  Reissner-Mindlin patch is within 0.7% on every fine-mesh run, and on the thin pinched
+  cylinder it converges faster than the Kirchhoff-Love patch (0.965 against 0.896 at
+  16 × 16 spans, 0.85 against 0.63 at 8 × 8).
 - **The theories part on thick shells**: at R/t = 10 Kirchhoff-Love's pinched cylinder
   is 21% stiffer than Reissner-Mindlin's, the hemisphere 7%, the plate 5%; by R/t = 1000
   they agree within 0.3%.
