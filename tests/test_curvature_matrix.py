@@ -42,6 +42,14 @@ def test_untied_tri6_shear_locks_on_a_thin_plate():
     assert simply_supported_plate("tri6", 8, thickness=1e-3).ratio == pytest.approx(1.0, abs=0.02)
 
 
+@pytest.mark.parametrize("key, problem, expected", [("dkq", "pinched_cylinder", 0.886), ("dkt", "scordelis_lo", 0.685)])
+def test_discrete_kirchhoff_rows_run_with_the_thin_plate_section(key, problem, expected):
+    """The matrix gives DKT and DKQ ``CLPTModel``; the thin (R/t = 1000) medium cells of V11."""
+    entry = cm.run_entry(cm.element(key), problem, 1000.0, "regular", "medium")
+    assert entry.n == 16 and cm.element(key).theory == cm.KIRCHHOFF_LOVE
+    assert entry.ratio == pytest.approx(expected, abs=0.005)
+
+
 def test_isogeometric_hyperboloid_converges_on_regular_and_distorted_parametrisations():
     coarse = hyperboloid("iga3", 8, "free", thickness=1e-3).value
     fine = hyperboloid("iga3", 16, "free", thickness=1e-3).value

@@ -38,6 +38,7 @@ pull request.
 | FD-028 | The isogeometric Reissner-Mindlin patch in the curvature matrix | [R5](../r/R5_isogeometric.md) | [V11](../v/V11_curvature_matrix.md) | #147 | Unreleased |
 | FD-029 | Thin-shell convergence study: mesh ladders, published values and the graded pinched cylinder (`thin_shell_convergence`, `pinched_cylinder(grading=)`) | [R3](../r/R3_curved_shells.md) | [V11](../v/V11_curvature_matrix.md) | #150 | Unreleased |
 | FD-030 | `ModelChecker` warns of an untied Tri6 on a thin shell (`untied_shear_locking`); the tied Tri6 in the curvature matrix | [R3](../r/R3_curved_shells.md) | [V11](../v/V11_curvature_matrix.md) | #152 | Unreleased |
+| FD-031 | DKT and DKQ in the curvature matrix | [R4](../r/R4_discrete_kirchhoff.md) | [V11](../v/V11_curvature_matrix.md) | #154 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under

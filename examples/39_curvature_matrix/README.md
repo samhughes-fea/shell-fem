@@ -1,7 +1,7 @@
 # 39 · The curvature matrix
 
-Every MITC element shell-fem shares with OpenSG, and the isogeometric Kirchhoff-Love
-and Reissner-Mindlin patches, on flat, singly curved and doubly curved shells. The
+Every MITC element shell-fem shares with OpenSG, the discrete Kirchhoff facets (DKT,
+DKQ) and the isogeometric Kirchhoff-Love and Reissner-Mindlin patches, on flat, singly curved and doubly curved shells. The
 9-node MITC9 and the two patches are within 1.5% of the converged answer on every problem at R/t up to 1000, on regular
 and distorted meshes; MITC4+ and MITC3+ hold the flat and doubly curved shells and
 converge slowly on the thin pinched cylinder; the untied Tri6 locks in shear, and the
@@ -66,6 +66,8 @@ its point-load deflection grows as log(1/h) and has no converged value.
 | MITC9, 8 nodes | yes: 0.999 (0.928) | no: 0.950 (0.675) | yes: 0.986 (0.651) |
 | Tri6, MITC6 tying | yes: 0.999 (0.988) | no: 0.846 (0.547) | yes: 0.992 (0.979) |
 | Tri6, untied | no: 0.635 (0.256) | no: 0.181 (0.034) | no: 0.117 (0.008) |
+| DKT | yes: 0.999 (0.998) | no: 0.864 (0.676) | yes: 0.991 (0.956) |
+| DKQ | yes: 1.000 (1.001) | yes: 1.010 (0.864) | yes: 1.007 (1.007) |
 | Isogeometric KL, p = 3 | yes: 1.000 (1.000) | yes: 0.986 (0.895) | yes: 1.000 (0.991) |
 | Isogeometric RM, p = 3 | yes: 1.000 (1.000) | yes: 1.006 (0.965) | yes: 0.999 (0.998) |
 
@@ -87,6 +89,9 @@ What the numbers show:
 - **The untied Tri6 locks in shear**: 0.64 on the thin plate at 16 × 16. The default
   `tri6` (MITC6-type tying) does not: 0.999 there and 0.992 on the doubly curved
   shells, with 0.85 on the thin pinched cylinder.
+- **The flat discrete Kirchhoff facets hold curved shells.** DKQ covers all three
+  curvatures at 32 × 32 (1.006 on the thin pinched cylinder); DKT covers flat and
+  doubly curved shells, and its constant-strain membrane leaves the thin roof at 0.87.
 - **Both patches cover all three curvatures**, distorted parametrisation included. The
   Reissner-Mindlin patch is within 0.7% on every fine-mesh run, and on the thin pinched
   cylinder it converges faster than the Kirchhoff-Love patch (0.965 against 0.896 at
