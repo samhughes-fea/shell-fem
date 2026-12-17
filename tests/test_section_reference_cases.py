@@ -60,3 +60,53 @@ def test_tube_pressure_matches_the_membrane_closed_form():
 def test_convergence_refuses_an_unknown_case():
     with pytest.raises(ValueError, match="case must be"):
         rc.box_convergence("tube_pressure")
+
+
+# ------------------------------------------------------------------------------------- R2
+@pytest.fixture(scope="module")
+def straight_tube():
+    pytest.importorskip("implicit_geometry_kernel")
+    return rc.tube_response("straight", "aluminium", 0.3)
+
+
+def test_straight_aluminium_tube_matches_beam_theory(straight_tube):
+    """Timoshenko bending and the bar within 0.3%, Bredt torsion within 2% (the wall is t / b = 0.08 thick)."""
+    beam = rc.tube_beam_theory()
+    ratios = {name: straight_tube[name][k] / beam[name] for k, name in enumerate(rc.TUBE_LOADS)}
+    assert ratios["fx"] == pytest.approx(1.0, abs=0.003)
+    assert ratios["fy"] == pytest.approx(1.0, abs=0.003)
+    assert ratios["fz"] == pytest.approx(1.0, abs=0.003)
+    assert ratios["mz"] == pytest.approx(1.015, abs=0.005)
+
+
+def test_straight_tube_has_no_coupling(straight_tube):
+    for k, name in enumerate(rc.TUBE_LOADS):
+        direct = abs(straight_tube[name][k])
+        assert np.all(np.abs(np.delete(straight_tube[name], k)) < 1e-4 * direct)
+
+
+def test_bredt_torque_carries_the_torque_and_no_force():
+    pytest.importorskip("implicit_geometry_kernel")
+    blade = rc.tube_blade("pretwisted", "aluminium", 0.3)
+    t, c = rc.TUBE["wall"], rc.TUBE["chord"]
+    assert rc.enclosed_area(blade) == pytest.approx(np.pi * (c - t) * (c / 2 - t) / 4.0, rel=0.01)
+    result = rc._run(blade, rc.add_bredt_torque(LoadCase("mz"), blade, 1000.0))
+    assert result.applied_load[5] == pytest.approx(1000.0 * rc.TUBE["length"], rel=0.01)
+    assert np.all(np.abs(result.applied_load[:3]) < 1.0)
+
+
+def test_pretwist_softens_the_elliptical_tube_in_torsion_and_couples_extension(straight_tube):
+    """30 degrees of pretwist: 30% more twist under torque, and an axial force twists the tube."""
+    twisted = rc.tube_response("pretwisted", "aluminium", 0.3)
+    assert twisted["mz"][3] / straight_tube["mz"][3] == pytest.approx(1.298, abs=0.01)
+    assert abs(twisted["fz"][3]) > 1e-6 and abs(straight_tube["fz"][3]) < 1e-10
+    assert rc.tube_mesh_change(twisted, twisted) == 0.0
+
+
+def test_off_axis_wall_couples_extension_and_twist():
+    pytest.importorskip("implicit_geometry_kernel")
+    r = rc.tube_response("straight", "off_axis", 0.3)
+    assert abs(r["fz"][3]) > 10.0 * abs(r["fz"][2])          # twist (rad) against extension (m) under an axial force
+    assert abs(r["mz"][2]) > 1e-5                             # extension under torque
+    assert rc.tube_wall("off_axis").thickness == pytest.approx(rc.TUBE["wall"])
+    assert rc.tube_wall("aluminium").thickness == pytest.approx(rc.TUBE["wall"])
