@@ -40,6 +40,7 @@ pull request.
 | FD-030 | `ModelChecker` warns of an untied Tri6 on a thin shell (`untied_shear_locking`); the tied Tri6 in the curvature matrix | [R3](../r/R3_curved_shells.md) | [V11](../v/V11_curvature_matrix.md) | #152 | Unreleased |
 | FD-031 | DKT and DKQ in the curvature matrix | [R4](../r/R4_discrete_kirchhoff.md) | [V11](../v/V11_curvature_matrix.md) | #154 | Unreleased |
 | FD-032 | Reference case R1 for the section model: short cantilever boxes (`section_reference_cases`) | [R6](../r/R6_linear_statics.md) | [V12](../v/V12_section_reference_cases.md) | #157 | Unreleased |
+| FD-033 | The flat DKQ blade's buckling factor on a finer mesh ladder (Example 36 `--buckling-ladder`) | [R4](../r/R4_discrete_kirchhoff.md) | [V6](../v/V6_blades.md) | #159 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under
