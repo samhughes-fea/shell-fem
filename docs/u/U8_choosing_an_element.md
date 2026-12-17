@@ -35,8 +35,9 @@ accept its names, but the mesh builders do not.
 [V11](../v/V11_curvature_matrix.md) sets the MITC elements and the patch side by side on
 flat, singly and doubly curved shells: `quad9_mitc9` and the patch cover all three at
 R/t up to 1000, regular and distorted; `quad4_mitc4p` and `tri3_mitc3p` flat and doubly
-curved shells, and converge slowly on the thin pinched cylinder; the untied Tri6
-(`tying="none"`) locks in shear and is for parity with OpenSG only.
+curved shells, and converge slowly on the thin pinched cylinder, as does the default
+`tri6`; the untied Tri6 (`tying="none"`) locks in shear and is for parity with OpenSG
+only, and `ModelChecker` warns when it is used on a shell thinner than span/100.
 
 ## How to choose
 

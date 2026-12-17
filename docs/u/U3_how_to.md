@@ -205,7 +205,8 @@ with `EnrichedDOF.X`, `EnrichedDOF.Y` or `EnrichedDOF.ALL`. A free rigid-body mo
 ## Check a model before solving
 
 `ModelChecker().check(mesh, bcs)` reports distorted or warped elements, CLPT on thick
-plates, likely unit mix-ups and missing supports before a solve.
+plates, an untied Tri6 (`tying="none"`) on a shell thinner than span/100, likely unit
+mix-ups and missing supports before a solve.
 
 ## Run a linear static analysis
 

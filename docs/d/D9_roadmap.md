@@ -21,8 +21,9 @@ page says why.
   Example 39). MITC4+ and MITC3+ converge slowly on the thin pinched
   cylinder (0.90 and 0.87 at 32 × 32, R/t = 1000): diagnosed as resolution of the
   load, not locking (done: the ladder, the published values and a graded mesh that
-  reads 0.98 at 32 × 32 are in V11, so neither element changes). Open: the untied Tri6
-  gets a `model_check` warning past a/t = 100, and `tri3_mitc3p` is 1 to 6% below
+  reads 0.98 at 32 × 32 are in V11, so neither element changes). The untied Tri6
+  gets a `ModelChecker` warning past span/thickness = 100 and the tied Tri6 a row in
+  V11 (done). Open: `tri3_mitc3p` is 1 to 6% below
   the published MITC3+ on the pinched cylinder at R/t = 100
   ([SO-001](D6_bug_log.md#so-001)).
 - **The Reissner-Mindlin isogeometric shell ([R5](../r/R5_isogeometric.md)).** So the
