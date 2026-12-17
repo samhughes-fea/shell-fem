@@ -77,6 +77,14 @@ so the wall bends locally, read as the strain of the outer surface over its valu
 far from the drop. ``wall_state`` is the reading both use. What the shell cannot
 give is said in V12: the corner value at the clamp line itself, and the interlaminar
 stresses at the ply ends (Example 22's solid detail).
+
+**R7: a ply of a general anisotropic material.** ``general_card`` gives T300/5208 as
+the constitutive model's general 6 x 6 law (``AnisotropicProperties3D``), in the
+fibre axes or with the stiffness turned about the ply normal, which leaves a material
+monoclinic about z, the most general a ply of a shell can be. ``TUBE_WALLS["general"]``
+is four such plies at 0 degrees with the stiffness turned by 20 degrees: the
+``off_axis`` wall given as a material. ``tube_response`` of the two must agree, which
+checks the path from a general C through the laminate to the shell.
 """
 
 from __future__ import annotations
@@ -86,8 +94,8 @@ from typing import Callable, Dict, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model import (ElasticProperties3D, HygrothermalEngine, HygrothermalState, Laminate, MaterialCard, Ply, StrengthProperties3D,
-                                         integrate_abd)
+from laminate_constitutive_model import (AnisotropicProperties3D, ElasticProperties3D, HygrothermalEngine, HygrothermalState, Laminate, MaterialCard, Ply, StrengthProperties3D,
+                                         integrate_abd, rotate_stiffness_to_axes)
 from laminate_constitutive_model.laminate_kinematics import FSDTModel
 from laminate_constitutive_model.laminate_materials import create_default_library
 from shell_fem.pre_processing.load_library.blade_loads import add_sectional_force
@@ -288,7 +296,11 @@ TUBE_WALLS: Dict[str, Optional[Tuple[float, ...]]] = {
     "angle_ply": (45.0, -45.0, -45.0, 45.0),
     "off_axis": (20.0, 20.0, 20.0, 20.0),
     "sandwich": (0.0, 90.0, 90.0, 0.0),
+    "general": (0.0, 0.0, 0.0, 0.0),
 }
+
+#: Angle (degrees) by which the stiffness of the ``general`` wall's material is turned about the ply normal.
+GENERAL_TURN = 20.0
 
 #: Face ply and core thickness (m) of the sandwich wall of R3, with [0/90] faces on a foam core, 8 mm in all.
 SANDWICH = dict(face_ply=0.5e-3, core=6.0e-3)
@@ -308,11 +320,32 @@ TUBE_STATES: Dict[str, HygrothermalState] = {
 }
 
 
+def general_card(turn: float = 0.0) -> MaterialCard:
+    """T300/5208 as a general anisotropic material, its stiffness turned by ``turn`` degrees about the ply normal.
+
+    The card holds the full 6 x 6 C (``AnisotropicProperties3D``) where the library
+    card holds nine engineering constants. With ``turn`` the C is that of the fibre
+    at that angle, so a ply of this card at 0 degrees is a ply of the library card at
+    ``turn``. The card has no expansion data, and its strengths are still those of
+    the fibre axes, so with a turn it is for stiffness only.
+    """
+    card = create_default_library().get("T300/5208")
+    a = np.radians(turn)
+    c, s = float(np.cos(a)), float(np.sin(a))
+    axes = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+    stiffness = rotate_stiffness_to_axes(np.asarray(card.elastic.stiffness_matrix()), axes)
+    return MaterialCard(name=f"T300/5208 general, turned {turn:g}", elastic=AnisotropicProperties3D(stiffness),
+                        strength=card.strength, density=card.density,
+                        description="T300/5208 as a full 6 x 6 stiffness (reference case R7)")
+
+
 def tube_wall(name: str) -> Laminate:
     """The laminate of a wall of ``TUBE_WALLS``."""
     angles = TUBE_WALLS[name]
     if angles is None:
         return isotropic_laminate(E, NU, TUBE["wall"], alpha=ALPHA, density=RHO)
+    if name == "general":
+        return Laminate([Ply(general_card(GENERAL_TURN), TUBE["wall"] / len(angles), a) for a in angles], name="general")
     if name == "sandwich":
         skin, t = create_default_library().get("T300/5208"), SANDWICH["face_ply"]
         foam = MaterialCard(name="PVC foam H100", elastic=ElasticProperties3D.isotropic(105.0e6, 0.3),
