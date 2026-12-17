@@ -1,6 +1,6 @@
 # Elements
 
-Shell elements of both formulations (Kirchhoff-Love and Mindlin-Reissner), the isogeometric Kirchhoff-Love patch, layered solids, links and added mass [R2–R5].
+Shell elements of both formulations (Kirchhoff-Love and Mindlin-Reissner), the isogeometric Kirchhoff-Love and Reissner-Mindlin patches, layered solids, links and added mass [R2–R5].
 
 ## Shell elements
 
@@ -72,7 +72,7 @@ Shell elements of both formulations (Kirchhoff-Love and Mindlin-Reissner), the i
 
 ```
 
-## Isogeometric Kirchhoff-Love patch
+## Isogeometric patches
 
 ```{eval-rst}
 .. py:module:: shell_fem.processing.isogeometric.surface
@@ -86,6 +86,12 @@ Shell elements of both formulations (Kirchhoff-Love and Mindlin-Reissner), the i
    :members:
 
 .. autoclass:: KirchhoffLoveSolution
+   :members:
+
+.. autoclass:: ReissnerMindlinPatch
+   :members:
+
+.. autoclass:: ReissnerMindlinSolution
    :members:
 
 .. autoclass:: KirchhoffLoveShell

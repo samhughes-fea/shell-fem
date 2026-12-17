@@ -19,8 +19,13 @@ page says why.
   doubly curved shells (positive and negative Gaussian curvature), on regular and
   distorted meshes, in one V-manual matrix (done: [V11](../v/V11_curvature_matrix.md),
   Example 39). Open from it: MITC4+ and MITC3+ converge slowly on the thin pinched
-  cylinder (0.90 and 0.87 at 32 × 32, R/t = 1000). A Reissner-Mindlin isogeometric
-  shell is the next step on the spline side.
+  cylinder (0.90 and 0.87 at 32 × 32, R/t = 1000).
+- **The Reissner-Mindlin isogeometric shell ([R5](../r/R5_isogeometric.md)).** So the
+  spline element has both theories, in four steps: the single patch in the displacement
+  form (done: `ReissnerMindlinPatch`, `"iga3_rm"`); the projection of its transverse
+  shear and membrane strains against locking; joined patches and the blade, where it
+  should close the 1.4% twist gap of the Kirchhoff-Love blade; its row in the curvature
+  matrix ([V11](../v/V11_curvature_matrix.md)).
 - **Multi-patch isogeometric shells.** Join kernel partitions into one Kirchhoff-Love
   shell with bending strips or Nitsche coupling, so a whole blade can run on splines
   ([R5](../r/R5_isogeometric.md)).

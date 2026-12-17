@@ -23,7 +23,8 @@ problem                 tests                                       reference
 ======================  ==========================================  =======================
 
 The element names ``"iga2"`` to ``"iga9"`` run the same problems on the
-isogeometric Kirchhoff-Love patch of that spline degree, n x n knot spans
+isogeometric Kirchhoff-Love patch of that spline degree, n x n knot spans, and
+``"iga2_rm"`` to ``"iga9_rm"`` on the isogeometric Reissner-Mindlin patch
 (:mod:`shell_fem.verification.isogeometric_benchmarks`).
 
 ``locking_sweep`` runs the curved shells at R/t = 10, 100 and 1000 against a fine
@@ -137,10 +138,11 @@ def simply_supported_plate(element: str, n: int, kinematics: Optional[KinematicM
     a = 1.0
     lam = isotropic_laminate(1.0e7, 0.3, thickness)
     q = thickness ** 3
-    if (degree := _iga.iga_degree(element)) is not None:
-        value, n_dof = _iga.simply_supported_plate(degree, n, lam, a, q, distortion=distortion, **element_options)
+    if _iga.iga_degree(element) is not None:
+        value, n_dof = _iga.simply_supported_plate(element, n, lam, a, q, distortion=distortion, **element_options)
         return BenchmarkResult("simply_supported_plate", element, n, n_dof, value,
-                               navier_plate_centre(lam, a, q, CLPTModel()))
+                               navier_plate_centre(lam, a, q, FSDTModel() if _iga.iga_shear_deformable(element)
+                                                   else CLPTModel()))
     kinematics = kinematics or FSDTModel()
 
     def point(s, t):
@@ -168,8 +170,8 @@ def scordelis_lo(element: str, n: int, kinematics: Optional[KinematicModel] = No
     """
     R, L = 25.0, 50.0
     lam = isotropic_laminate(4.32e8, 0.0, thickness)
-    if (degree := _iga.iga_degree(element)) is not None:
-        value, n_dof = _iga.scordelis_lo(degree, n, lam, distortion=distortion, **element_options)
+    if _iga.iga_degree(element) is not None:
+        value, n_dof = _iga.scordelis_lo(element, n, lam, distortion=distortion, **element_options)
         return BenchmarkResult("scordelis_lo", element, n, n_dof, value, 0.3024)
     named = CylindricalPanelBuilder(R, L, n, n, 50.0, 130.0, element=element, distortion=distortion).build_named(
         lam, kinematics or FSDTModel(), **element_options)
@@ -193,8 +195,8 @@ def pinched_cylinder(element: str, n: int, kinematics: Optional[KinematicModel] 
     """
     R, L = 300.0, 600.0
     lam = isotropic_laminate(3.0e6, 0.3, thickness)
-    if (degree := _iga.iga_degree(element)) is not None:
-        value, n_dof = _iga.pinched_cylinder(degree, n, lam, distortion=distortion, **element_options)
+    if _iga.iga_degree(element) is not None:
+        value, n_dof = _iga.pinched_cylinder(element, n, lam, distortion=distortion, **element_options)
         return BenchmarkResult("pinched_cylinder", element, n, n_dof, value, 1.8248e-5)
     named = CylindricalPanelBuilder(R, L / 2, n, n, 0.0, 90.0, element=element, distortion=distortion).build_named(
         lam, kinematics or FSDTModel(), **element_options)
@@ -220,8 +222,8 @@ def pinched_hemisphere(element: str, n: int, kinematics: Optional[KinematicModel
     """
     R = 10.0
     lam = isotropic_laminate(6.825e7, 0.3, thickness)
-    if (degree := _iga.iga_degree(element)) is not None:
-        value, n_dof = _iga.pinched_hemisphere(degree, n, lam, distortion=distortion, **element_options)
+    if _iga.iga_degree(element) is not None:
+        value, n_dof = _iga.pinched_hemisphere(element, n, lam, distortion=distortion, **element_options)
         return BenchmarkResult("pinched_hemisphere", element, n, n_dof, value, 0.094)
     theta0 = np.radians(18.0)
 
@@ -260,8 +262,8 @@ def hyperboloid(element: str, n: int, ends: str = "clamped", kinematics: Optiona
         raise ValueError("ends must be 'clamped' or 'free'")
     lam = isotropic_laminate(2.0e11, 1.0 / 3.0, thickness)
     p0 = 1.0e6 * (thickness ** 3 if ends == "free" else thickness)
-    if (degree := _iga.iga_degree(element)) is not None:
-        value, n_dof = _iga.hyperboloid(degree, n, lam, ends, p0, distortion=distortion, **element_options)
+    if _iga.iga_degree(element) is not None:
+        value, n_dof = _iga.hyperboloid(element, n, lam, ends, p0, distortion=distortion, **element_options)
         return BenchmarkResult(f"hyperboloid_{ends}", element, n, n_dof, value, float("nan"))
 
     def point(s, t):  # s round the eighth (theta from the x axis to the z axis), t along y
@@ -295,9 +297,9 @@ def twisted_beam(element: str, n: int, direction: str = "in_plane", kinematics: 
     """
     L, width = 12.0, 1.1
     lam = isotropic_laminate(29.0e6, 0.22, 0.32)
-    if (degree := _iga.iga_degree(element)) is not None:
+    if _iga.iga_degree(element) is not None:
         reference = 5.424e-3 if direction == "in_plane" else 1.754e-3
-        value, n_dof = _iga.twisted_beam(degree, n, lam, direction, **element_options)
+        value, n_dof = _iga.twisted_beam(element, n, lam, direction, **element_options)
         return BenchmarkResult(f"twisted_beam_{direction}", element, n, n_dof, value, reference)
 
     def point(s, t):  # s across the width, t along the length

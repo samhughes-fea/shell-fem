@@ -1,4 +1,4 @@
-# R5 · The isogeometric Kirchhoff-Love patch
+# R5 · The isogeometric patches: Kirchhoff-Love and Reissner-Mindlin
 
 ## 1. Problem
 
@@ -78,6 +78,47 @@ $D$ is the larger diagonal bending stiffness of the two laminates and $h$ the sm
 knot-span length across the seam; $\alpha = 10^3$ by default, and results move by less than
 0.1% between $10^2$ and $10^4$. A clamped edge is the same penalty against $\phi = 0$.
 
+### 3.3 The Reissner-Mindlin patch
+
+The Kirchhoff-Love patch has no transverse shear, which a thick wall, a sandwich or a
+load path through offset spar caps needs (section 7). The Reissner-Mindlin patch
+{cite:p}`benson2010` adds a rotation vector $\boldsymbol\theta$ at each control point, on
+the same spline as $\mathbf u$. The director is the exact normal $\mathbf a_3$ of the
+surface map at every quadrature point {cite:p}`dornisch2013`, and it turns by
+$\mathbf d = \boldsymbol\theta \times \mathbf a_3$, so a point at height $z$ moves by
+$\mathbf u + z\,\mathbf d$. The membrane strain is that of (R5.1); the bending and
+transverse shear strains are
+
+\begin{equation*}
+\kappa_{\alpha\beta} = \tfrac12\left( \mathbf a_\alpha \cdot \mathbf d_{,\beta} + \mathbf a_\beta \cdot \mathbf d_{,\alpha}
+ + \mathbf a_{3,\alpha} \cdot \mathbf u_{,\beta} + \mathbf a_{3,\beta} \cdot \mathbf u_{,\alpha} \right),\qquad
+\gamma_\alpha = \mathbf a_\alpha \cdot \mathbf d + \mathbf a_3 \cdot \mathbf u_{,\alpha},
+\tag{R5.5}
+\end{equation*}
+
+with $\mathbf d_{,\alpha} = \boldsymbol\theta_{,\alpha} \times \mathbf a_3 + \boldsymbol\theta \times \mathbf a_{3,\alpha}$
+and $\mathbf a_{3,\alpha}$ from the second derivatives of the map. On a flat plate
+$\kappa_{xx} = \theta_{y,x}$, which is $-w_{,xx}$ when the shear vanishes, the sign of
+(R5.2). All three strains vanish for a rigid-body motion
+($\mathbf u = \boldsymbol\omega \times \mathbf x + \mathbf c$, $\boldsymbol\theta = \boldsymbol\omega$)
+on any surface. They are taken to the local frame of section 2 and loaded through the
+laminate's first-order section: A, B, D and the transverse shear stiffness
+([R1](R1_shell_kinematics.md)).
+
+The rotation about the normal, $\boldsymbol\theta \cdot \mathbf a_3$, does not move the
+director. As in the finite elements ([R2](R2_flat_shells.md)) a penalty of
+`drilling_factor` times $A_{66}$ ties it to the in-plane rotation of the surface,
+$\tfrac12(\mathbf e_2 \cdot \mathbf u_{,1} - \mathbf e_1 \cdot \mathbf u_{,2})$, which keeps
+exactly the six rigid-body modes. Three global rotations, rather than two about local
+axes, let patches that meet at a kink share their control points' rotations.
+
+The patch is the pure displacement form, with $p + 1$ Gauss points a span. It converges
+(section 7), and it locks in transverse shear and in membrane on thin shells at coarse
+spans, as the pure displacement Kirchhoff-Love patch locks in membrane (section 3.1).
+Its boundary conditions act on the first row of control points only: a clamp holds the
+six unknowns, and a symmetry plane holds the displacement along its normal and the
+rotations about the other two axes.
+
 ## 4. Algorithm
 
 Evaluate the surface map and its derivatives at every quadrature point; the spline basis
@@ -92,7 +133,9 @@ patches are assembled into one sparse system with the seam penalties.
 ## 5. Implementation
 
 {py:class}`~shell_fem.KirchhoffLovePatch` and {py:class}`~shell_fem.KirchhoffLoveSolution` in
-`shell_fem.processing.isogeometric.kirchhoff_love`; {py:class}`~shell_fem.ParametricSurface` and
+`shell_fem.processing.isogeometric.kirchhoff_love`; {py:class}`~shell_fem.ReissnerMindlinPatch` and
+{py:class}`~shell_fem.ReissnerMindlinSolution` in `shell_fem.processing.isogeometric.reissner_mindlin`
+(a subclass that shares the spline basis, the frame, the loads and the constraints); {py:class}`~shell_fem.ParametricSurface` and
 {py:class}`~shell_fem.KernelPatchSurface` (the geometry kernel's partition patch) in
 {py:mod}`shell_fem.processing.isogeometric.surface`; {py:class}`~shell_fem.KirchhoffLoveShell` and {py:class}`~shell_fem.processing.isogeometric.multipatch.Seam` in
 `shell_fem.processing.isogeometric.multipatch`; {py:class}`~shell_fem.KernelBladeShell` (one patch per kernel
@@ -104,7 +147,9 @@ partition: skin runs, spar caps stacked at their eccentricity, webs) in
 Seams need matching splines along them. `KernelBladeShell` takes one laminate per
 partition (no ply drops along the span), no ribs and no tip closure. The projection is
 global over each patch, so each patch's stiffness is dense. Degree 2 still shows membrane locking on thin curved shells at
-coarse spans; degree 3 is the default.
+coarse spans; degree 3 is the default. The Reissner-Mindlin patch is a single patch in the
+pure displacement form: at R/t = 1000 on 8 × 8 spans of degree 3 it reads 0.70 on the
+pinched hemisphere, where the projected Kirchhoff-Love patch reads 0.98.
 
 ## 7. Verification
 
@@ -118,6 +163,13 @@ stiffer, which is the transverse shear Kirchhoff-Love leaves out, acting through
 offset spar caps. With the caps centred the gap is 0.14%, and with the transverse
 shear stiffened 100 times in the Quad8 model it is 0.3%.
 
+The Reissner-Mindlin patch (`"iga3_rm"`): six exact rigid-body modes on a doubly curved
+patch, the FSDT Navier plate within $10^{-4}$ at a/t = 10 and 100 and $10^{-3}$ at 1000 on
+16 × 16 spans, a Timoshenko cantilever and its resultants, and the obstacle course at
+16 × 16 spans of degree 3 (Scordelis-Lo 0.996, pinched hemisphere 0.992, twisted beam
+0.998 and 1.000) in `tests/test_isogeometric_reissner_mindlin.py`.
+
 ## 8. References
 
-{cite:t}`kiendl2009`, {cite:t}`bouclier2012`, {cite:t}`herrema2019`.
+{cite:t}`kiendl2009`, {cite:t}`bouclier2012`, {cite:t}`herrema2019`, {cite:t}`benson2010`,
+{cite:t}`dornisch2013`.
