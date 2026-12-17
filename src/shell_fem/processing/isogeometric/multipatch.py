@@ -377,7 +377,7 @@ class ReissnerMindlinShellSolution(KirchhoffLoveShellSolution):
 
     def rotation(self, patch: int, s: float, t: float) -> np.ndarray:
         """Global rotation vector at point (s, t) of patch number ``patch``."""
-        return self.patches[patch].rotation(s, t)  # type: ignore[attr-defined]
+        return self.patches[patch].rotation(s, t)
 
     def resultants(self, patch: int, s: float, t: float):
         """``(N, M, Q, frame)`` at (s, t) of patch number ``patch`` (see :meth:`~shell_fem.ReissnerMindlinSolution.resultants`)."""
