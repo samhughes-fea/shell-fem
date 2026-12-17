@@ -59,11 +59,12 @@ and how to read the results.
 | 40 | [Section reference boxes](40_section_reference_boxes/) | Reference case R1 for the section model: a short cantilever box under gravity, rotation and internal pressure, with grid convergence and beam theory; a pressurised tube | `shell_fem.verification.section_reference_cases` |
 | 41 | [Section reference tubes](41_section_reference_tubes/) | Reference case R2 for the section model: a kernel elliptical tube, straight, pretwisted, curved and both, with aluminium and three laminated walls, under uniform forces and a Bredt torque | `shell_fem.verification.section_reference_cases` |
 | 42 | [Section reference taper and core](42_section_reference_taper_core/) | Reference case R3 for the section model: the Example 41 tube tapering to half its chord, with an aluminium and a sandwich wall, against a beam integrated along the taper | `shell_fem.verification.section_reference_cases` |
+| 43 | [Section reference hygrothermal](43_section_reference_hygrothermal/) | Reference case R4 for the section model: the Example 41 tube heated, wetted and under a gradient through the wall, against the walls' free strains | `shell_fem.verification.section_reference_cases` |
 | 45 | [Fibre rule tube](45_fibre_rule_tube/) | Reference case R6 for the section model: a tube whose carbon tape follows a geodesic rule the kernel evaluates per element; Clairaut's angles, the cylinder against a constant angle, mesh convergence | `shell_fem.verification.fibre_rule_cases` |
 
 Examples 01–27 are linear static analyses. Example 28 is linear buckling, example 33
 geometrically nonlinear statics, example 38 free vibration, example 39 a matrix of
-linear static benchmarks and examples 40 to 42 the first three reference cases for the section model. Each one compares its results with a
+linear static benchmarks and examples 40 to 43 the first four reference cases for the section model. Each one compares its results with a
 reference: a closed-form or series solution, exact 3D elasticity, laminate or
 thin-walled beam theory, CalculiX, PreComp or published data.
 

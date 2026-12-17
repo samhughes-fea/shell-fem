@@ -62,7 +62,7 @@ example; its results are compared, never handed to the section model as inputs
 | R1 | Short cantilever boxes with pressure, gravity and centrifugal loads (done: [V12](../v/V12_section_reference_cases.md), Example 40) | P4 (merged there) | Converges with mesh; matches a closed form for a pressurised tube |
 | R2 | Curved and pretwisted closed boxes, isotropic and laminated, including ±45 stacks (done as elliptical tubes from the kernel: [V12](../v/V12_section_reference_cases.md), Example 41) | P6 general operator, G1, G5 | Converges with mesh on quadratic elements |
 | R3 | Tapered and cored boxes (follow-up E5) (done as tapered and sandwich tubes: [V12](../v/V12_section_reference_cases.md), Example 42) | P6 taper, G12 | Converges with mesh |
-| R4 | Heated and moisture-loaded boxes: uniform, linear and per-ply through the wall, with the existing temperature loads | Steps 6.1 to 6.3, G14 | Matches a heated-tube closed form |
+| R4 | Heated and moisture-loaded boxes: uniform, linear and per-ply through the wall, with the existing temperature loads (done as tubes, uniform and linear; per-ply is not a load the shell has: [V12](../v/V12_section_reference_cases.md), Example 43) | Steps 6.1 to 6.3, G14 | Matches a heated-tube closed form |
 | R5 | Stress near a clamp and at a ply drop | P7 end effects | Converges near the feature; a solid model where the shell cannot resolve it |
 | R6 | A blade with fibre angles varying per element from the ply book's rules | K4, plybook PB2 | Element angles equal the ply book's binding |
 | R7 | A ply with a general anisotropic material | G10, laminate-constitutive-model L1 | Same result as the orthotropic card when given one |
@@ -90,7 +90,7 @@ spin axis, and the quadratic (gyroscopic) eigen solve
 (K + K_sigma - Omega^2 M_soft) + i omega G - omega^2 M. Until then the section model
 checks its rotating spectrum against closed forms only.
 
-Status: R1 to R3 and R6 done, R4, R5, R7 and R8 open. Boundaries checked on `main` at bf859e2 (v0.2.0).
+Status: R1 to R4 and R6 done, R5, R7 and R8 open. Boundaries checked on `main` at bf859e2 (v0.2.0).
 
 ## Later
 
