@@ -100,6 +100,15 @@ Shell elements of both formulations (Kirchhoff-Love and Mindlin-Reissner), the i
 .. autoclass:: KernelBladeShell
    :members:
 
+.. autoclass:: ReissnerMindlinShell
+   :members:
+
+.. autoclass:: ReissnerMindlinShellSolution
+   :members:
+
+.. autoclass:: KernelBladeReissnerMindlinShell
+   :members:
+
 .. autoclass:: shell_fem.processing.isogeometric.multipatch.Seam
    :members:
 

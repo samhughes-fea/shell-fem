@@ -34,6 +34,7 @@ pull request.
 | FD-024 | Curvature matrix: every MITC element and the isogeometric patch on flat, singly and doubly curved shells; Navier plate and isogeometric hyperboloid benchmarks | [R3](../r/R3_curved_shells.md), [R5](../r/R5_isogeometric.md) | [V11](../v/V11_curvature_matrix.md) | #135 | Unreleased |
 | FD-025 | Isogeometric Reissner-Mindlin patch `ReissnerMindlinPatch` (`"iga3_rm"`), displacement form | [R5](../r/R5_isogeometric.md) | [R5 §7](../r/R5_isogeometric.md) | #139 | Unreleased |
 | FD-026 | Projected transverse shear and membrane strains of the isogeometric Reissner-Mindlin patch (B-bar) | [R5](../r/R5_isogeometric.md) | [R5 §7](../r/R5_isogeometric.md) | #143 | Unreleased |
+| FD-027 | Joined isogeometric Reissner-Mindlin patches and the blade (`ReissnerMindlinShell`, `KernelBladeReissnerMindlinShell`) | [R5](../r/R5_isogeometric.md) | [V6](../v/V6_blades.md) | #145 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under

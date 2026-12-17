@@ -47,6 +47,7 @@ from typing import List, Optional, Sequence, Tuple
 import numpy as np
 
 from shell_fem.processing.isogeometric.kirchhoff_love import EDGES, KirchhoffLovePatch, KirchhoffLoveSolution
+from shell_fem.processing.isogeometric.reissner_mindlin import ReissnerMindlinPatch, ReissnerMindlinSolution
 
 try:  # pragma: no cover - exercised when scipy is installed
     import scipy.sparse as _sp
@@ -94,11 +95,21 @@ class KirchhoffLoveShell:
         Rotation penalty factor (see the module notes).
     """
 
+    #: The patch class the shell joins, and the solution each patch gets.
+    patch_class: type = KirchhoffLovePatch
+    solution_class: type = KirchhoffLoveSolution
+    #: Unknowns at each control point.
+    dofs_per_control = 3
+
     def __init__(self, patches: Sequence[KirchhoffLovePatch], seams: Sequence[Seam] = (),
                  alpha: float = 1.0e3) -> None:
         self.patches = list(patches)
         if not self.patches:
             raise ValueError("a shell needs at least one patch")
+        for p in self.patches:
+            if p.dofs_per_control != self.dofs_per_control:
+                raise TypeError(f"{type(self).__name__} joins {self.patch_class.__name__} objects, "
+                                f"not {type(p).__name__}")
         self.seams: List[Seam] = []
         self.alpha = float(alpha)
         self._layout: Optional[Tuple[List[np.ndarray], int]] = None
@@ -208,12 +219,13 @@ class KirchhoffLoveShell:
 
     @property
     def n_dof(self) -> int:
-        """Number of displacement DOFs (three per control point)."""
-        return 3 * self.n_control
+        """Number of unknowns (three displacements for each control point)."""
+        return self.dofs_per_control * self.n_control
 
     def _dofs(self, k: int) -> np.ndarray:
         cp = self._numbering()[0][k]
-        return (3 * cp[:, None] + np.arange(3)[None, :]).ravel()
+        nd = self.dofs_per_control
+        return (nd * cp[:, None] + np.arange(nd)[None, :]).ravel()
 
     # ------------------------------------------------------------- penalties
     def _penalty_entries(self):
@@ -314,6 +326,9 @@ class KirchhoffLoveShell:
             np.add.at(K, (r, c), v)
             x = np.linalg.solve(K, f)
         u = np.where(index >= 0, x[np.maximum(index, 0)], 0.0)
+        return self._solution(u)
+
+    def _solution(self, u: np.ndarray) -> "KirchhoffLoveShellSolution":
         return KirchhoffLoveShellSolution(self, u)
 
 
@@ -323,7 +338,7 @@ class KirchhoffLoveShellSolution:
     def __init__(self, shell: KirchhoffLoveShell, control_displacements: np.ndarray) -> None:
         self.shell = shell
         self.u = control_displacements
-        self.patches = [KirchhoffLoveSolution(p, control_displacements[shell._dofs(k)])
+        self.patches = [shell.solution_class(p, control_displacements[shell._dofs(k)])
                         for k, p in enumerate(shell.patches)]
 
     def displacement(self, patch: int, s: float, t: float) -> np.ndarray:
@@ -335,4 +350,39 @@ class KirchhoffLoveShellSolution:
         return self.patches[patch].resultants(s, t)
 
 
-__all__ = ["KirchhoffLoveShell", "KirchhoffLoveShellSolution", "Seam"]
+class ReissnerMindlinShell(KirchhoffLoveShell):
+    """Reissner-Mindlin patches joined along seams.
+
+    A :class:`~shell_fem.ReissnerMindlinPatch` carries a rotation vector in global
+    components at each control point, so two patches whose edges carry the same spline
+    are joined by merging the edge control points, displacements and rotations alike.
+    The coupling is exact at smooth seams, kinks and T-junctions, and there is no
+    rotation penalty (``alpha`` is not used). Seams are found, and loads and supports
+    set, as for :class:`KirchhoffLoveShell`.
+    """
+
+    patch_class = ReissnerMindlinPatch
+    solution_class = ReissnerMindlinSolution
+    dofs_per_control = 6
+
+    def _penalty_entries(self):
+        return np.zeros(0, int), np.zeros(0, int), np.zeros(0)
+
+    def _solution(self, u: np.ndarray) -> "ReissnerMindlinShellSolution":
+        return ReissnerMindlinShellSolution(self, u)
+
+
+class ReissnerMindlinShellSolution(KirchhoffLoveShellSolution):
+    """The solved shell: one :class:`~shell_fem.ReissnerMindlinSolution` per patch."""
+
+    def rotation(self, patch: int, s: float, t: float) -> np.ndarray:
+        """Global rotation vector at point (s, t) of patch number ``patch``."""
+        return self.patches[patch].rotation(s, t)  # type: ignore[attr-defined]
+
+    def resultants(self, patch: int, s: float, t: float):
+        """``(N, M, Q, frame)`` at (s, t) of patch number ``patch`` (see :meth:`~shell_fem.ReissnerMindlinSolution.resultants`)."""
+        return self.patches[patch].resultants(s, t)
+
+
+__all__ = ["KirchhoffLoveShell", "KirchhoffLoveShellSolution", "ReissnerMindlinShell", "ReissnerMindlinShellSolution",
+           "Seam"]

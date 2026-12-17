@@ -140,9 +140,11 @@ from shell_fem.pre_processing.element_library.curved_shell import (CurvedQuad4Sh
                                                                   MITC9ShellElement,
                                                                   Tri6ShellElement)
 from shell_fem.pre_processing.element_library.kirchhoff_shell import DKQShellElement, DKTShellElement
-from shell_fem.processing.isogeometric import (KernelBladeShell, KernelPatchSurface, KirchhoffLovePatch,
-                                               KirchhoffLoveShell, KirchhoffLoveSolution, ParametricSurface,
-                                               ReissnerMindlinPatch, ReissnerMindlinSolution)
+from shell_fem.processing.isogeometric import (KernelBladeReissnerMindlinShell, KernelBladeShell,
+                                               KernelPatchSurface, KirchhoffLovePatch, KirchhoffLoveShell,
+                                               KirchhoffLoveSolution, ParametricSurface, ReissnerMindlinPatch,
+                                               ReissnerMindlinShell, ReissnerMindlinShellSolution,
+                                               ReissnerMindlinSolution)
 from shell_fem.pre_processing.property_library.layup import AngleField, Layup, PlyDefinition, PlyDrop, ReferenceDirection, TabulatedDrape
 from shell_fem.pre_processing.element_library.solid import (
     DEFAULT_SOLIDS,
