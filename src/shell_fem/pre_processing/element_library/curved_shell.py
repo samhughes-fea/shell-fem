@@ -1044,10 +1044,9 @@ class MITC3PlusShellElement(CurvedShellElement):
         """In-plane (6 x 2) and shear (2 x 2) rows of the bubble amplitudes at (xi, eta)."""
         return self._bubble_standard_rows(xi, eta)[:6], self._tied_shear("bubble", xi, eta)
 
-    def local_stiffness_matrix(self) -> np.ndarray:
-        if self._K_local is not None:
-            return self._K_local
-        K = super().local_stiffness_matrix().copy()
+    def _bubble_blocks(self) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """The nodal block (the base element's stiffness), K_bu (2 x n_dof) and K_bb (2 x 2)."""
+        K = CurvedShellElement.local_stiffness_matrix(self).copy()
         section = self.section
         K_bb, K_bu = np.zeros((2, 2)), np.zeros((2, self.n_dof))
         for xi, eta, w in self.stiffness_rule():
@@ -1056,6 +1055,34 @@ class MITC3PlusShellElement(CurvedShellElement):
             Ue, Us = self.in_plane_operator(xi, eta), self.shear_operator(xi, eta)
             K_bb += (Be.T @ section.C_ee @ Be + Bs.T @ section.C_ss @ Bs) * dA
             K_bu += (Be.T @ section.C_ee @ Ue + Bs.T @ section.C_ss @ Us) * dA
+        return K, K_bu, K_bb
+
+    def uncondensed_stiffness_matrix(self) -> np.ndarray:
+        """Stiffness before condensation, in the basis of Lee, Lee and Bathe: n_dof nodal DOFs, then two bubble rotations.
+
+        Lee, Lee and Bathe (2014, eq. 7) interpolate the corner rotations with
+        f_i = h_i - f4 / 3, so that the bubble amplitudes are the rotations of the
+        internal node; this element interpolates them with h_i and condenses the
+        bubble out. The two bases span the same field on a flat element and condense
+        to the same ``stiffness_matrix()``; this method returns the matrix in the
+        paper's basis, whose eigenvalues Lee, Jeon, Lee and Bathe (2015, Table 2)
+        print for one element. On a curved element the change of basis keeps the
+        tangential part of each corner rotation at the centroid.
+        """
+        K, K_bu, K_bb = self._bubble_blocks()
+        full = np.block([[K, K_bu.T], [K_bu, K_bb]])
+        T = np.eye(self.n_dof + 2)
+        d = self.dofs_per_node
+        for k, axis in enumerate(self._bubble_axes()):  # own amplitude = paper's - 1/3 sum of corner rotations
+            for i in range(self.N_NODES):
+                T[self.n_dof + k, d * i + 3 : d * i + 6] = -axis / 3.0
+        full = T.T @ full @ T
+        return 0.5 * (full + full.T)
+
+    def local_stiffness_matrix(self) -> np.ndarray:
+        if self._K_local is not None:
+            return self._K_local
+        K, K_bu, K_bb = self._bubble_blocks()
         self._recovery_map = -np.linalg.solve(K_bb, K_bu)  # bubble amplitudes = R u
         K = K + K_bu.T @ self._recovery_map
         self._K_local = 0.5 * (K + K.T)
