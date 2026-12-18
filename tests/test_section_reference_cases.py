@@ -153,3 +153,52 @@ def test_sandwich_wall_is_the_tube_wall_thickness_and_softer_in_torsion():
     assert len(wall.plies) == 5
     sandwich, cross_ply = rc.tube_response("straight", "sandwich", 0.3), rc.tube_response("straight", "cross_ply", 0.3)
     assert sandwich["mz"][3] / cross_ply["mz"][3] == pytest.approx(3.84, abs=0.05)   # a quarter of the carbon
+
+
+# ------------------------------------------------------------------------------------- R4
+def test_free_strain_of_the_aluminium_wall_is_alpha_delta_t():
+    eps = rc.tube_free_strain("aluminium", rc.TUBE_STATES["heated"])
+    assert np.allclose(eps, [rc.ALPHA * 50.0, rc.ALPHA * 50.0, 0.0], rtol=1e-12, atol=1e-18)
+    assert np.allclose(rc.tube_free_strain("aluminium", rc.TUBE_STATES["gradient"]), 0.0, atol=1e-15)
+    theory = rc.tube_hygrothermal_theory("off_axis", rc.TUBE_STATES["heated"])
+    assert theory["twist"] > 0.0 and theory["distortion"] == 0.0
+
+
+def test_heated_aluminium_tube_takes_its_free_strain():
+    """Extension 0.6% over alpha dT L (the clamp holds the root's hoop strain); the section grows without distorting."""
+    pytest.importorskip("implicit_geometry_kernel")
+    fe = rc.tube_hygrothermal("aluminium", "heated", 0.2)
+    theory = rc.tube_hygrothermal_theory("aluminium", rc.TUBE_STATES["heated"])
+    assert fe["extension"] / theory["extension"] == pytest.approx(1.0064, abs=0.002)
+    assert fe["growth"] / theory["growth"] == pytest.approx(1.004, abs=0.003)
+    assert abs(fe["distortion"]) < 0.03 * theory["growth"]
+    assert abs(fe["twist"]) < 1e-9
+
+
+def test_heated_aluminium_tube_keeps_its_shape_on_the_curved_mesh():
+    """The case that found SO-002: the curved elements used to distort this section by 0.6 of its growth."""
+    pytest.importorskip("implicit_geometry_kernel")
+    fe = rc.tube_hygrothermal("aluminium", "heated", 0.2, flat=False)
+    theory = rc.tube_hygrothermal_theory("aluminium", rc.TUBE_STATES["heated"])
+    assert fe["growth"] / theory["growth"] == pytest.approx(1.004, abs=0.004)
+    assert abs(fe["distortion"]) < 0.03 * theory["growth"]
+
+
+def test_heated_off_axis_tube_twists_by_its_free_shear():
+    """Tip twist 1.3% under gamma P L / (2 A): the clamp holds the root's warping. Moisture gives the same ratio."""
+    pytest.importorskip("implicit_geometry_kernel")
+    heated, moist = (rc.tube_hygrothermal("off_axis", state, 0.2) for state in ("heated", "moist"))
+    theory = rc.tube_hygrothermal_theory("off_axis", rc.TUBE_STATES["heated"])
+    wet = rc.tube_hygrothermal_theory("off_axis", rc.TUBE_STATES["moist"])
+    assert heated["twist"] / theory["twist"] == pytest.approx(0.9874, abs=0.003)
+    assert heated["extension"] / theory["extension"] == pytest.approx(1.0034, abs=0.002)
+    assert moist["twist"] / wet["twist"] == pytest.approx(heated["twist"] / theory["twist"], rel=1e-3)
+
+
+def test_gradient_through_the_wall_of_a_closed_tube_moves_little():
+    pytest.importorskip("implicit_geometry_kernel")
+    fe = rc.tube_hygrothermal("sandwich", "gradient", 0.2)
+    free = rc.tube_hygrothermal_theory("sandwich", rc.TUBE_STATES["heated"])
+    assert abs(fe["extension"]) < 0.005 * free["extension"]
+    assert abs(fe["growth"]) < 0.005 * free["growth"]
+    assert abs(fe["twist"]) < 1e-9
