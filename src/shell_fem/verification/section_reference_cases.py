@@ -48,6 +48,23 @@ tapering linearly to half at the tip, and with a sandwich wall: two [0/90] faces
 T300/5208, 1 mm each, on 6 mm of PVC foam (``TUBE_WALLS["sandwich"]``,
 ``TUBE_VARIANTS["tapered"]``). ``tube_beam_theory(taper=)`` integrates the beam
 equations along the tapering section for the aluminium wall.
+
+**R4: heated and moisture-loaded tubes.** The straight R2 tube under a change of
+temperature or moisture content, uniform or linear through the wall
+(``HygrothermalState``, the loads of ``LoadCase.set_hygrothermal``). Away from the
+clamp a closed tube is free to take its wall's free strains: ``tube_free_strain``
+gives them from the laminate (A^-1 N_ht for these symmetric walls) and
+``tube_hygrothermal_theory`` turns them into the tip extension eps_x L, the growth of
+the section eps_y and, for a wall whose free strain has a shear part, the tip twist
+-gamma P L / (2 A). A gradient through the wall wants a curvature that a closed
+section cannot take, so away from the ends it moves nothing. ``tube_hygrothermal``
+measures the three on the shell, and the distortion of the section (its growth along
+y less that along x), which is zero in the free state and shows how far the clamp's
+hold on the root's shape reaches. The laminate carries one temperature and one
+gradient through the whole wall; a separate temperature per ply is not a load the
+shell has. The shell is the kernel's flat Quad4 facets; the curved second-order mesh
+gives the same (``flat=False``). This case found bug SO-002, since fixed: the curved
+elements used to distort a heated section whose curvature varies.
 """
 
 from __future__ import annotations
@@ -57,7 +74,8 @@ from typing import Callable, Dict, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model import ElasticProperties3D, Laminate, MaterialCard, Ply, StrengthProperties3D
+from laminate_constitutive_model import (ElasticProperties3D, HygrothermalEngine, HygrothermalState, Laminate, MaterialCard, Ply, StrengthProperties3D,
+                                         integrate_abd)
 from laminate_constitutive_model.laminate_kinematics import FSDTModel
 from laminate_constitutive_model.laminate_materials import create_default_library
 from shell_fem.pre_processing.load_library.blade_loads import add_sectional_force
@@ -267,12 +285,22 @@ SANDWICH = dict(face_ply=0.5e-3, core=6.0e-3)
 TUBE_LOADS: Tuple[str, ...] = ("fx", "fy", "fz", "mz")
 TUBE_LOAD = 1000.0
 
+#: Thermal expansion of the aluminium wall (1/K).
+ALPHA = 23.6e-6
+
+#: The environments of R4, as changes from the stress-free state. The gradient is 50 K across the wall.
+TUBE_STATES: Dict[str, HygrothermalState] = {
+    "heated": HygrothermalState(delta_temperature=50.0),
+    "moist": HygrothermalState(delta_moisture=0.005),
+    "gradient": HygrothermalState(temperature_gradient=50.0 / TUBE["wall"]),
+}
+
 
 def tube_wall(name: str) -> Laminate:
     """The laminate of a wall of ``TUBE_WALLS``."""
     angles = TUBE_WALLS[name]
     if angles is None:
-        return isotropic_laminate(E, NU, TUBE["wall"], density=RHO)
+        return isotropic_laminate(E, NU, TUBE["wall"], alpha=ALPHA, density=RHO)
     if name == "sandwich":
         skin, t = create_default_library().get("T300/5208"), SANDWICH["face_ply"]
         foam = MaterialCard(name="PVC foam H100", elastic=ElasticProperties3D.isotropic(105.0e6, 0.3),
@@ -302,15 +330,20 @@ def tube_geometry(twist: float = 0.0, curve: float = 0.0, stations: int = 9, tap
     return BladeGeometry(rows, "0A-LC-0R", TUBE["wall"], pitch_axis=0.5, trailing_edge="pinch")
 
 
-def tube_blade(variant: str = "straight", wall: str = "aluminium", h: float = 0.1) -> BladeMesh:
-    """The R2 tube on the kernel's curved second-order mesh of size ``h``, the tip left open."""
+def tube_blade(variant: str = "straight", wall: str = "aluminium", h: float = 0.1, flat: bool = False) -> BladeMesh:
+    """The R2 tube on the kernel's curved second-order mesh of size ``h``, the tip left open.
+
+    ``flat`` keeps the kernel's first-order mesh of flat Quad4 facets instead.
+    """
     import implicit_geometry_kernel.mesh as kernel_mesh
 
     from shell_fem.pre_processing.mesh_library.blade import BladeBuilder
 
     shape = TUBE_VARIANTS[variant]
     geometry = tube_geometry(shape["twist"], shape["curve"], taper=shape.get("taper", 1.0))
-    mesh = kernel_mesh.quadratic_shell_mesh(kernel_mesh.shell_mesh(geometry, h=h), geometry)
+    mesh = kernel_mesh.shell_mesh(geometry, h=h)
+    if not flat:
+        mesh = kernel_mesh.quadratic_shell_mesh(mesh, geometry)
     return BladeBuilder.from_shell_mesh(mesh, geometry, exclude=("tip_closure",)).build(tube_wall(wall), FSDTModel())
 
 
@@ -408,10 +441,68 @@ def tube_mesh_change(coarse: Mapping[str, np.ndarray], fine: Mapping[str, np.nda
     return max(abs(coarse[name][k] / fine[name][k] - 1.0) for k, name in enumerate(TUBE_LOADS))
 
 
+# ------------------------------------------------------------------------------------- R4
+def tube_free_strain(wall: str, state: HygrothermalState) -> np.ndarray:
+    """Free mid-plane strains ``[eps_x, eps_y, gamma_xy]`` of a wall under ``state`` (x along the span, y round the section).
+
+    The walls of ``TUBE_WALLS`` are symmetric, so this is A^-1 N_ht; the moment
+    resultant of a gradient gives curvature alone and is left out.
+    """
+    laminate = tube_wall(wall)
+    abd = np.asarray(integrate_abd(laminate))
+    if np.abs(abd[:3, 3:]).max() > 1e-9 * np.abs(abd[:3, :3]).max() * laminate.thickness:
+        raise ValueError("the free strain here is for a symmetric wall")
+    return np.linalg.solve(abd[:3, :3], HygrothermalEngine().resultant_vector(laminate, state)[:3])
+
+
+def tube_hygrothermal_theory(wall: str, state: HygrothermalState) -> Dict[str, float]:
+    """Tip extension (m), growth of the section (strain), tip twist (rad) and distortion of the free closed tube.
+
+    The extension is eps_x L and the growth eps_y. A free shear strain gamma turns
+    each section against the next by gamma P / (2 A), with P the perimeter and A the
+    enclosed area of the wall's mid-line, so the tip twists by that times L. The
+    kernel's skin has its normal outward and x towards the tip, so y runs clockwise
+    about z and a positive gamma twists the tip by a negative angle. The distortion
+    (growth along y less growth along x) is zero: the section keeps its shape.
+    """
+    t, L = TUBE["wall"], TUBE["length"]
+    a, b = (TUBE["chord"] - t) / 2.0, (TUBE["chord"] * TUBE["thickness_ratio"] - t) / 2.0
+    h = ((a - b) / (a + b)) ** 2
+    perimeter = np.pi * (a + b) * (1.0 + 3.0 * h / (10.0 + np.sqrt(4.0 - 3.0 * h)))      # Ramanujan, 1e-9 here
+    eps = tube_free_strain(wall, state)
+    return dict(extension=float(eps[0] * L), growth=float(eps[1]),
+                twist=float(-eps[2] * perimeter * L / (2.0 * np.pi * a * b)), distortion=0.0)
+
+
+def tube_hygrothermal(wall: str = "aluminium", state: str = "heated", h: float = 0.1, flat: bool = True) -> Dict[str, float]:
+    """Tip extension, growth and distortion of the mid-span section and tip twist of the straight R2 tube under a state of ``TUBE_STATES``.
+
+    The growth is the scale that best fits the in-plane displacement of the section's
+    nodes about their centroid, and the distortion is that scale along y less the one
+    along x. Both are read at the mesh section nearest mid-span, away from the clamp,
+    which holds the root's shape, and from the free edge, which flares under a
+    gradient through the wall.
+
+    The mesh is the kernel's flat Quad4 facets by default; ``flat=False`` runs the
+    curved second-order mesh, which agrees (it did not before bug SO-002 was fixed).
+    """
+    blade = tube_blade("straight", wall, h, flat=flat)
+    result = _run(blade, LoadCase(state).set_hygrothermal(TUBE_STATES[state]))
+    zs = np.asarray(blade.span_positions, dtype=float)
+    nodes = blade.section_nodes(float(zs[np.argmin(np.abs(zs - TUBE["length"] / 2.0))]))
+    xy = np.array([blade.mesh.node_coordinates(k)[:2] for k in nodes])
+    u = np.array([result.solution.node_displacement(k)[:2] for k in nodes])
+    r, du = xy - xy.mean(axis=0), u - u.mean(axis=0)
+    along = [float(np.sum(r[:, k] * du[:, k]) / np.sum(r[:, k] ** 2)) for k in (0, 1)]
+    return dict(extension=float(result.tip_translation[2]), growth=float(np.sum(r * du) / np.sum(r * r)),
+                twist=float(result.tip_twist), distortion=along[1] - along[0])
+
+
 PROBLEMS: Dict[str, Callable[..., BenchmarkResult]] = {"box_gravity": box_gravity, "box_centrifugal": box_centrifugal, "box_pressure": box_pressure,
             "tube_pressure": tube_pressure}
 
-__all__ = ["BOX", "BOX_PRESSURE_BULGE", "BoxSection", "PROBLEMS", "SANDWICH", "TUBE", "TUBE_LOAD", "TUBE_LOADS", "TUBE_VARIANTS",
+__all__ = ["ALPHA", "BOX", "BOX_PRESSURE_BULGE", "BoxSection", "PROBLEMS", "SANDWICH", "TUBE", "TUBE_LOAD", "TUBE_LOADS", "TUBE_STATES", "TUBE_VARIANTS",
            "TUBE_WALLS", "add_bredt_torque", "box_blade", "box_centrifugal", "box_convergence", "box_gravity",
-           "box_pressure", "corner_translation", "enclosed_area", "tube_beam_theory", "tube_blade", "tube_geometry",
+           "box_pressure", "corner_translation", "enclosed_area", "tube_beam_theory", "tube_blade", "tube_free_strain", "tube_geometry",
+           "tube_hygrothermal", "tube_hygrothermal_theory",
            "tube_mesh_change", "tube_pressure", "tube_response", "tube_wall"]

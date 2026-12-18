@@ -13,7 +13,8 @@ them as inputs. This page grows one case at a time, R1 to R7.
 | R1 | Short cantilever boxes with pressure, gravity and centrifugal loads | below |
 | R2 | Curved and pretwisted closed tubes, isotropic and laminated | below |
 | R3 | Tapered and cored closed tubes | below |
-| R4, R5 | Heat and moisture, end effects | open |
+| R4 | Heated and moisture-loaded closed tubes | below |
+| R5 | End effects | open |
 | R6 | Fibre angles from a ply book's rules: a tube with a geodesic tape | below |
 | R7 | A ply of a general anisotropic material | open |
 
@@ -227,6 +228,100 @@ One taper ratio and one sandwich. The sandwich wall is one first-order shell thr
 faces and core, so the core's transverse shear is smeared with the faces'
 ([V2](V2_plates.md)); nothing here loads the wall in bending enough to test that.
 
+## R4 · Heated and moisture-loaded closed tubes
+
+### Method
+
+The straight R2 tube with the five walls of R2 and R3, under three states of
+`TUBE_STATES`: a rise of 50 K, a moisture uptake of 0.5% by mass, and a gradient of
+50 K across the wall with the mid-plane unchanged (`LoadCase.set_hygrothermal`). The
+aluminium wall expands by 23.6e-6 per K and takes up no moisture; the T300/5208 card
+carries its own coefficients.
+
+A closed tube away from its ends is free to take the free strains of its wall.
+`tube_free_strain` gives them from the laminate, $A^{-1} N_{ht}$ for these symmetric
+walls, and `tube_hygrothermal_theory` turns them into three numbers: the tip
+extension $\varepsilon_x L$, the growth of the section $\varepsilon_y$ and, where the
+free strain has a shear part $\gamma$, the tip twist $-\gamma P L / (2A)$ with $P$ the
+perimeter and $A$ the enclosed area of the mid-line (the minus is the kernel skin's
+axes: normal outward, x to the tip, so y runs clockwise about z). A gradient wants a
+curvature that a closed section cannot take, so in the free state it moves nothing.
+
+`tube_hygrothermal` measures the same on the shell: the tip extension and twist, and
+at the mesh section nearest mid-span the growth (the scale that best fits the
+section's in-plane displacement) and the distortion (that scale along y less the one
+along x, zero in the free state). The mesh is the kernel's flat Quad4 facets at 20 and
+40 sections along the span; the curved mesh is set beside it in the last finding.
+
+```{figure} ../../examples/43_section_reference_hygrothermal/figures/section_reference_hygrothermal.png
+:width: 80%
+
+**Figure V12.4.** Heated tubes over their walls' free strains, and the distortion of
+the heated aluminium section on flat and curved elements. Drawn by
+`examples/43_section_reference_hygrothermal`.
+```
+
+### Results
+
+Shell on the finer mesh beside the free state of the wall ("Free").
+
+| Wall | State | Tip extension (µm) | Free | Growth at mid-span (µε) | Free | Tip twist (µrad) | Free | Distortion (µε) |
+|---|---|---|---|---|---|---|---|---|
+| Aluminium | heated | 2371.41 | 2360.00 | 1181.13 | 1180.00 | 0 | 0 | -22.8 |
+| Aluminium | gradient | -3.57 | 0.00 | -5.40 | 0.00 | 0 | 0 | 152.4 |
+| Cross-ply | heated | 152.44 | 152.39 | 75.88 | 76.20 | 0 | 0 | 9.2 |
+| Cross-ply | moist | 401.54 | 401.40 | 199.87 | 200.70 | 0 | 0 | 24.2 |
+| Cross-ply | gradient | -0.14 | 0.00 | -0.36 | 0.00 | 0 | 0 | 10.5 |
+| Angle-ply | heated | 154.56 | 152.39 | 76.55 | 76.20 | -0.6 | 0 | -8.9 |
+| Angle-ply | moist | 407.10 | 401.40 | 201.64 | 200.70 | -1.6 | 0 | -23.4 |
+| Angle-ply | gradient | -0.61 | 0.00 | 2.93 | 0.00 | 93.9 | 0 | -85.0 |
+| Off-axis | heated | 265.49 | 264.97 | 977.11 | 993.52 | 11408.8 | 11543.4 | 461.0 |
+| Off-axis | moist | 703.27 | 701.87 | 2605.31 | 2649.07 | 30451.0 | 30809.8 | 1229.3 |
+| Off-axis | gradient | 1.50 | 0.00 | 2.49 | -0.00 | 171.3 | 0 | -59.1 |
+| Sandwich | heated | 151.77 | 151.70 | 75.90 | 75.85 | 0 | 0 | -1.3 |
+| Sandwich | moist | 399.76 | 399.59 | 199.92 | 199.79 | 0 | 0 | -3.5 |
+| Sandwich | gradient | -0.29 | -0.00 | -0.20 | 0.00 | 0 | 0 | 5.6 |
+
+### Findings
+
+- **Away from the clamp the tube takes its wall's free strains.** On the finer mesh
+  the tip extension is within 0.5% of eps_x L for four walls and 1.4% over for the
+  angle-ply, and the growth at mid-span is within 0.5% of eps_y for all but the
+  off-axis wall. Moisture gives the same ratios as heat, as a linear model must.
+- **The differences are the clamp.** The root cannot grow, so a boundary layer there
+  stretches along the span by the wall's Poisson ratio times the hoop strain it is
+  denied: 11 µm for aluminium, 2 µm for the angle-ply, whose Poisson ratio is about 0.7.
+- **The off-axis wall twists the tube by its free shear strain.** A [20]4 wall has a
+  free shear of -720 µε at 50 K, which turns the tip by 11.4 mrad, 1.2% under
+  -gamma P L / (2 A). The clamp holds the root's warping; between 1.4 and 1.8 m the
+  twist rate is 1.003 of the free rate.
+- **The clamp's hold on the section's shape reaches the whole span of the off-axis
+  tube.** At mid-span its section grows 0.90 of the free strain along x and 1.37 along
+  y (a distortion of 461 µε on a free growth of 994), falling to 0.99 and 1.03 at
+  1.8 m. The other walls distort by 2 to 12% of their free growth at mid-span. A
+  section model that takes the free state everywhere misses this (R5 takes up end
+  effects).
+- **A gradient through the wall moves the section's mean almost nothing**: extension
+  and growth stay under 0.5% of the heated values for aluminium, cross-ply and
+  sandwich. It does distort the section through the ends (152 µε for aluminium, 13% of
+  alpha dT) and, for the angle-ply and off-axis walls, twists the tip by 0.09 and
+  0.17 mrad through their bend-twist coupling.
+- **The two meshes agree**: extension and growth change by less than 0.09% and the
+  off-axis twist by 0.02% from 20 to 40 sections along the span.
+- **The curved elements agree with the flat facets.** On the kernel's curved
+  second-order mesh the heated aluminium tube distorts by -20 µε, as the flat facets
+  do, and grows by 1.001 of alpha dT. This case is where bug SO-002 was found: before
+  its fix the curved elements distorted that section by 725 µε, 0.61 alpha dT
+  ([D6](../d/D6_bug_log.md#so-002)).
+
+### Limits
+
+One temperature and one gradient act through the whole wall; a separate temperature
+per ply, which the roadmap lists for R4, is not a load `HygrothermalState` or the
+shell has, so it is not run. The tube is straight and uniform. The comparison is with
+the free state, so it checks the loads and the wall's coefficients, not the stress
+the clamp sets up, which R5 takes up.
+
 ## R6 · Fibre angles from a ply book's rules
 
 ### Method
@@ -320,3 +415,6 @@ meridian (kernel decision 0044 concerns bent axes). Linear statics only.
 | R2 pretwist raises the twist under torque by 29.8%; the off-axis wall couples extension and twist | 1%; present |
 | R3 tapered aluminium tube over the stationwise beam on the coarse mesh: 0.984, 0.974, 0.997, 0.997 | 0.004 |
 | R3 the Bredt flow carries the torque along the taper; the sandwich twists 3.84 times the solid cross-ply | 1%; 0.05 |
+| R4 free strain of the aluminium wall is alpha dT; heated aluminium tube on the coarse mesh: extension 1.006, growth 1.004 of free, distortion under 3%, on flat facets and on the curved mesh | exact; 0.002; 0.003 |
+| R4 heated off-axis tube: twist 0.987 and extension 1.003 of free; moisture gives the same twist ratio | 0.003; 0.002; 0.1% |
+| R4 a gradient through the sandwich wall moves extension and growth by less than 0.5% of the heated values | bound |
