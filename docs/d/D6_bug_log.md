@@ -10,6 +10,7 @@ deleted. GitHub issues stays the live tracker.
 | [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Open | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Open | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
 | [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Open | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
+| [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Open | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -47,6 +48,32 @@ its mesh pattern at the loaded corner ([V11](../v/V11_curvature_matrix.md#thin-s
 
 **Status:** Open. `tests/test_thin_shell_convergence.py` holds the gap inside 7% so
 that it cannot grow unseen.
+
+### SO-002
+
+**Symptom:** a uniformly heated closed tube on the curved shell elements (`quad8_curved`,
+the kernel's second-order mesh) changes shape as well as size where its curvature varies
+round the section. The straight elliptical aluminium tube of the section reference cases
+(chord 0.4, 2 to 1, wall 8 mm, 2 m, clamped root), heated by 50 K, grows at mid-span by
+0.88 alpha dT along its long axis and 1.49 alpha dT along its short axis, where an
+unrestrained isotropic body grows by alpha dT in every direction with no stress away from
+the clamp.
+
+**Evidence:** found while building reference case R4. The same tube on the kernel's flat
+Quad4 facets grows by 1.004 and 0.987 alpha dT, and flat `quad8` is right too. A circular
+tube on the curved elements is right (0.9997). The error does not move with the mesh (32 or
+64 elements round) and is constant along the span; the tip extension (1.005 alpha dT L) and
+the twist of a wall with a free shear strain are right on both meshes. Integrating the
+thermal load on the membrane rule does not change it.
+
+**Cause:** not yet shown. Likely: the element's bending strain is not zero for a pure
+dilation of a curved surface, so the stress-free heated state needs a thermal curvature of
+-(b eps + eps b) / 2 (b the curvature tensor) that the load vector leaves out. On a circle
+that term is uniform and only shifts the radius slightly; on an ellipse it varies and bends
+the section.
+
+**Status:** Open. R4 runs on the flat kernel mesh until this is fixed. A fix moves thermal
+results on curved meshes, so it needs the `golden-change` label.
 
 ## Packaging (PK)
 
