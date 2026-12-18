@@ -45,6 +45,7 @@ pull request.
 | FD-035 | Stand-alone 3D continuum MITC3+ (`mitc3_plus_continuum`) and `MITC3PlusShellElement.uncondensed_stiffness_matrix` against the published eigenvalues and plate tables | [R3](../r/R3_curved_shells.md) | [V11](../v/V11_curvature_matrix.md) | #170 | Unreleased |
 | FD-036 | The flat DKQ blade's buckling factor on a finer mesh ladder (Example 36 `--buckling-ladder`) | [R4](../r/R4_discrete_kirchhoff.md) | [V6](../v/V6_blades.md) | #159 | Unreleased |
 | FD-037 | Reference case R2 for the section model: curved and pretwisted closed tubes (`tube_response`, `add_bredt_torque`) | [R6](../r/R6_linear_statics.md) | [V12](../v/V12_section_reference_cases.md) | #173 | Unreleased |
+| FD-038 | Reference case R3 for the section model: tapered and cored closed tubes | [R6](../r/R6_linear_statics.md) | [V12](../v/V12_section_reference_cases.md) | #175 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under

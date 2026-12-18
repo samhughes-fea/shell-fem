@@ -42,6 +42,12 @@ by the way the load is put on. ``tube_response`` returns the tip translation and
 twist of each: sixteen numbers per tube, the columns of a flexibility matrix for
 uniform loads. The check is the straight aluminium tube against beam theory
 (``tube_beam_theory``) and the change between two meshes (``tube_mesh_change``).
+
+**R3: tapered and cored tubes.** The R2 tube with its chord (and so its thickness)
+tapering linearly to half at the tip, and with a sandwich wall: two [0/90] faces of
+T300/5208, 1 mm each, on 6 mm of PVC foam (``TUBE_WALLS["sandwich"]``,
+``TUBE_VARIANTS["tapered"]``). ``tube_beam_theory(taper=)`` integrates the beam
+equations along the tapering section for the aluminium wall.
 """
 
 from __future__ import annotations
@@ -51,7 +57,7 @@ from typing import Callable, Dict, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model import Laminate
+from laminate_constitutive_model import ElasticProperties3D, Laminate, MaterialCard, Ply, StrengthProperties3D
 from laminate_constitutive_model.laminate_kinematics import FSDTModel
 from laminate_constitutive_model.laminate_materials import create_default_library
 from shell_fem.pre_processing.load_library.blade_loads import add_sectional_force
@@ -235,12 +241,14 @@ def box_convergence(case: str, element: str = "quad8", ns: Sequence[int] = (8, 4
 #: Chord, thickness ratio, wall thickness and length of the R2 tube (m).
 TUBE = dict(chord=0.4, thickness_ratio=0.5, wall=0.008, length=2.0)
 
-#: Pretwist at the tip (degrees, linear along the span) and the tip's offset along y (m, as z squared) of the four tubes.
+#: Pretwist at the tip (degrees, linear along the span), the tip's offset along y (m, as z squared) and, for
+#: R3, the tip chord over the root chord, of each tube.
 TUBE_VARIANTS: Dict[str, Dict[str, float]] = {
     "straight": dict(twist=0.0, curve=0.0),
     "pretwisted": dict(twist=30.0, curve=0.0),
     "curved": dict(twist=0.0, curve=0.2),
     "curved_pretwisted": dict(twist=30.0, curve=0.2),
+    "tapered": dict(twist=0.0, curve=0.0, taper=0.5),
 }
 
 #: The walls, as ply angles of four 2 mm plies of T300/5208 from the span direction (``None`` is aluminium).
@@ -249,7 +257,11 @@ TUBE_WALLS: Dict[str, Optional[Tuple[float, ...]]] = {
     "cross_ply": (0.0, 90.0, 90.0, 0.0),
     "angle_ply": (45.0, -45.0, -45.0, 45.0),
     "off_axis": (20.0, 20.0, 20.0, 20.0),
+    "sandwich": (0.0, 90.0, 90.0, 0.0),
 }
+
+#: Face ply and core thickness (m) of the sandwich wall of R3, with [0/90] faces on a foam core, 8 mm in all.
+SANDWICH = dict(face_ply=0.5e-3, core=6.0e-3)
 
 #: Loads per unit span, a force (N/m) along x, y, z at the skin centroid and a torque (N m/m) about z.
 TUBE_LOADS: Tuple[str, ...] = ("fx", "fy", "fz", "mz")
@@ -261,21 +273,31 @@ def tube_wall(name: str) -> Laminate:
     angles = TUBE_WALLS[name]
     if angles is None:
         return isotropic_laminate(E, NU, TUBE["wall"], density=RHO)
+    if name == "sandwich":
+        skin, t = create_default_library().get("T300/5208"), SANDWICH["face_ply"]
+        foam = MaterialCard(name="PVC foam H100", elastic=ElasticProperties3D.isotropic(105.0e6, 0.3),
+                            strength=StrengthProperties3D(3.1e6, 1.9e6, 3.1e6, 1.9e6, 1.6e6), density=100.0,
+                            description="Cross-linked PVC foam core (typical datasheet values)")
+        plies = ([Ply(skin, t, a) for a in angles[:2]] + [Ply(foam, SANDWICH["core"], 0.0)]
+                 + [Ply(skin, t, a) for a in angles[2:]])
+        return Laminate(plies, name="sandwich")
     return Laminate.from_angles(create_default_library().get("T300/5208"), list(angles), TUBE["wall"] / len(angles))
 
 
-def tube_geometry(twist: float = 0.0, curve: float = 0.0, stations: int = 9):
+def tube_geometry(twist: float = 0.0, curve: float = 0.0, stations: int = 9, taper: float = 1.0):
     """The kernel's ``BladeGeometry`` of the R2 tube (needs the ``blade`` extra).
 
     A single-cell elliptical section with no webs or caps (layout ``0A-LC-0R``) at
     ``stations`` equal steps, pitch axis at mid-chord, pretwisted linearly to ``twist``
-    degrees and offset along y by ``curve`` (z / L)^2.
+    degrees and offset along y by ``curve`` (z / L)^2. ``taper`` is the tip chord over
+    the root chord, linear between; the section keeps its shape, so its thickness
+    tapers with it and the wall does not.
     """
     from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
 
     L = TUBE["length"]
     section = Airfoil.ellipse(TUBE["thickness_ratio"])
-    rows = [Station(float(z), TUBE["chord"], section, twist=twist * z / L, pitch_axis=0.5,
+    rows = [Station(float(z), TUBE["chord"] * (1.0 + (taper - 1.0) * z / L), section, twist=twist * z / L, pitch_axis=0.5,
                     offset=(0.0, curve * (z / L) ** 2)) for z in np.linspace(0.0, L, stations)]
     return BladeGeometry(rows, "0A-LC-0R", TUBE["wall"], pitch_axis=0.5, trailing_edge="pinch")
 
@@ -287,14 +309,14 @@ def tube_blade(variant: str = "straight", wall: str = "aluminium", h: float = 0.
     from shell_fem.pre_processing.mesh_library.blade import BladeBuilder
 
     shape = TUBE_VARIANTS[variant]
-    geometry = tube_geometry(shape["twist"], shape["curve"])
+    geometry = tube_geometry(shape["twist"], shape["curve"], taper=shape.get("taper", 1.0))
     mesh = kernel_mesh.quadratic_shell_mesh(kernel_mesh.shell_mesh(geometry, h=h), geometry)
     return BladeBuilder.from_shell_mesh(mesh, geometry, exclude=("tip_closure",)).build(tube_wall(wall), FSDTModel())
 
 
-def enclosed_area(blade: BladeMesh) -> float:
-    """Area enclosed by the wall's mid-line at the root section (shoelace over the root nodes)."""
-    xy = np.array([blade.mesh.node_coordinates(k)[:2] for k in blade.nodes("root")])
+def enclosed_area(blade: BladeMesh, z: float = 0.0) -> float:
+    """Area enclosed by the wall's mid-line at the mesh section z (shoelace over its nodes)."""
+    xy = np.array([blade.mesh.node_coordinates(k)[:2] for k in blade.section_nodes(float(z))])
     centre = xy.mean(axis=0)
     xy = xy[np.argsort(np.arctan2(xy[:, 1] - centre[1], xy[:, 0] - centre[0]))]
     x, y = xy[:, 0], xy[:, 1]
@@ -305,14 +327,19 @@ def add_bredt_torque(load_case: LoadCase, blade: BladeMesh, torque_per_length: f
     """A torque per unit span about z as the Bredt shear flow m / (2 A) along the wall.
 
     Each skin element takes a traction along its horizontal tangent (e_z x n, with n
-    its outward normal). On a section that is not circular this is the shear flow of
+    its outward normal), with A the enclosed area at its span position (the square
+    root of A is interpolated between the blade's span positions, which is exact for
+    a linear taper). On a section that is not circular this is the shear flow of
     torsion itself; ``add_sectional_torque`` spreads the torque as e_z x r, which
     also pushes on the wall and ovalises a section without ribs.
     """
-    q = float(torque_per_length) / (2.0 * enclosed_area(blade))
+    zs = np.asarray(blade.span_positions, dtype=float)
+    roots = np.sqrt([enclosed_area(blade, z) for z in zs])
     for e in blade.elements("skin"):
-        tangent = np.cross([0.0, 0.0, 1.0], np.asarray(blade.mesh.element(e).frame)[2])
-        load_case.add_traction(tuple(q * tangent / np.linalg.norm(tangent)), [e])
+        element = blade.mesh.element(e)
+        area = float(np.interp(np.asarray(element.centroid)[2], zs, roots)) ** 2
+        tangent = np.cross([0.0, 0.0, 1.0], np.asarray(element.frame)[2])
+        load_case.add_traction(tuple(float(torque_per_length) / (2.0 * area) * tangent / np.linalg.norm(tangent)), [e])
     return load_case
 
 
@@ -332,29 +359,47 @@ def tube_response(variant: str = "straight", wall: str = "aluminium", h: float =
     return {name: np.append(results[name].tip_translation, results[name].tip_twist) for name in TUBE_LOADS}
 
 
-def tube_beam_theory() -> Dict[str, float]:
+def tube_beam_theory(taper: float = 1.0) -> Dict[str, float]:
     """Beam theory for the straight aluminium tube: the tip motion along each load of ``TUBE_LOADS``.
 
     Thin-wall properties of the mid-line ellipse: Timoshenko bending (shear area the
-    wall's projection on the load), a bar in extension and Bredt torsion.
+    wall's projection on the load), a bar in extension and Bredt torsion, integrated
+    along the span with the section of each station (``taper`` is the tip chord over
+    the root chord).
     """
     t, L = TUBE["wall"], TUBE["length"]
-    a = (TUBE["chord"] - t) / 2.0
-    b = (TUBE["chord"] * TUBE["thickness_ratio"] - t) / 2.0
-    theta = np.linspace(0.0, 2.0 * np.pi, 20001)
-    x, y = a * np.cos(theta), b * np.sin(theta)
-    dx, dy = np.gradient(x, theta), np.gradient(y, theta)
-    ds = np.hypot(dx, dy)
-
-    def around(f):
-        return float(np.sum(0.5 * (f[1:] * ds[1:] + f[:-1] * ds[:-1]) * np.diff(theta)))
-
     G = E / (2.0 * (1.0 + NU))
-    perimeter = around(np.ones_like(theta))
-    bend = {"fx": (around(x ** 2) * t, around((dx / ds) ** 2) * t), "fy": (around(y ** 2) * t, around((dy / ds) ** 2) * t)}
-    out = {k: TUBE_LOAD * L ** 4 / (8.0 * E * i) + TUBE_LOAD * L ** 2 / (2.0 * G * shear) for k, (i, shear) in bend.items()}
-    out["fz"] = TUBE_LOAD * L ** 2 / (2.0 * E * perimeter * t)
-    out["mz"] = TUBE_LOAD * L ** 2 / (2.0 * 4.0 * (np.pi * a * b) ** 2 * G * t / perimeter)
+    theta = np.linspace(0.0, 2.0 * np.pi, 2001)
+
+    def section(chord: float) -> Dict[str, float]:
+        a = (chord - t) / 2.0
+        b = (chord * TUBE["thickness_ratio"] - t) / 2.0
+        x, y = a * np.cos(theta), b * np.sin(theta)
+        dx, dy = np.gradient(x, theta), np.gradient(y, theta)
+        ds = np.hypot(dx, dy)
+
+        def around(f):
+            return float(np.sum(0.5 * (f[1:] * ds[1:] + f[:-1] * ds[:-1]) * np.diff(theta)))
+
+        perimeter = around(np.ones_like(theta))
+        return dict(EIy=E * around(x ** 2) * t, GAx=G * around((dx / ds) ** 2) * t, EIx=E * around(y ** 2) * t,
+                    GAy=G * around((dy / ds) ** 2) * t, EA=E * perimeter * t,
+                    GJ=4.0 * (np.pi * a * b) ** 2 * G * t / perimeter)
+
+    z = np.linspace(0.0, L, 401)
+    rows = [section(TUBE["chord"] * (1.0 + (taper - 1.0) * v / L)) for v in z]
+
+    def along(values):
+        values = np.asarray(values)
+        return float(np.sum(0.5 * (values[1:] + values[:-1]) * np.diff(z)))
+
+    arm = L - z                                     # the load beyond z has resultant f (L - z) at (L + z) / 2
+    out = {}
+    for name, bending, shear in (("fx", "EIy", "GAx"), ("fy", "EIx", "GAy")):
+        out[name] = TUBE_LOAD * (along([0.5 * r ** 2 * r / s[bending] for r, s in zip(arm, rows)])
+                                 + along([r / s[shear] for r, s in zip(arm, rows)]))
+    out["fz"] = TUBE_LOAD * along([r / s["EA"] for r, s in zip(arm, rows)])
+    out["mz"] = TUBE_LOAD * along([r / s["GJ"] for r, s in zip(arm, rows)])
     return out
 
 
@@ -366,7 +411,7 @@ def tube_mesh_change(coarse: Mapping[str, np.ndarray], fine: Mapping[str, np.nda
 PROBLEMS: Dict[str, Callable[..., BenchmarkResult]] = {"box_gravity": box_gravity, "box_centrifugal": box_centrifugal, "box_pressure": box_pressure,
             "tube_pressure": tube_pressure}
 
-__all__ = ["BOX", "BOX_PRESSURE_BULGE", "BoxSection", "PROBLEMS", "TUBE", "TUBE_LOAD", "TUBE_LOADS", "TUBE_VARIANTS",
+__all__ = ["BOX", "BOX_PRESSURE_BULGE", "BoxSection", "PROBLEMS", "SANDWICH", "TUBE", "TUBE_LOAD", "TUBE_LOADS", "TUBE_VARIANTS",
            "TUBE_WALLS", "add_bredt_torque", "box_blade", "box_centrifugal", "box_convergence", "box_gravity",
            "box_pressure", "corner_translation", "enclosed_area", "tube_beam_theory", "tube_blade", "tube_geometry",
            "tube_mesh_change", "tube_pressure", "tube_response", "tube_wall"]
