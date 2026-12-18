@@ -102,7 +102,11 @@ bcs = BoundaryConditions().clamp(blade.nodes("root"))
   per element with its own layer keys and thicknesses, innermost first, at its centroid,
   and places the stack it returns on the kernel's layer intervals. Use it with the kernel's
   layer extents (`apply_layer_extents`), where each element carries the plies that
-  cover it; a ply book such as plybook's `PlyBook.laminate` fits as it is.
+  cover it; a ply book such as plybook's `PlyBook.laminate` fits as it is. Where the
+  kernel reports fibre angles (`layer_angles`, from a ply book's fibre rules on its layer
+  extents, kernel decision 0051), the call is `laminate_for(keys, thicknesses, z, angles=)`:
+  radians about the element normal from the kernel's 0-degree axis, NaN where a layer has
+  no rule. The ply book binds them; shell-fem only passes them on.
 - **Sets.** An element set per kernel region and partition (`spar_cap_suction_surface`,
   `skin_pressure_surface:trailing_edge`, `shear_web_0`, ...), plus `skin`, `caps`,
   `webs`, `ribs`, `tip_closure` and `all`; node sets `root`, `tip` and one per web.

@@ -30,7 +30,7 @@ model and the beam solver; they are never fed into them as inputs.
 | --- | --- | --- |
 | implicit-geometry-kernel | Blade geometry and shell meshes, linear and quadratic, with the curvature of the kernel's decision 0029 (hard rule 17) | Build its own blade geometry or work around a kernel gap |
 | laminate-constitutive-model | Laminates and ply properties | Its own ply law |
-| plybook (never imported) | Laminates through the laminate callback (`PlyBook.laminate` fits `blade_kernel_mesh.py`'s callback as it is) | Decide plies on kernel meshes; its own `Layup` is for meshes that are not the kernel's |
+| plybook (never imported) | Laminates through the laminate callback (`PlyBook.laminate` fits `blade_kernel_mesh.py`'s callback as it is), with the kernel's fibre angles passed on as `angles=` (kernel decision 0051) | Decide plies on kernel meshes, or evaluate a fibre rule; its own `Layup` is for meshes that are not the kernel's |
 | anisotropic-section-model, 1d-fem | Nothing: it never imports them (hard rule 16) | Feed its results into them as inputs; it only compares |
 
 The reference cases the section model needs from shell-fem are listed in the
