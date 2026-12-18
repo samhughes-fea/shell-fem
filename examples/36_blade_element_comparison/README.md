@@ -84,10 +84,33 @@ Times include building the model and every load case, on one core.
   the curved leading edge.
 - **Fibre stress agrees within 3%.** The largest differences sit at the root, where the
   clamp's local bending differs between the theories.
-- **Flat DKQ overstates the buckling factor**: 1.77 at 0.1 m and 1.67 at 0.05 m against
-  1.585 on Quad8 and 1.569 in CalculiX. The skin panels buckle in a short wave that
-  flat facets resolve slowly. The spline blade has no geometric stiffness yet, so no
-  buckling factor.
+- **Flat DKQ overstates the buckling factor and falls toward Quad8's as the mesh is refined**:
+  1.77 at 0.1 m and 1.67 at 0.05 m against 1.585 on Quad8 and 1.569 in CalculiX. The
+  skin panels buckle in a short wave that flat facets resolve slowly. On two finer
+  meshes (`--buckling-ladder`, below) it reads 1.647 and 1.631, 2.9% above Quad8 with
+  five times its DOFs. The spline blade has no geometric stiffness yet, so no buckling
+  factor.
+
+### The DKQ buckling ladder
+
+```bash
+python examples/36_blade_element_comparison/blade_element_comparison.py --buckling-ladder
+```
+
+runs the ULS buckling factor alone on two finer DKQ meshes (17 minutes):
+
+| Kernel mesh h (m) | DOFs | λ1 | λ2 | Above Quad8 (1.585) |
+|---|---|---|---|---|
+| 0.1 | 43,416 | 1.770 | 1.784 | 11.7% |
+| 0.05 | 91,332 | 1.670 | 1.684 | 5.4% |
+| 0.035 | 136,038 | 1.647 | 1.662 | 3.9% |
+| 0.025 | 264,660 | 1.631 | 1.645 | 2.9% |
+
+The factor falls with every mesh. The kernel's meshes are not uniform refinements of
+one another (the DOFs do not go as 1/h²), so the extrapolated value depends on the
+size measure: 1.575 with the nominal h and 1.622 with DOFs^(−1/2). Quad8's 1.585 lies
+between them. Coarser DKQ meshes (0.15 and 0.2 m) are not in the converging range: they
+read 1.82 and 1.79.
 
 The comparison is linear and static. The spline blade's tractions follow the reference
 blade's span bays, so a coarser reference changes its loads too.
