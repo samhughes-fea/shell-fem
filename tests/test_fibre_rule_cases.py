@@ -4,7 +4,7 @@ import pytest
 
 structure = pytest.importorskip("implicit_geometry_kernel.structure")
 if not hasattr(structure, "GeodesicFrom"):
-    pytest.skip("needs kernel fibre rules (kernel decision 0051, after v0.9.15)", allow_module_level=True)
+    pytest.skip("needs kernel fibre rules (kernel decision 0051, v0.9.16)", allow_module_level=True)
 
 import numpy as np  # noqa: E402
 

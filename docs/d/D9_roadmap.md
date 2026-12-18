@@ -76,7 +76,7 @@ callback that exists today:
   book's fibre rules into `layer_angles`, `build_layered` passes them on as `angles=`
   (done here), and plybook binds them (its P9). Left: plybook's `angles=`, a kernel
   release with the rules, then the R6 case. R6 is built ([V12](../v/V12_section_reference_cases.md),
-  Example 45): a tube with a geodesic tape, which runs once the kernel pin carries the rules.
+  Example 45): a tube with a geodesic tape, running in CI on kernel v0.9.16.
 - **R7:** the general material of laminate-constitutive-model, once its 0.10.0 ships
   (bump the pin per hard rule 19).
 

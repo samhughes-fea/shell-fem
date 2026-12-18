@@ -12,7 +12,7 @@ to round-off. On a cone the rule changes the tube's extension-twist coupling by 
 
 | Repository | Role | Version | What this example takes from it |
 |---|---|---|---|
-| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | after v0.9.15 (fibre rules, decision 0051) | The tube's geometry and shell mesh, the tape's layer extent and its fibre rule (`structure.GeodesicFrom`), evaluated into `ShellMesh.layer_angles` |
+| [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel) | input | v0.9.16 (fibre rules, decision 0051) | The tube's geometry and shell mesh, the tape's layer extent and its fibre rule (`structure.GeodesicFrom`), evaluated into `ShellMesh.layer_angles` |
 | [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model) | input | v0.8.0 | The glass/epoxy and T300/5208 cards and the per-element laminates |
 | [plybook](https://github.com/samhughes-fea/plybook) | not imported | | `PlyBook.laminate(..., angles=)` binds the kernel's angles the same way; the case's stand-in book copies its rule (radians to degrees, NaN keeps the ply's angle) |
 | [anisotropic-section-model](https://github.com/samhughes-fea/anisotropic-section-model) | compares with this | not imported | Its sectional answers for the same tube are set beside `results.json` |
@@ -40,7 +40,7 @@ the kernel's curved mesh as `quad8_curved`.
 python examples/45_fibre_rule_tube/fibre_rule_tube.py
 ```
 
-It needs a kernel with fibre rules (after v0.9.15), takes about seven minutes, and
+It needs kernel v0.9.16 or later, takes about seven minutes, and
 writes `results.json`, which holds every number below. `--replot` redraws the figure.
 
 ## Results
