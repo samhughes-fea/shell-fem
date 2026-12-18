@@ -11,8 +11,10 @@ them as inputs. This page grows one case at a time, R1 to R7.
 | Ref | Case | Status |
 |---|---|---|
 | R1 | Short cantilever boxes with pressure, gravity and centrifugal loads | below |
-| R2 to R5, R7 | Curved and pretwisted boxes, taper and cores, heat and moisture, end effects, a general anisotropic ply | open |
+| R2 | Curved and pretwisted closed tubes, isotropic and laminated | below |
+| R3 to R5 | Taper and cores, heat and moisture, end effects | open |
 | R6 | Fibre angles from a ply book's rules: a tube with a geodesic tape | below |
+| R7 | A ply of a general anisotropic material | open |
 
 ## R1 · Short cantilever boxes
 
@@ -83,6 +85,90 @@ One box, one isotropic wall, linear statics. The clamp holds every degree of fre
 so warping and the Poisson contraction are fully restrained at the root; a section
 model with a different root condition will differ within a width of the root.
 Pressure is a dead load along the undeformed normal.
+
+## R2 · Curved and pretwisted closed tubes
+
+### Method
+
+The geometry comes from the kernel (`tube_geometry`): a single-cell elliptical tube
+of chord 0.4 m and thickness 0.2 m with an 8 mm wall, 2 m long, clamped at the root
+and open at the tip, on the kernel's curved Quad8 mesh (20 sections along the span,
+about 36 elements round). Four shapes: straight; pretwisted linearly to 30° at the
+tip; curved, the axis moving 0.2 m along y at the tip as $(z/L)^2$; and both. Four
+walls: aluminium, and [0/90]s, [45/−45]s and [20]4 in 2 mm plies of T300/5208 with
+0° along the span.
+
+Each tube takes four loads, uniform along the span: 1000 N/m along x, y and z with
+the resultant at the skin centroid of each bay, and 1000 N m/m about z. The torque is
+applied as the Bredt shear flow $m/(2A)$ along the wall (`add_bredt_torque`), which is
+the shear flow of torsion itself. The sectional torque of the blade loads
+([R6](../r/R6_linear_statics.md)) spreads it as $e_z \times r$, which also pushes on
+the wall: an elliptical tube without ribs ovalises and twists 53% more under it.
+
+`tube_response` returns the tip translation and twist under each load, sixteen
+numbers per tube. The checks are beam theory on the straight aluminium tube
+(`tube_beam_theory`: Timoshenko bending, a bar, Bredt torsion on the mid-line ellipse)
+and the change of the direct terms on a mesh of twice the sections (`tube_mesh_change`).
+
+```{figure} ../../examples/41_section_reference_tubes/figures/section_reference_tubes.png
+:width: 100%
+
+**Figure V12.2.** Tip motion along each load, over the straight tube of the same wall.
+Drawn by `examples/41_section_reference_tubes`.
+```
+
+### Results
+
+| Wall | Shape | u under fx (µm) | v under fy (µm) | w under fz (µm) | twist under mz (µrad) | twist under fz (µrad) |
+|---|---|---|---|---|---|---|
+| Aluminium | straight | 249.1 | 745.6 | 3.77 | 636.9 | 0.0 |
+| Aluminium | pretwisted | 258.1 | 739.0 | 3.79 | 825.5 | 3.7 |
+| Aluminium | curved | 262.2 | 781.7 | 12.56 | 642.2 | -0.0 |
+| Aluminium | curved and pretwisted | 273.5 | 772.9 | 12.48 | 829.0 | 10.9 |
+| [0/90]s | straight | 223.3 | 666.1 | 2.76 | 2413.6 | 0.0 |
+| [0/90]s | pretwisted | 231.6 | 663.9 | 2.79 | 2752.5 | 10.1 |
+| [0/90]s | curved | 259.3 | 743.3 | 10.41 | 2430.0 | -0.0 |
+| [0/90]s | curved and pretwisted | 272.6 | 736.2 | 10.47 | 2773.4 | 28.4 |
+| [45/−45]s | straight | 651.0 | 1927.4 | 10.35 | 366.0 | 0.1 |
+| [45/−45]s | pretwisted | 674.1 | 1907.4 | 10.36 | 729.9 | 5.0 |
+| [45/−45]s | curved | 663.9 | 1981.4 | 33.10 | 370.9 | 1.3 |
+| [45/−45]s | curved and pretwisted | 690.1 | 1959.8 | 32.84 | 724.7 | 14.9 |
+| [20]4 | straight | 366.2 | 1105.8 | 5.19 | 2182.3 | 82.6 |
+| [20]4 | pretwisted | 415.2 | 1083.3 | 5.50 | 2891.3 | 99.1 |
+| [20]4 | curved | 403.8 | 1213.4 | 18.50 | 2201.5 | 86.2 |
+| [20]4 | curved and pretwisted | 458.2 | 1183.3 | 18.95 | 2910.4 | 122.7 |
+
+The other twelve numbers of each tube are in
+`examples/41_section_reference_tubes/results.json`. Straight aluminium tube over beam
+theory: fx 1.0017, fy 1.0024, fz 0.9977, mz 1.0151.
+
+### Findings
+
+- **The straight aluminium tube is beam theory**: bending and extension within 0.25%
+  of the Timoshenko beam and the bar, torsion 1.5% above Bredt (the wall is a twelfth
+  of the minor axis thick). It has no coupling.
+- **Every shape is converged**: halving the mesh along the span changes the direct
+  terms of the four aluminium tubes by less than 0.01%.
+- **Pretwist softens the elliptical tube in torsion.** Thirty degrees over the span
+  raises the twist under torque by 30% for aluminium, 14% for the cross-ply, 33% for
+  the off-axis wall and 99% for the angle-ply. The effect goes as the square of the
+  twist rate (about 3%, 14% and 30% at 10, 20 and 30 degrees on an analytic mesh of
+  the same tube) and is absent on a circular tube, so it comes from the shape of the
+  section, not from the mesh or the load.
+- **Pretwist couples extension and twist** (3.7 µrad under the axial load for
+  aluminium, none when straight), and bending in the two planes (47 µm of v under fx).
+- **Curvature couples the axial force to bending**: w under fz is 3.2 to 3.8 times
+  the straight tube's, because the tip moves along the curved axis as the tube bends,
+  and a force along x twists the tube.
+- **The off-axis wall couples extension and twist in the straight tube** (82 µrad
+  under the axial load, against 5.2 µm of extension) and bending with shear.
+
+### Limits
+
+One section shape and one twist and curvature each; linear statics; the tip is open,
+so nothing holds the tip section's shape. The tip twist is the rigid rotation of the
+tip section fitted to its nodes' translations. Uniform loads only: tip values under
+two different loads are not reciprocal, their integrals along the span are.
 
 ## R6 · Fibre angles from a ply book's rules
 
@@ -172,3 +258,6 @@ meridian (kernel decision 0044 concerns bent axes). Linear statics only.
 | R6: bare cylinder at h = 0.2 m, flat Quad4, against the closed forms (`tests/test_fibre_rule_cases.py`) | 0.5% extension, 1% twist |
 | R6: cylinder, rule against constant angle | 1e-8 relative |
 | R6: cone, each element's angle against Clairaut | 0.05° |
+| R2 straight aluminium tube against beam theory, coarse kernel mesh (h = 0.3) | 0.3% bending and extension; 1.5 ± 0.5% torsion |
+| R2 straight tube has no coupling; the Bredt flow carries the torque and no force | 1e-4 of the direct term; 1% |
+| R2 pretwist raises the twist under torque by 29.8%; the off-axis wall couples extension and twist | 1%; present |

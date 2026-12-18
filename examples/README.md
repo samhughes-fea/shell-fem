@@ -57,11 +57,12 @@ and how to read the results.
 | 38 | [Free vibration](38_free_vibration/) | Every shell element's first six frequencies against Leissa's plates, a Navier [0/90]s plate and a Sanders cylinder, with consistent and HRZ-lumped mass and the convergence rate | `vibration_modes(mass=...)`, `verification.vibration_benchmarks` |
 | 39 | [Curvature matrix](39_curvature_matrix/) | Every MITC element (MITC4+, MITC3+, MITC9 on 8 and 9 nodes, untied Tri6) and the isogeometric Kirchhoff-Love patch on flat, singly and doubly curved shells at R/t 10 to 1000, regular and distorted meshes, three densities; OpenSG on flat elements | `shell_fem.verification.curvature_matrix` |
 | 40 | [Section reference boxes](40_section_reference_boxes/) | Reference case R1 for the section model: a short cantilever box under gravity, rotation and internal pressure, with grid convergence and beam theory; a pressurised tube | `shell_fem.verification.section_reference_cases` |
+| 41 | [Section reference tubes](41_section_reference_tubes/) | Reference case R2 for the section model: a kernel elliptical tube, straight, pretwisted, curved and both, with aluminium and three laminated walls, under uniform forces and a Bredt torque | `shell_fem.verification.section_reference_cases` |
 | 45 | [Fibre rule tube](45_fibre_rule_tube/) | Reference case R6 for the section model: a tube whose carbon tape follows a geodesic rule the kernel evaluates per element; Clairaut's angles, the cylinder against a constant angle, mesh convergence | `shell_fem.verification.fibre_rule_cases` |
 
 Examples 01–27 are linear static analyses. Example 28 is linear buckling, example 33
 geometrically nonlinear statics, example 38 free vibration, example 39 a matrix of
-linear static benchmarks and example 40 the first reference case for the section model. Each one compares its results with a
+linear static benchmarks and examples 40 and 41 the first two reference cases for the section model. Each one compares its results with a
 reference: a closed-form or series solution, exact 3D elasticity, laminate or
 thin-walled beam theory, CalculiX, PreComp or published data.
 
