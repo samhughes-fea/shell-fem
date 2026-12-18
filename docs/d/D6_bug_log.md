@@ -10,7 +10,7 @@ deleted. GitHub issues stays the live tracker.
 | [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Open | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Open | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
 | [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Open | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
-| [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#PRNUM) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
+| [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -89,7 +89,7 @@ tube. Mechanical results move by order (t/R)^2: under 0.03% on the curvature mat
 problems, and the pressurised tube of V12 moves onto pR^2/(Et) (1.002 to 1.000) because
 the old measure put a small bending moment in it.
 
-**Status:** Fixed (#PRNUM). Tests: `test_a_uniform_dilation_does_not_bend_or_shear_a_curved_element`,
+**Status:** Fixed (#171). Tests: `test_a_uniform_dilation_does_not_bend_or_shear_a_curved_element`,
 `test_a_free_heated_elliptical_tube_grows_without_changing_shape`. R4 can move back to the
 curved kernel mesh.
 
