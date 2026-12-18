@@ -55,7 +55,7 @@ def geometry():
     stations = [Station(0.0, 1.0, Airfoil.naca4("0030"), pitch_axis=0.3, twist=10.0),
                 Station(L, 0.4, Airfoil.naca4("0015"), pitch_axis=0.3, twist=0.0)]
     return BladeGeometry(stations, "2D-F-LC-0R", 0.003, pitch_axis=0.3, spar_cap_thickness=0.008,
-                         shear_web_thickness=0.002, web_positions=(0.18, 0.48))
+                         shear_web_thickness=0.002, web_positions=(0.18, 0.48), trailing_edge="pinch")
 
 
 def laminates():

@@ -30,7 +30,7 @@ def _skin_curvatures(aluminium, twist):
     stations = [Station(0.0, 1.0, airfoil, pitch_axis=0.3, twist=twist),
                 Station(1.0, 1.0, airfoil, pitch_axis=0.3, twist=0.0)]
     geo = BladeGeometry(stations, "2D-F-LC-0R", 0.003, pitch_axis=0.3, spar_cap_thickness=0.003,
-                        shear_web_thickness=0.003, web_positions=(0.18, 0.48))
+                        shear_web_thickness=0.003, web_positions=(0.18, 0.48), trailing_edge="pinch")
     mesh = kernel_mesh.quadratic_shell_mesh(kernel_mesh.shell_mesh(geo, h=0.1, method="partition"), geo)
     lam = Laminate.from_angles(aluminium, [0], 3e-3)
     blade = BladeBuilder.from_shell_mesh(mesh, geo).build(by_label(mesh, skin=lam, cap=lam, web=lam), FSDTModel())
