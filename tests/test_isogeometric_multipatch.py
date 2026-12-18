@@ -163,7 +163,7 @@ def test_kernel_blade_matches_the_quad8_blade_in_bending():
     stations = [Station(0.0, 1.0, Airfoil.naca4("0030"), pitch_axis=0.3, twist=10.0),
                 Station(10.0, 0.4, Airfoil.naca4("0015"), pitch_axis=0.3, twist=0.0)]
     geo = BladeGeometry(stations, "2D-F-LC-0R", 0.003, pitch_axis=0.3, spar_cap_thickness=0.008,
-                        shear_web_thickness=0.002, web_positions=(0.18, 0.48))
+                        shear_web_thickness=0.002, web_positions=(0.18, 0.48), trailing_edge="pinch")
     lib = create_default_library()
     glass, carbon = lib.get("E-glass/epoxy"), lib.get("T300/5208")
     laminates = {"skin": Laminate.from_angles(glass, [0, 45, -45, -45, 45, 0], 0.5e-3),
