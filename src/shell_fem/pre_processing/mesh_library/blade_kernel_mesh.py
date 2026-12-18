@@ -52,6 +52,7 @@ parts), ``caps``, ``webs``, ``ribs``, ``tip_closure`` and ``all``. Node sets:
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Dict, List, Sequence, Tuple
 
@@ -247,7 +248,7 @@ class KernelMeshBladeBuilder:
             thicknesses = tuple(float(t) for t in sm.layer_thicknesses[i])
             angles = tuple(float(a) for a in layer_angles[i]) if layer_angles else None
             # NaN never equals itself: key the cache on None where a layer has no angle
-            call = (keys, thicknesses, z, None if angles is None else tuple(a if a == a else None for a in angles))
+            call = (keys, thicknesses, z, None if angles is None else tuple(None if math.isnan(a) else a for a in angles))
             if call not in calls:
                 if angles is None:
                     lam = laminate_for(keys, thicknesses, z)

@@ -134,7 +134,7 @@ def test_layer_angles_reach_laminate_for(geo, materials):
         calls.append((keys, thicknesses, z, angles))
         plies = [p for k, t, a in zip(keys, thicknesses, angles)
                  for p in Laminate.from_angles(carbon if k.startswith("uc") else glass,
-                                               [0.0 if a != a else float(np.degrees(a))], t).plies]
+                                               [0.0 if np.isnan(a) else float(np.degrees(a))], t).plies]
         return Laminate(plies, "+".join(keys))
 
     blade = BladeBuilder.from_shell_mesh(_WithAngles(sm, angles), geo).build_layered(laminate_for, FSDTModel())
@@ -143,9 +143,9 @@ def test_layer_angles_reach_laminate_for(geo, materials):
         (eid,) = blade.source_elements[i]
         plies = blade.mesh.element(eid).laminate.plies
         for key, a, ply in zip(keys, angles[i], plies):
-            assert ply.angle == pytest.approx(0.0 if a != a else np.degrees(a))
+            assert ply.angle == pytest.approx(0.0 if np.isnan(a) else np.degrees(a))
     # NaN entries do not defeat the shared calls: one call per distinct stack
-    assert len(calls) == len({(k, t, z, tuple(None if a != a else a for a in ang)) for k, t, z, ang in calls})
+    assert len(calls) == len({(k, t, z, tuple(None if np.isnan(a) else a for a in ang)) for k, t, z, ang in calls})
 
 
 def test_a_mesh_without_angles_calls_laminate_for_as_before(geo, materials):
