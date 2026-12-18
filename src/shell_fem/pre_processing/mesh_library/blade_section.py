@@ -160,7 +160,7 @@ def probe_blade(blade, z: Optional[float] = None, *, origin: Optional[Sequence[f
         raise ValueError("give z, or origin and normal")
     if sm is None:
         return _plane_section(blade, z, origin, normal)
-    try:  # kernel >= 0.9.15 names it probe_mesh; mesh.probe warns until 0.9.16
+    try:  # kernel >= 0.9.15 names it probe_mesh; mesh.probe warns until 0.9.17
         from implicit_geometry_kernel.mesh import probe_mesh as probe
     except ImportError:
         from implicit_geometry_kernel.mesh import probe

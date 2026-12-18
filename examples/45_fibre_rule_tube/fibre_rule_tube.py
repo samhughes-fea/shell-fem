@@ -12,7 +12,7 @@ the element takes the angle through ``build_layered``'s ``angles=``. The cases l
 * the taped cone (tip 0.6 m): each element's angle against Clairaut's relation, and the
   tube's extension and twist over three meshes, with the constant-angle tape beside it.
 
-Needs a kernel with fibre rules (after v0.9.15). Writes results.json and
+Needs a kernel with fibre rules (v0.9.16 or later). Writes results.json and
 figures/fibre_rule_tube.png. ``--replot`` redraws from results.json without solving.
 """
 
