@@ -64,7 +64,7 @@ class _KernelBlade:
     def _build_patches(self, geometry, laminates: Mapping[str, Laminate], zs: Sequence[float], spans_along: int,
                        h_around: float, min_around: int, make_patch: Callable) -> list:
         """One patch per kernel partition, from ``make_patch(surface, laminate, spans)``."""
-        from implicit_geometry_kernel.blade.patch import PartitionPatch
+        from implicit_geometry_kernel.blade import PartitionPatch
 
         zs = [float(z) for z in zs]
         graph = geometry.section_at(zs[0]).shell_graph()

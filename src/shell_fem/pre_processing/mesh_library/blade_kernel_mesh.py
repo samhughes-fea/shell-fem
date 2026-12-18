@@ -120,8 +120,8 @@ class KernelMeshBladeBuilder:
     material_axis:
         The 0-degree ply direction, projected onto each element (the span axis by
         default). Ribs and the tip closure are normal to the span axis; there the
-        direction is the kernel's (``implicit_geometry_kernel.mesh.shell.frames.
-        reference_frames``): the axis projected onto the element, or, where the axis
+        direction is the kernel's (``implicit_geometry_kernel.mesh.reference_frames``):
+        the axis projected onto the element, or, where the axis
         is normal to it, the kernel's fallback, the section's twisted chord from the
         leading edge to the trailing edge (kernel decision 0026; ``+x`` in kernels
         before it).
@@ -425,7 +425,7 @@ class KernelMeshBladeBuilder:
         axis = self.material_axis
         if axis is None or callable(axis) or hasattr(axis, "direction_at"):
             return {}
-        from implicit_geometry_kernel.mesh.shell.frames import reference_frames
+        from implicit_geometry_kernel.mesh import reference_frames
 
         sm = self.shell_mesh
         flat = dict.fromkeys(p for p, surface in zip(sm.partition, sm.surface)

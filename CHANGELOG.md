@@ -52,6 +52,7 @@ All notable changes to this project are listed here. The format follows
 - Labels follow the shared standard's single source: the `area:` labels come from this repository's scopes in the guidelines' `repos.yml`, so `.github/labels.yml` is removed; `label-sync` also runs weekly and deletes labels made by hand; the PR check asks for exactly one type label; the gap form sets `consumer-gap` (#74).
 ### Changed
 
+- Kernel names are imported from the kernel's package doors, not from module paths below them, which kernel 0.9.15 marks internal: `PartitionPatch` from `implicit_geometry_kernel.blade`; `assign_sub_partitions`, `element_curvature` and `reference_frames` from `implicit_geometry_kernel.mesh`. The `blade` extra now asks for `implicit-geometry-kernel>=0.9.15`, the first release whose mesh door has `reference_frames` and `element_curvature`. No behaviour changes (#166).
 - Geometry kernel pin moved to v0.9.15, which makes `trailing_edge="medial"` the default of `BladeGeometry` and deprecates the renamed and internal names of its API freeze (gone in 0.9.16). Tests and examples already ask for `trailing_edge="pinch"` by name (#161). (#164).
 - Geometry kernel pin moved to v0.9.14, which removes `section_normal_at` and `cut_layer_assignment` (nothing here calls them) (#130).
 - Shared standard re-pinned: AGENTS rules 14 (log a bug when you find it) and 15 (open an issue first) with the `conventional / bug-log` and `conventional / issue` checks; this repository's own rules now number from 16 (#90).

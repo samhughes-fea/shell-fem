@@ -24,7 +24,7 @@ pytestmark = pytest.mark.skipif(not hasattr(kernel_mesh, "quadratic_shell_mesh")
 def _skin_curvatures(aluminium, twist):
     """Kernel (k1, k2) and element principal curvatures of every skin element, and the kernel kinds."""
     from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
-    from implicit_geometry_kernel.mesh.shell.fields import element_curvature
+    from implicit_geometry_kernel.mesh import element_curvature
 
     airfoil = Airfoil.naca4("0030")
     stations = [Station(0.0, 1.0, airfoil, pitch_axis=0.3, twist=twist),
