@@ -125,7 +125,7 @@ def test_rib_and_tip_zero_degree_axis_is_the_kernels(ribbed):
     """The span axis is normal to ribs and the tip closure: there the 0-degree axis is the
     kernel's reference frame (``reference_frames``' fallback: the section's twisted chord
     from kernel decision 0026, ``+x`` before it), not an element edge."""
-    from implicit_geometry_kernel.mesh.shell.frames import reference_frames
+    from implicit_geometry_kernel.mesh import reference_frames
 
     sm, blade = ribbed
     by_id = {e.element_id: e for e in blade.mesh.shell_elements}
