@@ -32,8 +32,10 @@ mesh's layer thicknesses (within ``thickness_tol``).
 ``build_layered`` takes one function, ``laminate_for(keys, thicknesses, z)``, and
 calls it with each element's own layer keys and thicknesses (innermost first, as
 the kernel's layer extents give them) at the element's centroid; the stack it
-returns is offset by the mesh eccentricity. A ply book binds there; shell-fem never
-imports one.
+returns is offset by the mesh eccentricity. Where the kernel reports fibre angles
+(``layer_angles``, from a ply book's fibre rules) they are passed on as
+``laminate_for(keys, thicknesses, z, angles=)``. A ply book binds there; shell-fem
+never imports one.
 
 ``build_pcomp`` skips that lookup. It takes one :class:`PcompAssignment` per kernel
 element: the plies already chosen for that partition, bottom to top, and
@@ -217,6 +219,15 @@ class KernelMeshBladeBuilder:
         such as plybook's ``PlyBook.laminate`` fits as it is; this method never
         reads one. Elements with equal keys, thicknesses and ``z`` share one call.
 
+        Where the mesh carries fibre angles (``shell_mesh.layer_angles``, kernel
+        decision 0051: a ply book's fibre rules evaluated on the surface), the call is
+        ``laminate_for(keys, thicknesses, z, angles=angles)``: one angle per layer in
+        radians, counter-clockwise about the element normal from the kernel's laminate
+        frame E's ``e1`` (the element's 0-degree axis here), NaN for a layer with no
+        rule, where the ply book keeps its own angle. A mesh without angles is called
+        as before, so a ``laminate_for`` without ``angles`` keeps working. shell-fem
+        never evaluates a rule or converts an angle; the ply book binds it.
+
         The stack is placed by the mesh: its offset is the returned laminate's
         ``offset`` plus the stack mid-plane of the kernel's layer intervals
         (``-eccentricity``), so a capped skin's mid-plane lies inside the node surface by
@@ -229,12 +240,22 @@ class KernelMeshBladeBuilder:
         calls: Dict[Tuple, Laminate] = {}
         stacks: Dict[Tuple, Laminate] = {}
 
+        layer_angles = tuple(getattr(sm, "layer_angles", ()) or ())
+
         def laminate_at(i: int, z: float) -> Laminate:
             keys = tuple(sm.layers[i])
             thicknesses = tuple(float(t) for t in sm.layer_thicknesses[i])
-            call = (keys, thicknesses, z)
+            angles = tuple(float(a) for a in layer_angles[i]) if layer_angles else None
+            # NaN never equals itself: key the cache on None where a layer has no angle
+            call = (keys, thicknesses, z, None if angles is None else tuple(a if a == a else None for a in angles))
             if call not in calls:
-                lam = laminate_for(keys, thicknesses, z)
+                if angles is None:
+                    lam = laminate_for(keys, thicknesses, z)
+                else:
+                    if len(angles) != len(keys):
+                        raise ValueError(f"the mesh gives {len(angles)} layer angles for the {len(keys)} layers "
+                                         f"{', '.join(map(repr, keys))}")
+                    lam = laminate_for(keys, thicknesses, z, angles=angles)
                 if not isinstance(lam, Laminate):
                     raise TypeError(f"laminate_for returned {type(lam).__name__}, not a Laminate, for {keys}")
                 total = sum(thicknesses)
