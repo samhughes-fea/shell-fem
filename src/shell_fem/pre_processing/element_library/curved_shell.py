@@ -8,12 +8,17 @@ in the manner of degenerated-solid shells (Ahmad, Irons and Zienkiewicz) reduced
 stress resultants:
 
     membrane    eps_ab  = sym(e_a . u,b)
-    bending     kap_ab  = sym(e_a . beta,b + d,a . u,b),   beta = sum N_i (theta_i x d_i)
-    shear       gam_a3  = e_a . beta + d . u,a
+    bending     kap_ab  = sym(e_a . beta,b + d,a . w,b),   beta = sum N_i (theta_i x d_i)
+    shear       gam_a3  = e_a . beta + d . w,a
     drilling    theta . e3 = (1/2)(e2 . u,x - e1 . u,y)   (penalty)
 
-where derivatives are taken along the local tangent axes. The term d,a . u,b is the
-curvature coupling: without it a rigid rotation of a curved element would bend it.
+where derivatives are taken along the local tangent axes and w,b = u,b - eps_cb e_c is
+the displacement gradient with its membrane stretch taken off. The term d,a . w,b is the
+curvature coupling: without it a rigid rotation of a curved element would bend it. With
+u,b in its place a uniform stretch would bend a curved element too, by b eps, and a heated
+tube whose curvature varies round the section would change shape (SO-002); with w,b the
+bending strain is the modified one of Koiter and Sanders,
+kap_ab - (b_ac eps_cb + b_bc eps_ca) / 2, zero for rigid motions and uniform dilations.
 Rotations theta are global vectors, so no nodal frames are needed for the six
 standard DOFs. Enrichment amplitudes of full RZT and layerwise models are stored in
 a tangent frame at each node (the material axis projected normal to the nodal
@@ -192,6 +197,16 @@ class CurvedShellElement(ShellElement):
             B[7, t] = N[i] * e1M
             B[8, t] = N[i] * e3
             B[8, u] = -0.5 * (gx * e2 - gy * e1)
+        # The director terms see w,b = u,b - E_cb e_c, the displacement gradient without
+        # its membrane stretch E (module docstring, SO-002).
+        bb = dd @ np.vstack([e1, e2]).T  # bb[a, c] = d,a . e_c
+        tc = np.array([d @ e1, d @ e2])  # tangent part of the director
+        E11, E22, E12 = B[0].copy(), B[1].copy(), 0.5 * B[2]
+        B[3] -= bb[0, 0] * E11 + bb[0, 1] * E12
+        B[4] -= bb[1, 0] * E12 + bb[1, 1] * E22
+        B[5] -= (bb[0, 0] + bb[1, 1]) * E12 + bb[0, 1] * E22 + bb[1, 0] * E11
+        B[6] -= tc[0] * E12 + tc[1] * E22
+        B[7] -= tc[0] * E11 + tc[1] * E12
         return B
 
     def _enrichment_projection(self, xi: float, eta: float) -> np.ndarray:
@@ -263,6 +278,28 @@ class CurvedShellElement(ShellElement):
         return self._K_local
 
     # ------------------------------------------------------------------- loads
+    def hygrothermal_load_vector(self, state) -> np.ndarray:
+        """Environmental load F_ht = int B_e^T N_ht,gen dA, split as the stiffness is.
+
+        The membrane part moves to the membrane rule exactly as in
+        ``local_stiffness_matrix`` (there A m = N_m, the membrane resultants of the
+        free state), so a free hygrothermal state of a curved surface is strain-free on
+        every element: K u_free = F_ht.
+        """
+        F = super().hygrothermal_load_vector(state)
+        full, reduced = self.stiffness_rule(), self.membrane_rule()
+        if state.is_null or reduced == full:
+            return F
+        N_gen = self.generalized_hygrothermal(state)
+        C = self.section.C_ee
+        G = np.linalg.solve(C[:3, :3], C[:3, 3:])
+        for rule, sign in ((full, -1.0), (reduced, 1.0)):
+            for xi, eta, w in rule:
+                B_e = self.in_plane_operator(xi, eta)
+                B_m = B_e[:3] + G @ B_e[3:]
+                F += sign * (B_m.T @ N_gen[:3]) * (w * self._point(xi, eta)["detJ"])
+        return F
+
     def pressure_load_vector(self, pressure) -> np.ndarray:
         F = np.zeros(self.n_dof)
         if not callable(pressure) and pressure == 0.0:

@@ -69,7 +69,7 @@ its point-load deflection grows as log(1/h) and has no converged value.
 | DKT | yes: 0.999 (0.998) | no: 0.864 (0.676) | yes: 0.991 (0.956) |
 | DKQ | yes: 1.000 (1.001) | yes: 1.010 (0.864) | yes: 1.007 (1.007) |
 | Isogeometric KL, p = 3 | yes: 1.000 (1.000) | yes: 0.986 (0.895) | yes: 1.000 (0.991) |
-| Isogeometric RM, p = 3 | yes: 1.000 (1.000) | yes: 1.006 (0.965) | yes: 0.999 (0.998) |
+| Isogeometric RM, p = 3 | yes: 1.000 (1.000) | yes: 1.006 (0.965) | yes: 0.994 (0.994) |
 
 Every MITC element equals OpenSG's on a flat element to 2e-16 to 7e-16. The full
 tables, at each density, R/t and mesh, are on the docs site's

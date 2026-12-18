@@ -10,7 +10,7 @@ deleted. GitHub issues stays the live tracker.
 | [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Open | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Open | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
 | [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Not a defect (#170) | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
-| [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Open | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
+| [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -98,14 +98,32 @@ tube on the curved elements is right (0.9997). The error does not move with the 
 the twist of a wall with a free shear strain are right on both meshes. Integrating the
 thermal load on the membrane rule does not change it.
 
-**Cause:** not yet shown. Likely: the element's bending strain is not zero for a pure
-dilation of a curved surface, so the stress-free heated state needs a thermal curvature of
--(b eps + eps b) / 2 (b the curvature tensor) that the load vector leaves out. On a circle
-that term is uniform and only shifts the radius slightly; on an ellipse it varies and bends
-the section.
+**Cause:** the curved elements' bending and transverse shear strains took the whole
+displacement gradient u,b into their director terms (d,a . u,b and d . u,a, R3 §3.1). A
+uniform stretch eps of a curved surface then bends it by b eps (b the curvature): the
+bending strain was Koiter's change of curvature, not zero for a dilation, and the
+assumed-director elements (Quad4, MITC4+, MITC3+) also sheared it through the director's
+tangent part. On a circle the spurious moment is uniform and only shifts the radius; on an
+ellipse it varies and bends the section. Checked element by element: the nodal field
+u = eps x gave bending strains of order eps b and K u - F of order F on every curved element.
 
-**Status:** Open. R4 runs on the flat kernel mesh until this is fixed. A fix moves thermal
-results on curved meshes, so it needs the `golden-change` label.
+**Fix:** the director terms now see w,b = u,b - eps_cb e_c, the gradient without its
+membrane stretch, which makes the bending strain the modified one of Koiter and of
+Budiansky and Sanders, zero for rigid motions and uniform dilations. The hygrothermal load
+of the selective elements (curved Quad8, Tri6) is split between the two rules as their
+stiffness is, so K u_free = F holds element by element. A free heated elliptical tube now
+grows by exactly alpha dT x on curved Quad8, Quad4, MITC4+ and MITC3+ (round-off);
+MITC9 and Tri6 converge to it with the mesh (their assumed membrane cannot hold a constant
+strain on a curved element exactly). The clamped tube of the symptom reads 1.02 and 1.01
+alpha dT at mid-span on 32 × 10 curved Quad8, as flat Quad8 does (1.006, 1.018): what
+remains is the clamp's hold on the section shape, which reaches most of the span on this
+tube. Mechanical results move by order (t/R)^2: under 0.03% on the curvature matrix's
+problems, and the pressurised tube of V12 moves onto pR^2/(Et) (1.002 to 1.000) because
+the old measure put a small bending moment in it.
+
+**Status:** Fixed (#171). Tests: `test_a_uniform_dilation_does_not_bend_or_shear_a_curved_element`,
+`test_a_free_heated_elliptical_tube_grows_without_changing_shape`. R4 can move back to the
+curved kernel mesh.
 
 ## Packaging (PK)
 
