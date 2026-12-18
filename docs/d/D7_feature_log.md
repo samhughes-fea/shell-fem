@@ -47,6 +47,7 @@ pull request.
 | FD-037 | Reference case R2 for the section model: curved and pretwisted closed tubes (`tube_response`, `add_bredt_torque`) | [R6](../r/R6_linear_statics.md) | [V12](../v/V12_section_reference_cases.md) | #173 | Unreleased |
 | FD-038 | Reference case R3 for the section model: tapered and cored closed tubes | [R6](../r/R6_linear_statics.md) | [V12](../v/V12_section_reference_cases.md) | #175 | Unreleased |
 | FD-039 | Reference case R4 for the section model: heated and moisture-loaded closed tubes | [R6](../r/R6_linear_statics.md) | [V12](../v/V12_section_reference_cases.md) | #178 | Unreleased |
+| FD-040 | Reference case R5 for the section model: stress near a clamp and at a ply drop | [R6](../r/R6_linear_statics.md) | [V12](../v/V12_section_reference_cases.md) | #181 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under
