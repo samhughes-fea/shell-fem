@@ -11,7 +11,8 @@ them as inputs. This page grows one case at a time, R1 to R7.
 | Ref | Case | Status |
 |---|---|---|
 | R1 | Short cantilever boxes with pressure, gravity and centrifugal loads | below |
-| R2 to R7 | Curved and pretwisted boxes, taper and cores, heat and moisture, end effects, per-element fibre angles, a general anisotropic ply | open |
+| R2 to R5, R7 | Curved and pretwisted boxes, taper and cores, heat and moisture, end effects, a general anisotropic ply | open |
+| R6 | Fibre angles from a ply book's rules: a tube with a geodesic tape | below |
 
 ## R1 · Short cantilever boxes
 
@@ -83,6 +84,81 @@ so warping and the Poisson contraction are fully restrained at the root; a secti
 model with a different root condition will differ within a width of the root.
 Pressure is a dead load along the undeformed normal.
 
+## R6 · Fibre angles from a ply book's rules
+
+### Method
+
+{py:mod}`shell_fem.verification.fibre_rule_cases` builds a tube of circular section on
+the kernel's `0A-LC-0R` layout (a skin and no webs). The tube is 1 m in diameter at
+the root and 4 m long, clamped at the root, with the tip open (the kernel's tip
+closure is left out). The wall is 4 mm of glass/epoxy [0/90]s. On the suction half of
+the skin, a 2 mm T300/5208 tape covers 0.3 to 0.7 of the half's arc from z = 0.8 to
+3.2 m. Its fibre rule is a geodesic that leaves z0 = 2 m at 15° from the meridian
+(`structure.GeodesicFrom`). The kernel evaluates the rule per element (kernel decision
+0051), and `build_layered` passes the angle on as `angles=`. The case's stand-in ply
+book binds it the way plybook's `PlyBook.laminate` does. The loads are 10 kN/m axial
+force and 1 kN·m/m torque, uniform along the span. The elements are the kernel's
+curved mesh (`quad8_curved`).
+
+| Case | Measured | Reference |
+|---|---|---|
+| Untaped cylinder | tip extension; tip twist under torque | $qL^2/(2EA)$, $mL^2/(2GJ)$ from the wall's $A$ matrix |
+| Taped cylinder, rule and constant angle | extension and twist under each load | each other: on a cylinder a geodesic is a helix |
+| Taped cone (tip 0.6 m) | each element's tape angle | Clairaut, $r \sin a = r_0 \sin a_0$ |
+| Taped cone | extension, coupled twist under the axial load, twist under torque | three meshes (kernel h = 0.3, 0.2, 0.1 m) |
+
+```{figure} ../../examples/45_fibre_rule_tube/figures/fibre_rule_tube.png
+:width: 100%
+
+Left: the tape's angle on each element of the cone, from the kernel, against
+Clairaut's relation. Right: the cone's answers on three meshes.
+```
+
+### Results
+
+`examples/45_fibre_rule_tube/results.json` holds every number below.
+
+| Check | Result |
+|---|---|
+| Untaped cylinder, h = 0.1 m (60,984 DOF) | extension 0.99984, twist 0.99995 of the closed forms |
+| Taped cylinder, h = 0.2 m: rule against constant angle | largest relative difference 1.1e-10 |
+| Cone, h = 0.1 m: 432 taped elements | angle 13.03° to 17.68°; largest difference from Clairaut 0.016° |
+
+Cone, on 704, 1,760 and 3,520 elements (13,200, 32,208 and 63,888 DOF; mean element
+size 0.120, 0.076 and 0.054 m). Convergence is the grid convergence index of
+[R11](../r/R11_grid_convergence.md) against the mean element size.
+
+| Cone | 704 elements | 1,760 | 3,520 | Observed order | GCI of the finest | Rule over constant angle |
+|---|---|---|---|---|---|---|
+| Axial load, tip extension (µm) | 301.684 | 301.829 | 301.851 | 3.9 | 0.003% | 0.9983 |
+| Axial load, tip twist (µrad) | 151.041 | 151.081 | 151.067 | not monotone | 0.008% (spread 0.03%) | 0.9935 |
+| Torque, tip twist (mrad) | 1.03837 | 1.03998 | 1.04017 | 4.4 | 0.006% | 1.0002 |
+
+### Findings
+
+- **The rule reaches the element.** The kernel's angles follow Clairaut's relation to
+  0.016°. The angle is interpolated between tows at the element's centroid. On the
+  cylinder, the rule and the constant angle agree to round-off, so nothing is lost
+  between the kernel, `build_layered` and the ply book.
+- **On the cone the geodesic tape turns from 13° to 17.7°**, against the 15° of a
+  constant-angle tape. The tube's extension-twist coupling is 0.65% lower with the
+  rule. That is 20 times the mesh spread, so a section model has to read the
+  per-element angles to land on this number.
+- **The answers are converged.** Extension and torsional twist converge at order 4
+  with a GCI under 0.01%. The coupled twist moves 0.03% between meshes but not
+  monotonically, so its spread is the uncertainty to quote. The kernel's `h` is a
+  target, not a refinement: its element count round the section snaps, and h = 0.14 m
+  gives fewer elements than h = 0.2 m on this tube. So the case picks three meshes
+  that do refine, and it measures them by mean element size.
+
+### Limits
+
+The tape covers a band inside one partition, because the kernel's geodesic tows do
+not yet cross into the next partition (kernel decision 0051), and its elements must
+lie inside the band the tows sweep. A full wound wall needs that kernel work. The 0°
+axis is the kernel's E `e1`, the projected +z, which on this straight tube is the
+meridian (kernel decision 0044 concerns bent axes). Linear statics only.
+
 ## In CI
 
 | Check | Tolerance in the test |
@@ -93,3 +169,6 @@ Pressure is a dead load along the undeformed normal.
 | Pressure at n = 2 against the Richardson limit | 0.2% |
 | Root reaction equals the weight; internal pressure gives no net root force | 1e-9 relative; 1e-6 N |
 | Tube growth against $pR^2/(Et)$ | 0.3% |
+| R6: bare cylinder at h = 0.2 m, flat Quad4, against the closed forms (`tests/test_fibre_rule_cases.py`) | 0.5% extension, 1% twist |
+| R6: cylinder, rule against constant angle | 1e-8 relative |
+| R6: cone, each element's angle against Clairaut | 0.05° |
