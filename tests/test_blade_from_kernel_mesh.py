@@ -16,7 +16,7 @@ AIRFOIL = Airfoil.naca4("0024")
 def _geometry(key="2D-F-LC-2R", length=4.0):
     stations = [Station(0.0, 1.0, AIRFOIL, pitch_axis=0.3), Station(length, 1.0, AIRFOIL, pitch_axis=0.3)]
     return BladeGeometry(stations, key, 0.003, pitch_axis=0.3, spar_cap_thickness=0.008,
-                         shear_web_thickness=0.002, web_positions=(0.18, 0.48))
+                         shear_web_thickness=0.002, web_positions=(0.18, 0.48), trailing_edge="pinch")
 
 
 @pytest.fixture(scope="module")
@@ -125,7 +125,7 @@ def test_rib_and_tip_zero_degree_axis_is_the_kernels(ribbed):
     """The span axis is normal to ribs and the tip closure: there the 0-degree axis is the
     kernel's reference frame (``reference_frames``' fallback: the section's twisted chord
     from kernel decision 0026, ``+x`` before it), not an element edge."""
-    from implicit_geometry_kernel.mesh.shell.frames import reference_frames
+    from implicit_geometry_kernel.mesh import reference_frames
 
     sm, blade = ribbed
     by_id = {e.element_id: e for e in blade.mesh.shell_elements}

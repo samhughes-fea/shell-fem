@@ -71,6 +71,13 @@ Mesh convergence and the grid convergence index, the stress-distribution verifie
    :members:
 ```
 
+### <span class="sf-badge sf-module">mod</span> `verification.fibre_rule_cases`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.fibre_rule_cases
+   :members:
+```
+
 ### <span class="sf-badge sf-module">mod</span> `verification.buckling_benchmarks`
 
 ```{eval-rst}
