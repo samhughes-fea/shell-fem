@@ -282,7 +282,7 @@ class CurvedShellElement(ShellElement):
         """Environmental load F_ht = int B_e^T N_ht,gen dA, split as the stiffness is.
 
         The membrane part moves to the membrane rule exactly as in
-        :meth:`local_stiffness_matrix` (there A m = N_m, the membrane resultants of the
+        ``local_stiffness_matrix`` (there A m = N_m, the membrane resultants of the
         free state), so a free hygrothermal state of a curved surface is strain-free on
         every element: K u_free = F_ht.
         """
