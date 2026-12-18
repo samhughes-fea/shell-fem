@@ -970,7 +970,8 @@
    "shape_functions": "(self, xi, eta)",
    "shear_rule": "(self)",
    "stiffness_rule": "(self)",
-   "strain_state": "(self, u_elem: 'np.ndarray', xi: 'float', eta: 'float') -> 'Tuple[np.ndarray, np.ndarray]'"
+   "strain_state": "(self, u_elem: 'np.ndarray', xi: 'float', eta: 'float') -> 'Tuple[np.ndarray, np.ndarray]'",
+   "uncondensed_stiffness_matrix": "(self) -> 'np.ndarray'"
   },
   "signature": "(*args, directors: 'Optional[np.ndarray]' = None, **kwargs)"
  },
