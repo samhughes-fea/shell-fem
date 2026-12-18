@@ -89,7 +89,7 @@
  "shell_fem.BladeBuilder": {
   "kind": "class",
   "members": {
-   "from_shell_mesh": "(shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0), exclude=(), kirchhoff=False) -> \"'KernelMeshBladeBuilder'\""
+   "from_shell_mesh": "(shell_mesh, geometry=None, material_axis=None, exclude=(), kirchhoff=False) -> \"'KernelMeshBladeBuilder'\""
   },
   "signature": "(*args, **kwargs)"
  },
