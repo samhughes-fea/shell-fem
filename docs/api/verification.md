@@ -64,6 +64,13 @@ Mesh convergence and the grid convergence index, the stress-distribution verifie
    :members:
 ```
 
+### <span class="sf-badge sf-module">mod</span> `verification.mitc3_plus_continuum`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.mitc3_plus_continuum
+   :members:
+```
+
 ### <span class="sf-badge sf-module">mod</span> `verification.section_reference_cases`
 
 ```{eval-rst}

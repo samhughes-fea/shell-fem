@@ -23,9 +23,11 @@ page says why.
   load, not locking (done: the ladder, the published values and a graded mesh that
   reads 0.98 at 32 × 32 are in V11, so neither element changes). The untied Tri6
   gets a `ModelChecker` warning past span/thickness = 100 and the tied Tri6 a row in
-  V11 (done). Open: `tri3_mitc3p` is 1 to 6% below
-  the published MITC3+ on the pinched cylinder at R/t = 100
-  ([SO-001](D6_bug_log.md#so-001)).
+  V11 (done). `tri3_mitc3p` 1 to 6% below
+  the published MITC3+ on the pinched cylinder at R/t = 100 is the paper's column, not
+  the element: a stand-alone MITC3+ from the papers matches the element and the
+  published plates and eigenvalues, and misses the same cylinder column (done,
+  [SO-001](D6_bug_log.md#so-001)).
 - **The Reissner-Mindlin isogeometric shell ([R5](../r/R5_isogeometric.md)).** So the
   spline element has both theories, in four steps: the single patch in the displacement
   form (done: `ReissnerMindlinPatch`, `"iga3_rm"`); the projection of its transverse

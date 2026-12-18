@@ -217,8 +217,13 @@ Published values in brackets. Three things follow.
   uniform mesh.
 - `tri3_mitc3p` matches on the roof from N = 8 but is 1 to 6% below the published
   MITC3+ on the cylinder (4.6% at N = 4, 1.4% at N = 32, 0.3% at N = 64). It converges
-  to the same limit. The cause is not found: logged as
-  [SO-001](../d/D6_bug_log.md#so-001).
+  to the same limit. The element is the published one: a stand-alone 3D continuum
+  MITC3+ written from the papers (`shell_fem.verification.mitc3_plus_continuum`) has
+  the published single-element eigenvalues, reproduces the published plate tables
+  within 0.3% on diagonals alternating row by row, and reads the same as `tri3_mitc3p`
+  on the cylinder, 0.35 to 0.38 at N = 4 on every split of the cells tried. The
+  published cylinder column is out of reach of the published element
+  ([SO-001](../d/D6_bug_log.md#so-001), not a defect).
 
 **What to do.** On a thin singly curved shell under a concentrated load, grade the
 mesh toward the load or use `quad9_mitc9` or an isogeometric patch. No change to
@@ -254,6 +259,7 @@ and has no such condition; it runs the same parametrisation.
 | The coverage logic, and the saved results support `CLAIMS` | exact |
 | MITC4+ on the thin pinched cylinder: 0.366, 0.693, 0.893 with rising order; graded 16 × 16 past 0.9 for MITC4+ and 0.88 for MITC3+ (`tests/test_thin_shell_convergence.py`) | 0.005; bounds |
 | The counterparts of the published MITC4+, MITC4 and MITC3+ at N = 4 and 8 | 1% (quads), 3% (MITC3+ roof), 7% (MITC3+ cylinder, SO-001) |
+| `tri3_mitc3p` and the stand-alone continuum MITC3+ have the published single-element eigenvalues; the continuum element reproduces the published plate tables; neither reaches the published cylinder at N = 4 (`tests/test_mitc3_plus_published.py`) | 1e-4; 0.3%; below 0.95 of it |
 | Three saved runs reproduce | 1e-8 relative |
 | Each MITC element equals OpenSG on a flat element | 1e-12 (`tests/test_opensg_elements.py`, `external`) |
 
