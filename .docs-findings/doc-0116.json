@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0116",
+  "module": "src/shell_fem/pre_processing/element_library/curved_shell.py",
+  "domain": "documentation",
+  "subclass": "summary_unavailable",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          "shell_fem.pre_processing.element_library.curved_shell.CurvedQuad4ShellElement.recovery_basis",
+          "shell_fem.pre_processing.element_library.curved_shell.CurvedQuad8ShellElement.recovery_basis",
+          "shell_fem.pre_processing.element_library.curved_shell.CurvedQuad8ShellElement.shape_functions",
+          "shell_fem.pre_processing.element_library.curved_shell.MITC3PlusShellElement.load_rule",
+          "shell_fem.pre_processing.element_library.curved_shell.MITC3PlusShellElement.recovery_basis",
+          "shell_fem.pre_processing.element_library.curved_shell.MITC3PlusShellElement.recovery_rule",
+          "shell_fem.pre_processing.element_library.curved_shell.MITC3PlusShellElement.shape_functions",
+          "shell_fem.pre_processing.element_library.curved_shell.MITC3PlusShellElement.shear_rule",
+          "shell_fem.pre_processing.element_library.curved_shell.Tri6ShellElement.recovery_basis",
+          "shell_fem.pre_processing.element_library.curved_shell.Tri6ShellElement.recovery_rule",
+          "shell_fem.pre_processing.element_library.curved_shell.Tri6ShellElement.shape_functions"
+        ],
+        "summary_source": "inferred",
+        "minimum": "derived"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/element_library/curved_shell.py, max_tokens=8000)",
+    "bundle_hash": "sha256:816129fc39c81286485969ff37a82ed85739e3b63f25af5477866bb9069e1b6a",
+    "tokens": 6872,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

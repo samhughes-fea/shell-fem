@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0236",
+  "module": "src/shell_fem/verification/fibre_rule_cases.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/shell_fem/verification/test_fibre_rule_cases.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/fibre_rule_cases.py, max_tokens=8000)",
+    "bundle_hash": "sha256:57c7c4ea417b766a7703e389ce8a75916ad984c89f9a103cc167f519e81b28b7",
+    "tokens": 1907,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

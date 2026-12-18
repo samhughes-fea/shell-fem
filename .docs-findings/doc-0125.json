@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0125",
+  "module": "src/shell_fem/processing/diagnostics/gci.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "shell_fem.processing.diagnostics.gci",
+            "summary_source": "docstring"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/diagnostics/gci.py, max_tokens=8000)",
+    "bundle_hash": "sha256:c42e01e338aa0c283729c89d9a1b8d878b6c6521625bbd1ea408a8c53ba46875",
+    "tokens": 2200,
+    "summary_source": "docstring"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0079",
+  "module": "src/shell_fem/verification/isogeometric_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.isogeometric_benchmarks",
+          "shell_fem.verification.isogeometric_benchmarks.hyperboloid",
+          "shell_fem.verification.isogeometric_benchmarks.iga_degree",
+          "shell_fem.verification.isogeometric_benchmarks.iga_shear_deformable",
+          "shell_fem.verification.isogeometric_benchmarks.pinched_cylinder",
+          "shell_fem.verification.isogeometric_benchmarks.pinched_hemisphere",
+          "shell_fem.verification.isogeometric_benchmarks.scordelis_lo",
+          "shell_fem.verification.isogeometric_benchmarks.simply_supported_plate",
+          "shell_fem.verification.isogeometric_benchmarks.twisted_beam"
+        ],
+        "coverage": 0.159,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/isogeometric_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d860de164b6ca165a9b238d54612320ad308b33c1946034feb5292be1dd006bb",
+    "tokens": 2678,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

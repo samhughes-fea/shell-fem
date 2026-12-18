@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0173",
+  "module": "src/shell_fem/pre_processing/mesh_library/builders.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/shell_fem/pre_processing/mesh_library/test_builders.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/mesh_library/builders.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ffe3f6e43056bfcb5095a04ddb854b911424a8026ee0b6e8809db1323dec477d",
+    "tokens": 4641,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

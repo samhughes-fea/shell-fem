@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0262",
+  "module": "src/shell_fem/pre_processing/containers",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/pre_processing/containers)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/pre_processing/containers/boundary_conditions.py",
+            "b": "src/shell_fem/pre_processing/containers/mesh.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/containers, max_tokens=8000)",
+    "bundle_hash": "sha256:ee71ab42879ca528675228ee618f2d8b296053ad3924f7f6862225dafd1c18eb",
+    "tokens": 7403
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

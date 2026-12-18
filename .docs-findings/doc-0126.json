@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0126",
+  "module": "src/shell_fem/processing/isogeometric/kirchhoff_love.py",
+  "domain": "documentation",
+  "subclass": "opaque_name",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          {
+            "id": "shell_fem.processing.isogeometric.kirchhoff_love.KirchhoffLovePatch.fix",
+            "summary_source": "derived"
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/isogeometric/kirchhoff_love.py, max_tokens=8000)",
+    "bundle_hash": "sha256:4872aaf0b8ecc8041bc456c1d676793573b37efb377a0936aaa4a4dd450a2986",
+    "tokens": 4953,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

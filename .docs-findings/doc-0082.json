@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0082",
+  "module": "src/shell_fem/verification/opensg_elements.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.opensg_elements.ElementComparison",
+          "shell_fem.verification.opensg_elements.opensg_element_stiffness"
+        ],
+        "coverage": 0.159,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/opensg_elements.py, max_tokens=8000)",
+    "bundle_hash": "sha256:107a5a2adc592fb78614e9984626d2d8a0ddd80af9398140bf10f3c871efce4c",
+    "tokens": 854,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

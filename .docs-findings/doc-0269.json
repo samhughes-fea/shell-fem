@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0269",
+  "module": "src/shell_fem/pre_processing/mesh_library",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/pre_processing/mesh_library)",
+      "result": {
+        "cohesion": 0.03,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "jaccard": 0.3
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/blade_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/blade_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_section.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_section.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/mesh_library, max_tokens=8000)",
+    "bundle_hash": "sha256:e5a7d617a245aa10da4b35c84451d9927e32669e3a33f7a0b3c7378184fdc0cb",
+    "tokens": 7404
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}
