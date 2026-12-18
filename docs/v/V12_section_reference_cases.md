@@ -71,7 +71,7 @@ at every span station and the wall's shape.
   equals the bar to 1e-6.
 - **Pressure: the wide wall bulges 0.403 mm at 10 kPa**, between the clamped strip
   (0.203 mm) and the simply supported strip (1.016 mm): the narrow walls let the
-  corners rotate. The tube is within 0.2% of the membrane closed form.
+  corners rotate. The tube is within 0.002% of the membrane closed form (0.2% before SO-002 was fixed).
 
 The differences from beam theory are part of the reference. A section model that
 carries shear lag and the Poisson coupling should land on the shell numbers; one that

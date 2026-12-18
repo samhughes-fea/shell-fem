@@ -54,7 +54,7 @@ def test_box_loads_are_in_equilibrium_with_the_root():
 
 
 def test_tube_pressure_matches_the_membrane_closed_form():
-    assert rc.tube_pressure("quad8_curved", 16, 20).ratio == pytest.approx(1.0, abs=0.003)
+    assert rc.tube_pressure("quad8_curved", 16, 20).ratio == pytest.approx(1.0, abs=2e-4)
 
 
 def test_convergence_refuses_an_unknown_case():

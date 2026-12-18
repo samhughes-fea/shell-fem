@@ -52,7 +52,7 @@ Quad8, n = 2, 4 and 8 (2,736, 10,656 and 42,048 DOFs):
 | Gravity, tip deflection (µm) | 15.461 | 15.488 | 15.496 | 1.8 | 0.024% | 14.735 | 1.052 |
 | Rotation, tip extension (µm) | 8.6779 | 8.6826 | 8.6845 | 1.4 | 0.017% | 8.8869 | 0.977 |
 | Pressure, bulge (mm) | 0.40281 | 0.40257 | 0.40255 | 3.3 | 0.001% | none | Richardson limit 0.402548 |
-| Tube, radial growth (µm) | | | 35.778 (16 × 20 curved Quad8) | | | 35.714 | 1.002 |
+| Tube, radial growth (µm) | | | 35.714 (16 × 20 curved Quad8) | | | 35.714 | 1.000 |
 
 ## Findings
 
@@ -67,7 +67,8 @@ Quad8, n = 2, 4 and 8 (2,736, 10,656 and 42,048 DOFs):
   to 1e-6.
 - **Under pressure the wide wall bulges 0.40 mm at 10 kPa**, between the clamped-edge
   and simply supported strip values, since the narrow walls give the corners some
-  rotation. The tube matches the membrane closed form within 0.2%.
+  rotation. The tube matches the membrane closed form within 0.002% (0.2% before the curved
+  elements' bending strain stopped seeing the membrane stretch, SO-002).
 
 These are the numbers a section model with pressure, gravity and centrifugal loads is
 compared with. The differences from beam theory are part of the reference: a section
