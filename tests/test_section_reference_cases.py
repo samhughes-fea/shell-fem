@@ -82,7 +82,8 @@ def test_straight_aluminium_tube_matches_beam_theory(straight_tube):
 def test_straight_tube_has_no_coupling(straight_tube):
     for k, name in enumerate(rc.TUBE_LOADS):
         direct = abs(straight_tube[name][k])
-        assert np.all(np.abs(np.delete(straight_tube[name], k)) < 1e-4 * direct)
+        others = np.array([value for i, value in enumerate(straight_tube[name]) if i != k])
+        assert np.all(np.abs(others) < 1e-4 * direct)
 
 
 def test_bredt_torque_carries_the_torque_and_no_force():
