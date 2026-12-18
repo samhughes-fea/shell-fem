@@ -684,13 +684,14 @@
   "members": {},
   "signature": "(element_id: 'int', interface: 'int', z: 'float', sigma_z: 'float', tau_xz: 'float', tau_yz: 'float', result: 'FailureResult', governing_ply: 'int') -> None"
  },
+ "shell_fem.KernelBladeReissnerMindlinShell": {
+  "kind": "class",
+  "members": {},
+  "signature": "(geometry, laminates: 'Mapping[str, Laminate]', zs: 'Sequence[float]', spans_along: 'int', h_around: 'float', degree: 'int' = 3, membrane: 'str' = 'projected', shear: 'str' = 'projected', material_axis: 'Sequence[float]' = (0.0, 0.0, 1.0), min_around: 'int' = 2, drilling_factor: 'float' = 0.001, kinematics=None) -> 'None'"
+ },
  "shell_fem.KernelBladeShell": {
   "kind": "class",
-  "members": {
-   "add_traction": "(self, traction, kinds: 'Optional[Sequence[str]]' = None) -> \"'KernelBladeShell'\"",
-   "clamp_root": "(self) -> \"'KernelBladeShell'\"",
-   "patch": "(self, name: 'str') -> 'KirchhoffLovePatch'"
-  },
+  "members": {},
   "signature": "(geometry, laminates: 'Mapping[str, Laminate]', zs: 'Sequence[float]', spans_along: 'int', h_around: 'float', degree: 'int' = 3, membrane: 'str' = 'projected', alpha: 'float' = 1000.0, material_axis: 'Sequence[float]' = (0.0, 0.0, 1.0), min_around: 'int' = 2) -> 'None'"
  },
  "shell_fem.KernelPatchSurface": {
@@ -969,7 +970,8 @@
    "shape_functions": "(self, xi, eta)",
    "shear_rule": "(self)",
    "stiffness_rule": "(self)",
-   "strain_state": "(self, u_elem: 'np.ndarray', xi: 'float', eta: 'float') -> 'Tuple[np.ndarray, np.ndarray]'"
+   "strain_state": "(self, u_elem: 'np.ndarray', xi: 'float', eta: 'float') -> 'Tuple[np.ndarray, np.ndarray]'",
+   "uncondensed_stiffness_matrix": "(self) -> 'np.ndarray'"
   },
   "signature": "(*args, directors: 'Optional[np.ndarray]' = None, **kwargs)"
  },
@@ -1052,7 +1054,7 @@
   "members": {
    "check": "(self, mesh, bcs=None) -> 'ModelReport'"
   },
-  "signature": "(aspect_ratio: 'float' = 5.0, warping: 'float' = 0.05, jacobian: 'float' = 0.2, element_to_thickness: 'float' = 0.5, clpt_slenderness: 'float' = 20.0)"
+  "signature": "(aspect_ratio: 'float' = 5.0, warping: 'float' = 0.05, jacobian: 'float' = 0.2, element_to_thickness: 'float' = 0.5, clpt_slenderness: 'float' = 20.0, untied_slenderness: 'float' = 100.0)"
  },
  "shell_fem.ModelIssue": {
   "kind": "class",
@@ -1345,6 +1347,43 @@
    "zigzag_stiffness": "(self, laminate: 'Laminate') -> 'dict'"
   },
   "signature": "(condensed: 'bool' = False)"
+ },
+ "shell_fem.ReissnerMindlinPatch": {
+  "kind": "class",
+  "members": {
+   "add_point_moment": "(self, s: 'float', t: 'float', moment: 'Sequence[float]') -> \"'ReissnerMindlinPatch'\"",
+   "clamp": "(self, edge: 'str', alpha: 'Optional[float]' = None) -> \"'ReissnerMindlinPatch'\"",
+   "drilling_modulus": "",
+   "membrane_strains": "(self, u: 'np.ndarray', s: 'float', t: 'float') -> 'np.ndarray'",
+   "shear_strains": "(self, u: 'np.ndarray', s: 'float', t: 'float') -> 'np.ndarray'",
+   "solve": "(self) -> \"'ReissnerMindlinSolution'\"",
+   "stiffness_matrix": "(self) -> 'np.ndarray'",
+   "strain_operators": "(self, point: '_Point')",
+   "symmetry": "(self, edge: 'str', axis: 'str') -> \"'ReissnerMindlinPatch'\""
+  },
+  "signature": "(surface, laminate: 'Laminate', spans=8, degree: 'int' = 3, material_axis: 'Sequence[float]' = (1.0, 0.0, 0.0), drilling_factor: 'float' = 0.001, kinematics=None, membrane: 'str' = 'projected', shear: 'str' = 'projected') -> 'None'"
+ },
+ "shell_fem.ReissnerMindlinShell": {
+  "kind": "class",
+  "members": {},
+  "signature": "(patches: 'Sequence[KirchhoffLovePatch]', seams: 'Sequence[Seam]' = (), alpha: 'float' = 1000.0) -> 'None'"
+ },
+ "shell_fem.ReissnerMindlinShellSolution": {
+  "kind": "class",
+  "members": {
+   "resultants": "(self, patch: 'int', s: 'float', t: 'float')",
+   "rotation": "(self, patch: 'int', s: 'float', t: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(shell: 'KirchhoffLoveShell', control_displacements: 'np.ndarray') -> 'None'"
+ },
+ "shell_fem.ReissnerMindlinSolution": {
+  "kind": "class",
+  "members": {
+   "displacement": "(self, s: 'float', t: 'float') -> 'np.ndarray'",
+   "resultants": "(self, s: 'float', t: 'float') -> 'Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]'",
+   "rotation": "(self, s: 'float', t: 'float') -> 'np.ndarray'"
+  },
+  "signature": "(patch: 'ReissnerMindlinPatch', control_unknowns: 'np.ndarray') -> 'None'"
  },
  "shell_fem.ResultsExtractor": {
   "kind": "class",
@@ -2274,31 +2313,35 @@
  },
  "shell_fem.verification.isogeometric_benchmarks.hyperboloid": {
   "kind": "function",
-  "signature": "(degree: 'int', n: 'int', laminate, ends: 'str', pressure: 'float', distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
+  "signature": "(degree: 'Union[int, str]', n: 'int', laminate, ends: 'str', pressure: 'float', distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.iga_degree": {
   "kind": "function",
   "signature": "(element: 'str') -> 'Optional[int]'"
  },
+ "shell_fem.verification.isogeometric_benchmarks.iga_shear_deformable": {
+  "kind": "function",
+  "signature": "(element: 'str') -> 'bool'"
+ },
  "shell_fem.verification.isogeometric_benchmarks.pinched_cylinder": {
   "kind": "function",
-  "signature": "(degree: 'int', n: 'int', laminate, distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
+  "signature": "(degree: 'Union[int, str]', n: 'int', laminate, distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.pinched_hemisphere": {
   "kind": "function",
-  "signature": "(degree: 'int', n: 'int', laminate, distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
+  "signature": "(degree: 'Union[int, str]', n: 'int', laminate, distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.scordelis_lo": {
   "kind": "function",
-  "signature": "(degree: 'int', n: 'int', laminate, distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
+  "signature": "(degree: 'Union[int, str]', n: 'int', laminate, distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.simply_supported_plate": {
   "kind": "function",
-  "signature": "(degree: 'int', n: 'int', laminate, span: 'float', pressure: 'float', distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
+  "signature": "(degree: 'Union[int, str]', n: 'int', laminate, span: 'float', pressure: 'float', distortion: 'float' = 0.0, **options) -> 'Tuple[float, int]'"
  },
  "shell_fem.verification.isogeometric_benchmarks.twisted_beam": {
   "kind": "function",
-  "signature": "(degree: 'int', n: 'int', laminate, direction: 'str', **options) -> 'Tuple[float, int]'"
+  "signature": "(degree: 'Union[int, str]', n: 'int', laminate, direction: 'str', **options) -> 'Tuple[float, int]'"
  },
  "shell_fem.verification.nonlinear_benchmarks.ArcLengthBenchmark": {
   "kind": "class",
@@ -2399,7 +2442,7 @@
  },
  "shell_fem.verification.shell_benchmarks.pinched_cylinder": {
   "kind": "function",
-  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 3.0, distortion: 'float' = 0.0, **element_options) -> 'BenchmarkResult'"
+  "signature": "(element: 'str', n: 'int', kinematics: 'Optional[KinematicModel]' = None, thickness: 'float' = 3.0, distortion: 'float' = 0.0, grading: 'float' = 1.0, **element_options) -> 'BenchmarkResult'"
  },
  "shell_fem.verification.shell_benchmarks.pinched_hemisphere": {
   "kind": "function",

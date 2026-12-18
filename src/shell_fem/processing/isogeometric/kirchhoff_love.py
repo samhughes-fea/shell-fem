@@ -89,6 +89,9 @@ class KirchhoffLovePatch:
         Global direction projected on the surface as the laminate's 0 degree axis.
     """
 
+    #: Unknowns at each control point (the three global displacement components).
+    dofs_per_control = 3
+
     def __init__(self, surface, laminate: Laminate, spans=8, degree: int = 3,
                  material_axis: Sequence[float] = (1.0, 0.0, 0.0), membrane: str = "projected") -> None:
         if degree < 2:
@@ -122,7 +125,7 @@ class KirchhoffLovePatch:
 
     @property
     def n_dof(self) -> int:
-        return 3 * self.n_control
+        return self.dofs_per_control * self.n_control
 
     def control_id(self, i: int, j: int) -> int:
         return i + j * self.shape[0]
@@ -348,7 +351,7 @@ class KirchhoffLovePatch:
         p = self._evaluate(s, t, geometry=False)
         f = np.asarray(force, dtype=float)
         for k, cp in enumerate(p.ids):
-            self._F[3 * cp: 3 * cp + 3] += p.N[0, k] * f
+            self._F[self.dofs_per_control * cp: self.dofs_per_control * cp + 3] += p.N[0, k] * f
         return self
 
     def add_area_load(self, traction) -> "KirchhoffLovePatch":
@@ -358,7 +361,7 @@ class KirchhoffLovePatch:
             j = float(np.linalg.norm(np.cross(p.geometry["x_s"], p.geometry["x_t"])))
             q = np.asarray(traction(p.geometry["x"]) if callable(traction) else traction, dtype=float)
             for k, cp in enumerate(p.ids):
-                self._F[3 * cp: 3 * cp + 3] += p.N[0, k] * q * (w * j)
+                self._F[self.dofs_per_control * cp: self.dofs_per_control * cp + 3] += p.N[0, k] * q * (w * j)
         return self
 
     def add_edge_load(self, edge: str, force: Sequence[float]) -> "KirchhoffLovePatch":
@@ -375,7 +378,7 @@ class KirchhoffLovePatch:
         f = np.asarray(force, dtype=float) / length
         for p, dl in rows:
             for k, cp in enumerate(p.ids):
-                self._F[3 * cp: 3 * cp + 3] += p.N[0, k] * f * dl
+                self._F[self.dofs_per_control * cp: self.dofs_per_control * cp + 3] += p.N[0, k] * f * dl
         return self
 
     def clear_loads(self) -> "KirchhoffLovePatch":
@@ -389,7 +392,7 @@ class KirchhoffLovePatch:
             p = self._evaluate(s, t)
             n = np.cross(p.geometry["x_s"], p.geometry["x_t"])  # |n| = j: the area element is included
             for k, cp in enumerate(p.ids):
-                self._F[3 * cp: 3 * cp + 3] += p.N[0, k] * pressure * n * w
+                self._F[self.dofs_per_control * cp: self.dofs_per_control * cp + 3] += p.N[0, k] * pressure * n * w
         return self
 
     # ------------------------------------------------------ boundary conditions
@@ -399,7 +402,7 @@ class KirchhoffLovePatch:
     def fix(self, edge: str, components=("x", "y", "z")) -> "KirchhoffLovePatch":
         for cp in self.edge_rows(edge):
             for c in self._components(components):
-                self._fixed[3 * cp + c] = 0.0
+                self._fixed[self.dofs_per_control * cp + c] = 0.0
         return self
 
     def fix_point(self, s: float, t: float, components=("x", "y", "z")) -> "KirchhoffLovePatch":
@@ -409,7 +412,7 @@ class KirchhoffLovePatch:
         i = 0 if s == 0.0 else self.shape[0] - 1
         j = 0 if t == 0.0 else self.shape[1] - 1
         for c in self._components(components):
-            self._fixed[3 * self.control_id(i, j) + c] = 0.0
+            self._fixed[self.dofs_per_control * self.control_id(i, j) + c] = 0.0
         return self
 
     def clamp(self, edge: str, alpha: float = 1.0e3) -> "KirchhoffLovePatch":
@@ -481,7 +484,7 @@ class KirchhoffLoveSolution:
     def displacement(self, s: float, t: float) -> np.ndarray:
         """Global displacement of the surface point (s, t)."""
         p = self.patch._evaluate(s, t, geometry=False)
-        return p.N[0] @ self.u.reshape(-1, 3)[p.ids]
+        return p.N[0] @ self.u.reshape(-1, self.patch.dofs_per_control)[p.ids, :3]
 
     def resultants(self, s: float, t: float) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """``(N, M, frame)``: membrane forces [Nx, Ny, Nxy] and moments [Mx, My, Mxy] in the

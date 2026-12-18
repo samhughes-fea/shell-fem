@@ -28,7 +28,8 @@ def test_navier_fsdt_tends_to_kirchhoff_as_the_plate_thins():
         0.00406235 / D, rel=1e-5)  # Timoshenko's 0.00406 q a^4 / D
 
 
-@pytest.mark.parametrize("element, n, options", [("quad4_mitc4p", 8, {}), ("quad9_mitc9", 4, {}), ("iga3", 8, {})])
+@pytest.mark.parametrize("element, n, options", [("quad4_mitc4p", 8, {}), ("quad9_mitc9", 4, {}), ("iga3", 8, {}),
+                                                    ("iga3_rm", 8, {})])
 @pytest.mark.parametrize("distortion", [0.0, 0.3])
 def test_flat_plate_matches_navier_at_every_thickness(element, n, options, distortion):
     for t in (0.1, 0.001):
@@ -39,6 +40,14 @@ def test_flat_plate_matches_navier_at_every_thickness(element, n, options, disto
 def test_untied_tri6_shear_locks_on_a_thin_plate():
     assert simply_supported_plate("tri6", 8, thickness=1e-3, tying="none").ratio < 0.5
     assert simply_supported_plate("tri6", 8, thickness=1e-3).ratio == pytest.approx(1.0, abs=0.02)
+
+
+@pytest.mark.parametrize("key, problem, expected", [("dkq", "pinched_cylinder", 0.886), ("dkt", "scordelis_lo", 0.685)])
+def test_discrete_kirchhoff_rows_run_with_the_thin_plate_section(key, problem, expected):
+    """The matrix gives DKT and DKQ ``CLPTModel``; the thin (R/t = 1000) medium cells of V11."""
+    entry = cm.run_entry(cm.element(key), problem, 1000.0, "regular", "medium")
+    assert entry.n == 16 and cm.element(key).theory == cm.KIRCHHOFF_LOVE
+    assert entry.ratio == pytest.approx(expected, abs=0.005)
 
 
 def test_isogeometric_hyperboloid_converges_on_regular_and_distorted_parametrisations():

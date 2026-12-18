@@ -18,9 +18,25 @@ page says why.
   every element, and the isogeometric shell, is shown on flat, singly curved and
   doubly curved shells (positive and negative Gaussian curvature), on regular and
   distorted meshes, in one V-manual matrix (done: [V11](../v/V11_curvature_matrix.md),
-  Example 39). Open from it: MITC4+ and MITC3+ converge slowly on the thin pinched
-  cylinder (0.90 and 0.87 at 32 × 32, R/t = 1000). A Reissner-Mindlin isogeometric
-  shell is the next step on the spline side.
+  Example 39). MITC4+ and MITC3+ converge slowly on the thin pinched
+  cylinder (0.90 and 0.87 at 32 × 32, R/t = 1000): diagnosed as resolution of the
+  load, not locking (done: the ladder, the published values and a graded mesh that
+  reads 0.98 at 32 × 32 are in V11, so neither element changes). The untied Tri6
+  gets a `ModelChecker` warning past span/thickness = 100 and the tied Tri6 a row in
+  V11 (done). `tri3_mitc3p` 1 to 6% below
+  the published MITC3+ on the pinched cylinder at R/t = 100 is the paper's column, not
+  the element: a stand-alone MITC3+ from the papers matches the element and the
+  published plates and eigenvalues, and misses the same cylinder column (done,
+  [SO-001](D6_bug_log.md#so-001)).
+- **The Reissner-Mindlin isogeometric shell ([R5](../r/R5_isogeometric.md)).** So the
+  spline element has both theories, in four steps: the single patch in the displacement
+  form (done: `ReissnerMindlinPatch`, `"iga3_rm"`); the projection of its transverse
+  shear and membrane strains against locking (done: `shear="projected"`,
+  `membrane="projected"`, the defaults); joined patches and the blade (done: `ReissnerMindlinShell`,
+  `KernelBladeReissnerMindlinShell`; the blade's twist is within 0.3% of curved Quad8,
+  against 1.5% for the Kirchhoff-Love blade, Example 34); its row in the curvature
+  matrix (done: it covers flat, singly and doubly curved shells within 0.7% on the fine
+  mesh, [V11](../v/V11_curvature_matrix.md)). All four steps are done.
 - **Multi-patch isogeometric shells.** Join kernel partitions into one Kirchhoff-Love
   shell with bending strips or Nitsche coupling, so a whole blade can run on splines
   ([R5](../r/R5_isogeometric.md)).
@@ -43,7 +59,7 @@ example; its results are compared, never handed to the section model as inputs
 
 | Ref | Case | Section-model item it checks | Check on the shell-fem side |
 | --- | --- | --- | --- |
-| R1 | Short cantilever boxes with pressure, gravity and centrifugal loads | P4 (merged there) | Converges with mesh; matches a closed form for a pressurised tube |
+| R1 | Short cantilever boxes with pressure, gravity and centrifugal loads (done: [V12](../v/V12_section_reference_cases.md), Example 40) | P4 (merged there) | Converges with mesh; matches a closed form for a pressurised tube |
 | R2 | Curved and pretwisted closed boxes, isotropic and laminated, including ±45 stacks | P6 general operator, G1, G5 | Converges with mesh on quadratic elements |
 | R3 | Tapered and cored boxes (follow-up E5) | P6 taper, G12 | Converges with mesh |
 | R4 | Heated and moisture-loaded boxes: uniform, linear and per-ply through the wall, with the existing temperature loads | Steps 6.1 to 6.3, G14 | Matches a heated-tube closed form |
@@ -55,7 +71,12 @@ example; its results are compared, never handed to the section model as inputs
 R1 to R7 need only two small code changes, and both arrive through the laminate
 callback that exists today:
 
-- **R6:** a laminate per element from a ply book point binding.
+- **R6:** a laminate per element from a ply book point binding. Boundary settled on
+  18 Dec (kernel decision 0051, plybook decision 0004): the kernel evaluates a ply
+  book's fibre rules into `layer_angles`, `build_layered` passes them on as `angles=`
+  (done here), and plybook binds them (its P9). Left: plybook's `angles=`, a kernel
+  release with the rules, then the R6 case. R6 is built ([V12](../v/V12_section_reference_cases.md),
+  Example 45): a tube with a geodesic tape, which runs once the kernel pin carries the rules.
 - **R7:** the general material of laminate-constitutive-model, once its 0.10.0 ships
   (bump the pin per hard rule 19).
 
@@ -69,7 +90,7 @@ spin axis, and the quadratic (gyroscopic) eigen solve
 (K + K_sigma - Omega^2 M_soft) + i omega G - omega^2 M. Until then the section model
 checks its rotating spectrum against closed forms only.
 
-Status: all eight open. Boundaries checked on `main` at bf859e2 (v0.2.0).
+Status: R1 and R6 done, R2 to R5, R7 and R8 open. Boundaries checked on `main` at bf859e2 (v0.2.0).
 
 ## Later
 

@@ -57,6 +57,34 @@ Mesh convergence and the grid convergence index, the stress-distribution verifie
    :members:
 ```
 
+### <span class="sf-badge sf-module">mod</span> `verification.thin_shell_convergence`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.thin_shell_convergence
+   :members:
+```
+
+### <span class="sf-badge sf-module">mod</span> `verification.mitc3_plus_continuum`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.mitc3_plus_continuum
+   :members:
+```
+
+### <span class="sf-badge sf-module">mod</span> `verification.section_reference_cases`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.section_reference_cases
+   :members:
+```
+
+### <span class="sf-badge sf-module">mod</span> `verification.fibre_rule_cases`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.fibre_rule_cases
+   :members:
+```
+
 ### <span class="sf-badge sf-module">mod</span> `verification.buckling_benchmarks`
 
 ```{eval-rst}

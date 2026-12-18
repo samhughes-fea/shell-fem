@@ -1,11 +1,13 @@
-"""The full blade as joined isogeometric Kirchhoff-Love patches, against the curved Quad8 mesh.
+"""The full blade as joined isogeometric patches, Kirchhoff-Love and Reissner-Mindlin, against the curved Quad8 mesh.
 
 The blade of Example 29 (10 m, NACA 0030 to 0015, box spar with carbon caps and two
 glass webs), with its tip open. Each of the geometry kernel's partitions (four skin
 runs, two spar caps, two shear webs) becomes one spline patch on the kernel's exact
 partition surface (``KernelBladeShell``); the patches are joined at the partition
 boundaries, the sharp trailing edge and the web roots, with the displacement shared
-and the angle held by a rotation penalty. The same blade on the kernel's curved
+and the angle held by a rotation penalty. ``KernelBladeReissnerMindlinShell`` is the
+same blade on Reissner-Mindlin patches, which share their rotations at the seams and
+carry the transverse shear through the wall. The same blade on the kernel's curved
 second-order mesh (``quad8_curved`` and ``tri6``, FSDT) is the reference.
 
 Three load cases, a uniform traction of 1 kPa on the skin:
@@ -31,7 +33,7 @@ from _shared.plotting import SERIES, TEXT_SECONDARY, plt, save
 from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
 import implicit_geometry_kernel.mesh as kernel_mesh
 from shell_fem import BladeBuilder, FSDTModel, Laminate, LoadCase, create_default_library
-from shell_fem.processing.isogeometric import KernelBladeShell
+from shell_fem.processing.isogeometric import KernelBladeReissnerMindlinShell, KernelBladeShell
 from shell_fem.simulation_runner.blade import BladeStaticRunner
 
 L = 10.0
@@ -39,7 +41,9 @@ Q = 1000.0  # Pa
 CASES = {"flap": lambda x: np.array([0.0, Q, 0.0]),
          "edge": lambda x: np.array([Q, 0.0, 0.0]),
          "torsion": lambda x: Q / 0.3 * np.array([-x[1], x[0], 0.0])}
-SPLINES = ((10, 0.2), (20, 0.1))  # (knot spans along the span, span length across) per model
+# (shell class, short name, knot spans along the span, span length across) per model
+SPLINES = ((KernelBladeShell, "KL", 10, 0.2), (KernelBladeShell, "KL", 20, 0.1),
+           (KernelBladeReissnerMindlinShell, "RM", 20, 0.1), (KernelBladeReissnerMindlinShell, "RM", 20, 0.05))
 QUAD8_H = 0.2
 CORNERS = (("spar_cap_suction_surface", "skin_suction_surface:leading_edge"),
            ("skin_suction_surface:trailing_edge", "spar_cap_suction_surface"),
@@ -51,7 +55,7 @@ def geometry():
     stations = [Station(0.0, 1.0, Airfoil.naca4("0030"), pitch_axis=0.3, twist=10.0),
                 Station(L, 0.4, Airfoil.naca4("0015"), pitch_axis=0.3, twist=0.0)]
     return BladeGeometry(stations, "2D-F-LC-0R", 0.003, pitch_axis=0.3, spar_cap_thickness=0.008,
-                         shear_web_thickness=0.002, web_positions=(0.18, 0.48))
+                         shear_web_thickness=0.002, web_positions=(0.18, 0.48), trailing_edge="pinch")
 
 
 def laminates():
@@ -95,9 +99,9 @@ def quad8(geo, zs):
     return out, b.mesh.n_dof, elapsed
 
 
-def splines(geo, zs, along, h):
+def splines(geo, zs, cls, along, h):
     start = time.perf_counter()
-    shell = KernelBladeShell(geo, laminates(), np.linspace(0.0, L, 21), along, h).clamp_root()
+    shell = cls(geo, laminates(), np.linspace(0.0, L, 21), along, h).clamp_root()
     out = {}
     for name, traction in CASES.items():
         sol = shell.clear_loads().add_traction(traction, kinds=("skin", "cap")).solve()
@@ -119,19 +123,22 @@ def main():
     geo = geometry()
     zs = np.linspace(0.0, L, 11)
     reference, n_ref, t_ref = quad8(geo, zs)
-    models = [splines(geo, zs, along, h) for along, h in SPLINES]
-    print(f"{'model':<34}{'DOFs':>8}{'time':>8}{'flap v':>11}{'edge u':>11}{'twist':>10}")
+    models = [splines(geo, zs, cls, along, h) for cls, _, along, h in SPLINES]
+    print(f"{'model':<36}{'DOFs':>8}{'time':>8}{'flap v':>11}{'edge u':>11}{'twist':>10}")
     rows = [(f"Quad8/Tri6 curved, h = {QUAD8_H} m", n_ref, t_ref, reference)]
-    rows += [(f"splines p=3, {along} x {h} m spans", n, t, out) for (along, h), (out, n, t, _) in zip(SPLINES, models)]
+    rows += [(f"splines {name} p=3, {along} x {h} m", n, t, out)
+             for (_, name, along, h), (out, n, t, _) in zip(SPLINES, models)]
     for label, n, t, out in rows:
         flap, edge, tor = out["flap"][-1][0][1], out["edge"][-1][0][0], out["torsion"][-1][1]
-        print(f"{label:<34}{n:8d}{t:7.0f}s{1e3 * flap:9.2f}mm{1e3 * edge:9.2f}mm{np.degrees(tor):9.3f}°")
+        print(f"{label:<36}{n:8d}{t:7.0f}s{1e3 * flap:9.2f}mm{1e3 * edge:9.2f}mm{np.degrees(tor):9.3f}°")
     print("(tip: mean motion of the spar-box corners, and their rigid twist; time includes building)")
-    best = models[-1][0]
-    for name, key in (("flap", 1), ("edge", 0)):
-        r = best[name][-1][0][key] / reference[name][-1][0][key]
-        print(f"finest splines / Quad8 at the tip, {name}: {r:.4f}")
-    print(f"finest splines / Quad8 at the tip, twist: {best['torsion'][-1][1] / reference['torsion'][-1][1]:.4f}")
+    for theory in ("KL", "RM"):
+        best = [m for s, m in zip(SPLINES, models) if s[1] == theory][-1][0]
+        for name, key in (("flap", 1), ("edge", 0)):
+            r = best[name][-1][0][key] / reference[name][-1][0][key]
+            print(f"finest {theory} splines / Quad8 at the tip, {name}: {r:.4f}")
+        print(f"finest {theory} splines / Quad8 at the tip, twist: "
+              f"{best['torsion'][-1][1] / reference['torsion'][-1][1]:.4f}")
 
     fig, axes = plt.subplots(1, 4, figsize=(15.0, 3.8))
     panels = (("flap", lambda r: 1e3 * r[0][1], "Flap: spar-box v (mm)"),
@@ -140,15 +147,15 @@ def main():
     for ax, (name, value, title) in zip(axes, panels):
         ax.plot(zs, [value(r) for r in reference[name]], "o", color=TEXT_SECONDARY, mfc="none", ms=6,
                 label=f"Quad8/Tri6, {n_ref:,} DOFs")
-        for i, ((along, h), (out, n, _, _)) in enumerate(zip(SPLINES, models)):
-            ax.plot(zs, [value(r) for r in out[name]], color=SERIES[i], ls="--" if i == 0 else "-",
-                    label=f"splines {along} x {h} m, {n:,} DOFs")
+        for i, ((_, theory, along, h), (out, n, _, _)) in enumerate(zip(SPLINES, models)):
+            ax.plot(zs, [value(r) for r in out[name]], color=SERIES[i], ls="--" if theory == "KL" else "-",
+                    label=f"{theory} splines {along} x {h} m, {n:,} DOFs")
         ax.set_title(title)
         ax.set_xlabel("span z (m)")
     axes[0].legend(fontsize=8)
 
     ax = axes[3]
-    shell = models[-1][3]
+    shell = models[1][3]
     for i, (name, patch) in enumerate(zip(shell.names, shell.patches)):
         s = np.linspace(0.0, 1.0, 60)
         x = np.array([patch.surface.derivatives(v, 0.0)["x"] for v in s])

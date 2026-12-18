@@ -8,12 +8,17 @@ in the manner of degenerated-solid shells (Ahmad, Irons and Zienkiewicz) reduced
 stress resultants:
 
     membrane    eps_ab  = sym(e_a . u,b)
-    bending     kap_ab  = sym(e_a . beta,b + d,a . u,b),   beta = sum N_i (theta_i x d_i)
-    shear       gam_a3  = e_a . beta + d . u,a
+    bending     kap_ab  = sym(e_a . beta,b + d,a . w,b),   beta = sum N_i (theta_i x d_i)
+    shear       gam_a3  = e_a . beta + d . w,a
     drilling    theta . e3 = (1/2)(e2 . u,x - e1 . u,y)   (penalty)
 
-where derivatives are taken along the local tangent axes. The term d,a . u,b is the
-curvature coupling: without it a rigid rotation of a curved element would bend it.
+where derivatives are taken along the local tangent axes and w,b = u,b - eps_cb e_c is
+the displacement gradient with its membrane stretch taken off. The term d,a . w,b is the
+curvature coupling: without it a rigid rotation of a curved element would bend it. With
+u,b in its place a uniform stretch would bend a curved element too, by b eps, and a heated
+tube whose curvature varies round the section would change shape (SO-002); with w,b the
+bending strain is the modified one of Koiter and Sanders,
+kap_ab - (b_ac eps_cb + b_bc eps_ca) / 2, zero for rigid motions and uniform dilations.
 Rotations theta are global vectors, so no nodal frames are needed for the six
 standard DOFs. Enrichment amplitudes of full RZT and layerwise models are stored in
 a tangent frame at each node (the material axis projected normal to the nodal
@@ -192,6 +197,16 @@ class CurvedShellElement(ShellElement):
             B[7, t] = N[i] * e1M
             B[8, t] = N[i] * e3
             B[8, u] = -0.5 * (gx * e2 - gy * e1)
+        # The director terms see w,b = u,b - E_cb e_c, the displacement gradient without
+        # its membrane stretch E (module docstring, SO-002).
+        bb = dd @ np.vstack([e1, e2]).T  # bb[a, c] = d,a . e_c
+        tc = np.array([d @ e1, d @ e2])  # tangent part of the director
+        E11, E22, E12 = B[0].copy(), B[1].copy(), 0.5 * B[2]
+        B[3] -= bb[0, 0] * E11 + bb[0, 1] * E12
+        B[4] -= bb[1, 0] * E12 + bb[1, 1] * E22
+        B[5] -= (bb[0, 0] + bb[1, 1]) * E12 + bb[0, 1] * E22 + bb[1, 0] * E11
+        B[6] -= tc[0] * E12 + tc[1] * E22
+        B[7] -= tc[0] * E11 + tc[1] * E12
         return B
 
     def _enrichment_projection(self, xi: float, eta: float) -> np.ndarray:
@@ -263,6 +278,28 @@ class CurvedShellElement(ShellElement):
         return self._K_local
 
     # ------------------------------------------------------------------- loads
+    def hygrothermal_load_vector(self, state) -> np.ndarray:
+        """Environmental load F_ht = int B_e^T N_ht,gen dA, split as the stiffness is.
+
+        The membrane part moves to the membrane rule exactly as in
+        ``local_stiffness_matrix`` (there A m = N_m, the membrane resultants of the
+        free state), so a free hygrothermal state of a curved surface is strain-free on
+        every element: K u_free = F_ht.
+        """
+        F = super().hygrothermal_load_vector(state)
+        full, reduced = self.stiffness_rule(), self.membrane_rule()
+        if state.is_null or reduced == full:
+            return F
+        N_gen = self.generalized_hygrothermal(state)
+        C = self.section.C_ee
+        G = np.linalg.solve(C[:3, :3], C[:3, 3:])
+        for rule, sign in ((full, -1.0), (reduced, 1.0)):
+            for xi, eta, w in rule:
+                B_e = self.in_plane_operator(xi, eta)
+                B_m = B_e[:3] + G @ B_e[3:]
+                F += sign * (B_m.T @ N_gen[:3]) * (w * self._point(xi, eta)["detJ"])
+        return F
+
     def pressure_load_vector(self, pressure) -> np.ndarray:
         F = np.zeros(self.n_dof)
         if not callable(pressure) and pressure == 0.0:
@@ -1007,10 +1044,9 @@ class MITC3PlusShellElement(CurvedShellElement):
         """In-plane (6 x 2) and shear (2 x 2) rows of the bubble amplitudes at (xi, eta)."""
         return self._bubble_standard_rows(xi, eta)[:6], self._tied_shear("bubble", xi, eta)
 
-    def local_stiffness_matrix(self) -> np.ndarray:
-        if self._K_local is not None:
-            return self._K_local
-        K = super().local_stiffness_matrix().copy()
+    def _bubble_blocks(self) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """The nodal block (the base element's stiffness), K_bu (2 x n_dof) and K_bb (2 x 2)."""
+        K = CurvedShellElement.local_stiffness_matrix(self).copy()
         section = self.section
         K_bb, K_bu = np.zeros((2, 2)), np.zeros((2, self.n_dof))
         for xi, eta, w in self.stiffness_rule():
@@ -1019,6 +1055,34 @@ class MITC3PlusShellElement(CurvedShellElement):
             Ue, Us = self.in_plane_operator(xi, eta), self.shear_operator(xi, eta)
             K_bb += (Be.T @ section.C_ee @ Be + Bs.T @ section.C_ss @ Bs) * dA
             K_bu += (Be.T @ section.C_ee @ Ue + Bs.T @ section.C_ss @ Us) * dA
+        return K, K_bu, K_bb
+
+    def uncondensed_stiffness_matrix(self) -> np.ndarray:
+        """Stiffness before condensation, in the basis of Lee, Lee and Bathe: n_dof nodal DOFs, then two bubble rotations.
+
+        Lee, Lee and Bathe (2014, eq. 7) interpolate the corner rotations with
+        f_i = h_i - f4 / 3, so that the bubble amplitudes are the rotations of the
+        internal node; this element interpolates them with h_i and condenses the
+        bubble out. The two bases span the same field on a flat element and condense
+        to the same ``stiffness_matrix()``; this method returns the matrix in the
+        paper's basis, whose eigenvalues Lee, Jeon, Lee and Bathe (2015, Table 2)
+        print for one element. On a curved element the change of basis keeps the
+        tangential part of each corner rotation at the centroid.
+        """
+        K, K_bu, K_bb = self._bubble_blocks()
+        full = np.block([[K, K_bu.T], [K_bu, K_bb]])
+        T = np.eye(self.n_dof + 2)
+        d = self.dofs_per_node
+        for k, axis in enumerate(self._bubble_axes()):  # own amplitude = paper's - 1/3 sum of corner rotations
+            for i in range(self.N_NODES):
+                T[self.n_dof + k, d * i + 3 : d * i + 6] = -axis / 3.0
+        full = T.T @ full @ T
+        return 0.5 * (full + full.T)
+
+    def local_stiffness_matrix(self) -> np.ndarray:
+        if self._K_local is not None:
+            return self._K_local
+        K, K_bu, K_bb = self._bubble_blocks()
         self._recovery_map = -np.linalg.solve(K_bb, K_bu)  # bubble amplitudes = R u
         K = K + K_bu.T @ self._recovery_map
         self._K_local = 0.5 * (K + K.T)

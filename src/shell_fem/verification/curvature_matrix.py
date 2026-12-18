@@ -1,7 +1,7 @@
 """The curvature validation matrix: each shell element on flat, singly and doubly curved shells.
 
 OpenSG's MITC elements are flat. shell-fem builds the same elements on a curved
-director base, and adds an isogeometric Kirchhoff-Love shell, so each element should
+director base, and adds isogeometric Kirchhoff-Love and Reissner-Mindlin shells, so each element should
 work at three levels of curvature. This module runs that claim as a matrix:
 
 ==========  ===========================================  ==================================
@@ -112,8 +112,12 @@ ELEMENTS: Tuple[MatrixElement, ...] = (
     MatrixElement("mitc3p", "MITC3+", "tri3_mitc3p", (8, 16, 32)),
     MatrixElement("mitc9_9", "MITC9, 9 nodes", "quad9_mitc9", (4, 8, 16)),
     MatrixElement("mitc9_8", "MITC9, 8 nodes", "quad8_mitc9", (4, 8, 16)),
+    MatrixElement("tri6_tied", "Tri6, MITC6 tying", "tri6", (4, 8, 16)),
     MatrixElement("tri6_untied", "Tri6, untied", "tri6", (4, 8, 16), options={"tying": "none"}),
+    MatrixElement("dkt", "DKT", "tri3_dkt", (8, 16, 32), theory=KIRCHHOFF_LOVE),
+    MatrixElement("dkq", "DKQ", "quad4_dkq", (8, 16, 32), theory=KIRCHHOFF_LOVE),
     MatrixElement("iga3", "Isogeometric KL, p = 3", "iga3", (8, 16, 32), theory=KIRCHHOFF_LOVE),
+    MatrixElement("iga3_rm", "Isogeometric RM, p = 3", "iga3_rm", (8, 16, 32)),
 )
 
 #: The curvatures each element covers (see the module docstring), checked at each docs build.
@@ -122,8 +126,12 @@ CLAIMS: Dict[str, Tuple[str, ...]] = {
     "mitc3p": ("flat", "double"),
     "mitc9_9": ("flat", "single", "double"),
     "mitc9_8": ("flat", "double"),
+    "tri6_tied": ("flat", "double"),
     "tri6_untied": (),
+    "dkt": ("flat", "double"),
+    "dkq": ("flat", "single", "double"),
     "iga3": ("flat", "single", "double"),
+    "iga3_rm": ("flat", "single", "double"),
 }
 
 
@@ -226,7 +234,10 @@ def run_entry(item: MatrixElement, problem: str, slenderness: float, mesh: str, 
     """
     build, radius = _build(problem)
     n = item.meshes[LEVELS.index(level)]
-    r = build(item.element, n, thickness=radius / slenderness, distortion=MESHES[mesh], **dict(item.options))
+    options = dict(item.options)
+    if item.theory == KIRCHHOFF_LOVE and not item.element.startswith("iga"):
+        options["kinematics"] = CLPTModel()   # the discrete Kirchhoff elements take the thin-plate section
+    r = build(item.element, n, thickness=radius / slenderness, distortion=MESHES[mesh], **options)
     return MatrixEntry(item.key, problem, curvature_of(problem), float(slenderness), mesh, level, n, r.n_dof,
                        float(r.value), _reference(problem, float(slenderness), item.theory, references))
 

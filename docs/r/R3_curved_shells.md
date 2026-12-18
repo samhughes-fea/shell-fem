@@ -35,17 +35,34 @@ curved reference surface and keeping the resultant terms gives
 \end{equation*}
 
 \begin{equation*}
-\kappa_{\alpha\beta} = \operatorname{sym}\left(\mathbf e_\alpha \cdot \boldsymbol\beta_{,\beta} + \mathbf d_{,\alpha} \cdot \mathbf u_{,\beta}\right),
+\kappa_{\alpha\beta} = \operatorname{sym}\left(\mathbf e_\alpha \cdot \boldsymbol\beta_{,\beta} + \mathbf d_{,\alpha} \cdot \mathbf w_{,\beta}\right),
 \tag{R3.2}
 \end{equation*}
 
 \begin{equation*}
-\gamma_{\alpha 3} = \mathbf e_\alpha \cdot \boldsymbol\beta + \mathbf d \cdot \mathbf u_{,\alpha} .
+\gamma_{\alpha 3} = \mathbf e_\alpha \cdot \boldsymbol\beta + \mathbf d \cdot \mathbf w_{,\alpha} ,
 \tag{R3.3}
 \end{equation*}
 
-The term $\mathbf d_{,\alpha} \cdot \mathbf u_{,\beta}$ in (R3.2) is the curvature
-coupling: without it a rigid rotation of a curved element would bend it. The drilling
+where $\mathbf w_{,\beta} = \mathbf u_{,\beta} - \varepsilon_{\lambda\beta}\,\mathbf e_\lambda$
+is the displacement gradient with its membrane stretch taken off, so that only its
+rotation part reaches the director terms.
+
+The term $\mathbf d_{,\alpha} \cdot \mathbf w_{,\beta}$ in (R3.2) is the curvature
+coupling: without it a rigid rotation of a curved element would bend it. With
+$\mathbf u_{,\beta}$ in its place, as before #155, a uniform stretch $\varepsilon$ of a
+curved surface would bend it by $b\varepsilon$ ($b_{\alpha\lambda} = \mathbf d_{,\alpha}
+\cdot \mathbf e_\lambda$, the curvature): the bending strain would be Koiter's change of
+curvature, which is not zero for a dilation. A heated tube whose curvature varies round
+the section then changed shape as well as size (bug log SO-002). With
+$\mathbf w_{,\beta}$, (R3.2) is the modified bending strain of Koiter and of Budiansky and
+Sanders {cite:p}`budiansky1963`,
+$\rho_{\alpha\beta} = \kappa_{\alpha\beta} - \tfrac12 (b_{\alpha\lambda}\varepsilon_{\lambda\beta}
++ b_{\beta\lambda}\varepsilon_{\lambda\alpha})$, zero for rigid motions and for uniform
+dilations, so a free hygrothermal expansion of an isotropic wall is strain-free on every
+curved element. The two measures differ in the energy by terms of order $(t/R)^2$:
+mechanical results move by less than 0.03% on the curvature matrix's problems, and the
+pressurised tube loses the small bending moment the old measure put in it. The drilling
 penalty of (R1.9) acts on $\boldsymbol\theta \cdot \mathbf e_3$ against
 $\tfrac12 (\mathbf e_2 \cdot \mathbf u_{,x} - \mathbf e_1 \cdot \mathbf u_{,y})$.
 (R3.1)–(R3.3) enter the generalised section of (R1.5) unchanged, so every
