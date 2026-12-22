@@ -65,6 +65,26 @@ gradient through the whole wall; a separate temperature per ply is not a load th
 shell has. The shell is the kernel's flat Quad4 facets; the curved second-order mesh
 gives the same (``flat=False``). This case found bug SO-002, since fixed: the curved
 elements used to distort a heated section whose curvature varies.
+
+**R5: stress near a clamp and at a ply drop.** The R1 box with loads put on over its
+last 0.1 m, so that the clamp and the drop are far from them. ``box_clamp_stress``
+reads the spanwise membrane force of the top wall at ``CLAMP_STATIONS`` from the
+root: under a tip shear force, over the beam's M c t / I (shear lag); under a tip
+torque, over the Bredt shear flow T / (2 A), where a beam with free warping has
+none. ``box_ply_drop`` gives the box a laminated wall that loses its two inner plies
+at mid-span (``PLY_DROP_STACK``) and pulls it: the neutral plane of the wall steps,
+so the wall bends locally, read as the strain of the outer surface over its value
+far from the drop. ``wall_state`` is the reading both use. What the shell cannot
+give is said in V12: the corner value at the clamp line itself, and the interlaminar
+stresses at the ply ends (Example 22's solid detail).
+
+**R7: a ply of a general anisotropic material.** ``general_card`` gives T300/5208 as
+the constitutive model's general 6 x 6 law (``AnisotropicProperties3D``), in the
+fibre axes or with the stiffness turned about the ply normal, which leaves a material
+monoclinic about z, the most general a ply of a shell can be. ``TUBE_WALLS["general"]``
+is four such plies at 0 degrees with the stiffness turned by 20 degrees: the
+``off_axis`` wall given as a material. ``tube_response`` of the two must agree, which
+checks the path from a general C through the laminate to the shell.
 """
 
 from __future__ import annotations
@@ -74,8 +94,8 @@ from typing import Callable, Dict, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model import (ElasticProperties3D, HygrothermalEngine, HygrothermalState, Laminate, MaterialCard, Ply, StrengthProperties3D,
-                                         integrate_abd)
+from laminate_constitutive_model import (AnisotropicProperties3D, ElasticProperties3D, HygrothermalEngine, HygrothermalState, Laminate, MaterialCard, Ply, StrengthProperties3D,
+                                         integrate_abd, rotate_stiffness_to_axes)
 from laminate_constitutive_model.laminate_kinematics import FSDTModel
 from laminate_constitutive_model.laminate_materials import create_default_library
 from shell_fem.pre_processing.load_library.blade_loads import add_sectional_force
@@ -276,7 +296,11 @@ TUBE_WALLS: Dict[str, Optional[Tuple[float, ...]]] = {
     "angle_ply": (45.0, -45.0, -45.0, 45.0),
     "off_axis": (20.0, 20.0, 20.0, 20.0),
     "sandwich": (0.0, 90.0, 90.0, 0.0),
+    "general": (0.0, 0.0, 0.0, 0.0),
 }
+
+#: Angle (degrees) by which the stiffness of the ``general`` wall's material is turned about the ply normal.
+GENERAL_TURN = 20.0
 
 #: Face ply and core thickness (m) of the sandwich wall of R3, with [0/90] faces on a foam core, 8 mm in all.
 SANDWICH = dict(face_ply=0.5e-3, core=6.0e-3)
@@ -296,11 +320,32 @@ TUBE_STATES: Dict[str, HygrothermalState] = {
 }
 
 
+def general_card(turn: float = 0.0) -> MaterialCard:
+    """T300/5208 as a general anisotropic material, its stiffness turned by ``turn`` degrees about the ply normal.
+
+    The card holds the full 6 x 6 C (``AnisotropicProperties3D``) where the library
+    card holds nine engineering constants. With ``turn`` the C is that of the fibre
+    at that angle, so a ply of this card at 0 degrees is a ply of the library card at
+    ``turn``. The card has no expansion data, and its strengths are still those of
+    the fibre axes, so with a turn it is for stiffness only.
+    """
+    card = create_default_library().get("T300/5208")
+    a = np.radians(turn)
+    c, s = float(np.cos(a)), float(np.sin(a))
+    axes = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+    stiffness = rotate_stiffness_to_axes(np.asarray(card.elastic.stiffness_matrix()), axes)
+    return MaterialCard(name=f"T300/5208 general, turned {turn:g}", elastic=AnisotropicProperties3D(stiffness),
+                        strength=card.strength, density=card.density,
+                        description="T300/5208 as a full 6 x 6 stiffness (reference case R7)")
+
+
 def tube_wall(name: str) -> Laminate:
     """The laminate of a wall of ``TUBE_WALLS``."""
     angles = TUBE_WALLS[name]
     if angles is None:
         return isotropic_laminate(E, NU, TUBE["wall"], alpha=ALPHA, density=RHO)
+    if name == "general":
+        return Laminate([Ply(general_card(GENERAL_TURN), TUBE["wall"] / len(angles), a) for a in angles], name="general")
     if name == "sandwich":
         skin, t = create_default_library().get("T300/5208"), SANDWICH["face_ply"]
         foam = MaterialCard(name="PVC foam H100", elastic=ElasticProperties3D.isotropic(105.0e6, 0.3),
@@ -496,6 +541,151 @@ def tube_hygrothermal(wall: str = "aluminium", state: str = "heated", h: float =
     along = [float(np.sum(r[:, k] * du[:, k]) / np.sum(r[:, k] ** 2)) for k in (0, 1)]
     return dict(extension=float(result.tip_translation[2]), growth=float(np.sum(r * du) / np.sum(r * r)),
                 twist=float(result.tip_twist), distortion=along[1] - along[0])
+
+
+# ------------------------------------------------------------------------------------- R5
+#: Span over which the R5 tip loads act (m), and the distances from the root where the stress is read.
+TIP_REGION = 0.1
+CLAMP_STATIONS: Tuple[float, ...] = (0.1, 0.2, 0.4, 0.6)
+
+#: The R5 ply drop. Ply angles from the inner face out; then the number of plies dropped from
+#: that face, the ply thickness (m), the span position of the drop (m) and the pull (N).
+PLY_DROP_STACK: Tuple[float, ...] = (0.0, 0.0, 0.0, 90.0, 0.0, 0.0, 90.0, 0.0)
+PLY_DROP: Dict[str, float] = dict(dropped=2, ply=1.0e-3, z=0.6, force=1.0e5)
+PLY_DROP_STATIONS: Tuple[float, ...] = (0.3, 0.5, 0.55, 0.6, 0.65, 0.7, 0.9)
+
+
+def wall_state(blade: BladeMesh, result, wall: str, x: float, z: float, side: int = 0) -> Dict[str, float]:
+    """Spanwise membrane force, moment, mid-surface strain and curvature of a horizontal box wall at (x, z).
+
+    ``wall`` is ``"top"`` or ``"bottom"``. The element that holds the point is
+    evaluated there, so the reading does not move with the mesh. On a line between
+    two elements ``side`` picks the one towards the root (-1) or the tip (+1). The
+    components are along z: N_zz and M_zz (about the shell's reference surface, in
+    the element's own section) and the matching strain and curvature.
+    """
+    for e in blade.elements(wall):
+        element = blade.mesh.element(e)
+        xyz = np.array([blade.mesh.node_coordinates(k) for k in element.node_ids])
+        lo, hi = xyz.min(axis=0), xyz.max(axis=0)
+        tol = 1e-9 * (hi[2] - lo[2])
+        if not (lo[0] - tol <= x <= hi[0] + tol and lo[2] - tol <= z <= hi[2] + tol):
+            continue
+        if side and (0.5 * (lo[2] + hi[2]) - z) * side < 0.0:
+            continue
+        p0 = np.asarray(element.global_coordinates(0.0, 0.0))
+        d1 = np.asarray(element.global_coordinates(1.0, 0.0)) - p0
+        d2 = np.asarray(element.global_coordinates(0.0, 1.0)) - p0
+        xi, eta = np.linalg.solve(np.array([[d1[0], d2[0]], [d1[2], d2[2]]]), [x - p0[0], z - p0[2]])
+        strain, shear = element.strain_state(result.solution.element_displacements(e), float(xi), float(eta))
+        force, moment, _ = element.section_resultants(strain, shear, None)
+        frame = np.asarray(element.frame)
+        a, b = float(frame[0][2]), float(frame[1][2])
+        return dict(force=float(force[0] * a * a + force[1] * b * b + 2.0 * force[2] * a * b),
+                    moment=float(moment[0] * a * a + moment[1] * b * b + 2.0 * moment[2] * a * b),
+                    strain=float(strain[0] * a * a + strain[1] * b * b + strain[2] * a * b),
+                    curvature=float(strain[3] * a * a + strain[4] * b * b + strain[5] * a * b))
+    raise ValueError(f"no element of {wall!r} holds x = {x}, z = {z}")
+
+
+def _tip_elements(blade: BladeMesh, *walls: str) -> list:
+    start = float(blade.span_positions[-1]) - TIP_REGION
+    return [e for wall in walls for e in blade.elements(wall) if np.asarray(blade.mesh.element(e).centroid)[2] > start]
+
+
+def box_clamp_stress(element: str = "quad8", n: int = 4, force: float = 1000.0, torque: float = 1000.0) -> Dict[str, np.ndarray]:
+    """Spanwise membrane force of the box's top wall near the clamp, under a tip shear force and a tip torque.
+
+    The force acts along y as a traction on the two webs over the last ``TIP_REGION``
+    of the span, the torque as a Bredt shear flow on all four walls there. Returns
+    arrays over ``CLAMP_STATIONS``: ``shear_corner`` and ``shear_centre`` are N_zz at
+    the corner and at the middle of the top wall over the beam's M c t / I;
+    ``torque_corner`` and ``torque_quarter`` are N_zz at the corner and a quarter of
+    the width in from it over the shear flow T / (2 A). ``shear_centre_root`` and
+    ``shear_corner_root`` are the two shear readings on the clamp line itself; the
+    corner one does not converge (the clamped corner is singular).
+    """
+    blade = box_blade(element, n)
+    b, h, t, L = (BOX[k] for k in ("width", "height", "thickness", "length"))
+    section = BoxSection(b, h, t)
+    flow = torque / (2.0 * b * h)
+    shear = LoadCase("shear").add_traction((0.0, force / (2.0 * h * TIP_REGION), 0.0), _tip_elements(blade, "left", "right"))
+    twist = LoadCase("torque")
+    for e in _tip_elements(blade, "skin"):
+        tangent = np.cross([0.0, 0.0, 1.0], np.asarray(blade.mesh.element(e).frame)[2])
+        twist.add_traction(tuple(flow / TIP_REGION * tangent), [e])
+    results = BladeStaticRunner(blade, [shear, twist]).execute().get_results()
+
+    def beam(z: float) -> float:
+        return -force * (L - 0.5 * TIP_REGION - z) * (h / 2.0) / section.second_moment_x * t
+
+    def read(case: str, x: float, z: float) -> float:
+        return wall_state(blade, results[case], "top", x, z)["force"]
+
+    zs = CLAMP_STATIONS
+    return dict(shear_corner=np.array([read("shear", b / 2.0, z) / beam(z) for z in zs]),
+                shear_centre=np.array([read("shear", 0.0, z) / beam(z) for z in zs]),
+                torque_corner=np.array([read("torque", b / 2.0, z) / flow for z in zs]),
+                torque_quarter=np.array([read("torque", b / 4.0, z) / flow for z in zs]),
+                shear_centre_root=np.array([read("shear", 0.0, 0.0) / beam(0.0)]),
+                shear_corner_root=np.array([read("shear", b / 2.0, 0.0) / beam(0.0)]))
+
+
+def ply_drop_walls() -> Tuple[Laminate, Laminate]:
+    """The R5 walls of T300/5208: the full stack and the one beyond the drop.
+
+    Plies are listed from the inner face. The outer face stays where it is, so the
+    thin wall keeps the box's reference surface (the mid-plane of the full stack) and
+    sits off it by half the dropped thickness.
+    """
+    card, t = create_default_library().get("T300/5208"), PLY_DROP["ply"]
+    angles, dropped = PLY_DROP_STACK, int(PLY_DROP["dropped"])
+    thick = Laminate([Ply(card, t, a) for a in angles], name="ply drop, full")
+    thin = Laminate([Ply(card, t, a) for a in angles[dropped:]], name="ply drop, thin", offset=0.5 * dropped * t)
+    return thick, thin
+
+
+def box_ply_drop(element: str = "quad8", n: int = 4) -> Dict[str, np.ndarray]:
+    """The box with a wall that drops its two inner plies at mid-span, pulled along z.
+
+    The pull is a uniform traction on all four walls over the last ``TIP_REGION``.
+    Returns ``extension`` (tip, m) and ``bar`` (the two-part bar with each wall's
+    axial stiffness at zero curvature and free hoop strain), ``force`` (N_zz over
+    the mean F / P at ``PLY_DROP_STATIONS``, middle of the top wall) and ``outer``
+    (the outer surface's spanwise strain there over that of each part far from the
+    drop; at the drop itself the thick side). ``outer_thin_side`` is the reading just
+    beyond the drop, and ``outer_corner`` the thick-side reading at the corner, which
+    converges slowly.
+    """
+    thick, thin = ply_drop_walls()
+    b, h, L = (BOX[k] for k in ("width", "height", "length"))
+    drop, pull = float(PLY_DROP["z"]), float(PLY_DROP["force"])
+    blade = box_blade(element, n, thickness=thick.thickness, laminate=thick)
+    for e in blade.elements("skin"):
+        if np.asarray(blade.mesh.element(e).centroid)[2] > drop:
+            blade.mesh.set_element_laminate(e, thin)
+    blade.mesh.set_material_axis((0.0, 0.0, 1.0))                # 0 degrees is along the span
+    perimeter = 2.0 * (b + h)
+    result = _run(blade, LoadCase("pull").add_traction((0.0, 0.0, pull / (perimeter * TIP_REGION)), _tip_elements(blade, "skin")))
+    top = 0.5 * thick.thickness                                  # the outer face, from the reference surface
+
+    def outer(x: float, z: float, side: int = 0) -> float:
+        state = wall_state(blade, result, "top", x, z, side)
+        return state["strain"] + top * state["curvature"]
+
+    def stiffness(laminate: Laminate) -> float:
+        a = np.asarray(integrate_abd(laminate))[:3, :3]
+        return float(a[0, 0] - a[0, 1] ** 2 / a[1, 1])
+
+    far = {False: pull / (perimeter * stiffness(thick)), True: pull / (perimeter * stiffness(thin))}
+    zs = PLY_DROP_STATIONS
+    sides = [-1 if abs(z - drop) < 1e-12 else 0 for z in zs]
+    return dict(extension=np.array([float(result.tip_translation[2])]),
+                bar=np.array([far[False] * drop + far[True] * (L - 0.5 * TIP_REGION - drop)]),
+                force=np.array([wall_state(blade, result, "top", 0.0, z, s)["force"] * perimeter / pull for z, s in zip(zs, sides)]),
+                outer=np.array([outer(0.0, z, s) / far[z > drop] for z, s in zip(zs, sides)]),
+                outer_thin_side=np.array([outer(0.0, drop, 1) / far[True]]),
+                outer_corner=np.array([outer(b / 2.0, drop, -1) / far[False]]))
 
 
 PROBLEMS: Dict[str, Callable[..., BenchmarkResult]] = {"box_gravity": box_gravity, "box_centrifugal": box_centrifugal, "box_pressure": box_pressure,

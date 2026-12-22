@@ -202,3 +202,62 @@ def test_gradient_through_the_wall_of_a_closed_tube_moves_little():
     assert abs(fe["extension"]) < 0.005 * free["extension"]
     assert abs(fe["growth"]) < 0.005 * free["growth"]
     assert abs(fe["twist"]) < 1e-9
+
+
+# ------------------------------------------------------------------------------------- R5
+def test_wall_state_reads_the_beam_stress_away_from_the_ends():
+    """Uniform pull: N_zz is F / P everywhere on a uniform box, on either side of an element line."""
+    blade = rc.box_blade("quad8", 2)
+    pull = LoadCase("pull").add_traction((0.0, 0.0, 1.0e5 / (1.2 * rc.TIP_REGION)), rc._tip_elements(blade, "skin"))
+    result = rc._run(blade, pull)
+    for side in (-1, 0, 1):
+        assert rc.wall_state(blade, result, "top", 0.05, 0.6, side)["force"] == pytest.approx(1.0e5 / 1.2, rel=5e-3)
+    with pytest.raises(ValueError):
+        rc.wall_state(blade, result, "top", 0.5, 0.6)
+
+
+def test_clamp_stress_shear_lag_and_restrained_warping():
+    c = rc.box_clamp_stress(n=2)
+    assert c["shear_centre_root"][0] == pytest.approx(0.836, abs=0.005)            # shear lag: the wall's middle lags
+    assert c["shear_corner_root"][0] > 1.3                                        # and the corner leads (singular)
+    assert np.allclose(c["shear_corner"][2:], [0.989, 0.999], atol=0.003)         # the beam's stress from 0.4 m out
+    assert np.allclose(c["shear_centre"][2:], [1.008, 1.0005], atol=0.003)
+    assert np.allclose(c["torque_corner"], [-0.212, -0.160, -0.104, -0.059], atol=0.004)   # warping held at the clamp
+    assert np.all(np.diff(np.abs(c["torque_corner"])) < 0.0)                      # and dying away along the span
+
+
+def test_ply_drop_bends_the_wall_and_carries_the_force_through():
+    d = rc.box_ply_drop(n=2)
+    assert np.allclose(d["force"], 1.0, atol=0.015)
+    assert d["outer"][3] == pytest.approx(1.66, abs=0.02) and d["outer_thin_side"][0] == pytest.approx(0.606, abs=0.01)
+    assert d["extension"][0] / d["bar"][0] == pytest.approx(1.028, abs=0.004)
+    thick, thin = rc.ply_drop_walls()
+    assert thick.z_interfaces[-1] == pytest.approx(thin.z_interfaces[-1])         # the outer face does not move
+
+
+# ------------------------------------------------------------------------------------- R7
+def test_general_card_in_the_fibre_axes_is_the_library_card():
+    from laminate_constitutive_model import Laminate, Ply, integrate_abd
+    from laminate_constitutive_model.laminate_materials import create_default_library
+
+    card, general = create_default_library().get("T300/5208"), rc.general_card()
+    for angles in ((0.0, 90.0, 90.0, 0.0), (30.0, -45.0, 60.0)):
+        a = np.asarray(integrate_abd(Laminate([Ply(card, 1.0e-3, x) for x in angles])))
+        b = np.asarray(integrate_abd(Laminate([Ply(general, 1.0e-3, x) for x in angles])))
+        assert np.abs(a - b).max() < 1e-12 * np.abs(a).max()
+
+
+def test_general_wall_is_the_off_axis_wall_given_as_a_material():
+    from laminate_constitutive_model import integrate_abd
+
+    a, b = (np.asarray(integrate_abd(rc.tube_wall(name))) for name in ("off_axis", "general"))
+    assert np.abs(a - b).max() < 1e-12 * np.abs(a).max()
+    assert abs(a[0, 2]) > 0.1 * a[0, 0]                      # the wall couples extension and shear
+
+
+def test_tube_of_a_general_material_answers_as_the_off_axis_tube():
+    pytest.importorskip("implicit_geometry_kernel")
+    ply, material = rc.tube_response("straight", "off_axis", 0.3), rc.tube_response("straight", "general", 0.3)
+    for name in rc.TUBE_LOADS:
+        assert np.abs(ply[name] - material[name]).max() < 1e-8 * np.abs(ply[name]).max()
+    assert abs(material["fz"][3]) > 10.0 * abs(material["fz"][2])      # extension-twist coupling is there to be matched
