@@ -16,7 +16,7 @@ them as inputs. This page grows one case at a time, R1 to R7.
 | R4 | Heated and moisture-loaded closed tubes | below |
 | R5 | Stress near a clamp and at a ply drop | below |
 | R6 | Fibre angles from a ply book's rules: a tube with a geodesic tape | below |
-| R7 | A ply of a general anisotropic material | open |
+| R7 | A ply of a general anisotropic material | below |
 
 ## R1 · Short cantilever boxes
 
@@ -503,6 +503,44 @@ lie inside the band the tows sweep. A full wound wall needs that kernel work. Th
 axis is the kernel's E `e1`, the projected +z, which on this straight tube is the
 meridian (kernel decision 0044 concerns bent axes). Linear statics only.
 
+## R7 · A ply of a general anisotropic material
+
+### Method
+
+laminate-constitutive-model 0.10.0 added a general elastic law for a ply, any
+symmetric positive-definite 6 × 6 stiffness (`AnisotropicProperties3D`); a ply of a
+shell needs it monoclinic about its normal, so that in-plane and transverse shear do
+not couple. `general_card` gives T300/5208 that way, in the fibre axes or with the
+stiffness turned about the normal. `TUBE_WALLS["general"]` is four plies at 0° of the
+card turned by 20° (`GENERAL_TURN`): the off-axis wall of R2, given as a material
+instead of as a ply angle. The check is that the two say the same.
+
+### Results
+
+| Check | Largest relative difference |
+|---|---|
+| ABD of a laminate of the general card in the fibre axes against the library card, two stacks | under 1e-12 |
+| ABD of the general wall against the off-axis wall | 4e-16 |
+| Tip motion of the straight tube under the four loads of R2, general wall against off-axis wall (h = 0.3) | 1.6e-11 |
+
+The tube has the couplings of an off-axis wall for the general material to match:
+under the axial load the tip twists 82 µrad for 5.2 µm of extension.
+
+### Findings
+
+- **A general material answers as the orthotropic card it was made from**, to
+  round-off, through the laminate, the shell section and the solve. The section model
+  can hand either form across and expect the same shell.
+- **The pin moved to laminate-constitutive-model 0.12.0** for this (0.8.0 before).
+
+### Limits
+
+The turned card is for stiffness: it has no expansion coefficients, and its
+strengths are those of the fibre axes, which a failure criterion would read in the
+turned axes. A stiffness that is not monoclinic about the ply normal is refused by
+`Ply`, in the constitutive model, and has no shell here. No material that is not a
+turned orthotropic one has been run.
+
 ## In CI
 
 | Check | Tolerance in the test |
@@ -527,3 +565,4 @@ meridian (kernel decision 0044 concerns bent axes). Linear statics only.
 | R5 `wall_state` reads F / P on a uniformly pulled box, either side of an element line | 0.5% |
 | R5 clamp at n = 2: centre 0.836 at the root, beam stress from 0.4 m, torque's axial force -0.212 to -0.059 and decaying | 0.005; 0.003; 0.004 |
 | R5 ply drop at n = 2: force carried through, outer strain 1.66 and 0.606 either side, extension 1.028 of the bars | 1.5%; 0.02, 0.01; 0.004 |
+| R7 general card against the library card (ABD), general wall against off-axis wall (ABD), and the two tubes' tip motion | 1e-12; 1e-12; 1e-8 |
