@@ -113,7 +113,7 @@ class BladeBuilder:
             "or quadratic_shell_mesh(...) of it for curved 8-node quads (docs/conventions/DEPRECATED.md)")
 
     @staticmethod
-    def from_shell_mesh(shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0),
+    def from_shell_mesh(shell_mesh, geometry=None, material_axis=None,
                         exclude=(), kirchhoff=False) -> "KernelMeshBladeBuilder":  # noqa: F821
         """Use the geometry kernel's own ``ShellMesh`` (``implicit_geometry_kernel.mesh.shell_mesh``).
 
