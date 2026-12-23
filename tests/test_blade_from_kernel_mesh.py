@@ -251,7 +251,7 @@ def _bent_geometry():
 
 
 @pytest.mark.skipif(not hasattr(kernel_mesh, "axis_directions"),
-                    reason="needs the kernel's axis tangent for E (kernel decision 0044, after v0.9.16)")
+                    reason="needs the kernel's axis tangent for E (kernel decision 0044, v0.9.17)")
 def test_wall_zero_degree_axis_is_the_kernels_frame_on_a_bent_blade(laminates):
     """Kernel decision 0044: E's e1 is the reference axis tangent projected onto the element. The builder
     takes that axis from the kernel, so each wall element's 0-degree direction is the kernel's e1, the
