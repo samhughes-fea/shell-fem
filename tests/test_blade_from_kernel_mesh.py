@@ -16,7 +16,7 @@ AIRFOIL = Airfoil.naca4("0024")
 def _geometry(key="2D-F-LC-2R", length=4.0):
     stations = [Station(0.0, 1.0, AIRFOIL, pitch_axis=0.3), Station(length, 1.0, AIRFOIL, pitch_axis=0.3)]
     return BladeGeometry(stations, key, 0.003, pitch_axis=0.3, spar_cap_thickness=0.008,
-                         shear_web_thickness=0.002, web_positions=(0.18, 0.48))
+                         shear_web_thickness=0.002, web_positions=(0.18, 0.48), trailing_edge="pinch")
 
 
 @pytest.fixture(scope="module")
@@ -125,7 +125,7 @@ def test_rib_and_tip_zero_degree_axis_is_the_kernels(ribbed):
     """The span axis is normal to ribs and the tip closure: there the 0-degree axis is the
     kernel's reference frame (``reference_frames``' fallback: the section's twisted chord
     from kernel decision 0026, ``+x`` before it), not an element edge."""
-    from implicit_geometry_kernel.mesh.shell.frames import reference_frames
+    from implicit_geometry_kernel.mesh import reference_frames
 
     sm, blade = ribbed
     by_id = {e.element_id: e for e in blade.mesh.shell_elements}
@@ -239,3 +239,48 @@ def test_section_load_cuts_from_the_probe_match_the_plane_cuts(ribbed):
         assert np.array_equal(a, b)
     assert [[e.element_id for e in c] for c in probed._cut_elements] == \
         [[e.element_id for e in c] for c in plane._cut_elements]
+
+
+def _bent_geometry():
+    """A two-web blade whose axis bends flapwise (offset y = 0.03 z^2): the tangent leans 13 degrees at z = 4."""
+    stations = [Station(float(z), 1.0, AIRFOIL, pitch_axis=0.3, offset=(0.0, 0.03 * float(z) ** 2))
+                for z in np.linspace(0.0, 4.0, 9)]
+    return BladeGeometry(stations, "2D-F-LC-0R", 0.003, pitch_axis=0.3, spar_cap_thickness=0.008,
+                         shear_web_thickness=0.002, web_positions=(0.18, 0.48), span_interp="pchip",
+                         trailing_edge="pinch")
+
+
+@pytest.mark.skipif(not hasattr(kernel_mesh, "axis_directions"),
+                    reason="needs the kernel's axis tangent for E (kernel decision 0044, v0.9.17)")
+def test_wall_zero_degree_axis_is_the_kernels_frame_on_a_bent_blade(laminates):
+    """Kernel decision 0044: E's e1 is the reference axis tangent projected onto the element. The builder
+    takes that axis from the kernel, so each wall element's 0-degree direction is the kernel's e1, the
+    direction the kernel's layer angles are measured from. A fixed +z is a different direction there."""
+    geo = _bent_geometry()
+    sm = kernel_mesh.shell_mesh(geo, h=0.2)
+    axes = kernel_mesh.element_axes(sm, geo)
+    blade = BladeBuilder.from_shell_mesh(sm, geo).build(by_label(sm, **laminates), FSDTModel())
+    fixed = BladeBuilder.from_shell_mesh(sm, geo, material_axis=(0.0, 0.0, 1.0)).build(by_label(sm, **laminates),
+                                                                                    FSDTModel())
+    ours = {e.element_id: e for e in blade.mesh.shell_elements}
+    theirs = {e.element_id: e for e in fixed.mesh.shell_elements}
+    checked, turned = 0, 0.0
+    for i, surface in enumerate(sm.surface):
+        if surface not in ("skin", "web"):
+            continue
+        for eid in blade.source_elements[i]:
+            assert np.allclose(ours[eid].frame[0], np.asarray(axes.e1)[i], atol=1e-9), (i, eid)
+            turned = max(turned, float(np.degrees(np.arccos(min(1.0, abs(ours[eid].frame[0] @ theirs[eid].frame[0]))))))
+            checked += 1
+    assert checked >= sum(surface in ("skin", "web") for surface in sm.surface)
+    assert turned > 5.0  # walls that face across the bend turn by the lean of the axis
+
+
+def test_wall_zero_degree_axis_is_the_span_axis_on_a_straight_blade(laminates):
+    """On a straight axis the kernel's axis is +z: the default and a given +z build the same model."""
+    geo = _geometry("2D-F-LC-0R")
+    sm = kernel_mesh.shell_mesh(geo, h=0.25)
+    a = BladeBuilder.from_shell_mesh(sm, geo).build(by_label(sm, **laminates), FSDTModel())
+    b = BladeBuilder.from_shell_mesh(sm, geo, material_axis=(0.0, 0.0, 1.0)).build(by_label(sm, **laminates), FSDTModel())
+    for ea, eb in zip(a.mesh.shell_elements, b.mesh.shell_elements):
+        assert np.array_equal(ea.frame, eb.frame)

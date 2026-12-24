@@ -1,0 +1,283 @@
+{
+ "example": "43_section_reference_hygrothermal",
+ "tube": {
+  "chord": 0.4,
+  "thickness_ratio": 0.5,
+  "wall": 0.008,
+  "length": 2.0
+ },
+ "alpha": 2.36e-05,
+ "h": 0.1,
+ "h_fine": 0.05,
+ "states": {
+  "heated": "delta_temperature = 50 K",
+  "moist": "delta_moisture = 0.005",
+  "gradient": "50 K across the wall, mid-plane unchanged"
+ },
+ "theory": {
+  "aluminium/heated": {
+   "extension": 0.00236,
+   "growth": 0.0011800000000000003,
+   "twist": -0.0,
+   "distortion": 0.0
+  },
+  "aluminium/gradient": {
+   "extension": 0.0,
+   "growth": 0.0,
+   "twist": -0.0,
+   "distortion": 0.0
+  },
+  "cross_ply/heated": {
+   "extension": 0.00015239292021028278,
+   "growth": 7.61964601051414e-05,
+   "twist": 1.4508663732000557e-18,
+   "distortion": 0.0
+  },
+  "cross_ply/moist": {
+   "extension": 0.00040140459130858386,
+   "growth": 0.00020070229565429193,
+   "twist": 3.87241914555175e-18,
+   "distortion": 0.0
+  },
+  "cross_ply/gradient": {
+   "extension": 0.0,
+   "growth": 0.0,
+   "twist": -0.0,
+   "distortion": 0.0
+  },
+  "angle_ply/heated": {
+   "extension": 0.00015239292021028257,
+   "growth": 7.619646010514166e-05,
+   "twist": -0.0,
+   "distortion": 0.0
+  },
+  "angle_ply/moist": {
+   "extension": 0.0004014045913085821,
+   "growth": 0.00020070229565429275,
+   "twist": -0.0,
+   "distortion": 0.0
+  },
+  "angle_ply/gradient": {
+   "extension": 0.0,
+   "growth": 0.0,
+   "twist": -0.0,
+   "distortion": 0.0
+  },
+  "off_axis/heated": {
+   "extension": 0.00026496604593426865,
+   "growth": 0.0009935169770328653,
+   "twist": 0.011543394045492397,
+   "distortion": 0.0
+  },
+  "off_axis/moist": {
+   "extension": 0.0007018666706430661,
+   "growth": 0.002649066664678466,
+   "twist": 0.03080977058405444,
+   "distortion": 0.0
+  },
+  "off_axis/gradient": {
+   "extension": 9.698266653090897e-23,
+   "growth": -8.86303374036951e-22,
+   "twist": -2.272258194001655e-20,
+   "distortion": 0.0
+  },
+  "sandwich/heated": {
+   "extension": 0.0001517031900748076,
+   "growth": 7.58515950374039e-05,
+   "twist": 1.4227908218441922e-18,
+   "distortion": 0.0
+  },
+  "sandwich/moist": {
+   "extension": 0.00039958783471148225,
+   "growth": 0.00019979391735574134,
+   "twist": 3.797623362913499e-18,
+   "distortion": 0.0
+  },
+  "sandwich/gradient": {
+   "extension": -1.5929760583015875e-20,
+   "growth": 9.680035166053338e-21,
+   "twist": -7.435773503368286e-36,
+   "distortion": 0.0
+  }
+ },
+ "response": {
+  "aluminium/heated": {
+   "extension": 0.002371413641478298,
+   "growth": 0.001181129296780988,
+   "twist": 2.2139927599790695e-11,
+   "distortion": -2.284143638718898e-05
+  },
+  "aluminium/gradient": {
+   "extension": -3.5652030853563106e-06,
+   "growth": -5.395637183308417e-06,
+   "twist": -1.7125574687731962e-10,
+   "distortion": 0.0001524168569877729
+  },
+  "cross_ply/heated": {
+   "extension": 0.00015244428271159768,
+   "growth": 7.588233322461113e-05,
+   "twist": 1.2681590667900383e-12,
+   "distortion": 9.196054871526591e-06
+  },
+  "cross_ply/moist": {
+   "extension": 0.00040153988068961587,
+   "growth": 0.00019987488207153322,
+   "twist": 3.3403574332272804e-12,
+   "distortion": 2.42225074646608e-05
+  },
+  "cross_ply/gradient": {
+   "extension": -1.3802964130209887e-07,
+   "growth": -3.6098182948237315e-07,
+   "twist": -8.600447448349735e-12,
+   "distortion": 1.051408237128693e-05
+  },
+  "angle_ply/heated": {
+   "extension": 0.00015455503203496248,
+   "growth": 7.655174176386303e-05,
+   "twist": -6.021600536039949e-07,
+   "distortion": -8.871999828197885e-06
+  },
+  "angle_ply/moist": {
+   "extension": 0.0004070996171152377,
+   "growth": 0.00020163811136555843,
+   "twist": -1.5860960593627945e-06,
+   "distortion": -2.336894299428567e-05
+  },
+  "angle_ply/gradient": {
+   "extension": -6.051333855091077e-07,
+   "growth": 2.9284250579902746e-06,
+   "twist": 9.39086397648248e-05,
+   "distortion": -8.50233790347281e-05
+  },
+  "off_axis/heated": {
+   "extension": 0.0002654937157272077,
+   "growth": 0.0009771090167964543,
+   "twist": 0.011408829835502836,
+   "distortion": 0.00046095196764283774
+  },
+  "off_axis/moist": {
+   "extension": 0.0007032656309565298,
+   "growth": 0.0026053071526127175,
+   "twist": 0.030450961299153863,
+   "distortion": 0.0012292962984978202
+  },
+  "off_axis/gradient": {
+   "extension": 1.5033098483198983e-06,
+   "growth": 2.4875769925218355e-06,
+   "twist": 0.00017129595451654772,
+   "distortion": -5.913859079868119e-05
+  },
+  "sandwich/heated": {
+   "extension": 0.0001517683972571322,
+   "growth": 7.589959431582855e-05,
+   "twist": 6.059854349537031e-13,
+   "distortion": -1.313202238338617e-06
+  },
+  "sandwich/moist": {
+   "extension": 0.0003997595911312377,
+   "growth": 0.0001999203479714981,
+   "twist": 1.596173270243274e-12,
+   "distortion": -3.4589888234858404e-06
+  },
+  "sandwich/gradient": {
+   "extension": -2.948265868790332e-07,
+   "growth": -2.0081728321381987e-07,
+   "twist": -1.595549903470207e-11,
+   "distortion": 5.551893835170722e-06
+  }
+ },
+ "coarse": {
+  "aluminium/heated": {
+   "extension": 0.0023722733212673736,
+   "growth": 0.0011810271536808908,
+   "twist": 2.2500982755609105e-11,
+   "distortion": -1.9807237639256738e-05
+  },
+  "aluminium/gradient": {
+   "extension": -3.6368454013888803e-06,
+   "growth": -5.44796544171311e-06,
+   "twist": -1.5748037624246441e-10,
+   "distortion": 0.00015390539378584136
+  },
+  "cross_ply/heated": {
+   "extension": 0.0001524501590768436,
+   "growth": 7.587392085530799e-05,
+   "twist": 1.2878545068698656e-12,
+   "distortion": 9.442133654680363e-06
+  },
+  "cross_ply/moist": {
+   "extension": 0.00040155535909889266,
+   "growth": 0.00019985272380028626,
+   "twist": 3.392199109247926e-12,
+   "distortion": 2.487068162687167e-05
+  },
+  "cross_ply/gradient": {
+   "extension": -1.3958691824292443e-07,
+   "growth": -3.6191942190761657e-07,
+   "twist": -8.36860279418357e-12,
+   "distortion": 1.0541356519170847e-05
+  },
+  "angle_ply/heated": {
+   "extension": 0.00015468579357680572,
+   "growth": 7.65469681276549e-05,
+   "twist": -6.221909265175225e-07,
+   "distortion": -8.686853080310566e-06
+  },
+  "angle_ply/moist": {
+   "extension": 0.00040744404442321253,
+   "growth": 0.00020162553755643042,
+   "twist": -1.6388575941004297e-06,
+   "distortion": -2.2881264468500498e-05
+  },
+  "angle_ply/gradient": {
+   "extension": -6.133445515862421e-07,
+   "growth": 2.925842215317533e-06,
+   "twist": 9.341648214275094e-05,
+   "distortion": -8.493041397063327e-05
+  },
+  "off_axis/heated": {
+   "extension": 0.0002655760111304796,
+   "growth": 0.000977002597733367,
+   "twist": 0.011406767317781891,
+   "distortion": 0.0004640129455348674
+  },
+  "off_axis/moist": {
+   "extension": 0.0007034850440559899,
+   "growth": 0.00260502342548404,
+   "twist": 0.030445462730048358,
+   "distortion": 0.0012374572762029394
+  },
+  "off_axis/gradient": {
+   "extension": 1.4983278079042749e-06,
+   "growth": 2.488822009044755e-06,
+   "twist": 0.00017130416208505615,
+   "distortion": -5.917766622595963e-05
+  },
+  "sandwich/heated": {
+   "extension": 0.0001517744079989435,
+   "growth": 7.590107639613267e-05,
+   "twist": 6.270258277645265e-13,
+   "distortion": -1.3538486740203134e-06
+  },
+  "sandwich/moist": {
+   "extension": 0.00039977542348983326,
+   "growth": 0.0001999242517869636,
+   "twist": 1.6515947625174077e-12,
+   "distortion": -3.5660519723535442e-06
+  },
+  "sandwich/gradient": {
+   "extension": -3.002660853154736e-07,
+   "growth": -2.0242434631952743e-07,
+   "twist": -1.526689311032128e-11,
+   "distortion": 5.596216539410491e-06
+  }
+ },
+ "curved": {
+  "aluminium/heated": {
+   "extension": 0.0023711479121621523,
+   "growth": 0.0011810201468951643,
+   "twist": -2.828462601246177e-12,
+   "distortion": -1.9755125272712332e-05
+  }
+ }
+}

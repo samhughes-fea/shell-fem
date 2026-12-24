@@ -32,8 +32,10 @@ mesh's layer thicknesses (within ``thickness_tol``).
 ``build_layered`` takes one function, ``laminate_for(keys, thicknesses, z)``, and
 calls it with each element's own layer keys and thicknesses (innermost first, as
 the kernel's layer extents give them) at the element's centroid; the stack it
-returns is offset by the mesh eccentricity. A ply book binds there; shell-fem never
-imports one.
+returns is offset by the mesh eccentricity. Where the kernel reports fibre angles
+(``layer_angles``, from a ply book's fibre rules) they are passed on as
+``laminate_for(keys, thicknesses, z, angles=)``. A ply book binds there; shell-fem
+never imports one.
 
 ``build_pcomp`` skips that lookup. It takes one :class:`PcompAssignment` per kernel
 element: the plies already chosen for that partition, bottom to top, and
@@ -50,6 +52,7 @@ parts), ``caps``, ``webs``, ``ribs``, ``tip_closure`` and ``all``. Node sets:
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Dict, List, Sequence, Tuple
 
@@ -59,6 +62,8 @@ from laminate_constitutive_model.laminate_kinematics import KinematicModel
 from laminate_constitutive_model.laminate_mechanics import Laminate, Ply
 
 #: kernel surfaces flat in a plane of constant z (the kernel's rib and tip closure)
+#: The span axis: the 0-degree reference where the kernel gives no axis tangent.
+_SPAN_AXIS = (0.0, 0.0, 1.0)
 _FLAT = ("rib", "tip_closure")
 
 
@@ -115,13 +120,18 @@ class KernelMeshBladeBuilder:
     geometry:
         The ``BladeGeometry`` it was meshed from (optional; kept on the result).
     material_axis:
-        The 0-degree ply direction, projected onto each element (the span axis by
-        default). Ribs and the tip closure are normal to the span axis; there the
-        direction is the kernel's (``implicit_geometry_kernel.mesh.shell.frames.
-        reference_frames``): the axis projected onto the element, or, where the axis
-        is normal to it, the kernel's fallback, the section's twisted chord from the
-        leading edge to the trailing edge (kernel decision 0026; ``+x`` in kernels
-        before it).
+        The 0-degree ply direction, projected onto each element. By default
+        (``None``) it is the kernel's: the blade's reference axis tangent at the
+        element's span position (``implicit_geometry_kernel.mesh.axis_directions``,
+        kernel decision 0044), which is the axis the kernel's laminate frame E and its
+        fibre-rule angles (``layer_angles``) are measured from. On a straight blade
+        that is the span axis ``+z``; on a prebent or swept blade it follows the axis.
+        Without ``geometry``, or on a kernel before the axis tangent (0.9.16 and
+        earlier), it is ``+z``. A given direction is one fixed axis for the whole
+        blade. Ribs and the tip closure are normal to the span axis; there the
+        direction is the kernel's (``implicit_geometry_kernel.mesh.reference_frames``):
+        the section's twisted chord from the leading edge to the trailing edge
+        (kernel decision 0026; ``+x`` in kernels before it).
     exclude:
         Kernel surfaces to leave out of the model, e.g. ``("tip_closure",)`` for a
         segment whose tip is open, as in thin-walled beam benchmarks. Nodes only those
@@ -132,7 +142,7 @@ class KernelMeshBladeBuilder:
         ``CLPTModel()``. Refused on the curved second-order mesh.
     """
 
-    def __init__(self, shell_mesh, geometry=None, material_axis=(0.0, 0.0, 1.0), exclude=(), kirchhoff=False):
+    def __init__(self, shell_mesh, geometry=None, material_axis=None, exclude=(), kirchhoff=False):
         if not len(shell_mesh.elements):
             raise ValueError("the shell mesh has no elements")
         exclude = tuple(exclude)
@@ -217,6 +227,15 @@ class KernelMeshBladeBuilder:
         such as plybook's ``PlyBook.laminate`` fits as it is; this method never
         reads one. Elements with equal keys, thicknesses and ``z`` share one call.
 
+        Where the mesh carries fibre angles (``shell_mesh.layer_angles``, kernel
+        decision 0051: a ply book's fibre rules evaluated on the surface), the call is
+        ``laminate_for(keys, thicknesses, z, angles=angles)``: one angle per layer in
+        radians, counter-clockwise about the element normal from the kernel's laminate
+        frame E's ``e1`` (the element's 0-degree axis here), NaN for a layer with no
+        rule, where the ply book keeps its own angle. A mesh without angles is called
+        as before, so a ``laminate_for`` without ``angles`` keeps working. shell-fem
+        never evaluates a rule or converts an angle; the ply book binds it.
+
         The stack is placed by the mesh: its offset is the returned laminate's
         ``offset`` plus the stack mid-plane of the kernel's layer intervals
         (``-eccentricity``), so a capped skin's mid-plane lies inside the node surface by
@@ -229,12 +248,22 @@ class KernelMeshBladeBuilder:
         calls: Dict[Tuple, Laminate] = {}
         stacks: Dict[Tuple, Laminate] = {}
 
+        layer_angles = tuple(getattr(sm, "layer_angles", ()) or ())
+
         def laminate_at(i: int, z: float) -> Laminate:
             keys = tuple(sm.layers[i])
             thicknesses = tuple(float(t) for t in sm.layer_thicknesses[i])
-            call = (keys, thicknesses, z)
+            angles = tuple(float(a) for a in layer_angles[i]) if layer_angles else None
+            # NaN never equals itself: key the cache on None where a layer has no angle
+            call = (keys, thicknesses, z, None if angles is None else tuple(None if math.isnan(a) else a for a in angles))
             if call not in calls:
-                lam = laminate_for(keys, thicknesses, z)
+                if angles is None:
+                    lam = laminate_for(keys, thicknesses, z)
+                else:
+                    if len(angles) != len(keys):
+                        raise ValueError(f"the mesh gives {len(angles)} layer angles for the {len(keys)} layers "
+                                         f"{', '.join(map(repr, keys))}")
+                    lam = laminate_for(keys, thicknesses, z, angles=angles)
                 if not isinstance(lam, Laminate):
                     raise TypeError(f"laminate_for returned {type(lam).__name__}, not a Laminate, for {keys}")
                 total = sum(thicknesses)
@@ -309,7 +338,9 @@ class KernelMeshBladeBuilder:
 
 
         sm = self.shell_mesh
-        flat_axes = self._flat_axes() if material_axes is None and "material_axis" not in element_options else {}
+        own_axes = material_axes is None and "material_axis" not in element_options
+        flat_axes = self._flat_axes() if own_axes else {}
+        kernel_axes = self._kernel_axes() if own_axes and self.material_axis is None else None
         xyz = np.asarray(sm.nodes, dtype=float)
         mesh = FEAMesh()
         for k, p in enumerate(xyz):
@@ -336,7 +367,8 @@ class KernelMeshBladeBuilder:
             sets = list(dict.fromkeys(sets))
             options = dict(element_options)
             if material_axes is None:
-                options.setdefault("material_axis", flat_axes.get(i, self.material_axis))
+                default = self.material_axis if kernel_axes is None else kernel_axes[i]
+                options.setdefault("material_axis", flat_axes.get(i, default))
             else:
                 options["material_axis"] = material_axes[i]
             tri_options = {k: v for k, v in options.items() if k != "membrane"}
@@ -401,9 +433,11 @@ class KernelMeshBladeBuilder:
         is left as it is.
         """
         axis = self.material_axis
-        if axis is None or callable(axis) or hasattr(axis, "direction_at"):
+        if callable(axis) or hasattr(axis, "direction_at"):
             return {}
-        from implicit_geometry_kernel.mesh.shell.frames import reference_frames
+        if axis is None:
+            axis = _SPAN_AXIS
+        from implicit_geometry_kernel.mesh import reference_frames
 
         sm = self.shell_mesh
         flat = dict.fromkeys(p for p, surface in zip(sm.partition, sm.surface)
@@ -415,6 +449,24 @@ class KernelMeshBladeBuilder:
             for i, e1 in zip(rf.element, rf.frame[:, 0]):
                 out[int(i)] = e1
         return out
+
+    def _kernel_axes(self) -> np.ndarray:
+        """The kernel's reference axis for the laminate frame E at each kernel element, ``(n, 3)``.
+
+        The blade's reference axis tangent at the element's centroid ``z`` (kernel
+        decision 0044); each element projects it onto its own surface, as the kernel
+        does for E's ``e1``. ``+z`` with no geometry, or on a kernel without
+        ``mesh.axis_directions``.
+        """
+        import implicit_geometry_kernel.mesh as kernel_mesh
+
+        sm = self.shell_mesh
+        xyz = np.asarray(sm.nodes, dtype=float)
+        z = np.array([xyz[list(conn), 2].mean() for conn in sm.elements])
+        directions = getattr(kernel_mesh, "axis_directions", None)
+        if self.geometry is None or directions is None:
+            return np.tile(_SPAN_AXIS, (len(z), 1))
+        return np.asarray(directions(self.geometry, z), dtype=float)
 
     def __repr__(self) -> str:
         sm = self.shell_mesh

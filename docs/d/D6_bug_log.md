@@ -9,6 +9,8 @@ deleted. GitHub issues stays the live tracker.
 |---|---|---|---|---|
 | [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Open | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Open | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
+| [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Not a defect (#170) | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
+| [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -28,6 +30,100 @@ gives it can come from different stations near a ply drop. See the issue.
 
 **Status:** Open. A tie in the drape table lookup makes the test order-dependent. See
 the issue.
+
+## Solvers (SO)
+
+### SO-001
+
+**Symptom:** on the pinched cylinder at R/t = 100, regular meshes of N = 4, 8, 16, 32
+and 64, `tri3_mitc3p` reads 0.361, 0.705, 0.892, 0.971 and 0.999 of the reference where
+{cite:t}`ko2017benchmarks` print 0.407, 0.768, 0.931, 0.985 and 1.002 for MITC3+.
+
+**Evidence:** the same element is within 0.6% of the published values on the
+Scordelis-Lo roof from N = 8, equals OpenSG's MITC3+ on a flat triangle to round-off
+and converges to the same limit on the cylinder. Flipping the mesh diagonals does not
+close the gap (0.346, 0.703, 0.898, 0.975), nor does the drilling factor between 1e-5
+and 1e-1 ([V11](../v/V11_curvature_matrix.md#thin-shell-convergence)).
+
+**Diagnosis:** the element is the published MITC3+; the published cylinder column is
+not reached by it. A second MITC3+ was written from the papers alone
+(`shell_fem.verification.mitc3_plus_continuum`): the 3D continuum shell of
+{cite:t}`lee2014` with five unknowns per node, the corner rotations on
+f_i = h_i - f4/3, two Gauss points through the thickness and no shear correction factor.
+
+- Its 17 × 17 single-element eigenvalues equal those {cite:t}`lee2015modal` print
+  (Table 2) to their five digits, and so do those of `tri3_mitc3p` taken to the same
+  basis (`uncondensed_stiffness_matrix`). The two condensed matrices are equal to
+  1e-6 on a flat triangle.
+- It reproduces the plate columns of {cite:t}`ko2017benchmarks` (Tables 2 and 4, t/L
+  = 1/100) within 0.3% at N = 4, 8 and 16 when the cell diagonals alternate row by row
+  (clamped 0.9315, 0.9804, 0.9944 against 0.9321, 0.9817, 0.9947; simply supported
+  0.9698, 0.9936, 0.9998 against 0.9690, 0.9963, 1.002); a uniform split misses by up
+  to 5%.
+- On the pinched cylinder it agrees with `tri3_mitc3p` (0.364 and 0.705 at N = 4 and
+  8 against 0.361 and 0.705) and no split of the cells reaches the published 0.407 at
+  N = 4: uniform 0.364, flipped 0.349, alternating rows or columns 0.342 to 0.379,
+  alternating in both directions 0.377, four quadrants 0.346 or 0.372. Neither do
+  averaged or element normals in place of the exact ones (0.345 to 0.360), the five
+  unknowns per node, the shear correction factor or the corner functions. On the distorted mesh of their Fig. 9(c)
+  it reads 0.353, 0.687, 0.887 and 0.971 against their 0.409, 0.724, 0.899 and 0.973.
+- Against MITC3+ values from the same group on other problems ({cite:t}`jun2018`,
+  Tables 6 and 7, two mesh patterns each) it is within about 1%: the two uniform splits
+  read 1.039 and 1.012 on the pinched hemisphere at 4 × 4 against their 1.028 and
+  1.000, and 0.724 and 0.666 on the Scordelis-Lo roof against their 0.731 and 0.668
+  (one-off runs on the same element code, not kept in the tests).
+
+So `tri3_mitc3p` is a faithful MITC3+ and the cylinder column of the 2017 paper was
+computed on a mesh, or in a form, that the paper does not describe. No change to the
+element.
+
+**Status:** Not a defect (#170). `tests/test_mitc3_plus_published.py` holds the
+eigenvalues, the plate tables, the agreement of the two codes and the cylinder gap;
+`tests/test_thin_shell_convergence.py` still holds the gap inside 7%.
+
+### SO-002
+
+**Symptom:** a uniformly heated closed tube on the curved shell elements (`quad8_curved`,
+the kernel's second-order mesh) changes shape as well as size where its curvature varies
+round the section. The straight elliptical aluminium tube of the section reference cases
+(chord 0.4, 2 to 1, wall 8 mm, 2 m, clamped root), heated by 50 K, grows at mid-span by
+0.88 alpha dT along its long axis and 1.49 alpha dT along its short axis, where an
+unrestrained isotropic body grows by alpha dT in every direction with no stress away from
+the clamp.
+
+**Evidence:** found while building reference case R4. The same tube on the kernel's flat
+Quad4 facets grows by 1.004 and 0.987 alpha dT, and flat `quad8` is right too. A circular
+tube on the curved elements is right (0.9997). The error does not move with the mesh (32 or
+64 elements round) and is constant along the span; the tip extension (1.005 alpha dT L) and
+the twist of a wall with a free shear strain are right on both meshes. Integrating the
+thermal load on the membrane rule does not change it.
+
+**Cause:** the curved elements' bending and transverse shear strains took the whole
+displacement gradient u,b into their director terms (d,a . u,b and d . u,a, R3 §3.1). A
+uniform stretch eps of a curved surface then bends it by b eps (b the curvature): the
+bending strain was Koiter's change of curvature, not zero for a dilation, and the
+assumed-director elements (Quad4, MITC4+, MITC3+) also sheared it through the director's
+tangent part. On a circle the spurious moment is uniform and only shifts the radius; on an
+ellipse it varies and bends the section. Checked element by element: the nodal field
+u = eps x gave bending strains of order eps b and K u - F of order F on every curved element.
+
+**Fix:** the director terms now see w,b = u,b - eps_cb e_c, the gradient without its
+membrane stretch, which makes the bending strain the modified one of Koiter and of
+Budiansky and Sanders, zero for rigid motions and uniform dilations. The hygrothermal load
+of the selective elements (curved Quad8, Tri6) is split between the two rules as their
+stiffness is, so K u_free = F holds element by element. A free heated elliptical tube now
+grows by exactly alpha dT x on curved Quad8, Quad4, MITC4+ and MITC3+ (round-off);
+MITC9 and Tri6 converge to it with the mesh (their assumed membrane cannot hold a constant
+strain on a curved element exactly). The clamped tube of the symptom reads 1.02 and 1.01
+alpha dT at mid-span on 32 × 10 curved Quad8, as flat Quad8 does (1.006, 1.018): what
+remains is the clamp's hold on the section shape, which reaches most of the span on this
+tube. Mechanical results move by order (t/R)^2: under 0.03% on the curvature matrix's
+problems, and the pressurised tube of V12 moves onto pR^2/(Et) (1.002 to 1.000) because
+the old measure put a small bending moment in it.
+
+**Status:** Fixed (#171). Tests: `test_a_uniform_dilation_does_not_bend_or_shear_a_curved_element`,
+`test_a_free_heated_elliptical_tube_grows_without_changing_shape`. R4 can move back to the
+curved kernel mesh.
 
 ## Packaging (PK)
 

@@ -11,7 +11,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Sam Hughes" }]
 requires-python = ">=3.11"
-dependencies = ["numpy>=1.22", "laminate-constitutive-model>=0.8.0"]
+dependencies = ["numpy>=1.22", "laminate-constitutive-model>=0.10.0"]
 keywords = [
     "composites", "laminate", "finite element", "FEA", "shell", "wind turbine blade",
     "classical laminate theory", "failure criteria", "CalculiX", "Nastran",
@@ -31,9 +31,12 @@ classifiers = [
 [project.optional-dependencies]
 # blade shell models on the geometry kernel's shell mesh (BladeBuilder.from_shell_mesh,
 # KernelPatchSurface); not on PyPI yet, so requirements/geometry.txt pins it on GitHub
-blade = ["implicit-geometry-kernel>=0.9.12"]
+blade = ["implicit-geometry-kernel>=0.9.15"]
 sparse = ["scipy>=1.8"]
 gmsh = ["gmsh>=4.11"]
+# element-level cross-check against OpenSG's MITC shell elements (V10); it calls
+# OpenSG internals, so the release is pinned
+opensg = ["opensg==2.4.0"]
 plots = ["matplotlib>=3.5"]
 examples = ["scipy>=1.8", "matplotlib>=3.5", "gmsh>=4.11"]
 dev = ["scipy>=1.8", "pytest>=7", "gmsh>=4.11", "matplotlib>=3.5", "build>=1.0", "twine>=5"]

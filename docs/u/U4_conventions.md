@@ -19,7 +19,7 @@
 | Setting | Default | Where to change it |
 |---|---|---|
 | Shell element of the mesh builders and Gmsh | `"quad8_curved"` (`FEAMesh.rectangular_plate` is a Quad4 helper) | `element=` |
-| Material 0° axis | global x projected onto the element; along the span for blade models | `material_axis=` |
+| Material 0° axis | global x projected onto the element; along the span for blade models; on the kernel's mesh, the kernel's reference axis tangent (its laminate frame E), which is the span axis on a straight blade | `material_axis=` |
 | Drilling stiffness | 0.001 of the membrane shear stiffness | `drilling_factor=` |
 | Transverse shear correction (FSDT) | $k = 5/6$ | the constitutive model's `FSDTModel` |
 | CLPT shear penalty on C0 elements | $1000 \sum_k \bar{\mathbf Q}_{s,k} h_k$ | the constitutive model's `CLPTModel` |

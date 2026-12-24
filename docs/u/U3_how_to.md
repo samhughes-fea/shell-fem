@@ -102,7 +102,18 @@ bcs = BoundaryConditions().clamp(blade.nodes("root"))
   per element with its own layer keys and thicknesses, innermost first, at its centroid,
   and places the stack it returns on the kernel's layer intervals. Use it with the kernel's
   layer extents (`apply_layer_extents`), where each element carries the plies that
-  cover it; a ply book such as plybook's `PlyBook.laminate` fits as it is.
+  cover it; a ply book such as plybook's `PlyBook.laminate` fits as it is. Where the
+  kernel reports fibre angles (`layer_angles`, from a ply book's fibre rules on its layer
+  extents, kernel decision 0051), the call is `laminate_for(keys, thicknesses, z, angles=)`:
+  radians about the element normal from the kernel's 0-degree axis, NaN where a layer has
+  no rule. The ply book binds them; shell-fem only passes them on.
+- **0-degree axis.** With no `material_axis`, each skin and web element takes the
+  kernel's: the blade's reference axis tangent at the element, projected onto it (the
+  `e1` of the kernel's laminate frame E, kernel decision 0044). That is the span axis
+  on a straight blade, and it follows the axis on a prebent or swept one, so the
+  kernel's fibre angles are applied from the direction they were measured from. Ribs
+  and the tip closure take the section's chord. A given `material_axis` is one fixed
+  direction for the whole blade.
 - **Sets.** An element set per kernel region and partition (`spar_cap_suction_surface`,
   `skin_pressure_surface:trailing_edge`, `shear_web_0`, ...), plus `skin`, `caps`,
   `webs`, `ribs`, `tip_closure` and `all`; node sets `root`, `tip` and one per web.
@@ -205,7 +216,8 @@ with `EnrichedDOF.X`, `EnrichedDOF.Y` or `EnrichedDOF.ALL`. A free rigid-body mo
 ## Check a model before solving
 
 `ModelChecker().check(mesh, bcs)` reports distorted or warped elements, CLPT on thick
-plates, likely unit mix-ups and missing supports before a solve.
+plates, an untied Tri6 (`tying="none"`) on a shell thinner than span/100, likely unit
+mix-ups and missing supports before a solve.
 
 ## Run a linear static analysis
 

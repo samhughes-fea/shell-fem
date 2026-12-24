@@ -55,6 +55,7 @@ CAPS = ("spar_cap_suction_surface", "spar_cap_pressure_surface")
 N_MODES = 2
 QUAD8_H = 0.2
 DKQ_H = (0.1, 0.05)
+LADDER_H = (0.035, 0.025)  # finer DKQ meshes for the buckling factor alone (--buckling-ladder)
 SPLINE = (20, 0.1)  # knot spans along the span, span length across
 WORK_DIR = HERE / "calculix_run"
 
@@ -249,8 +250,25 @@ def figure(models):
     save(fig, __file__, "blade_element_comparison.png")
 
 
+def buckling_ladder():
+    """ULS buckling factors of flat DKQ on the finer meshes of ``LADDER_H`` (17 minutes, 265,000 DOFs at the end)."""
+    print(f"{'h (m)':>8}{'DOFs':>10}{'lambda 1':>10}{'lambda 2':>10}{'time':>8}")
+    for h in LADDER_H:
+        t0 = time.perf_counter()
+        b = fe_blade(h, kirchhoff=True)
+        model = AnalysisModel(b.mesh, clamp_root(b), cases_for(b)["ULS"], title="blade_ULS", buckling_modes=N_MODES)
+        result = NativePythonKernelAdapter().run(model)
+        if not result.ok:
+            raise RuntimeError(f"h = {h}: {result.message}")
+        l1, l2 = result.buckling_factors[:2]
+        print(f"{h:8.3f}{b.mesh.n_dof:10d}{l1:10.3f}{l2:10.3f}{time.perf_counter() - t0:7.0f}s", flush=True)
+
+
 def main():
     warnings.simplefilter("ignore")
+    if "--buckling-ladder" in sys.argv:
+        buckling_ladder()
+        return
     geo = geometry()
     t0 = time.perf_counter()
     ref_blade = fe_blade(QUAD8_H)
