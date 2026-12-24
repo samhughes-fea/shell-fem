@@ -34,7 +34,6 @@ SLOW = {
     "32_full_blade_calculix",
     "33_geometric_nonlinearity",
     "34_isogeometric_blade",
-    "35_blade_collapse",
     "36_blade_element_comparison",
     "38_free_vibration",
     "39_curvature_matrix",
@@ -45,9 +44,17 @@ SLOW = {
     "45_fibre_rule_tube",
 }
 
+# Too long for any CI job, so CI (EXAMPLES_LANE set) never runs them: the collapse study takes
+# about 5 hours on one core. Run them by hand after a change that touches them.
+BY_HAND = {"35_blade_collapse"}
+
 # Rough seconds of an example on a CI runner, used only to balance the shards. One not listed
 # counts as SLOW_TIME or QUICK_TIME; refresh the table when the shards drift apart.
-RUN_TIMES = {"32": 136, "39": 1500, "40": 150, "41": 300, "42": 90, "43": 300, "45": 300}
+RUN_TIMES = {
+    "08": 390, "15": 65, "17": 135, "18": 865, "20": 205, "21": 315, "23": 130, "27": 635, "28": 215, "29": 110,
+    "30": 910, "31": 170, "32": 240, "33": 225, "34": 325, "36": 465, "38": 395, "39": 4185, "40": 165, "41": 575,
+    "42": 100, "43": 240, "45": 530,
+}
 SLOW_TIME, QUICK_TIME = 150, 10
 
 
@@ -70,6 +77,9 @@ def shard_of(scripts: list[Path], shard: int, shards: int) -> list[Path]:
 
 def main() -> int:
     scripts = sorted(p for p in HERE.glob("[0-9][0-9]_*/*.py"))
+    if os.environ.get("EXAMPLES_LANE"):
+        scripts = [p for p in scripts if p.parent.name not in BY_HAND]
+        print(f"Run by hand only: {', '.join(sorted(BY_HAND))}")
     if os.environ.get("EXAMPLES_LANE") == "fast":
         skipped = sorted({p.parent.name for p in scripts} & SLOW)
         scripts = [p for p in scripts if p.parent.name not in SLOW]
