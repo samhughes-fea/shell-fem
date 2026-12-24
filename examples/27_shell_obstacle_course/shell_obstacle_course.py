@@ -23,7 +23,7 @@ import numpy as np
 from shell_fem import CLPTModel
 
 from _shared.plotting import REFERENCE, SERIES, TEXT_SECONDARY, plt, save
-from shell_fem.verification.shell_benchmarks import LOCKING_PROBLEMS, PROBLEMS, SLENDERNESS, locking_sweep, twisted_beam
+from shell_fem.verification.shell_benchmarks import PROBLEMS, SLENDERNESS, locking_sweep, twisted_beam
 
 ELEMENTS = {"Tri3": "tri3", "Quad4": "quad4", "Quad8": "quad8", "Tri6": "tri6", "Curved Quad8": "quad8_curved",
             "Curved Quad4": "quad4_curved", "DKT": "tri3_dkt", "DKQ": "quad4_dkq", "IGA KL p3": "iga3",
@@ -53,6 +53,8 @@ TITLES = {
     "twisted_beam_in_plane": "Twisted beam, in-plane load",
     "twisted_beam_out_of_plane": "Twisted beam, out-of-plane load",
 }
+# The three curved shells of the locking figure; Example 39 runs the rest of LOCKING_PROBLEMS.
+LOCKING_SHELLS = ("scordelis_lo", "pinched_cylinder", "pinched_hemisphere")
 
 
 def main():
@@ -114,7 +116,7 @@ def locking(n: int = 8):
     print(f"\nLocking test: {n} x {n} mesh / 48 x 48 curved Quad8 at the same thickness")
     print(f"{'problem':<22}{'element':<14}" + "".join(f"{f'R/t={r:g}':>11}" for r in SLENDERNESS))
     fig, axes = plt.subplots(1, 3, figsize=(13.0, 3.9))
-    for ax, problem in zip(axes, LOCKING_PROBLEMS):
+    for ax, problem in zip(axes, LOCKING_SHELLS):
         for name, element in ELEMENTS.items():
             points = locking_sweep(problem, element, n, **kinematics(name))
             print(f"{problem:<22}{name:<14}" + "".join(f"{p.ratio:11.3f}" for p in points))
