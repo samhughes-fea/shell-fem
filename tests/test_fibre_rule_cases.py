@@ -21,6 +21,7 @@ def test_the_bare_cylinder_matches_the_thin_tube():
     assert abs(got.axial_twist) < 1e-12 and abs(got.torque_extension) < 1e-12
 
 
+@pytest.mark.slow
 def test_on_a_cylinder_the_geodesic_rule_is_the_constant_angle():
     rule = fc.tape_tube_case(1.0, H, quadratic=False)
     const = fc.tape_tube_case(1.0, H, rule=False, quadratic=False)

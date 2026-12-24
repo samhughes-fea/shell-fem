@@ -19,12 +19,14 @@ def sweep(problem, element, n=8):
 
 
 @pytest.mark.parametrize("element", ["quad4", "quad4_curved", "quad8_curved"])
+@pytest.mark.slow
 def test_hemisphere_does_not_lock(element):
     points = sweep("pinched_hemisphere", element)
     assert [p.slenderness for p in points] == list(SLENDERNESS)
     assert all(p.ratio == pytest.approx(1.0, abs=0.05) for p in points)
 
 
+@pytest.mark.slow
 def test_curved_quad8_roof_does_not_lock():
     assert all(p.ratio == pytest.approx(1.0, abs=0.03) for p in sweep("scordelis_lo", "quad8_curved"))
 

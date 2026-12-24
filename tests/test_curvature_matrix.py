@@ -43,6 +43,7 @@ def test_untied_tri6_shear_locks_on_a_thin_plate():
 
 
 @pytest.mark.parametrize("key, problem, expected", [("dkq", "pinched_cylinder", 0.886), ("dkt", "scordelis_lo", 0.685)])
+@pytest.mark.slow
 def test_discrete_kirchhoff_rows_run_with_the_thin_plate_section(key, problem, expected):
     """The matrix gives DKT and DKQ ``CLPTModel``; the thin (R/t = 1000) medium cells of V11."""
     entry = cm.run_entry(cm.element(key), problem, 1000.0, "regular", "medium")
