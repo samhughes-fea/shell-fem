@@ -3,7 +3,8 @@
 ``SolutionResult`` is the primary result of one load case: global displacements,
 reactions and the load vector. The field dataclasses are what ``ResultsExtractor``
 returns at each fidelity level (Gauss point, ply point, element, solid point, node,
-global totals) and the formulation operators cached beside them.
+global totals) and the formulation operators cached beside them. ``ThicknessProfile``
+holds stresses through the thickness at one point, from this solver or another.
 """
 
 from __future__ import annotations
@@ -190,3 +191,34 @@ class GlobalTotals:
     equilibrium_residual: float  # |applied + reactions| / sum|nodal forces| (moments over model size)
     max_displacement: Dict[str, Tuple[float, int]]  # dof -> (signed value, node)
     max_failure: Optional[Tuple[float, int, int, str]]  # (index, element, ply, mode)
+
+
+@dataclass(frozen=True)
+class ThicknessProfile:
+    """Stress components sampled through the thickness at one in-plane location.
+
+    ``values`` has shape (n_points, n_components); ``z`` is measured from the mid-plane.
+    ``frame`` is 'global' (shell axes) or 'material' (fibre axes).
+    """
+
+    element_id: int
+    z: np.ndarray
+    values: np.ndarray
+    components: tuple
+    frame: str = "global"
+    source: str = ""
+
+    def __post_init__(self) -> None:
+        z = np.asarray(self.z, dtype=float).ravel()
+        values = np.asarray(self.values, dtype=float)
+        if values.ndim == 1:
+            values = values.reshape(-1, 1)
+        if values.shape != (z.size, len(self.components)):
+            raise ValueError(
+                f"values shape {values.shape} does not match {z.size} points x {len(self.components)} components"
+            )
+        object.__setattr__(self, "z", z)
+        object.__setattr__(self, "values", values)
+
+    def component(self, name: str) -> np.ndarray:
+        return self.values[:, self.components.index(name)]

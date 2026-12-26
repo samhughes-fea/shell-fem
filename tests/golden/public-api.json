@@ -4425,6 +4425,10 @@
    "kind": "function",
    "signature": "(fields: 'Mapping[str, PlyFailureField]') -> 'FailureEnvelope'"
   },
+  "shell_fem.processing.static.results.ply_failure.named_ply_failure": {
+   "kind": "function",
+   "signature": "(solution: 'SolutionResult', criterion: 'FailureCriterion', load_case: 'Optional[LoadCase]' = None, recoverer: 'Optional[StressRecoverer]' = None) -> 'Dict[str, Dict[str, object]]'"
+  },
   "shell_fem.processing.static.results.ply_failure.ply_failure_field": {
    "kind": "function",
    "signature": "(solution: 'SolutionResult', criterion: 'FailureCriterion', load_case: 'Optional[LoadCase]' = None, positions: 'Sequence' = ('bottom', 'mid', 'top'), recoverer: 'Optional[ExactStressRecoverer]' = None, element_ids: 'Optional[Sequence[int]]' = None) -> 'PlyFailureField'"
@@ -5755,6 +5759,9 @@
   "shell_fem.processing.TangentFactor": {
    "same as": "shell_fem.processing.nonlinear.TangentFactor"
   },
+  "shell_fem.processing.ThicknessProfile": {
+   "same as": "shell_fem.ThicknessProfile"
+  },
   "shell_fem.processing.buckling.AssembleGeometricStiffness": {
    "same as": "shell_fem.processing.AssembleGeometricStiffness"
   },
@@ -5898,6 +5905,9 @@
   "shell_fem.processing.modal_mass_metrics": {
    "kind": "function",
    "signature": "(mesh: 'FEAMesh', modes: 'np.ndarray', mass) -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "shell_fem.processing.named_ply_failure": {
+   "same as": "shell_fem.processing.static.results.ply_failure.named_ply_failure"
   },
   "shell_fem.processing.negative_eigenvalues": {
    "kind": "function",
@@ -6045,6 +6055,9 @@
   "shell_fem.processing.static.StressRecoverer": {
    "same as": "shell_fem.StressRecoverer"
   },
+  "shell_fem.processing.static.ThicknessProfile": {
+   "same as": "shell_fem.ThicknessProfile"
+  },
   "shell_fem.processing.static.combine_solutions": {
    "same as": "shell_fem.combine_solutions"
   },
@@ -6059,6 +6072,9 @@
   },
   "shell_fem.processing.static.failure_envelope": {
    "same as": "shell_fem.processing.static.results.ply_failure.failure_envelope"
+  },
+  "shell_fem.processing.static.named_ply_failure": {
+   "same as": "shell_fem.processing.static.results.ply_failure.named_ply_failure"
   },
   "shell_fem.processing.static.operations.AssembleGlobalSystem": {
    "same as": "shell_fem.AssembleGlobalSystem"
@@ -6203,6 +6219,9 @@
   "shell_fem.processing.static.results.StressRecoverer": {
    "same as": "shell_fem.StressRecoverer"
   },
+  "shell_fem.processing.static.results.ThicknessProfile": {
+   "same as": "shell_fem.ThicknessProfile"
+  },
   "shell_fem.processing.static.results.combine_solutions": {
    "same as": "shell_fem.combine_solutions"
   },
@@ -6214,6 +6233,9 @@
   },
   "shell_fem.processing.static.results.failure_envelope": {
    "same as": "shell_fem.processing.static.results.ply_failure.failure_envelope"
+  },
+  "shell_fem.processing.static.results.named_ply_failure": {
+   "same as": "shell_fem.processing.static.results.ply_failure.named_ply_failure"
   },
   "shell_fem.processing.static.results.outer_ply_stress_strain": {
    "same as": "shell_fem.outer_ply_stress_strain"

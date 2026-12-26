@@ -7,7 +7,6 @@ past-door simulation_runner/nonlinear/geometric_nonlinear_simulation.py -> proce
 private simulation_runner/nonlinear/arc_length_simulation.py -> processing.nonlinear.operations:_with_follower
 private simulation_runner/nonlinear/geometric_nonlinear_simulation.py -> processing.nonlinear.operations:_with_follower
 two-way .: pre_processing <-> processing
-two-way .: simulation_runner <-> verification
 two-way pre_processing: containers <-> element_library
 two-way pre_processing: containers <-> mesh_library
 two-way processing: (modules) <-> static

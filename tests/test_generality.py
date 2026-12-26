@@ -15,6 +15,7 @@ from shell_fem import (
     AnalysisModel, CylindricalPanelBuilder, FEAMesh, Layup, LoadCase, ModelChecker, NastranDeckWriter, PlyDefinition,
     RectangularPlateBuilder, ReferenceDirection, ResultsExtractor, StructuralGlobalSolver, TabulatedDrape,
     UnsupportedFeatureError, couple_shell_to_solid, solid_block, write_pvd, write_vtu)
+from shell_fem.processing.static.results.ply_failure import named_ply_failure
 
 
 def zero_modes(K, tol=1e-9):
@@ -125,10 +126,12 @@ def test_ply_failure_reports_each_named_ply(cfrp, strip):
     layup.apply(strip.mesh, strip.element_sets)
     bcs = BoundaryConditions().clamp(strip.nodes("left"))
     sol = StructuralGlobalSolver().solve(strip.mesh, bcs, LoadCase().add_line_load(strip.nodes("right"), (0, 0, 10.0)))
-    worst = layup.ply_failure(sol, create_criterion("tsai_wu"))
+    worst = named_ply_failure(sol, create_criterion("tsai_wu"))
     assert set(worst) == {"bot", "pad", "top"}
     assert worst["pad"]["element"] in strip.element_sets["pad"]
     assert all(v["index"] > 0 for v in worst.values())
+    with pytest.warns(DeprecationWarning, match="named_ply_failure"):
+        assert layup.ply_failure(sol, create_criterion("tsai_wu")) == worst
 
 
 # ---------------------------------------------------------------------------

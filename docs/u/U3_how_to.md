@@ -146,12 +146,13 @@ laminate per region:
 ```python
 from laminate_constitutive_model import TsaiWuCriterion
 from shell_fem import Layup, PlyDefinition
+from shell_fem.processing.static.results.ply_failure import named_ply_failure
 
 plies = [PlyDefinition("cap_12", glass, 1.0e-3, 0.0, elements="spar_cap", region=lambda x: x[2] < 4.0), ...]
 layup = Layup(plies, reference="top")
 layup.apply(mesh, blade.element_sets)
 layup.check_drops(mesh, max_per_step=2, element_sets=blade.element_sets)
-worst = layup.ply_failure(solution, TsaiWuCriterion())     # per named ply
+worst = named_ply_failure(solution, TsaiWuCriterion())     # per named ply
 ```
 
 Plies are listed from the inside out; each covers an element set, optionally cut by a
@@ -476,7 +477,7 @@ differentiated twice, and integrated analytically through each ply. See
 
 Any failure criterion of the constitutive model can be evaluated per ply:
 `ply_failure_field(solution, criterion)` gives the index of every ply at every point,
-`failure_envelope` the worst over several load cases, and `Layup.ply_failure` the worst
+`failure_envelope` the worst over several load cases, and `named_ply_failure` the worst
 per named ply. Failure criteria report first-ply failure; there is no progressive
 damage. See [Example 31](../../examples/31_ply_failure/).
 

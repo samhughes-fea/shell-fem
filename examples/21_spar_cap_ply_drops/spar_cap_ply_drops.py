@@ -38,6 +38,7 @@ from laminate_constitutive_model import FSDTModel, Laminate, Ply, TsaiWuCriterio
 from shell_fem import (
     Airfoil, BladeBuilder, BoundaryConditions, Layup, LoadCase, PlyDefinition, Station, StructuralGlobalSolver,
     write_vtu)
+from shell_fem.processing.static.results.ply_failure import named_ply_failure
 
 LENGTH, N_SPAN = 10.0, 40
 H = 0.05  # element size round the section [m]
@@ -133,7 +134,7 @@ def main():
     load = LoadCase("flap").add_pressure(lambda x: -Q_TIP * x[2] / LENGTH, blade.elements("skin_pressure_surface"))
     solution = StructuralGlobalSolver().solve(mesh, bcs, load)
     criterion = TsaiWuCriterion()
-    worst = layup.ply_failure(solution, criterion)
+    worst = named_ply_failure(solution, criterion)
     tip = np.mean([solution.node_displacement(n)[1] for n in blade.nodes("tip")])
     print(f"tip flap deflection {tip * 1e3:.1f} mm")
     name, w = max(((n, v) for n, v in worst.items() if n in {p.name for p in layup.plies}), key=lambda kv: kv[1]["index"])
