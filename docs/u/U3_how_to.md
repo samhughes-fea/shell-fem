@@ -121,6 +121,12 @@ bcs = BoundaryConditions().clamp(blade.nodes("root"))
 - **Elements.** The kernel's linear mesh gives `quad4` and `tri3`, its curved mesh
   `quad8_curved` and `tri6`. Both keep the torsional stiffness of thick-walled
   sections, because the skins are meshed on their mid-surface ([U7](U7_limitations.md)).
+- **Trailing edge.** On the kernel's default trailing edge (`trailing_edge="medial"`) the two
+  skins end in one wall, the `trailing_edge_bond`. It needs no laminate of its own: both
+  skins' stacks are pressed into its thickness, every ply kept. Skins just ahead of it
+  that would overlap are pressed into the room they have, which needs the `geometry`
+  argument. `exclude=("trailing_edge_bond",)` leaves the bond out, and `build_pcomp` takes
+  a bond laminate of your own.
 - **Open segments.** `exclude=("tip_closure",)` leaves the kernel's tip closure out.
   Ribs, web ends and the tip closure otherwise come with the mesh, so a blade whose webs
   start and stop along the span needs no splitting.
