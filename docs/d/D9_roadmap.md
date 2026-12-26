@@ -90,9 +90,10 @@ Status: R1 to R8 done.
 
 ## Later
 
-- **Trailing-edge closure.** Mesh the last part of the chord that the kernel closes
-  today; it is the largest difference in edge bending against PreComp
-  ([V6](../v/V6_blades.md)).
+- **Trailing-edge closure.** The last part of the chord, which a pinched trailing edge
+  leaves out, is the largest difference in edge bending against PreComp
+  ([V6](../v/V6_blades.md)). The kernel's medial trailing edge meshes it, and blade models
+  now take it; the examples still ask for the pinched one.
 - **Doctests in the API pages**, once examples in the docstrings are short enough to
   run in CI.
 
