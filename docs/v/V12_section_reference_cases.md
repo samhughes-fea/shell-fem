@@ -317,9 +317,9 @@ Shell on the finer mesh beside the free state of the wall ("Free").
 
 ### Limits
 
-One temperature and one gradient act through the whole wall; a separate temperature
-per ply, which the roadmap lists for R4, is not a load `HygrothermalState` or the
-shell has, so it is not run. The tube is straight and uniform. The comparison is with
+One temperature and one gradient act through the whole wall. A separate temperature
+per ply, which the roadmap lists for R4, is a load the shell takes
+([V2](V2_plates.md)), but no tube is run with it yet. The tube is straight and uniform. The comparison is with
 the free state, so it checks the loads and the wall's coefficients, not the stress
 the clamp sets up, which R5 takes up.
 

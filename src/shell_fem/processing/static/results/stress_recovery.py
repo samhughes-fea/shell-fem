@@ -170,7 +170,7 @@ class ExactStressRecoverer(StressRecoverer):
         basis = element.section.basis
         E, G = strain_operators_at(basis, z, side)
         eps_total = E @ e
-        eps_ht = self.hygrothermal_engine.global_free_strain(ply, state, z, laminate.offset)
+        eps_ht = self.hygrothermal_engine.free_strain_in_ply(laminate, k, state, z)
         eps_mech = eps_total - eps_ht
         sigma = ply.Q_bar @ eps_mech
         if basis is None:
