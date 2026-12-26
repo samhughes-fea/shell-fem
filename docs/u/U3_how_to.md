@@ -289,8 +289,31 @@ See [Example 29](../../examples/29_full_blade_loading/) and
 `vibration_modes(mesh, bcs, n_modes=6)` gives natural frequencies and mass-normalised mode
 shapes, with generalised mass, rigid-body mass participation and per-element modal strain
 energy. `mass="lumped"` uses HRZ-lumped mass instead of the consistent default. An
-optional `StripHeaveAddedMass` adds strip-theory added mass for blades in water. See
+optional `StripHeaveAddedMass(areal_density=...)` adds strip-theory added mass for blades in
+water, in kg/m² on the shell normal: the added mass per unit span
+(`rho_fluid * pi * (chord/2)**2` for a flat plate) divided by the chord. See
 [Example 38](../../examples/38_free_vibration/) and [V9](../v/V9_vibration.md).
+
+`prestress=` takes a static solution of the same mesh and gives the modes about that
+loaded state. For a structure that spins, `rotating_modes` solves the centrifugal load
+itself and adds spin softening and Coriolis; `campbell_diagram` does it at many speeds on
+one assembly:
+
+```python
+steady = StructuralGlobalSolver().solve(mesh, bcs, load_case)
+loaded = vibration_modes(mesh, bcs, n_modes=6, prestress=steady)
+
+diagram = campbell_diagram(mesh, bcs, omegas=[0.0, 0.5, 1.0], axis=(0, 1, 0), n_modes=6)
+diagram.frequencies_hz        # (speeds, modes), seen from the structure
+diagram.whirl                 # +1 forward, -1 backward
+diagram.growth_rates          # positive: that mode is unstable
+```
+
+Loads that do not depend on the speed go in `load_case=`. `coriolis=False` leaves Coriolis
+out. A structure with no supports, such as a free ring, has rigid motions: give
+`static_bcs=` just enough supports to hold it in the static solve, and a `shift=` (rad/s)
+near the modes you want, so that the search does not start at the rigid ones. See
+[Example 46](../../examples/46_spinning_structures/) and [R12](../r/R12_free_vibration.md).
 
 ## Study mesh convergence
 

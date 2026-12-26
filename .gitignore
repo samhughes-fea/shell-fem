@@ -16,4 +16,7 @@ spooles.out
 
 # Private blade data checkout (see examples/_shared/private_data.py); never commit it
 private_data/
+# Figures computed from it (examples 24 and 25) stay out of this public repository too (G-0026)
+examples/24_iea15mw_section_properties/figures/
+examples/25_blade_calculix_crosscheck/figures/
 docs/_build/

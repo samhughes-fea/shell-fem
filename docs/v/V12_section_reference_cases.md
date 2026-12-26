@@ -6,7 +6,7 @@ The cases the generalised anisotropic-section-model compares its sectional answe
 with ([D9](../d/D9_roadmap.md)): shell models of simple closed sections under the
 loads a section model takes, each checked here by mesh convergence and, where one
 exists, a closed form. The section model compares with these numbers; it never reads
-them as inputs. This page grows one case at a time, R1 to R7.
+them as inputs. This page grew one case at a time, R1 to R8.
 
 | Ref | Case | Status |
 |---|---|---|
@@ -17,6 +17,7 @@ them as inputs. This page grows one case at a time, R1 to R7.
 | R5 | Stress near a clamp and at a ply drop | below |
 | R6 | Fibre angles from a ply book's rules: a tube with a geodesic tape | below |
 | R7 | A ply of a general anisotropic material | below |
+| R8 | Natural frequencies of a spinning and a prestressed box | below |
 
 ## R1 · Short cantilever boxes
 
@@ -544,6 +545,55 @@ turned axes. A stiffness that is not monoclinic about the ply normal is refused 
 `Ply`, in the constitutive model, and has no shell here. No material that is not a
 turned orthotropic one has been run.
 
+## R8 · Spinning and prestressed boxes
+
+### Method
+
+The R1 box section on a length of 4 m, clamped at the root
+(`r8_box` in {py:mod}`shell_fem.verification.rotating_benchmarks`), at n = 2 and 4 across the
+height. Three states, each solved for its first four modes:
+
+- spinning about its own long axis, z (`spinning_box`), where the two bending modes whirl;
+- turning like a blade about the y axis through its root (`box_blade_modes`);
+- at rest under a dead axial force of ±400 kN spread round the tip (`box_under_tension`).
+
+The theory is [R12](../r/R12_free_vibration.md), checked on a spinning ring, rotating beams and against CalculiX in
+[V9](V9_vibration.md#prestressed-and-spinning-structures). The ring there is the plane-strain section of a spinning tube, so it is
+also the first case for a section model's own spectrum. `examples/46_spinning_structures/results.json`
+holds every number, with the whirl of each mode.
+
+### Results
+
+First two modes of the box spinning about z, rad/s in the spinning frame, n = 2:
+
+| Spin (rad/s) | Mode 1 | Mode 2 | Whirl | (R12.9) |
+|---|---|---|---|---|
+| 0 | 97.48 | 164.28 | 0, 0 | 97.48, 164.28 |
+| 48.74 | 69.54 | 190.70 | 0.61, −0.90 | 69.39, 190.86 |
+| 124.20 | grows at 31.79 /s | 260.96 | 0, −0.99 | grows at 31.66 /s, 261.42 |
+| 197.14 | 54.87 | 332.52 | −0.92, −0.99 | 56.03, 333.28 |
+
+First four modes in the other two states, n = 4:
+
+| State | Modes (rad/s) |
+|---|---|
+| At rest | 97.46, 164.25, 545.70, 673.66 |
+| Turning about y at 100 rad/s | 145.15, 168.83, 600.47, 689.33 |
+| 400 kN tension | 117.02, 176.90, 571.22, 675.99 |
+| 400 kN compression | 69.03, 150.11, 516.19, 671.19 |
+
+### Findings
+
+- **The box diverges for spins between its two bending frequencies at rest** and is
+  stable again above both, held by Coriolis.
+- **The two meshes agree within 0.1%** in every state.
+- **Turning like a blade raises flapping (out of the plane of rotation) far more than lagging**: 97 to
+  145 rad/s against 164 to 169 at 100 rad/s, since softening takes Ω² off the second.
+
+### Limits
+
+Isotropic walls only. The vibration is about the mesh's shape, not the loaded one.
+
 ## In CI
 
 | Check | Tolerance in the test |
@@ -569,3 +619,4 @@ turned orthotropic one has been run.
 | R5 clamp at n = 2: centre 0.836 at the root, beam stress from 0.4 m, torque's axial force -0.212 to -0.059 and decaying | 0.005; 0.003; 0.004 |
 | R5 ply drop at n = 2: force carried through, outer strain 1.66 and 0.606 either side, extension 1.028 of the bars | 1.5%; 0.02, 0.01; 0.004 |
 | R7 general card against the library card (ABD), general wall against off-axis wall (ABD), and the two tubes' tip motion | 1e-12; 1e-12; 1e-8 |
+| R8 box at n = 1: whirl frequencies below the first critical speed, growth rate between the two, frequencies above both, against (R12.9); signs of the whirl (`tests/test_rotating_modes.py`) | 0.2%; 5%; 3% |

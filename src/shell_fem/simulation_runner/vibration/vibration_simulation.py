@@ -7,14 +7,16 @@ passes on; nothing here places those modes on a hub or a shaft.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
+from typing import Any, Optional
 
 import numpy as np
 
 from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
 from shell_fem.pre_processing.element_library.added_mass import StripHeaveAddedMass
+from shell_fem.processing.buckling.geometric import AssembleGeometricStiffness
 from shell_fem.processing.eigenpairs import element_mode_energy
 from shell_fem.processing.static.operations.assembly import AssembleGlobalSystem
+from shell_fem.processing.static.results.containers import SolutionResult
 from shell_fem.processing.vibration.added_mass import AssembleAddedMassMatrix
 from shell_fem.processing.vibration.operations import (
     AssembleMassMatrix, SolveVibrationEigenproblem, modal_mass_metrics,
@@ -55,6 +57,7 @@ def vibration_modes(
     n_modes: int = 6,
     added_mass: Optional[StripHeaveAddedMass] = None,
     mass: str = "consistent",
+    prestress: Optional[SolutionResult] = None,
 ) -> VibrationModes:
     """Natural frequencies and mass-normalised mode shapes of a shell mesh.
 
@@ -66,15 +69,23 @@ def vibration_modes(
     to the caller.
 
     ``added_mass`` is off by default (structural ``M`` only). Pass a labelled
-    ``StripHeaveAddedMass`` (Newman 1977 / Theodorsen 1935 strip-heave) to add
+    ``StripHeaveAddedMass(areal_density=...)`` (Newman 1977 / Theodorsen 1935 strip-heave) to add
     consistent ``M_a`` on the local-normal translation of every shell.
 
     ``mass`` is ``"consistent"`` (the default) or ``"lumped"``, the diagonal
     HRZ lumping of each element's consistent mass (``hrz_lumped``). Consistent
     mass bounds each frequency from above; lumped mass usually lowers it.
+
+    ``prestress`` is a static solution of the same mesh (from ``LinearStaticRunner``,
+    under any load and supports). The modes are then those of small vibration about
+    that loaded state: its stresses add their geometric stiffness, tension raising the
+    frequencies and compression lowering them to zero at the buckling load, past which
+    the solve raises. The shape of the loaded state is taken as the mesh. For a
+    spinning structure use ``rotating_modes``. ``element_strain_energy`` stays the
+    elastic energy, without the prestress's work.
     """
     with stage("shell_fem", "shell_vibration"):
-        return _vibration_modes(mesh, bcs, n_modes, added_mass, mass)
+        return _vibration_modes(mesh, bcs, n_modes, added_mass, mass, prestress)
 
 
 def _vibration_modes(
@@ -83,17 +94,22 @@ def _vibration_modes(
     n_modes: int,
     added_mass: Optional[StripHeaveAddedMass],
     mass: str = "consistent",
+    prestress: Optional[SolutionResult] = None,
 ) -> VibrationModes:
     shell = as_shell_mesh(mesh)
     if any(element.laminate.areal_density() <= 0.0 for element in shell.elements):
         raise ValueError("vibration needs a positive laminate density on every element")
-    K = AssembleGlobalSystem(shell, bcs).run().K
+    K: Any = AssembleGlobalSystem(shell, bcs).run().K
+    if prestress is not None:
+        if np.shape(prestress.displacements) != (shell.n_dof,):
+            raise ValueError("the prestress is not a solution of this mesh")
+        K = K + AssembleGeometricStiffness(shell).run(prestress).K_g
     mass_stage = AssembleMassMatrix(shell, matrix=mass)
     M = mass_stage.run()
     if added_mass is not None:
         M = M + AssembleAddedMassMatrix(shell, added_mass, mass_stage.assembler).run()
     with stage("shell_fem", "eigen_solve") as rec:
-        omega, modes = SolveVibrationEigenproblem(shell, bcs, n_modes).run(K, M)
+        omega, modes = SolveVibrationEigenproblem(shell, bcs, n_modes).run(K, M, prestress is not None)
         rec.set("modes", int(np.asarray(omega).size))
     generalised, participation = modal_mass_metrics(shell, modes, M)
     ids, energy = element_mode_energy(shell, modes)
