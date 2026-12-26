@@ -166,11 +166,12 @@ def _solve(K_r, r: np.ndarray) -> np.ndarray:
 
 
 class FollowerLoad(Protocol):
-    """A load that moves with the structure: ``run`` gives (f(u), df/du) at unit load factor."""
+    """A load that moves with the structure, at unit load factor."""
 
     active: bool
 
-    def run(self, state: NonlinearState, tangent: bool = True) -> Tuple[np.ndarray, Any]: ...
+    def run(self, state: NonlinearState, tangent: bool = True) -> Tuple[np.ndarray, Any]:
+        """The load vector at ``state`` and, with ``tangent``, its derivative (None if not asked for)."""
 
 
 @dataclass
