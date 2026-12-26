@@ -12,6 +12,7 @@ deleted. GitHub issues stays the live tracker.
 | [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Not a defect (#170) | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
 | [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
+| [SO-004](#so-004) | solvers | Curved shell elements give wrong natural frequencies when the laminate is offset | Fixed (#195) | [#194](https://github.com/samhughes-fea/shell-fem/issues/194) |
 | [SO-005](#so-005) | solvers | Reference case R6 leaves the glass wall out under the tape | Fixed (#199) | [#198](https://github.com/samhughes-fea/shell-fem/issues/198) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
@@ -147,6 +148,29 @@ never uses: both plates give 3.878 mm.
 `test_calculix_bends_a_plate_whose_thickness_steps_as_plate_theory` fails without it. The
 same change fixes two stops met on such models: "increase nk_" where sections differ in
 layer count, and an `AttributeError` for a material without strength data.
+
+### SO-004
+
+**Symptom:** on the curved shell elements the natural frequencies of a plate with an
+offset laminate change when the plate is turned in space.
+
+**Evidence:** a clamped 1 m by 0.3 m aluminium plate, 10 mm thick and offset 50 mm. Its
+first four frequencies are 8.374, 52.33, 56.72 and 147.09 Hz on `quad8` in any attitude,
+and on `quad8_curved` in the xy plane; turned into the xz plane `quad8_curved` gave 8.203,
+44.11, 50.96 and 110.89 Hz.
+
+**Cause:** curved elements carry global DOFs, but the mass took them as the wall's own and
+put the through-thickness motion along global z. The rotary inertia was on the wrong axes
+for the same reason, which is too small to see on a thin centred wall (the
+[V9](../v/V9_vibration.md) cylinder). The strip-heave added mass had the same fault: it
+acted along global z instead of along the normal.
+
+**Status:** Fixed (#195). The mass is built from the displacement field of the strain
+operators, u + z θ × d, in the frame of each integration point ([R12](../r/R12_free_vibration.md)).
+`test_frequencies_of_an_offset_curved_element_do_not_depend_on_its_attitude`,
+`test_an_offset_tube_has_the_rotary_inertia_of_its_wall` and
+`test_added_mass_acts_along_the_normal_of_a_curved_element` fail without it. Example 38's
+frequencies on the curved elements move by at most 0.04%.
 
 ### SO-005
 

@@ -9,11 +9,13 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import BoundaryConditions, FSDTModel, RectangularPlateBuilder, vibration_modes
-from shell_fem.processing.vibration import AssembleMassMatrix, hrz_lumped, lumped_mass_matrix
+from shell_fem import (BoundaryConditions, CylindricalPanelBuilder, FSDTModel, RectangularPlateBuilder,
+                       RefinedZigZagModel, StripHeaveAddedMass, vibration_modes)
+from shell_fem.processing.vibration import (AssembleAddedMassMatrix, AssembleMassMatrix, hrz_lumped, lumped_mass_matrix,
+                                            rigid_body_displacements)
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 from shell_fem.verification.vibration_benchmarks import (
-    LEISSA_CANTILEVER, cross_ply_plate, cylinder, cylinder_references, plate_cantilever, plate_clamped,
+    LEISSA_CANTILEVER, cross_ply_laminate, cross_ply_plate, cylinder, cylinder_references, plate_cantilever, plate_clamped,
     plate_frequency, plate_simply_supported, sanders_cylinder_frequency, simply_supported_parameters,
 )
 
@@ -111,3 +113,52 @@ def test_kirchhoff_elements_run_with_clpt_by_default_on_the_cylinder():
     result = cylinder("quad4_dkq", 8)
     assert result.worst_error < 0.08
     assert result.values.shape == (6,)
+
+
+@pytest.mark.parametrize("kinematics", [FSDTModel(), RefinedZigZagModel()], ids=["fsdt", "rzt"])
+@pytest.mark.parametrize("element", ["quad8_curved", "quad4_curved", "tri6", "quad9_mitc9", "tri3_mitc3p"])
+def test_frequencies_of_an_offset_curved_element_do_not_depend_on_its_attitude(element, kinematics):
+    """SO-004: the fibre was taken along global z whatever way the wall faced."""
+    from shell_fem.pre_processing.mesh_library.builders import _structured
+
+    if element == "tri3_mitc3p" and isinstance(kinematics, RefinedZigZagModel):
+        pytest.skip("MITC3+ takes classical kinematics only")
+    wall = cross_ply_laminate().with_offset(0.02)
+
+    def frequencies(name, point):
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            named = _structured(4, 2, point, wall, kinematics, name, ("root", "tip", "a", "b"), {})
+            return vibration_modes(named.mesh, BoundaryConditions().clamp(named.nodes("root")), 4).frequencies_hz
+
+    flat = frequencies(element, lambda s, t: np.array([0.5 * s, 0.2 * t, 0.0]))
+    assert frequencies(element, lambda s, t: np.array([0.5 * s, 0.0, 0.2 * t])) == pytest.approx(flat, rel=1e-6)
+    if element == "quad8_curved":  # and a flat curved element is the flat element
+        assert flat == pytest.approx(frequencies("quad8", lambda s, t: np.array([0.5 * s, 0.2 * t, 0.0])), rel=1e-6)
+
+
+@pytest.mark.parametrize("element", ["quad8_curved", "quad4_curved", "tri6", "quad8"])
+def test_an_offset_tube_has_the_rotary_inertia_of_its_wall(element):
+    """Rigid rotation about the axis of a tube whose wall lies outside the meshed radius."""
+    R, t, offset, L = 0.5, 0.01, 0.05, 0.2
+    wall = isotropic_laminate(70e9, 0.3, t, density=2700.0).with_offset(offset)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        named = CylindricalPanelBuilder(R, L, 1, 24, 0.0, 360.0, element=element).build_named(wall, FSDTModel())
+    spin = rigid_body_displacements(named.mesh)[:, 3]  # the cylinder's axis is x
+    # the shell integrates over its reference surface, so no (1 + z / R) in the area
+    inertia = 2.0 * np.pi * R * L * 2700.0 * t * ((R + offset) ** 2 + t ** 2 / 12.0)
+    drilling_free = spin @ (AssembleMassMatrix(named.mesh).run() @ spin)
+    assert drilling_free == pytest.approx(inertia, rel=0.02 if element in ("quad4_curved", "quad8") else 2e-3)
+
+
+def test_added_mass_acts_along_the_normal_of_a_curved_element():
+    """SO-004: on curved elements it acted along global z."""
+    from shell_fem.pre_processing.mesh_library.builders import _structured
+
+    named = _structured(2, 2, lambda s, t: np.array([0.5 * s, 0.0, 0.2 * t]), PLATE, FSDTModel(), "quad8_curved",
+                        ("", "", "", ""), {})
+    M = AssembleAddedMassMatrix(named.mesh, StripHeaveAddedMass(1000.0, 0.2)).run()
+    rigid = rigid_body_displacements(named.mesh)[:, :3]
+    mass = 0.5 * StripHeaveAddedMass(1000.0, 0.2).mass_per_length
+    assert rigid.T @ (M @ rigid) == pytest.approx(np.diag([0.0, mass, 0.0]), abs=1e-9 * mass)
