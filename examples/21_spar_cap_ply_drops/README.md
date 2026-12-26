@@ -40,8 +40,11 @@ It takes about two and a half minutes, most of it writing the ply-by-ply VTK fil
    geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=...,
                        shear_web_thickness=web.thickness, web_positions=(0.2, 0.5), pitch_axis=0.35)
    mesh = quadratic_shell_mesh(shell_mesh(geo, h=0.05, zs=np.linspace(0, 10, 41)), geo)
+   laminates = {"skin_suction_surface": skin, "skin_pressure_surface": skin,
+                "shear_web_0": web, "shear_web_1": web,
+                "spar_cap_suction_surface": root_cap, "spar_cap_pressure_surface": root_cap}
    blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
-       {"skin": skin, "web": web, "cap": root_cap}, FSDTModel())
+       laminates, FSDTModel())
    ```
 
    Skin normals point outwards and the nodes lie on the skin mid-surface. The 0°
@@ -89,18 +92,20 @@ It takes about two and a half minutes, most of it writing the ply-by-ply VTK fil
 
 | | Shell model | Thin-walled beam |
 |---|---|---|
-| Tip flap deflection | 403.5 mm | 406.3 mm |
-| Cap strain at z = 1.0 m | −883 µε | −887 µε |
-| Cap strain at z = 4.5 m | −816 µε | −818 µε |
+| Tip flap deflection | 402.7 mm | 406.3 mm |
+| Cap strain at z = 1.0 m | −882 µε | −887 µε |
+| Cap strain at z = 4.5 m | −814 µε | −818 µε |
 | Cap strain at z = 8.5 m | −205 µε | −205 µε |
 
-The shell model and the beam agree within 0.7% in deflection and 0.5% in cap strain.
+The shell model and the beam agree within 0.9% in deflection and 0.6% in cap strain.
+The pressure acts on the pressure-side skin and not on the millimetre-wide strip of bonded
+trailing edge behind it, which takes 0.15% off the shell's load.
 
 - **Left:** the cap steps from 22.5 mm to 10.5 mm in six 2 mm steps.
 - **Middle:** the spanwise strain at the mid-plane of the suction-side cap,
   against the beam. Between drops the compressive strain falls towards the tip
   with the bending moment; at each drop the cap loses two plies and the strain
-  steps up by about 8%. Shell and beam agree within 0.5% everywhere except right
+  steps up by about 8%. Shell and beam agree within 0.6% everywhere except right
   at each drop, where the shell spreads the step over one element and the beam
   jumps. (The strain is taken at the cap's own mid-plane, through the stack's
   offset from the nodes.)

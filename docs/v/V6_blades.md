@@ -38,7 +38,7 @@ NACA 0024 segment at θ = 0°:
 |---|---|---|---|
 | EA [N] | 1.017e9 | 1.019e9 | 1.018e9 |
 | EI flap [N m²] | 1.151e7 | 1.177e7 | 1.150e7 |
-| EI edge [N m²] | 2.134e7 | 2.165e7 | 2.153e7 |
+| EI edge [N m²] | 2.131e7 | 2.165e7 | 2.153e7 |
 | GJ [N m²] | 1.899e6 | 1.891e6 | 1.128e6 |
 | Tension centre aft of the pitch axis | 49.8 mm | 50.2 mm | 50.0 mm |
 
