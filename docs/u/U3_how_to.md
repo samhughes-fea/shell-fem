@@ -253,30 +253,30 @@ mix-ups and missing supports before a solve.
 
 ## Run a linear static analysis
 
-A linear static solve is a sequence of stage classes, each one step from one system
-state to the next ([R6](../r/R6_linear_statics.md)). `LinearStaticRunner` runs them in
-order:
+`LinearStaticRunner` takes a linear static solve through these steps in order
+([R6](../r/R6_linear_statics.md)):
 
-| Stage | Step | Output |
-|---|---|---|
-| `AssembleGlobalSystem` | element stiffness and springs into global K | `GlobalSystem` |
-| `ConstrainGlobalSystem` | supports and multi-point constraints as U = T q + g | `ConstrainedSystem` |
-| `ReduceConstrainedSystem` | K_r = Tᵀ K T | `ReducedSystem` |
-| `SolveReducedSystem` | factorise once, then K_r q = Tᵀ (F − K g) for each load case | `FactorisedSystem`, q |
-| `AssembleLoadVector` | nodal, pressure, traction, line, body, centrifugal and hygrothermal loads into F | F |
-| `ReconstructGlobalField` | U = T q + g | U |
-| `ComputePrimaryResults` | reactions R = K U − F | `SolutionResult` |
+| Step | What it does |
+|---|---|
+| Assemble | element stiffness and springs into global K |
+| Constrain | supports and multi-point constraints as U = T q + g |
+| Reduce | K_r = Tᵀ K T |
+| Factorise | K_r, once for all load cases |
+| Assemble the loads | nodal, pressure, traction, line, body, centrifugal and hygrothermal loads into F |
+| Solve | K_r q = Tᵀ (F − K g) for each load case |
+| Reconstruct | U = T q + g |
+| Primary results | reactions R = K U − F, in a `SolutionResult` per load case |
 
 ```python
 from shell_fem import LinearStaticRunner, LoadCombination
 
 results = LinearStaticRunner(mesh, bcs, [dead, wind],
                              [LoadCombination("uls", {"dead": 1.35, "wind": 1.5})]).execute().get_results()
-results["uls"].displacements, results.diagnostics.phase_times   # wall time of each stage
+results["uls"].displacements, results.diagnostics.phase_times   # wall time of each step
 ```
 
 `StructuralGlobalSolver().solve(...)`, `solve_many` and `solve_combinations` run the same
-stages. The linear system is solved by `SparseLinearSolver` (SciPy) when SciPy is
+steps. The linear system is solved by `SparseLinearSolver` (SciPy) when SciPy is
 installed and `DenseLinearSolver` (Cholesky) otherwise; pass `linear_solver=` to choose.
 See [Example 15](../../examples/15_solver_scaling/) for how they scale.
 

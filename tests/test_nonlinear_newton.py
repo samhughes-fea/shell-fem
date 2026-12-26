@@ -14,7 +14,8 @@ from shell_fem import (
     DOF, BoundaryConditions, FEAMesh, GeometricNonlinearityNotImplemented, GeometricNonlinearRunner,
     LinearBucklingRunner, LinearStaticRunner, LoadCase, NonlinearConvergenceError)
 from shell_fem.pre_processing.mesh_library.builders import CylindricalPanelBuilder, RectangularPlateBuilder
-from shell_fem.processing.nonlinear import AssembleTangentSystem, CorotationalShell, NonlinearState
+from shell_fem.processing.nonlinear import CorotationalShell, NonlinearState
+from shell_fem.processing import AssembleTangentSystem
 from shell_fem.processing.nonlinear.rotations import (
     batch_rotation_vector,
     batch_spin_to_rotvec,

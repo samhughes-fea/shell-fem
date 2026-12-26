@@ -26,17 +26,6 @@
    "kind": "from laminate_constitutive_model",
    "deprecated": true
   },
-  "shell_fem.ArcLengthEquilibrium": {
-   "kind": "class",
-   "signature": "(tolerance: 'float' = 1e-06, max_iterations: 'int' = 25)",
-   "members": {
-    "run": "(self, system: 'AssembleTangentSystem', state: 'NonlinearState', T, F: 'np.ndarray', g: 'np.ndarray', lam: 'float', arc: 'float', direction: 'Optional[np.ndarray]' = None, factor: 'Optional[TangentFactor]' = None, K=None, follower: 'Optional[AssembleFollowerPressure]' = None) -> 'ArcLengthIncrement'"
-   },
-   "attributes": [
-    "max_iterations",
-    "tolerance"
-   ]
-  },
   "shell_fem.ArcLengthResults": {
    "kind": "class",
    "bases": [
@@ -94,66 +83,6 @@
     "second_order",
     "stop_after_limits",
     "target_iterations"
-   ]
-  },
-  "shell_fem.AssembleAddedMassMatrix": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', model: 'StripHeaveAddedMass', assembler: 'Optional[GlobalAssembler]' = None)",
-   "members": {
-    "run": "(self)"
-   },
-   "attributes": [
-    "assembler",
-    "mesh",
-    "model"
-   ]
-  },
-  "shell_fem.AssembleFollowerPressure": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', load_case: 'LoadCase')",
-   "members": {
-    "run": "(self, state: 'NonlinearState', tangent: 'bool' = True)"
-   },
-   "attributes": [
-    "active",
-    "n_dof",
-    "sparse"
-   ]
-  },
-  "shell_fem.AssembleGlobalSystem": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', bcs: 'Optional[BoundaryConditions]' = None, assembler: 'Optional[GlobalAssembler]' = None)",
-   "members": {
-    "run": "(self) -> 'GlobalSystem'"
-   },
-   "attributes": [
-    "assembler",
-    "bcs",
-    "mesh"
-   ]
-  },
-  "shell_fem.AssembleLoadVector": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', assembler: 'Optional[GlobalAssembler]' = None)",
-   "members": {
-    "run": "(self, load_case: 'LoadCase') -> 'np.ndarray'"
-   },
-   "attributes": [
-    "assembler",
-    "mesh"
-   ]
-  },
-  "shell_fem.AssembleTangentSystem": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', bcs: 'Optional[BoundaryConditions]' = None, sparse: 'Optional[bool]' = None, second_order: 'Optional[bool]' = None)",
-   "members": {
-    "run": "(self, state: 'NonlinearState', tangent: 'bool' = True)"
-   },
-   "attributes": [
-    "force_noise",
-    "mesh",
-    "n_dof",
-    "sparse"
    ]
   },
   "shell_fem.BeamSectionProperties": {
@@ -461,52 +390,6 @@
     "warn_warping",
     "warping",
     "warping_correction"
-   ]
-  },
-  "shell_fem.ComputeBucklingModes": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh')",
-   "members": {
-    "run": "(self, reduced: 'ReducedSystem', state: 'BucklingEigenState') -> 'List[BucklingMode]'"
-   },
-   "attributes": [
-    "mesh"
-   ]
-  },
-  "shell_fem.ComputePrimaryResults": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', system: 'GlobalSystem')",
-   "members": {
-    "run": "(self, U: 'np.ndarray', F: 'np.ndarray', load_case: 'Optional[LoadCase]' = None, solve_time: 'float' = 0.0, info: 'Optional[Dict[str, object]]' = None) -> 'SolutionResult'"
-   },
-   "attributes": [
-    "mesh",
-    "system"
-   ]
-  },
-  "shell_fem.ConstrainGlobalSystem": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', eliminator: 'Optional[ConstraintEliminator]' = None)",
-   "members": {
-    "run": "(self, system: 'GlobalSystem') -> 'ConstrainedSystem'"
-   },
-   "attributes": [
-    "bcs",
-    "eliminator",
-    "mesh"
-   ]
-  },
-  "shell_fem.ConstrainedSystem": {
-   "kind": "class",
-   "signature": "(K: 'object', T: 'object', g: 'np.ndarray') -> None",
-   "members": {
-    "n_dof": "property -> int",
-    "n_free": "property -> int"
-   },
-   "attributes": [
-    "K",
-    "T",
-    "g"
    ]
   },
   "shell_fem.ConstraintEliminator": {
@@ -1299,15 +1182,6 @@
    "kind": "from laminate_constitutive_model",
    "deprecated": true
   },
-  "shell_fem.FactorisedSystem": {
-   "kind": "class",
-   "signature": "(reduced: 'ReducedSystem', solve: 'Callable[[np.ndarray], np.ndarray]', solver_name: 'str') -> None",
-   "attributes": [
-    "reduced",
-    "solve",
-    "solver_name"
-   ]
-  },
   "shell_fem.FailureCriterion": {
    "kind": "from laminate_constitutive_model",
    "deprecated": true
@@ -1420,15 +1294,6 @@
    ],
    "signature": ""
   },
-  "shell_fem.GeometricNonlinearityScope": {
-   "kind": "class",
-   "signature": "(exists: 'tuple[str, ...]', missing: 'tuple[str, ...]', intended_uses: 'tuple[str, ...]') -> None",
-   "attributes": [
-    "exists",
-    "intended_uses",
-    "missing"
-   ]
-  },
   "shell_fem.GlobalAssembler": {
    "kind": "class",
    "signature": "(sparse: 'Optional[bool]' = None)",
@@ -1442,14 +1307,6 @@
    },
    "attributes": [
     "sparse"
-   ]
-  },
-  "shell_fem.GlobalSystem": {
-   "kind": "class",
-   "signature": "(K: 'object', n_dof: 'int') -> None",
-   "attributes": [
-    "K",
-    "n_dof"
    ]
   },
   "shell_fem.GlobalTotals": {
@@ -3097,17 +2954,6 @@
     "warping_correction"
    ]
   },
-  "shell_fem.RESULTS_CSV_SCHEMA": {
-   "kind": "constant",
-   "value": "'shell-fem/results@1'"
-  },
-  "shell_fem.ReconstructGlobalField": {
-   "kind": "class",
-   "signature": "()",
-   "members": {
-    "run": "(self, system: 'ReducedSystem', q: 'np.ndarray') -> 'np.ndarray'"
-   }
-  },
   "shell_fem.RectangularPlateBuilder": {
    "kind": "class",
    "signature": "(length_x: 'float', length_y: 'float', nx: 'int', ny: 'int', origin: 'Sequence[float]' = (0.0, 0.0, 0.0), element: 'str' = 'quad8_curved') -> None",
@@ -3122,25 +2968,6 @@
     "nx",
     "ny",
     "origin"
-   ]
-  },
-  "shell_fem.ReduceConstrainedSystem": {
-   "kind": "class",
-   "signature": "()",
-   "members": {
-    "run": "(self, system: 'ConstrainedSystem') -> 'ReducedSystem'"
-   }
-  },
-  "shell_fem.ReducedSystem": {
-   "kind": "class",
-   "signature": "(constrained: 'ConstrainedSystem', K_r: 'object', K_g: 'np.ndarray') -> None",
-   "members": {
-    "reduce_load": "(self, F: 'np.ndarray') -> 'np.ndarray'"
-   },
-   "attributes": [
-    "K_g",
-    "K_r",
-    "constrained"
    ]
   },
   "shell_fem.ReferenceDirection": {
@@ -3293,14 +3120,6 @@
     "steady_displacements",
     "whirl"
    ]
-  },
-  "shell_fem.STRIP_HEAVE_FORMULA": {
-   "kind": "constant",
-   "value": "'rho_fluid * pi * (chord/2)**2'"
-  },
-  "shell_fem.STRIP_HEAVE_SOURCE": {
-   "kind": "constant",
-   "value": "str of length 300, sha256 47286e879c89"
   },
   "shell_fem.SectionModel": {
    "kind": "from laminate_constitutive_model",
@@ -3506,17 +3325,6 @@
     "n_modes",
     "signs",
     "tolerance"
-   ]
-  },
-  "shell_fem.SolveReducedSystem": {
-   "kind": "class",
-   "signature": "(linear_solver: 'Optional[LinearSystemSolver]' = None)",
-   "members": {
-    "factorise": "(self, system: 'ReducedSystem') -> 'FactorisedSystem'",
-    "solve": "staticmethod (system: 'FactorisedSystem', F: 'np.ndarray') -> 'np.ndarray'"
-   },
-   "attributes": [
-    "linear_solver"
    ]
   },
   "shell_fem.SparseLinearSolver": {
@@ -3989,10 +3797,6 @@
    "kind": "function",
    "signature": "(mesh, bcs, reference: 'int', nodes: 'Iterable[int]', weights: 'Optional[Sequence[float]]' = None, rotations: 'bool' = True) -> \"'BoundaryConditions'\""
   },
-  "shell_fem.element_added_mass_matrix": {
-   "kind": "function",
-   "signature": "(element: 'ShellElement', model: 'StripHeaveAddedMass') -> 'np.ndarray'"
-  },
   "shell_fem.equilibrium_shear_correction": {
    "kind": "from laminate_constitutive_model",
    "deprecated": true
@@ -4008,10 +3812,6 @@
   "shell_fem.free_resultant_derivatives": {
    "kind": "from laminate_constitutive_model",
    "deprecated": true
-  },
-  "shell_fem.geometric_nonlinearity_scope": {
-   "kind": "function",
-   "signature": "() -> 'GeometricNonlinearityScope'"
   },
   "shell_fem.hashin_exposure": {
    "kind": "from laminate_constitutive_model",
@@ -4182,17 +3982,6 @@
    "kind": "function",
    "signature": "(mesh) -> 'float'"
   },
-  "shell_fem.processing.nonlinear.ArcLengthEquilibrium": {
-   "kind": "class",
-   "signature": "(tolerance: 'float' = 1e-06, max_iterations: 'int' = 25)",
-   "members": {
-    "run": "(self, system: 'AssembleTangentSystem', state: 'NonlinearState', T, F: 'np.ndarray', g: 'np.ndarray', lam: 'float', arc: 'float', direction: 'Optional[np.ndarray]' = None, factor: 'Optional[TangentFactor]' = None, K=None, follower: 'Optional[AssembleFollowerPressure]' = None) -> 'ArcLengthIncrement'"
-   },
-   "attributes": [
-    "max_iterations",
-    "tolerance"
-   ]
-  },
   "shell_fem.processing.nonlinear.ArcLengthIncrement": {
    "kind": "class",
    "signature": "(converged: 'bool', d_lambda: 'float', iterations: 'int', residual_norms: 'List[float]' = <factory>, dq: 'Optional[np.ndarray]' = None, reason: 'str' = '') -> None",
@@ -4203,31 +3992,6 @@
     "iterations",
     "reason",
     "residual_norms"
-   ]
-  },
-  "shell_fem.processing.nonlinear.AssembleFollowerPressure": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', load_case: 'LoadCase')",
-   "members": {
-    "run": "(self, state: 'NonlinearState', tangent: 'bool' = True)"
-   },
-   "attributes": [
-    "active",
-    "n_dof",
-    "sparse"
-   ]
-  },
-  "shell_fem.processing.nonlinear.AssembleTangentSystem": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', bcs: 'Optional[BoundaryConditions]' = None, sparse: 'Optional[bool]' = None, second_order: 'Optional[bool]' = None)",
-   "members": {
-    "run": "(self, state: 'NonlinearState', tangent: 'bool' = True)"
-   },
-   "attributes": [
-    "force_noise",
-    "mesh",
-    "n_dof",
-    "sparse"
    ]
   },
   "shell_fem.processing.nonlinear.CorotationalShell": {
@@ -4265,15 +4029,6 @@
     "BaseException"
    ],
    "signature": ""
-  },
-  "shell_fem.processing.nonlinear.GeometricNonlinearityScope": {
-   "kind": "class",
-   "signature": "(exists: 'tuple[str, ...]', missing: 'tuple[str, ...]', intended_uses: 'tuple[str, ...]') -> None",
-   "attributes": [
-    "exists",
-    "intended_uses",
-    "missing"
-   ]
   },
   "shell_fem.processing.nonlinear.Imperfection": {
    "kind": "class",
@@ -4372,10 +4127,6 @@
   "shell_fem.processing.nonlinear.factor_tangent": {
    "kind": "function",
    "signature": "(K_r) -> 'TangentFactor'"
-  },
-  "shell_fem.processing.nonlinear.geometric_nonlinearity_scope": {
-   "kind": "function",
-   "signature": "() -> 'GeometricNonlinearityScope'"
   },
   "shell_fem.processing.nonlinear.perturbed_mesh": {
    "kind": "function",
@@ -4665,14 +4416,6 @@
   "shell_fem.stress_transformation": {
    "kind": "from laminate_constitutive_model",
    "deprecated": true
-  },
-  "shell_fem.strip_heave_added_mass_per_length": {
-   "kind": "function",
-   "signature": "(rho_fluid: 'float', chord: 'float') -> 'float'"
-  },
-  "shell_fem.strip_heave_areal_density": {
-   "kind": "function",
-   "signature": "(rho_fluid: 'float', chord: 'float') -> 'float'"
   },
   "shell_fem.structured_mesh": {
    "kind": "function",
@@ -5231,7 +4974,8 @@
    "same as": "shell_fem.distributing_link"
   },
   "shell_fem.pre_processing.element_added_mass_matrix": {
-   "same as": "shell_fem.element_added_mass_matrix"
+   "kind": "function",
+   "signature": "(element: 'ShellElement', model: 'StripHeaveAddedMass') -> 'np.ndarray'"
   },
   "shell_fem.pre_processing.element_library.CompositePlateElement": {
    "same as": "shell_fem.CompositePlateElement"
@@ -5332,7 +5076,7 @@
    "same as": "shell_fem.distributing_link"
   },
   "shell_fem.pre_processing.element_library.element_added_mass_matrix": {
-   "same as": "shell_fem.element_added_mass_matrix"
+   "same as": "shell_fem.pre_processing.element_added_mass_matrix"
   },
   "shell_fem.pre_processing.element_library.merge_coincident_nodes": {
    "same as": "shell_fem.merge_coincident_nodes"
@@ -5347,10 +5091,10 @@
    "same as": "shell_fem.solid_block"
   },
   "shell_fem.pre_processing.element_library.strip_heave_added_mass_per_length": {
-   "same as": "shell_fem.strip_heave_added_mass_per_length"
+   "same as": "shell_fem.pre_processing.strip_heave_added_mass_per_length"
   },
   "shell_fem.pre_processing.element_library.strip_heave_areal_density": {
-   "same as": "shell_fem.strip_heave_areal_density"
+   "same as": "shell_fem.pre_processing.strip_heave_areal_density"
   },
   "shell_fem.pre_processing.load_library.BodyLoad": {
    "same as": "shell_fem.BodyLoad"
@@ -5473,22 +5217,50 @@
    "same as": "shell_fem.solid_block"
   },
   "shell_fem.pre_processing.strip_heave_added_mass_per_length": {
-   "same as": "shell_fem.strip_heave_added_mass_per_length"
+   "kind": "function",
+   "signature": "(rho_fluid: 'float', chord: 'float') -> 'float'"
   },
   "shell_fem.pre_processing.strip_heave_areal_density": {
-   "same as": "shell_fem.strip_heave_areal_density"
+   "kind": "function",
+   "signature": "(rho_fluid: 'float', chord: 'float') -> 'float'"
   },
   "shell_fem.pre_processing.structured_mesh": {
    "same as": "shell_fem.structured_mesh"
   },
   "shell_fem.processing.ArcLengthEquilibrium": {
-   "same as": "shell_fem.ArcLengthEquilibrium"
+   "kind": "class",
+   "signature": "(tolerance: 'float' = 1e-06, max_iterations: 'int' = 25)",
+   "members": {
+    "run": "(self, system: 'AssembleTangentSystem', state: 'NonlinearState', T, F: 'np.ndarray', g: 'np.ndarray', lam: 'float', arc: 'float', direction: 'Optional[np.ndarray]' = None, factor: 'Optional[TangentFactor]' = None, K=None, follower: 'Optional[AssembleFollowerPressure]' = None) -> 'ArcLengthIncrement'"
+   },
+   "attributes": [
+    "max_iterations",
+    "tolerance"
+   ]
   },
   "shell_fem.processing.AssembleAddedMassMatrix": {
-   "same as": "shell_fem.AssembleAddedMassMatrix"
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh', model: 'StripHeaveAddedMass', assembler: 'Optional[GlobalAssembler]' = None)",
+   "members": {
+    "run": "(self)"
+   },
+   "attributes": [
+    "assembler",
+    "mesh",
+    "model"
+   ]
   },
   "shell_fem.processing.AssembleFollowerPressure": {
-   "same as": "shell_fem.AssembleFollowerPressure"
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh', load_case: 'LoadCase')",
+   "members": {
+    "run": "(self, state: 'NonlinearState', tangent: 'bool' = True)"
+   },
+   "attributes": [
+    "active",
+    "n_dof",
+    "sparse"
+   ]
   },
   "shell_fem.processing.AssembleGeometricStiffness": {
    "kind": "class",
@@ -5502,10 +5274,27 @@
    ]
   },
   "shell_fem.processing.AssembleGlobalSystem": {
-   "same as": "shell_fem.AssembleGlobalSystem"
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh', bcs: 'Optional[BoundaryConditions]' = None, assembler: 'Optional[GlobalAssembler]' = None)",
+   "members": {
+    "run": "(self) -> 'GlobalSystem'"
+   },
+   "attributes": [
+    "assembler",
+    "bcs",
+    "mesh"
+   ]
   },
   "shell_fem.processing.AssembleLoadVector": {
-   "same as": "shell_fem.AssembleLoadVector"
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh', assembler: 'Optional[GlobalAssembler]' = None)",
+   "members": {
+    "run": "(self, load_case: 'LoadCase') -> 'np.ndarray'"
+   },
+   "attributes": [
+    "assembler",
+    "mesh"
+   ]
   },
   "shell_fem.processing.AssembleMassMatrix": {
    "kind": "class",
@@ -5532,22 +5321,66 @@
    ]
   },
   "shell_fem.processing.AssembleTangentSystem": {
-   "same as": "shell_fem.AssembleTangentSystem"
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh', bcs: 'Optional[BoundaryConditions]' = None, sparse: 'Optional[bool]' = None, second_order: 'Optional[bool]' = None)",
+   "members": {
+    "run": "(self, state: 'NonlinearState', tangent: 'bool' = True)"
+   },
+   "attributes": [
+    "force_noise",
+    "mesh",
+    "n_dof",
+    "sparse"
+   ]
   },
   "shell_fem.processing.BucklingMode": {
    "same as": "shell_fem.BucklingMode"
   },
   "shell_fem.processing.ComputeBucklingModes": {
-   "same as": "shell_fem.ComputeBucklingModes"
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh')",
+   "members": {
+    "run": "(self, reduced: 'ReducedSystem', state: 'BucklingEigenState') -> 'List[BucklingMode]'"
+   },
+   "attributes": [
+    "mesh"
+   ]
   },
   "shell_fem.processing.ComputePrimaryResults": {
-   "same as": "shell_fem.ComputePrimaryResults"
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh', system: 'GlobalSystem')",
+   "members": {
+    "run": "(self, U: 'np.ndarray', F: 'np.ndarray', load_case: 'Optional[LoadCase]' = None, solve_time: 'float' = 0.0, info: 'Optional[Dict[str, object]]' = None) -> 'SolutionResult'"
+   },
+   "attributes": [
+    "mesh",
+    "system"
+   ]
   },
   "shell_fem.processing.ConstrainGlobalSystem": {
-   "same as": "shell_fem.ConstrainGlobalSystem"
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', eliminator: 'Optional[ConstraintEliminator]' = None)",
+   "members": {
+    "run": "(self, system: 'GlobalSystem') -> 'ConstrainedSystem'"
+   },
+   "attributes": [
+    "bcs",
+    "eliminator",
+    "mesh"
+   ]
   },
   "shell_fem.processing.ConstrainedSystem": {
-   "same as": "shell_fem.ConstrainedSystem"
+   "kind": "class",
+   "signature": "(K: 'object', T: 'object', g: 'np.ndarray') -> None",
+   "members": {
+    "n_dof": "property -> int",
+    "n_free": "property -> int"
+   },
+   "attributes": [
+    "K",
+    "T",
+    "g"
+   ]
   },
   "shell_fem.processing.ConstraintEliminator": {
    "same as": "shell_fem.ConstraintEliminator"
@@ -5584,7 +5417,13 @@
    "same as": "shell_fem.ExactStressRecoverer"
   },
   "shell_fem.processing.FactorisedSystem": {
-   "same as": "shell_fem.FactorisedSystem"
+   "kind": "class",
+   "signature": "(reduced: 'ReducedSystem', solve: 'Callable[[np.ndarray], np.ndarray]', solver_name: 'str') -> None",
+   "attributes": [
+    "reduced",
+    "solve",
+    "solver_name"
+   ]
   },
   "shell_fem.processing.FailureEnvelope": {
    "same as": "shell_fem.processing.static.results.ply_failure.FailureEnvelope"
@@ -5602,13 +5441,24 @@
    "same as": "shell_fem.GeometricNonlinearityNotImplemented"
   },
   "shell_fem.processing.GeometricNonlinearityScope": {
-   "same as": "shell_fem.GeometricNonlinearityScope"
+   "kind": "class",
+   "signature": "(exists: 'tuple[str, ...]', missing: 'tuple[str, ...]', intended_uses: 'tuple[str, ...]') -> None",
+   "attributes": [
+    "exists",
+    "intended_uses",
+    "missing"
+   ]
   },
   "shell_fem.processing.GlobalAssembler": {
    "same as": "shell_fem.GlobalAssembler"
   },
   "shell_fem.processing.GlobalSystem": {
-   "same as": "shell_fem.GlobalSystem"
+   "kind": "class",
+   "signature": "(K: 'object', n_dof: 'int') -> None",
+   "attributes": [
+    "K",
+    "n_dof"
+   ]
   },
   "shell_fem.processing.GlobalTotals": {
    "same as": "shell_fem.GlobalTotals"
@@ -5679,13 +5529,30 @@
    "value": "'shell-fem/results@1'"
   },
   "shell_fem.processing.ReconstructGlobalField": {
-   "same as": "shell_fem.ReconstructGlobalField"
+   "kind": "class",
+   "signature": "()",
+   "members": {
+    "run": "(self, system: 'ReducedSystem', q: 'np.ndarray') -> 'np.ndarray'"
+   }
   },
   "shell_fem.processing.ReduceConstrainedSystem": {
-   "same as": "shell_fem.ReduceConstrainedSystem"
+   "kind": "class",
+   "signature": "()",
+   "members": {
+    "run": "(self, system: 'ConstrainedSystem') -> 'ReducedSystem'"
+   }
   },
   "shell_fem.processing.ReducedSystem": {
-   "same as": "shell_fem.ReducedSystem"
+   "kind": "class",
+   "signature": "(constrained: 'ConstrainedSystem', K_r: 'object', K_g: 'np.ndarray') -> None",
+   "members": {
+    "reduce_load": "(self, F: 'np.ndarray') -> 'np.ndarray'"
+   },
+   "attributes": [
+    "K_g",
+    "K_r",
+    "constrained"
+   ]
   },
   "shell_fem.processing.ReissnerMindlinPatch": {
    "same as": "shell_fem.ReissnerMindlinPatch"
@@ -5736,7 +5603,15 @@
    "same as": "shell_fem.SolveBucklingEigenproblem"
   },
   "shell_fem.processing.SolveReducedSystem": {
-   "same as": "shell_fem.SolveReducedSystem"
+   "kind": "class",
+   "signature": "(linear_solver: 'Optional[LinearSystemSolver]' = None)",
+   "members": {
+    "factorise": "(self, system: 'ReducedSystem') -> 'FactorisedSystem'",
+    "solve": "staticmethod (system: 'FactorisedSystem', F: 'np.ndarray') -> 'np.ndarray'"
+   },
+   "attributes": [
+    "linear_solver"
+   ]
   },
   "shell_fem.processing.SolveVibrationEigenproblem": {
    "kind": "class",
@@ -5769,7 +5644,7 @@
    "same as": "shell_fem.BucklingMode"
   },
   "shell_fem.processing.buckling.ComputeBucklingModes": {
-   "same as": "shell_fem.ComputeBucklingModes"
+   "same as": "shell_fem.processing.ComputeBucklingModes"
   },
   "shell_fem.processing.buckling.SolveBucklingEigenproblem": {
    "same as": "shell_fem.SolveBucklingEigenproblem"
@@ -5778,7 +5653,7 @@
    "same as": "shell_fem.BucklingMode"
   },
   "shell_fem.processing.buckling.results.ComputeBucklingModes": {
-   "same as": "shell_fem.ComputeBucklingModes"
+   "same as": "shell_fem.processing.ComputeBucklingModes"
   },
   "shell_fem.processing.combine_solutions": {
    "same as": "shell_fem.combine_solutions"
@@ -5817,7 +5692,8 @@
    "same as": "shell_fem.processing.static.results.ply_failure.failure_envelope"
   },
   "shell_fem.processing.geometric_nonlinearity_scope": {
-   "same as": "shell_fem.geometric_nonlinearity_scope"
+   "kind": "function",
+   "signature": "() -> 'GeometricNonlinearityScope'"
   },
   "shell_fem.processing.grid_convergence_index": {
    "same as": "shell_fem.processing.diagnostics.gci.grid_convergence_index"
@@ -5937,19 +5813,19 @@
    "signature": "(package: 'str', name: 'str') -> 'Iterator[StageSlot]'"
   },
   "shell_fem.processing.static.AssembleGlobalSystem": {
-   "same as": "shell_fem.AssembleGlobalSystem"
+   "same as": "shell_fem.processing.AssembleGlobalSystem"
   },
   "shell_fem.processing.static.AssembleLoadVector": {
-   "same as": "shell_fem.AssembleLoadVector"
+   "same as": "shell_fem.processing.AssembleLoadVector"
   },
   "shell_fem.processing.static.ComputePrimaryResults": {
-   "same as": "shell_fem.ComputePrimaryResults"
+   "same as": "shell_fem.processing.ComputePrimaryResults"
   },
   "shell_fem.processing.static.ConstrainGlobalSystem": {
-   "same as": "shell_fem.ConstrainGlobalSystem"
+   "same as": "shell_fem.processing.ConstrainGlobalSystem"
   },
   "shell_fem.processing.static.ConstrainedSystem": {
-   "same as": "shell_fem.ConstrainedSystem"
+   "same as": "shell_fem.processing.ConstrainedSystem"
   },
   "shell_fem.processing.static.ConstraintEliminator": {
    "same as": "shell_fem.ConstraintEliminator"
@@ -5970,7 +5846,7 @@
    "same as": "shell_fem.ExactStressRecoverer"
   },
   "shell_fem.processing.static.FactorisedSystem": {
-   "same as": "shell_fem.FactorisedSystem"
+   "same as": "shell_fem.processing.FactorisedSystem"
   },
   "shell_fem.processing.static.FailureEnvelope": {
    "same as": "shell_fem.processing.static.results.ply_failure.FailureEnvelope"
@@ -5985,7 +5861,7 @@
    "same as": "shell_fem.GlobalAssembler"
   },
   "shell_fem.processing.static.GlobalSystem": {
-   "same as": "shell_fem.GlobalSystem"
+   "same as": "shell_fem.processing.GlobalSystem"
   },
   "shell_fem.processing.static.GlobalTotals": {
    "same as": "shell_fem.GlobalTotals"
@@ -6020,13 +5896,13 @@
    "value": "'shell-fem/results@1'"
   },
   "shell_fem.processing.static.ReconstructGlobalField": {
-   "same as": "shell_fem.ReconstructGlobalField"
+   "same as": "shell_fem.processing.ReconstructGlobalField"
   },
   "shell_fem.processing.static.ReduceConstrainedSystem": {
-   "same as": "shell_fem.ReduceConstrainedSystem"
+   "same as": "shell_fem.processing.ReduceConstrainedSystem"
   },
   "shell_fem.processing.static.ReducedSystem": {
-   "same as": "shell_fem.ReducedSystem"
+   "same as": "shell_fem.processing.ReducedSystem"
   },
   "shell_fem.processing.static.ResultsExtractor": {
    "same as": "shell_fem.ResultsExtractor"
@@ -6047,7 +5923,7 @@
    "same as": "shell_fem.SolutionResult"
   },
   "shell_fem.processing.static.SolveReducedSystem": {
-   "same as": "shell_fem.SolveReducedSystem"
+   "same as": "shell_fem.processing.SolveReducedSystem"
   },
   "shell_fem.processing.static.SparseLinearSolver": {
    "same as": "shell_fem.SparseLinearSolver"
@@ -6077,16 +5953,16 @@
    "same as": "shell_fem.processing.static.results.ply_failure.named_ply_failure"
   },
   "shell_fem.processing.static.operations.AssembleGlobalSystem": {
-   "same as": "shell_fem.AssembleGlobalSystem"
+   "same as": "shell_fem.processing.AssembleGlobalSystem"
   },
   "shell_fem.processing.static.operations.AssembleLoadVector": {
-   "same as": "shell_fem.AssembleLoadVector"
+   "same as": "shell_fem.processing.AssembleLoadVector"
   },
   "shell_fem.processing.static.operations.ConstrainGlobalSystem": {
-   "same as": "shell_fem.ConstrainGlobalSystem"
+   "same as": "shell_fem.processing.ConstrainGlobalSystem"
   },
   "shell_fem.processing.static.operations.ConstrainedSystem": {
-   "same as": "shell_fem.ConstrainedSystem"
+   "same as": "shell_fem.processing.ConstrainedSystem"
   },
   "shell_fem.processing.static.operations.ConstraintEliminator": {
    "same as": "shell_fem.ConstraintEliminator"
@@ -6095,13 +5971,13 @@
    "same as": "shell_fem.DenseLinearSolver"
   },
   "shell_fem.processing.static.operations.FactorisedSystem": {
-   "same as": "shell_fem.FactorisedSystem"
+   "same as": "shell_fem.processing.FactorisedSystem"
   },
   "shell_fem.processing.static.operations.GlobalAssembler": {
    "same as": "shell_fem.GlobalAssembler"
   },
   "shell_fem.processing.static.operations.GlobalSystem": {
-   "same as": "shell_fem.GlobalSystem"
+   "same as": "shell_fem.processing.GlobalSystem"
   },
   "shell_fem.processing.static.operations.HAVE_SCIPY": {
    "kind": "constant",
@@ -6111,19 +5987,19 @@
    "same as": "shell_fem.LinearSystemSolver"
   },
   "shell_fem.processing.static.operations.ReconstructGlobalField": {
-   "same as": "shell_fem.ReconstructGlobalField"
+   "same as": "shell_fem.processing.ReconstructGlobalField"
   },
   "shell_fem.processing.static.operations.ReduceConstrainedSystem": {
-   "same as": "shell_fem.ReduceConstrainedSystem"
+   "same as": "shell_fem.processing.ReduceConstrainedSystem"
   },
   "shell_fem.processing.static.operations.ReducedSystem": {
-   "same as": "shell_fem.ReducedSystem"
+   "same as": "shell_fem.processing.ReducedSystem"
   },
   "shell_fem.processing.static.operations.SingularStiffnessError": {
    "same as": "shell_fem.SingularStiffnessError"
   },
   "shell_fem.processing.static.operations.SolveReducedSystem": {
-   "same as": "shell_fem.SolveReducedSystem"
+   "same as": "shell_fem.processing.SolveReducedSystem"
   },
   "shell_fem.processing.static.operations.SparseLinearSolver": {
    "same as": "shell_fem.SparseLinearSolver"
@@ -6153,7 +6029,7 @@
    "same as": "shell_fem.processing.static.results.section_loads.resultant_about"
   },
   "shell_fem.processing.static.results.ComputePrimaryResults": {
-   "same as": "shell_fem.ComputePrimaryResults"
+   "same as": "shell_fem.processing.ComputePrimaryResults"
   },
   "shell_fem.processing.static.results.DeflectionProfile": {
    "same as": "shell_fem.DeflectionProfile"
@@ -6260,7 +6136,7 @@
    "signature": "(K, ordering: 'str' = 'MMD_AT_PLUS_A', symmetric: 'bool' = True, diag_pivot_thresh: 'float' = 0.001)"
   },
   "shell_fem.processing.vibration.AssembleAddedMassMatrix": {
-   "same as": "shell_fem.AssembleAddedMassMatrix"
+   "same as": "shell_fem.processing.AssembleAddedMassMatrix"
   },
   "shell_fem.processing.vibration.AssembleMassMatrix": {
    "same as": "shell_fem.processing.AssembleMassMatrix"

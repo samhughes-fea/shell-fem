@@ -46,7 +46,7 @@ and by Lanczos above; keep the positive factors (or both signs); expand the mode
 
 {py:class}`~shell_fem.LinearBucklingRunner` and {py:func}`~shell_fem.linear_buckling`; the stages `AssembleGeometricStiffness`
 (`processing.buckling.geometric`), {py:class}`~shell_fem.SolveBucklingEigenproblem`
-(`processing.buckling.eigen`) and {py:class}`~shell_fem.ComputeBucklingModes`.
+(`processing.buckling.eigen`) and `ComputeBucklingModes`.
 
 ## 6. Limits
 

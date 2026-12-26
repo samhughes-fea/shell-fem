@@ -16,10 +16,10 @@ import pytest
 
 import shell_fem
 from laminate_constitutive_model import FSDTModel, Laminate
-from shell_fem import (
-    AssembleGlobalSystem, AssembleLoadVector, BoundaryConditions, ComputePrimaryResults, ConstrainGlobalSystem,
-    FEAMesh, LinearStaticRunner, LoadCase, LoadCombination, ReconstructGlobalField, ReduceConstrainedSystem,
-    SolveReducedSystem, StructuralGlobalSolver)
+from shell_fem import BoundaryConditions, FEAMesh, LinearStaticRunner, LoadCase, LoadCombination, StructuralGlobalSolver
+from shell_fem.processing import (
+    AssembleGlobalSystem, AssembleLoadVector, ComputePrimaryResults, ConstrainGlobalSystem, ReconstructGlobalField,
+    ReduceConstrainedSystem, SolveReducedSystem)
 
 ROOT = Path(shell_fem.__file__).parent
 LAYERS = ["pre_processing", "processing", "simulation_runner", "post_processing", "verification"]

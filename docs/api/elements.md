@@ -178,10 +178,4 @@ Shell elements of both formulations (Kirchhoff-Love and Mindlin-Reissner), the i
 .. autoclass:: StripHeaveAddedMass
    :members:
 
-.. autofunction:: element_added_mass_matrix
-
-.. autofunction:: strip_heave_added_mass_per_length
-
-.. autofunction:: strip_heave_areal_density
-
 ```

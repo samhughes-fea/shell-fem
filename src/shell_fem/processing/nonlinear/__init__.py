@@ -9,8 +9,10 @@ adds a pressure along the current normal; ``geometric_nonlinearity_scope`` lists
 ``ModalImperfection`` seeds a geometric imperfection from linear buckling modes.
 """
 
+# A name imported ``as`` itself is for shell_fem.processing only: a solve step or the scope
+# inventory, not a public name.
 from shell_fem.processing.nonlinear.arc_length import (
-    ArcLengthEquilibrium,
+    ArcLengthEquilibrium as ArcLengthEquilibrium,
     ArcLengthIncrement,
     TangentFactor,
     factor_tangent,
@@ -18,8 +20,8 @@ from shell_fem.processing.nonlinear.arc_length import (
 from shell_fem.processing.nonlinear.corotational import CorotationalShell, best_fit_rotation
 from shell_fem.processing.nonlinear.imperfections import Imperfection, ModalImperfection, perturbed_mesh
 from shell_fem.processing.nonlinear.operations import (
-    AssembleFollowerPressure,
-    AssembleTangentSystem,
+    AssembleFollowerPressure as AssembleFollowerPressure,
+    AssembleTangentSystem as AssembleTangentSystem,
     FollowerLoad,
     NewtonEquilibrium,
     NewtonIncrement,
@@ -28,18 +30,14 @@ from shell_fem.processing.nonlinear.operations import (
 )
 from shell_fem.processing.nonlinear.scope import (
     GeometricNonlinearityNotImplemented,
-    GeometricNonlinearityScope,
-    geometric_nonlinearity_scope,
+    GeometricNonlinearityScope as GeometricNonlinearityScope,
+    geometric_nonlinearity_scope as geometric_nonlinearity_scope,
 )
 
 __all__ = [
-    "ArcLengthEquilibrium",
     "ArcLengthIncrement",
-    "AssembleFollowerPressure",
-    "AssembleTangentSystem",
     "CorotationalShell",
     "GeometricNonlinearityNotImplemented",
-    "GeometricNonlinearityScope",
     "Imperfection",
     "FollowerLoad",
     "ModalImperfection",
@@ -50,6 +48,5 @@ __all__ = [
     "TangentFactor",
     "best_fit_rotation",
     "factor_tangent",
-    "geometric_nonlinearity_scope",
     "perturbed_mesh",
 ]

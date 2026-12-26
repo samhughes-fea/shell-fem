@@ -193,7 +193,7 @@ the first; stop at `max_steps`, a load-factor or displacement bound, or after
 
 ## 5. Implementation
 
-{py:class}`~shell_fem.GeometricNonlinearRunner` and {py:class}`~shell_fem.NonlinearStaticResults`; the stages {py:class}`~shell_fem.AssembleTangentSystem`
+{py:class}`~shell_fem.GeometricNonlinearRunner` and {py:class}`~shell_fem.NonlinearStaticResults`; the stages `AssembleTangentSystem`
 and {py:class}`~shell_fem.NewtonEquilibrium` in `shell_fem.processing.nonlinear.operations`; the
 corotational kernel in `shell_fem.processing.nonlinear.corotational` (all elements of one
 type evaluated together); finite rotations in `shell_fem.processing.nonlinear.rotations`. Imperfections:
@@ -201,9 +201,9 @@ type evaluated together); finite rotations in `shell_fem.processing.nonlinear.ro
 {py:class}`~shell_fem.Imperfection` record) in `shell_fem.processing.nonlinear.imperfections`;
 the runner takes one as `imperfection=` and lists the record in its results. Arc length:
 {py:class}`~shell_fem.ArcLengthRunner`, {py:class}`~shell_fem.ArcLengthResults` and
-{py:class}`~shell_fem.CriticalPoint`, over the stage {py:class}`~shell_fem.ArcLengthEquilibrium`
+{py:class}`~shell_fem.CriticalPoint`, over the stage `ArcLengthEquilibrium`
 in `shell_fem.processing.nonlinear.arc_length`. Follower pressure:
-{py:class}`~shell_fem.AssembleFollowerPressure` (all elements of one type together),
+`AssembleFollowerPressure` (all elements of one type together),
 switched on in either runner with `pressure="follower"`.
 
 ## 6. Limits

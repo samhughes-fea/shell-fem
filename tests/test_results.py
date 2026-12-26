@@ -4,8 +4,9 @@ import pytest
 from conftest import navier_clpt_centre_moments, simply_supported
 from laminate_constitutive_model import FSDTModel, HashinCriterion, HygrothermalState, Laminate, integrate_abd
 from shell_fem import (
-    DOF, BoundaryConditions, FEAMesh, FormulationField, LoadCase, RESULTS_CSV_SCHEMA, ResultsExtractor,
-    StructuralGlobalSolver, extrapolation_matrix)
+    DOF, BoundaryConditions, FEAMesh, FormulationField, LoadCase, ResultsExtractor, StructuralGlobalSolver,
+    extrapolation_matrix)
+from shell_fem.processing import RESULTS_CSV_SCHEMA
 
 A = 0.2
 

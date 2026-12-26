@@ -39,9 +39,6 @@ Linear buckling, the Newton solver with corotational shells, and natural frequen
 .. autoclass:: BucklingMode
    :members:
 
-.. autoclass:: ComputeBucklingModes
-   :members:
-
 ```
 
 ## Geometric nonlinearity
@@ -69,19 +66,10 @@ Linear buckling, the Newton solver with corotational shells, and natural frequen
 ```{eval-rst}
 .. currentmodule:: shell_fem
 
-.. autoclass:: AssembleFollowerPressure
-   :members:
-
-.. autoclass:: AssembleTangentSystem
-   :members:
-
 .. autoclass:: NewtonEquilibrium
-   :members:
+   :exclude-members: run
 
 .. autoclass:: NonlinearConvergenceError
-   :members:
-
-.. autoclass:: ArcLengthEquilibrium
    :members:
 
 .. autoclass:: shell_fem.processing.nonlinear.arc_length.ArcLengthIncrement
@@ -107,11 +95,6 @@ Linear buckling, the Newton solver with corotational shells, and natural frequen
 
 .. autoclass:: GeometricNonlinearityNotImplemented
    :members:
-
-.. autoclass:: GeometricNonlinearityScope
-   :members:
-
-.. autofunction:: geometric_nonlinearity_scope
 
 .. autoclass:: shell_fem.simulation_runner.nonlinear.geometric_nonlinear_simulation.NonlinearStep
    :members:
@@ -169,10 +152,3 @@ Linear buckling, the Newton solver with corotational shells, and natural frequen
 
 ```
 
-```{eval-rst}
-.. currentmodule:: shell_fem
-
-.. autoclass:: AssembleAddedMassMatrix
-   :members:
-
-```
