@@ -7,8 +7,8 @@ deleted. GitHub issues stays the live tracker.
 
 | ID | Area | Summary | Status | Issue |
 |---|---|---|---|---|
-| [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Open | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
-| [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Open | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
+| [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Fixed (#206) | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
+| [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Fixed (#206) | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
 | [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Not a defect (#170) | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
 | [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
@@ -19,6 +19,7 @@ deleted. GitHub issues stays the live tracker.
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
 | [EX-002](#ex-002) | examples | Example 36 puts CalculiX's 2.3% lower blade twist down to the open tip; it is the cap offset at CalculiX's knots | Fixed (#103) | [#101](https://github.com/samhughes-fea/shell-fem/issues/101) |
 | [EX-003](#ex-003) | examples | Example 27 stops with a `KeyError` in its locking figure, which loops over problems it has no title or axes for | Fixed (#189) | [#188](https://github.com/samhughes-fea/shell-fem/issues/188) |
+| [EX-004](#ex-004) | examples | Example 24 thins the outboard profiles' blunt trailing edge and puts the resulting edgewise gap to PreComp on the kernel | Fixed | [#204](https://github.com/samhughes-fea/shell-fem/issues/204) |
 
 Areas: `PR` pre-processing, `SO` solvers, `PO` post-processing, `EX` examples, `PK`
 packaging.
@@ -27,13 +28,33 @@ packaging.
 
 ### PR-001
 
-**Status:** Open. The laminate an element gets and the thickness and offset the kernel
-gives it can come from different stations near a ply drop. See the issue.
+**Symptom:** beside a ply drop, an element of a kernel-mesh blade gets the laminate of one
+station and the thickness and offset of another.
+
+**Evidence:** a cap that steps from 8 to 4 mm at z = 2 m, between mesh stations at 1.6 and
+2.4 m: the bay's elements are 8 mm thick in the mesh and their laminate was asked for at
+z = 2 m, where the cap is 4 mm. 6 of the 42 cap elements were wrong. A thickness more than
+1% out raised a `ValueError`; a step in angle or material went through without a word.
+
+**Cause:** `build` and `build_layered` evaluated laminates at the element centroid, which
+is mid-bay. The kernel takes an element's layers, thickness and eccentricity from one
+station, its `owner_z` (the bay's root).
+
+**Status:** Fixed (#206). Laminates are asked for at `ShellMesh.owner_z`, on the linear and
+the second-order mesh.
+`tests/test_blade_from_kernel_mesh.py::test_a_ply_drop_between_stations_takes_one_stations_stack`
+failed before the fix. No example or verification case gives a laminate as a function of z,
+so no stored result moves.
 
 ### PR-002
 
-**Status:** Open. A tie in the drape table lookup makes the test order-dependent. See
-the issue.
+**Symptom:** `test_drape_fields_change_the_fibre_angle` fails on some machines.
+
+**Cause:** two element centroids were equally far from both `TabulatedDrape` points, so
+rounding chose the nearest one. The drape lookup itself is right.
+
+**Status:** Fixed (#206). The table's second point moves from (0.1, 0.1) to (0.1, 0), which
+leaves no centroid half-way.
 
 ## Solvers (SO)
 
@@ -279,6 +300,29 @@ and axes for its three curved shells only.
 
 **Status:** Fixed (#189). The example names its three shells. No result or figure
 changes. `tests/test_example_27_locking.py` failed with the `KeyError` before the fix.
+
+### EX-004
+
+**Symptom:** Example 24 read the shell's edgewise EI well below PreComp on the outboard
+IEA 15 MW stations and said the geometry kernel's trailing edge loses the material.
+
+**Evidence:** found on 26 December 2026 when the gap was measured again on the kernel's
+medial trailing edge (kernel 0.9.17). The medial trailing edge alone closed only a small
+part of the outboard gap. Kept at its true thickness, the profile brings the outboard
+stations onto PreComp in edgewise EI, EA, mass and the tension centre. At the flatbacks
+PreComp's own trailing-edge web, run over the full face while both skins already fill
+it, raises PreComp's edgewise EI (anisotropic-section-model#436).
+
+**Cause:** `airfoil()` in `examples/_shared/iea15mw.py` closed every trailing-edge gap
+under 1% of the chord by bringing both surfaces together over the last 10% of the chord,
+a rule written when the kernel had no trailing-edge closure. On the thin outboard blunt
+edges this moved the outer surface in where the glass trailing-edge plies sit.
+
+**Status:** Fixed. `build_segment` takes `trailing_edge="medial"` by default and keeps
+the blunt trailing edge open: the kernel's closure takes PreComp's trailing-edge web
+laminate, and its bond, where there is one, both sides' laminae pressed into its
+thickness. Example 25 keeps the pinched trailing edge by name. Example 24's README is
+updated; its numbers stay on the user's machine (G-0026).
 
 ## Fixed
 
