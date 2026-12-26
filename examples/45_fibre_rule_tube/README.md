@@ -5,8 +5,8 @@ fibre angles that vary element by element because a ply follows a rule on the su
 The ply book authors the rule, the geometry kernel evaluates it per element, and
 shell-fem carries the angle into the element's laminate. The geodesic tape's angle
 follows Clairaut's relation to 0.016°. On a cylinder the rule equals the constant angle
-to round-off. On a cone the rule changes the tube's extension-twist coupling by 0.65%,
-20 times the mesh spread.
+to round-off. On a cone the rule changes the tube's extension-twist coupling by 0.61%,
+30 times the mesh spread.
 
 ## Repositories used
 
@@ -48,25 +48,25 @@ writes `results.json`, which holds every number below. `--replot` redraws the fi
 | Check | Result |
 |---|---|
 | Untaped cylinder (60,984 DOF) | extension 0.99984, twist 0.99995 of the closed forms |
-| Taped cylinder: rule against constant angle | largest relative difference 1.1e-10 |
+| Taped cylinder: rule against constant angle | largest relative difference 9.2e-11 |
 | Cone: 432 taped elements | angle 13.03° to 17.68°; largest difference from Clairaut 0.016° |
 
 Cone, on 704, 1,760 and 3,520 elements (13,200 to 63,888 DOF):
 
 | Cone | 704 | 1,760 | 3,520 | GCI of the finest | Rule over constant angle |
 |---|---|---|---|---|---|
-| Axial load, tip extension (µm) | 301.684 | 301.829 | 301.851 | 0.003% | 0.9983 |
-| Axial load, tip twist (µrad) | 151.041 | 151.081 | 151.067 | spread 0.03% | 0.9935 |
-| Torque, tip twist (mrad) | 1.03837 | 1.03998 | 1.04017 | 0.006% | 1.0002 |
+| Axial load, tip extension (µm) | 283.994 | 284.114 | 284.132 | 0.003% | 0.9993 |
+| Axial load, tip twist (µrad) | 57.051 | 57.053 | 57.042 | spread 0.02% | 0.9939 |
+| Torque, tip twist (mrad) | 0.96340 | 0.96489 | 0.96507 | 0.007% | 1.0000 |
 
 ## Findings
 
 - **The rule reaches the element.** The kernel's angles follow Clairaut's relation to
   0.016°. On the cylinder the rule and the constant angle agree to round-off.
 - **On the cone the tape turns from 13° to 17.7°.** With the rule, the extension-twist
-  coupling is 0.65% lower than with a constant 15° tape. A section model has to read
+  coupling is 0.61% lower than with a constant 15° tape. A section model has to read
   the per-element angles to land on it.
-- **The answers are converged** to 0.01%, and the coupled twist to its 0.03% spread.
+- **The answers are converged** to 0.01%, and the coupled twist to its 0.02% spread.
   The kernel's `h` does not refine the mesh monotonically, so the case uses three
   meshes that do refine, and it measures them by mean element size.
 - **Limit:** the tape stays inside one partition and inside the band its tows sweep,

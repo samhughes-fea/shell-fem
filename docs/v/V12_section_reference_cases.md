@@ -442,7 +442,10 @@ the skin, a 2 mm T300/5208 tape covers 0.3 to 0.7 of the half's arc from z = 0.8
 0051), and `build_layered` passes the angle on as `angles=`. The case's stand-in ply
 book binds it the way plybook's `PlyBook.laminate` does. The loads are 10 kN/m axial
 force and 1 kN·m/m torque, uniform along the span. The elements are the kernel's
-curved mesh (`quad8_curved`).
+curved mesh (`quad8_curved`). The outer surface is smooth, so under the tape the wall
+sits 2 mm further in. The wall is given to the kernel as a layer extent too, because an
+element under an extent reports the extents' layers alone (the first published numbers
+left the wall out there, [D6](../d/D6_bug_log.md) SO-005).
 
 | Case | Measured | Reference |
 |---|---|---|
@@ -465,7 +468,7 @@ Clairaut's relation. Right: the cone's answers on three meshes.
 | Check | Result |
 |---|---|
 | Untaped cylinder, h = 0.1 m (60,984 DOF) | extension 0.99984, twist 0.99995 of the closed forms |
-| Taped cylinder, h = 0.2 m: rule against constant angle | largest relative difference 1.1e-10 |
+| Taped cylinder, h = 0.2 m: rule against constant angle | largest relative difference 9.2e-11 |
 | Cone, h = 0.1 m: 432 taped elements | angle 13.03° to 17.68°; largest difference from Clairaut 0.016° |
 
 Cone, on 704, 1,760 and 3,520 elements (13,200, 32,208 and 63,888 DOF; mean element
@@ -474,9 +477,9 @@ size 0.120, 0.076 and 0.054 m). Convergence is the grid convergence index of
 
 | Cone | 704 elements | 1,760 | 3,520 | Observed order | GCI of the finest | Rule over constant angle |
 |---|---|---|---|---|---|---|
-| Axial load, tip extension (µm) | 301.684 | 301.829 | 301.851 | 3.9 | 0.003% | 0.9983 |
-| Axial load, tip twist (µrad) | 151.041 | 151.081 | 151.067 | not monotone | 0.008% (spread 0.03%) | 0.9935 |
-| Torque, tip twist (mrad) | 1.03837 | 1.03998 | 1.04017 | 4.4 | 0.006% | 1.0002 |
+| Axial load, tip extension (µm) | 283.994 | 284.114 | 284.132 | 3.9 | 0.003% | 0.9993 |
+| Axial load, tip twist (µrad) | 57.051 | 57.053 | 57.042 | not monotone | 0.002% (spread 0.02%) | 0.9939 |
+| Torque, tip twist (mrad) | 0.96340 | 0.96489 | 0.96507 | 4.4 | 0.007% | 1.0000 |
 
 ### Findings
 
@@ -485,11 +488,11 @@ size 0.120, 0.076 and 0.054 m). Convergence is the grid convergence index of
   cylinder, the rule and the constant angle agree to round-off, so nothing is lost
   between the kernel, `build_layered` and the ply book.
 - **On the cone the geodesic tape turns from 13° to 17.7°**, against the 15° of a
-  constant-angle tape. The tube's extension-twist coupling is 0.65% lower with the
-  rule. That is 20 times the mesh spread, so a section model has to read the
+  constant-angle tape. The tube's extension-twist coupling is 0.61% lower with the
+  rule. That is 30 times the mesh spread, so a section model has to read the
   per-element angles to land on this number.
 - **The answers are converged.** Extension and torsional twist converge at order 4
-  with a GCI under 0.01%. The coupled twist moves 0.03% between meshes but not
+  with a GCI under 0.01%. The coupled twist moves 0.02% between meshes but not
   monotonically, so its spread is the uncertainty to quote. The kernel's `h` is a
   target, not a refinement: its element count round the section snaps, and h = 0.14 m
   gives fewer elements than h = 0.2 m on this tube. So the case picks three meshes
