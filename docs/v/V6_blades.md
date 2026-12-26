@@ -17,14 +17,10 @@ and stiffnesses that beam theory predicts.
   section.
 - **IEA 15 MW sections** (example 24): six stations of the IEA Wind 15 MW reference
   blade, meshed by the geometry kernel with each PreComp sector as a sub-partition,
-  against PreComp (WISDEM's port) and the published 6 × 6 data.
-
-```{figure} ../../examples/24_iea15mw_section_properties/figures/iea15mw_properties.png
-:width: 100%
-
-**Figure V6.1.** IEA 15 MW section properties from the shell model against PreComp and
-the published data. Drawn by `examples/24_iea15mw_section_properties`.
-```
+  against PreComp (WISDEM's port) and the published 6 × 6 data. The blade data is private,
+  so its numbers and figures are not committed
+  ([G-0026](https://github.com/samhughes-fea/repository-guidelines/blob/main/decisions/G-0026-public-reference-designs-can-be-local.md));
+  run the example to see them.
 
 ## Results
 
@@ -46,28 +42,17 @@ NACA 0024 segment at θ = 0°:
 | GJ [N m²] | 1.899e6 | 1.891e6 | 1.128e6 |
 | Tension centre aft of the pitch axis | 49.8 mm | 50.2 mm | 50.0 mm |
 
-IEA 15 MW, shell model over PreComp:
-
-| Station r [m] | EA | EI flap | EI edge | GJ | mass |
-|---|---|---|---|---|---|
-| 4.0 | 0.981 | 0.981 | 0.981 | 0.981 | 0.981 |
-| 28.2 | 0.989 | 0.991 | 0.961 | 1.026 | 0.984 |
-| 44.3 | 0.989 | 0.991 | 0.948 | 1.149 | 0.983 |
-| 64.5 | 0.990 | 0.993 | 0.957 | 1.197 | 0.985 |
-| 84.7 | 0.973 | 0.974 | 0.920 | 1.398 | 0.973 |
-| 104.8 | 0.981 | 0.987 | 0.945 | 2.077 | 0.981 |
-
 ## Findings
 
 - **The curved elements match beam theory on the tube within 0.25%.** The flat Quad4
   mesh is 3–5% flexible in bending and torsion.
-- **Axial, flap and mass agree with PreComp within 1–3%.** Edge bending is 4–8% low
-  because the geometry kernel closes the skins where their mid-surfaces meet, so the
-  last 0.5–2.6% of the chord at the trailing edge is not meshed.
+- **Axial, flap and mass agree with PreComp on the IEA blade** to the mid-surface
+  correction of the wall length. Edge bending is low because the geometry kernel closes the
+  skins where their mid-surfaces meet, so the last part of the chord at the trailing edge is
+  not meshed.
 - **Torsion and bend-twist coupling disagree with PreComp, and the shell model is the
   better of the two.** PreComp's GJ is 41% below both the shell model and thin-walled
-  theory on the NACA segment, and falls below half the published GJ outboard on the
-  IEA blade. On the IEA root tube the shell model is within 0.1% of the published GJ.
+  theory on the NACA segment, and low against the published GJ on the IEA blade too.
   The coupling from off-axis caps agrees with thin-walled theory within 3–5%.
 - **The joined spline blade (`KernelBladeShell`, Example 34) matches the curved Quad8
   blade within 0.1% in flap and edge bending with about 3,000 DOFs against 54,000.**
