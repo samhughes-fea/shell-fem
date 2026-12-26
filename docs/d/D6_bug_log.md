@@ -7,8 +7,8 @@ deleted. GitHub issues stays the live tracker.
 
 | ID | Area | Summary | Status | Issue |
 |---|---|---|---|---|
-| [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Fixed (#PRNUM) | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
-| [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Fixed (#PRNUM) | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
+| [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Fixed (#206) | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
+| [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Fixed (#206) | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
 | [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Not a defect (#170) | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
 | [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
@@ -38,7 +38,7 @@ z = 2 m, where the cap is 4 mm. 6 of the 42 cap elements were wrong. A thickness
 is mid-bay. The kernel takes an element's layers, thickness and eccentricity from one
 station, its `owner_z` (the bay's root).
 
-**Status:** Fixed (#PRNUM). Laminates are asked for at `ShellMesh.owner_z`, on the linear and
+**Status:** Fixed (#206). Laminates are asked for at `ShellMesh.owner_z`, on the linear and
 the second-order mesh.
 `tests/test_blade_from_kernel_mesh.py::test_a_ply_drop_between_stations_takes_one_stations_stack`
 failed before the fix. No example or verification case gives a laminate as a function of z,
@@ -51,7 +51,7 @@ so no stored result moves.
 **Cause:** two element centroids were equally far from both `TabulatedDrape` points, so
 rounding chose the nearest one. The drape lookup itself is right.
 
-**Status:** Fixed (#PRNUM). The table's second point moves from (0.1, 0.1) to (0.1, 0), which
+**Status:** Fixed (#206). The table's second point moves from (0.1, 0.1) to (0.1, 0), which
 leaves no centroid half-way.
 
 ## Solvers (SO)
