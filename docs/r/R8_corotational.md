@@ -212,7 +212,7 @@ Loads are dead except a pressure under `pressure="follower"`, which acts on
 translations only. Under load control the Newton runner stops at a limit point; the arc-length runner follows it. The negative
 pivot count is the tangent's inertia only when SuperLU takes no off-diagonal pivot;
 otherwise critical points come from the determinant sign alone. Hygrothermal and centrifugal
-loads, layered solids and enriched kinematics are refused with a clear error.
+loads (except in {py:func}`~shell_fem.rotating_modes`), layered solids and enriched kinematics are refused with a clear error.
 
 ## 7. Verification
 

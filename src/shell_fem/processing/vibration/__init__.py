@@ -18,6 +18,7 @@ from shell_fem.processing.vibration.operations import (
 )
 from shell_fem.processing.vibration.rotating import (
     AssembleRotatingSystem,
+    DeformedRotatingSystem,
     RotatingSystem,
     gyroscopic_eigenpairs,
     whirl_ratio,
@@ -27,6 +28,7 @@ __all__ = [
     "AssembleAddedMassMatrix",
     "AssembleMassMatrix",
     "AssembleRotatingSystem",
+    "DeformedRotatingSystem",
     "MASS_MATRICES",
     "RotatingSystem",
     "SolveVibrationEigenproblem",
