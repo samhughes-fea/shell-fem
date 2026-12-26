@@ -24,7 +24,7 @@ results.
 | Model | Mesh | Loads |
 |---|---|---|
 | Plate (example 07) | 200 mm $[0/45/-45/90/0/90]$ T300/5208, simply supported; 10 × 10 Quad4 against S8R | 1 kPa and a 50 K cool-down |
-| Blade segment (example 25) | IEA 15 MW, r = 64.5 to 84.7 m; kernel Quad4 (4440) and curved Quad8 (1380) meshes | pressure, gravity, tip shear |
+| Blade segment (example 25) | IEA 15 MW, r = 64.5 to 84.7 m; kernel Quad4 and curved Quad8 meshes | pressure, gravity, tip shear |
 | Full blade (example 32) | 10 m blade of example 29; 3129 curved Quad8 and Tri6, 53,916 DOF | aero, gravity, rotation, ULS; linear buckling |
 | Stepped plate (`tests/test_kernels.py`) | 1 m by 0.5 m, 20 mm, one material with $\nu = 0.48$; elements alternating in thickness by 0 and 0.01% | tip force in cylindrical bending |
 
@@ -43,9 +43,6 @@ results.
 | | $\sigma_{11}$, $\sigma_{22}$ at the centre element | 1.64%, 0.36% |
 | Stepped plate, CalculiX against plate theory | tip deflection | 0.02% |
 | Curved panel, curved Quad8 against S8R | displacement | within 0.2% |
-| Blade segment (before SO-003), Quad4 | tip flap, edge, twist | 0.5%, 0.4%, 0.6% |
-| Blade segment (before SO-003), curved Quad8 | tip flap, twist | 0.6%, 1.2% |
-| | fibre stress in the suction cap | 5.7% of the peak |
 | Full blade, ULS | tip flap 337.3 mm against 339.2 mm | 0.6% |
 | | tip twist, fit to every node of the tip section | 0.5% |
 | | spar-cap fibre stress at the root | 0.4% |
@@ -53,6 +50,10 @@ results.
 | Full blade, buckling | modes 1–4, load factor 1.585 against 1.570 for mode 1 | 0.9–1.0% (MAC ≥ 0.997) |
 
 ## Findings
+
+The blade segment's numbers are not listed: they are computed from private blade data, which
+this repository does not commit
+([G-0026](https://github.com/samhughes-fea/repository-guidelines/blob/main/decisions/G-0026-public-reference-designs-can-be-local.md)).
 
 CalculiX is about 1% more flexible throughout, in the direction expected of a brick
 expansion with reduced integration. The largest differences are local stresses, which
