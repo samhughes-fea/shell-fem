@@ -81,7 +81,12 @@ pivot, no turn in load) at the linear buckling load within 0.01%.
 - **Ring under external pressure.** A thin ring (R = 1, h = 0.01, ν = 0; curved Quad8
   24 × 1) followed by arc length reports a bifurcation at 1.0002 × $3EI/R^3$, the
   hydrostatic closed form ({cite:t}`timoshenko1961`). Held in its undeformed direction
-  the same pressure buckles at 1.09 × $3EI/R^3$, as linear buckling does.
+  the same pressure buckles at 1.09 × $3EI/R^3$, as linear buckling does. That is
+  $\frac{36}{11}EI/R^3$, the dead value of a ring held at three points; with symmetry on a
+  quarter ring it is $4EI/R^3$, while the follower value stays $3EI/R^3$ on both.
+  [Example 47](../../examples/47_ring_pressure_buckling/) derives them, reproduces all three
+  within 0.2% on six elements, and follows the buckled ring to contact at
+  $5.24EI/R^3$ against 5.247 on the elastica.
 - **Pressurised ring.** At 2% hoop strain the stretch matches the membrane closed form
   of each element's strain measure within 0.5%: Quad4 (linear corotational strain)
   $s - 1 = x/(1-x)$ follower and $x$ dead, with $x = pR/(Eh)$; curved Quad8 (its

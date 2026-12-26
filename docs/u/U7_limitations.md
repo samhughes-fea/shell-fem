@@ -27,6 +27,10 @@
   and dropped because it did not beat flat DKQ at equal DOFs
   ([R4](../r/R4_discrete_kirchhoff.md)). Curvature inside a DK element is not modelled;
   refine, or use `quad4_curved` or the isogeometric shell.
+- DKT's shear buckling load on a coarse mesh depends on which way the triangles are cut:
+  at 4 elements across a panel it is 19% low with the cuts along the tension and far too high
+  with them along the compression ([V4](../v/V4_buckling.md)). Put at least 8 elements
+  across a panel in shear, or use DKQ, `tri6` or `quad8_curved`.
 - Tri3 is markedly stiffer than Quad4 on the same mesh; use it to fill regions that
   cannot take quads.
 - Flat facets with laminates offset from the reference surface under-predict the torsional
