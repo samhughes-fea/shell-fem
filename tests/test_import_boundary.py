@@ -47,12 +47,18 @@ def test_imports_without_the_section_model():
 OWNED = {"apply_operating_temperature"}
 
 
-def test_reexports_the_constitutive_model():
+def test_constitutive_names_are_deprecated_reexports():
+    import warnings
+
     import laminate_constitutive_model
     import shell_fem
 
-    assert all(getattr(shell_fem, name) is getattr(laminate_constitutive_model, name)
-               for name in laminate_constitutive_model.__all__ if name not in OWNED)
+    assert not set(shell_fem.__deprecated__) & set(shell_fem.__all__)
+    for name in shell_fem.__deprecated__:
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            assert getattr(shell_fem, name) is getattr(laminate_constitutive_model, name)
+        assert any(issubclass(w.category, DeprecationWarning) for w in caught), name
 
 
 def test_owns_the_mesh_level_names():

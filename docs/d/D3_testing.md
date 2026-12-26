@@ -8,7 +8,7 @@ pip install -r requirements/lint.txt
 ruff check .
 mypy
 pytest -q
-python scripts/snapshots.py   # the public-API snapshot (--update after a deliberate change)
+python ../repository-guidelines/shared/public_api.py . --repo shell-fem   # the API record (below)
 shell-fem-benchmarks --n 6 --work-dir benchmark_runs
 ```
 
@@ -36,21 +36,26 @@ sphinx-build -W --keep-going -n -b html docs docs/_build/html
 | `test_kernels.py` | [V7](../v/V7_calculix.md) |
 | `test_mesh_convergence.py` | [V8](../v/V8_mesh_convergence.md) |
 | `test_import_boundary.py`, `test_layout.py` | the rules of [D1](D1_architecture.md) |
-| `test_api_snapshot.py` | the public API against `tests/golden/api.json` (below) |
 
-## Public-API snapshot
+## API record
 
-`tests/golden/api.json` lists every public name with its call signature and its
-public methods' signatures: the package's `__all__`, `processing.nonlinear`'s, and the
-public classes and functions of each module the [API reference](../api/index.md)
-documents in full (`API_MODULES` in `scripts/snapshots.py`). `test_api_snapshot.py`
-compares the package with it. Adding a name or an optional parameter after the
-existing ones passes; removing or changing one fails until it has been deprecated for
-a release
-([API stability](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/api-stability.md)).
-A new public name goes into the snapshot in the pull request that adds it. After a
-deliberate change, run `python scripts/snapshots.py --update`, label the pull request
-`golden-change` and say why in `CHANGELOG.md`.
+`tests/golden/public-api.json` records every name that the package, and each directory
+in it, lists in its `__all__`: a function's signature, a class's members and
+attributes, a constant's value. `tests/golden/doors.txt`, where there is one, lists the
+imports that still go past a directory's `__all__`; it only shrinks. The suite's shared
+check compares both with the code and with `main`
+([API stability](https://github.com/samhughes-fea/repository-guidelines/blob/main/standards/api-stability.md#checks)).
+Adding a name or an optional last parameter passes. Removing or changing a public name
+needs a deprecation first, then the `breaking` label; a name that only an inner
+directory lists needs the `internal-breaking` label.
+
+A pull request that adds or changes such a name rewrites the record. With a checkout
+of the guidelines beside this one, on Python 3.11 (the version CI checks with):
+
+```bash
+pip install pyyaml
+python ../repository-guidelines/shared/public_api.py . --repo shell-fem --update
+```
 
 ## Typing
 

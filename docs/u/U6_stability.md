@@ -1,6 +1,7 @@
 # U6 · Stability, deprecation and migration
 
-The public API is the names in `shell_fem.__all__`, imported from the package itself.
+The public API is the names in `shell_fem.__all__`, a list written out by hand, imported
+from the package itself.
 Module paths are not part of it, except for the analysis modules documented by path
 in the [API reference](../api/index.md). A public name is not removed without a
 release in which it raises a `DeprecationWarning` first, under the shared

@@ -5,6 +5,7 @@ Public names that still work with a `DeprecationWarning`
 
 | Name | Use instead | Removed in |
 |------|-------------|------------|
+| laminate_constitutive_model's names from `shell_fem` (`Laminate`, `Ply`, `CLPTModel`, `FSDTModel`, `create_default_library` and 97 more: `shell_fem.__deprecated__`). `apply_operating_temperature` stays: it is shell-fem's own | `from laminate_constitutive_model import ...` | 0.4.0 |
 | `shell_fem.Airfoil`, `shell_fem.Station` (and from `shell_fem.pre_processing.mesh_library.blade`), re-exports of the geometry kernel's types | `from implicit_geometry_kernel import Airfoil, Station` | 0.4.0 |
 | `KernelMeshBladeBuilder.build` looking a laminate up by wall kind (`{"skin": ..., "cap": ..., "web": ..., "rib": ...}`, and `"skin"` for the tip closure) | Name the kernel's wall labels (`"skin_suction_surface"`, `"spar_cap_pressure_surface"`, `"shear_web_0"`, `"tip_closure"`, ...), or bind the kernel's layer keys with `build_layered(laminate_for)` (plybook's `PlyBook.laminate` fits it) | 0.4.0 |
 | `StripHeaveAddedMass(rho_fluid, chord)`, `strip_heave_added_mass_per_length`, `strip_heave_areal_density` | `StripHeaveAddedMass(areal_density=...)`, the added mass per unit span divided by the chord: `rho_fluid * pi * chord / 4` for a flat plate, or [bem](https://github.com/samhughes-fea/bem)'s `plate_added_mass_per_length` over the chord | 0.4.0 |
