@@ -38,6 +38,20 @@ def test_on_a_cone_each_elements_angle_follows_clairaut():
     assert kernel.max() - kernel.min() > 3.0  # the angle varies element by element
 
 
+def test_a_taped_element_carries_the_wall_and_the_tape():
+    """SO-005: an element under a layer extent has the extents' layers alone, so the wall must be one."""
+    blade, sm = fc.tape_tube(0.6, 0.3, quadratic=False)
+    taped = [i for i, keys in enumerate(sm.layers) if "tape" in keys]
+    assert taped and all(tuple(sm.layers[i]) == ("wall", "tape") for i in taped)
+    laminates = [e.laminate for e in (blade.mesh.element(i) for i in blade.element_sets["all"])]
+    total = fc.TUBE["wall"] + fc.TAPE["thickness"]
+    thick = [lam for lam in laminates if lam.thickness == pytest.approx(total)]
+    assert len(thick) == len(taped)
+    # the outer surface is smooth: the stack hangs inwards from it
+    assert all(lam.offset == pytest.approx(-0.5 * fc.TAPE["thickness"]) for lam in thick)
+    assert all(lam.thickness == pytest.approx(fc.TUBE["wall"]) for lam in laminates if lam not in thick)
+
+
 def test_the_stand_in_book_binds_like_plybook():
     lam = fc.ply_book()(("skin_suction_surface", "tape"), (0.004, 0.002), 1.0, angles=(np.nan, 0.5))
     assert [round(p.angle, 9) for p in lam.plies] == [0.0, 90.0, 90.0, 0.0, round(np.degrees(0.5), 9)]
