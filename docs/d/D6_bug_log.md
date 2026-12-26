@@ -19,6 +19,7 @@ deleted. GitHub issues stays the live tracker.
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
 | [EX-002](#ex-002) | examples | Example 36 puts CalculiX's 2.3% lower blade twist down to the open tip; it is the cap offset at CalculiX's knots | Fixed (#103) | [#101](https://github.com/samhughes-fea/shell-fem/issues/101) |
 | [EX-003](#ex-003) | examples | Example 27 stops with a `KeyError` in its locking figure, which loops over problems it has no title or axes for | Fixed (#189) | [#188](https://github.com/samhughes-fea/shell-fem/issues/188) |
+| [EX-004](#ex-004) | examples | Example 24 thins the outboard profiles' blunt trailing edge and puts the resulting edgewise gap to PreComp on the kernel | Fixed | [#204](https://github.com/samhughes-fea/shell-fem/issues/204) |
 
 Areas: `PR` pre-processing, `SO` solvers, `PO` post-processing, `EX` examples, `PK`
 packaging.
@@ -299,6 +300,29 @@ and axes for its three curved shells only.
 
 **Status:** Fixed (#189). The example names its three shells. No result or figure
 changes. `tests/test_example_27_locking.py` failed with the `KeyError` before the fix.
+
+### EX-004
+
+**Symptom:** Example 24 read the shell's edgewise EI well below PreComp on the outboard
+IEA 15 MW stations and said the geometry kernel's trailing edge loses the material.
+
+**Evidence:** found on 26 December 2026 when the gap was measured again on the kernel's
+medial trailing edge (kernel 0.9.17). The medial trailing edge alone closed only a small
+part of the outboard gap. Kept at its true thickness, the profile brings the outboard
+stations onto PreComp in edgewise EI, EA, mass and the tension centre. At the flatbacks
+PreComp's own trailing-edge web, run over the full face while both skins already fill
+it, raises PreComp's edgewise EI (anisotropic-section-model#436).
+
+**Cause:** `airfoil()` in `examples/_shared/iea15mw.py` closed every trailing-edge gap
+under 1% of the chord by bringing both surfaces together over the last 10% of the chord,
+a rule written when the kernel had no trailing-edge closure. On the thin outboard blunt
+edges this moved the outer surface in where the glass trailing-edge plies sit.
+
+**Status:** Fixed. `build_segment` takes `trailing_edge="medial"` by default and keeps
+the blunt trailing edge open: the kernel's closure takes PreComp's trailing-edge web
+laminate, and its bond, where there is one, both sides' laminae pressed into its
+thickness. Example 25 keeps the pinched trailing edge by name. Example 24's README is
+updated; its numbers stay on the user's machine (G-0026).
 
 ## Fixed
 

@@ -15,8 +15,9 @@ meshes the skin and web mid-surfaces, with a mesh line on every PreComp sector
 boundary; each sector's laminate is laid from the outer mould line inward), and
 ``beam_section_properties`` extracts its beam properties. The comparison is like for
 like: same airfoil points, same sector boundaries, same laminae, same material
-constants. One difference: the kernel closes a blunt trailing edge at the skin
-mid-surfaces, so the flatback trailing-edge web PreComp has inboard is left out.
+constants. The trailing edge is the kernel's medial one: a flatback or blunt aft
+face is a closure partition that takes PreComp's trailing-edge web laminate, and a
+section that ends thinner than its plies ends in the kernel's bond.
 
 The sections are meshed with the kernel's curved 8-node shells, and again with its
 flat 4-node mesh; the last figure checks both on a thick tube and on the blade.

@@ -55,13 +55,17 @@ def laminate(laminae):
     return Laminate([Ply(CARDS[m], t, angle) for m, t, angle in reversed(laminae) if t > 0.0])
 
 
-def airfoil(st):
+def airfoil(st, te_close=TE_CLOSE):
     """The PreComp profile as an Airfoil.
 
     PreComp closes a thin blunt trailing edge by letting one surface step almost
     vertically onto the other over its last point. Here that last point is removed,
-    so the gap stays open (the geometry kernel closes it at the skin mid-surfaces). A gap
-    under 1% of the chord is closed to a sharp trailing edge instead.
+    so the gap stays open: the geometry kernel's medial trailing edge closes it with a
+    ``trailing_edge_closure`` partition, or a ``trailing_edge_bond`` where the section is
+    thinner than its plies. With ``te_close > 0`` (the pinched trailing edge) a gap under
+    that fraction of the chord is instead closed to a sharp trailing edge by bringing both
+    surfaces together over the last 10% of the chord. That thins the section where the
+    trailing-edge plies sit, so the medial builds pass ``te_close=0``.
     """
     p = st["profile"]
     x = np.array(p["x"])
@@ -74,7 +78,7 @@ def airfoil(st):
         xl, yl = x[:-1], yl[:-1]
     # A gap under 1% of the chord is closed: a web that short would be a sliver of an element,
     # hundreds of times longer (along the span) than it is high, and it adds almost no stiffness.
-    if abs(yu[-1] - yl[-1]) < TE_CLOSE:
+    if abs(yu[-1] - yl[-1]) < te_close:
         n = min(len(yu), len(yl))  # end both surfaces at the same point
         xu = xl = x[:n]
         yu, yl = yu[:n], yl[:n]
@@ -85,6 +89,7 @@ def airfoil(st):
     return Airfoil(pts, f"IEA 15 MW r = {st['r']:.1f} m")
 
 
+CLOSURE, BOND = "trailing_edge_closure", "trailing_edge_bond"  # the kernel's trailing-edge partitions
 MERGE_CHORD = 0.003  # sector boundaries closer than this (in chords) to a partition end are dropped: a
 # sliver between them, much narrower than the skin is thick, adds nothing and turns inside out when
 # CalculiX expands the mid-surface shells into bricks
@@ -95,6 +100,19 @@ def _chord_fraction(points, te, le):
     return (points - le) @ d / (d @ d)
 
 
+def _chord_line(runs):
+    """Trailing- and leading-edge points of a section's skin loop: the trailing edge is the
+    middle of the kernel's closure where there is one, else where the loop starts and ends;
+    the leading edge is the loop point furthest from it."""
+    if runs[0].name == CLOSURE:
+        p = np.asarray(runs[0].points)[:, :2]
+        te = 0.5 * (p[0] + p[-1])
+    else:
+        te = 0.5 * (np.asarray(runs[0].points)[-1, :2] + np.asarray(runs[-1].points)[0, :2])
+    every = np.vstack([np.asarray(r.points)[:, :2] for r in runs])
+    return te, every[np.argmax(np.linalg.norm(every - te, axis=1))]
+
+
 def _sector_bands(geo, st):
     """The PreComp sectors as kernel sub-partitions: one band per sector piece on each skin partition.
 
@@ -103,11 +121,11 @@ def _sector_bands(geo, st):
     surface and the sector index: ``"<partition>|upper|<k>|<n>"``.
     """
     runs = list(geo.section_at(0.0).shell_graph().loop)
-    te = 0.5 * (np.asarray(runs[0].points)[-1, :2] + np.asarray(runs[-1].points)[0, :2])
-    every = np.vstack([np.asarray(r.points)[:, :2] for r in runs])
-    le = every[np.argmax(np.linalg.norm(every - te, axis=1))]
+    te, le = _chord_line(runs)
     bands = []
     for r in runs:
+        if r.name == CLOSURE:
+            continue  # the closure takes the trailing-edge web's laminate, not a sector's
         side = "upper" if "suction" in r.name else "lower"
         p = np.asarray(r.points)[:, :2]
         arc = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
@@ -140,8 +158,21 @@ def _straighten_slivers(mesh, assignments):
                 nodes[m] = 0.5 * (corners[k] + corners[(k + 1) % 4])
 
 
+def _bond_laminate(st, xc, h):
+    """The trailing-edge bond at chord fraction ``xc``: both sides' sector laminae, suction
+    side then pressure side, each ply scaled so the stack is the bond's thickness ``h``
+    (the kernel's own rule for the bond's layers, decision 0030)."""
+    def sector(side):
+        loc = np.asarray(st[side]["loc"], float)
+        return st[side]["laminae"][int(np.clip(np.searchsorted(loc, xc, side="right") - 1, 0, len(loc) - 2))]
+    plies = [(m, t, a) for m, t, a in reversed(sector("lower")) if t > 0.0]  # inside the bond: pressure side first
+    plies += [(m, t, a) for m, t, a in sector("upper") if t > 0.0]
+    scale = h / sum(t for _, t, _ in plies)
+    return Laminate([Ply(CARDS[m], t * scale, a) for m, t, a in plies])
+
+
 def build_segment(st, length, n_span, h_perimeter, element="quad8_curved", tip_chord=None, twist=(0.0, 0.0),
-                  straighten_slivers=False):
+                  straighten_slivers=False, trailing_edge="medial"):
     """A shell segment with the section of station ``st``, on the geometry kernel's mesh.
 
     The segment runs ``length`` along z with the station's airfoil and layup; the chord
@@ -158,14 +189,22 @@ def build_segment(st, length, n_span, h_perimeter, element="quad8_curved", tip_c
 
     Every skin element gets its sector's laminae, laid from the outer mould line inward
     (``kernel_blade.mould_line_assignments``); webs get theirs, centred. The tip is open.
-    The kernel closes a blunt trailing edge at the skin mid-surfaces, so the PreComp
-    trailing-edge web is not modelled. Element sets ``sector<k>_ss`` / ``sector<k>_ps``
-    and node sets ``web0`` / ``web1`` name the sectors and webs as PreComp numbers them.
+    ``trailing_edge`` is the kernel's treatment. ``"medial"`` (the default) keeps the
+    profile's blunt trailing edge: its aft face becomes the kernel's closure, which takes
+    PreComp's trailing-edge web laminate (or the last sector's where there is no such web),
+    and where the section ends thinner than its plies the kernel's bond takes both sides'
+    laminae pressed into its thickness. ``"pinch"`` closes gaps under 1% of the chord
+    and ends the skins where their mid-surfaces meet, so the trailing-edge web is left out.
+    Element sets ``sector<k>_ss`` / ``sector<k>_ps`` and node sets ``web0`` / ``web1`` name the sectors and webs as PreComp numbers them.
     """
     if element not in ("quad8_curved", "quad4"):
         raise ValueError(f"element must be 'quad8_curved' or 'quad4', got {element!r}")
-    chord, pa, af = st["chord"], st["pitch_axis"], airfoil(st)
+    if trailing_edge not in ("medial", "pinch"):
+        raise ValueError(f"trailing_edge must be 'medial' or 'pinch', got {trailing_edge!r}")
+    chord, pa = st["chord"], st["pitch_axis"]
+    af = airfoil(st, te_close=TE_CLOSE if trailing_edge == "pinch" else 0.0)
     webs = [(x, lam) for x, lam in zip(st["webs"]["loc"], st["webs"]["laminae"]) if x < 0.999]
+    te_web = [lam for x, lam in zip(st["webs"]["loc"], st["webs"]["laminae"]) if x >= 0.999]
     skins = [laminate(lam) for side in ("upper", "lower") for lam in st[side]["laminae"]]
     t_skin = float(np.median([lam.thickness for lam in skins if lam.thickness > 0.0]))
     stations = [Station(0.0, chord, af, twist=twist[0], pitch_axis=pa),
@@ -173,10 +212,10 @@ def build_segment(st, length, n_span, h_perimeter, element="quad8_curved", tip_c
     if webs:
         web_lams = [laminate(lam) for _, lam in webs]
         geo = BladeGeometry(stations, "2D-F-LC-0R", t_skin, 0.0, [w.thickness for w in web_lams],
-                            web_positions=tuple(x for x, _ in webs), pitch_axis=pa, trailing_edge="pinch")
+                            web_positions=tuple(x for x, _ in webs), pitch_axis=pa, trailing_edge=trailing_edge)
     else:
         web_lams = []
-        geo = BladeGeometry(stations, "0A-LC-0R", t_skin, pitch_axis=pa, trailing_edge="pinch")
+        geo = BladeGeometry(stations, "0A-LC-0R", t_skin, pitch_axis=pa, trailing_edge=trailing_edge)
 
     xs = np.linspace(0.0, 1.0, 2001)
     perimeter = sum(np.sum(np.hypot(np.diff(xs), np.diff(af.surface(side, xs)))) for side in ("upper", "lower"))
@@ -185,8 +224,15 @@ def build_segment(st, length, n_span, h_perimeter, element="quad8_curved", tip_c
     linear = shell_mesh(geo, h=h_perimeter * perimeter * chord, zs=zs, method="partition", sub_partitions=bands)
     band = assign_sub_partitions(linear, geo, bands).band
     mesh = quadratic_shell_mesh(linear, geo) if element == "quad8_curved" else linear
+    te, le = _chord_line(list(geo.section_at(0.0).shell_graph().loop))
+    closure = laminate(te_web[0]) if te_web else laminate(st["upper"]["laminae"][-1])
 
     def wall(i):
+        if mesh.partition[i] == CLOSURE:
+            return closure
+        if mesh.partition[i] == BOND:
+            centre = np.asarray(mesh.nodes)[list(mesh.elements[i][:4])].mean(axis=0)[:2]
+            return _bond_laminate(st, float(_chord_fraction(centre, te, le)), float(mesh.thickness[i]))
         if mesh.surface[i] == "web":
             return web_lams[int(mesh.partition[i].rsplit("_", 1)[1])]
         if mesh.surface[i] == "skin":
@@ -199,7 +245,7 @@ def build_segment(st, length, n_span, h_perimeter, element="quad8_curved", tip_c
         _straighten_slivers(mesh, assignments)
     blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build_pcomp(assignments, FSDTModel())
     for i, ids in enumerate(blade.source_elements):
-        if ids and mesh.surface[i] == "skin":
+        if ids and mesh.surface[i] == "skin" and mesh.partition[i] not in (CLOSURE, BOND):
             _, side, k, _ = band[i].split("|")
             blade.element_sets.setdefault(f"sector{k}_{'ss' if side == 'upper' else 'ps'}", []).extend(ids)
     for k in range(len(webs)):
