@@ -105,6 +105,12 @@ clamps the root anyway.
 
 ## Limits
 
+- The blade here keeps the pinched trailing edge (`blade(trailing_edge="pinch")`), on which
+  the stored runs and the CalculiX comparison were made; Example 29 now uses the kernel's
+  medial one. One run on the medial edge (Example 29's mesh, 0.5 t, first step 0.25)
+  collapses at 1.494, against 1.484 on the pinched edge with the same settings, 0.6% higher.
+  The two paths agree within 0.01% up to 1.482, the last step before the peak, and the
+  medial run then took a smaller step over it, so part of the difference is step size.
 - The collapse load is converged on the web-refined ladder only; Example 29's mesh,
   which the amplitude sweep and the CalculiX comparison use, is 16% high. CalculiX has
   not been run on a web-refined mesh.
