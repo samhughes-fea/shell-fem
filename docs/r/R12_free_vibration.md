@@ -31,6 +31,12 @@ inertia $\int \rho z^2\,\mathrm dz$, and the coupling terms vanish for a symmetr
 laminate. The drilling rotation is given the sum of the two rotary inertias so that the
 mass matrix is positive definite.
 
+A curved element carries global DOFs, and the fibre at a node turns with that node's
+director $\mathbf d_i$, as in its strains ([R3](R3_curved_shells.md)): the displacement is
+$\sum_i N_i (\mathbf u_i + z\, \boldsymbol\theta_i \times \mathbf d_i)$. Its components in the
+frame of the integration point take the place of $\mathbf L(z)\,\mathbf d$, and the drilling
+rotation is the one about the normal there.
+
 **Consistent mass.** With shape functions $N_i$ the element mass in local DOFs is
 
 \begin{equation*}

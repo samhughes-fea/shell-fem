@@ -478,20 +478,21 @@ class ShellElement(ABC):
         T = self.transformation
         return T.T @ self.local_stiffness_matrix() @ T
 
-    def _inertia_per_area(self) -> np.ndarray:
-        """Mass per unit area on the local nodal DOFs, ∫ ρ L(z)^T L(z) dz.
+    def _section_inertia(self) -> np.ndarray:
+        """Second moments of the wall's density over its displacement field, ∫ ρ Φ ⊗ Φ dz.
 
-        The shell kinematics are u = u0 + z θ_y, v = v0 - z θ_x, w = w0, plus any
-        through-thickness enrichment H(z) a. θ_z is not in that field; it takes the
-        same rotary inertia as bending so a free drilling DOF does not leave the
-        mass matrix singular. z is measured from the reference surface, so a laminate
-        offset (PCOMP Z0) moves the mass centre off the nodes.
+        The displacement at height z is Φ(z) q, in the axes of the section, with
+        q = [mid-surface translation (3), its rate of change through z (3), enrichment
+        amplitudes (2m)] and Φ(z) = [I, z I, H(z)]. The result T[p, a, r, b] holds
+        ∫ ρ Φ_pa Φ_rb dz, so ∫ ρ Φ^T W Φ dz = einsum("parb,pr->ab", T, W) for any 3 x 3 W:
+        the identity gives the mass. z is measured from the reference surface, so a
+        laminate offset (PCOMP Z0) moves the mass centre off the nodes.
         """
         if self._inertia is not None:
             return self._inertia
-        d = self.dofs_per_node
-        C = np.zeros((d, d))
         basis = self.section.basis
+        k = 6 + 2 * self.n_enrichment
+        T = np.zeros((3, k, 3, k))
         pts, wts = _gauss_1d(3)
         for (z_b, z_t), ply in zip(self.laminate.ply_bounds(), self.laminate.plies):
             rho = ply.material.density
@@ -500,39 +501,54 @@ class ShellElement(ABC):
             half, mid = 0.5 * (z_t - z_b), 0.5 * (z_t + z_b)
             for g, w in zip(pts, wts):
                 z = mid + half * g
-                L = np.zeros((3, d))
-                L[0, 0] = 1.0
-                L[0, 4] = z
-                L[1, 1] = 1.0
-                L[1, 3] = -z
-                L[2, 2] = 1.0
+                phi = np.zeros((3, k))
+                phi[:, :3] = np.eye(3)
+                phi[:, 3:6] = z * np.eye(3)
                 if basis is not None:
                     H, _ = basis.evaluate(float(z))
                     for j in range(basis.n_functions):
-                        ax = 6 + 2 * j
-                        L[0, ax] += H[j, 0, 0]
-                        L[0, ax + 1] += H[j, 0, 1]
-                        L[1, ax] += H[j, 1, 0]
-                        L[1, ax + 1] += H[j, 1, 1]
-                C += rho * (L.T @ L) * (w * half)
-        rotary = float(C[3, 3] + C[4, 4])
-        if rotary <= 0.0:
-            rotary = float(C[2, 2]) * self.laminate.thickness ** 2 / 12.0
-        C[5, 5] += rotary
-        self._inertia = C
-        return C
+                        phi[:2, 6 + 2 * j:8 + 2 * j] = H[j]
+                T += np.multiply.outer(phi, phi) * (rho * w * half)
+        self._inertia = T
+        return T
+
+    def _drilling_inertia(self) -> float:
+        """Inertia per area of the drilling rotation, the sum of the two rotary inertias.
+
+        The drilling rotation is not in the displacement field; without inertia a free
+        one would leave the mass matrix singular.
+        """
+        T = self._section_inertia()
+        rotary = float(T[0, 3, 0, 3] + T[1, 4, 1, 4])
+        return rotary if rotary > 0.0 else float(T[2, 2, 2, 2]) * self.laminate.thickness ** 2 / 12.0
+
+    def _field_rows(self, xi: float, eta: float) -> Tuple[np.ndarray, np.ndarray]:
+        """Rows giving q of ``_section_inertia`` and the drilling rotation from the local DOFs.
+
+        On a flat element the fibre turns with the interpolated rotation:
+        u = u0 + z θ_y, v = v0 - z θ_x, w = w0.
+        """
+        N, _ = self.shape_functions(xi, eta)
+        d = self.dofs_per_node
+        E = np.zeros((d, d))
+        E[0, 0] = E[1, 1] = E[2, 2] = 1.0
+        E[3, 4], E[4, 3] = 1.0, -1.0
+        for j in range(6, d):
+            E[j, j] = 1.0
+        drill = np.zeros(d)
+        drill[5] = 1.0
+        return np.kron(N, E), np.kron(N, drill)
 
     def local_mass_matrix(self) -> np.ndarray:
-        """Consistent mass in local DOFs, ∫ N^T (∫ ρ L^T L dz) N dA."""
+        """Consistent mass in local DOFs, ∫ Q^T (∫ ρ Φ^T Φ dz) Q dA with Q from ``_field_rows``."""
         if self._M_local is not None:
             return self._M_local
-        C = self._inertia_per_area()
+        C, drilling = np.einsum("papb->ab", self._section_inertia()), self._drilling_inertia()
         M = np.zeros((self.n_dof, self.n_dof))
         for xi, eta, w in self.stiffness_rule():
-            N, _ = self.shape_functions(xi, eta)
+            Q, drill = self._field_rows(xi, eta)
             _, detJ, _ = self.jacobian(xi, eta)
-            # Block i, j is N_i N_j C. kron places C in that block.
-            M += np.kron(np.outer(N, N), C) * (w * detJ)
+            M += (Q.T @ C @ Q + drilling * np.outer(drill, drill)) * (w * detJ)
         self._M_local = 0.5 * (M + M.T)
         return self._M_local
 
