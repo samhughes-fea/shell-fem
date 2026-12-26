@@ -23,9 +23,8 @@ from typing import List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.element_library.shell import ShellElement
-from laminate_constitutive_model.laminate_hygrothermal import NULL_STATE, HygrothermalEngine, HygrothermalState
-from laminate_constitutive_model.laminate_kinematics import strain_operators_at
+from shell_fem.pre_processing import ShellElement
+from laminate_constitutive_model import HygrothermalEngine, HygrothermalState, NULL_STATE, strain_operators_at
 
 
 @dataclass(frozen=True)

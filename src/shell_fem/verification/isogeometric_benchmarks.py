@@ -26,7 +26,7 @@ from typing import Optional, Tuple, Union
 
 import numpy as np
 
-from shell_fem.processing.isogeometric import KirchhoffLovePatch, ParametricSurface, ReissnerMindlinPatch
+from shell_fem.processing import KirchhoffLovePatch, ParametricSurface, ReissnerMindlinPatch
 
 _NAME = re.compile(r"^iga([2-9])(_rm)?$")
 

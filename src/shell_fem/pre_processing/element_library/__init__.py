@@ -1,1 +1,86 @@
 """Element library: shells (Tri3, Quad4, Quad8, curved Quad8 / Tri6), layered solids and connectors."""
+
+from shell_fem.pre_processing.element_library._vectors import cross3
+from shell_fem.pre_processing.element_library.added_mass import (
+    STRIP_HEAVE_FORMULA,
+    STRIP_HEAVE_SOURCE,
+    StripHeaveAddedMass,
+    element_added_mass_matrix,
+    strip_heave_added_mass_per_length,
+    strip_heave_areal_density,
+)
+from shell_fem.pre_processing.element_library.connectors import add_reference_node, distributing_link, rigid_link
+from shell_fem.pre_processing.element_library.curved_shell import (
+    CurvedQuad4ShellElement,
+    CurvedQuad8ShellElement,
+    CurvedShellElement,
+    MITC3PlusShellElement,
+    MITC4PlusShellElement,
+    MITC9Quad8ShellElement,
+    MITC9ShellElement,
+    Tri6ShellElement,
+)
+from shell_fem.pre_processing.element_library.kirchhoff_shell import DKQShellElement, DKTShellElement
+from shell_fem.pre_processing.element_library.shell import (
+    CompositePlateElement,
+    DEFAULT_ELEMENTS,
+    ElementRegistry,
+    Quad4ShellElement,
+    Quad8ShellElement,
+    STANDARD_DOFS,
+    ShellElement,
+    Tri3ShellElement,
+    shape_functions,
+)
+from shell_fem.pre_processing.element_library.solid import (
+    DEFAULT_SOLIDS,
+    LayeredHex20Element,
+    LayeredHex8Element,
+    LayeredSolidElement,
+    SolidPoint,
+    SolidRegistry,
+    couple_shell_to_solid,
+    merge_coincident_nodes,
+    solid_block,
+)
+
+__all__ = [
+    "CompositePlateElement",
+    "CurvedQuad4ShellElement",
+    "CurvedQuad8ShellElement",
+    "CurvedShellElement",
+    "DEFAULT_ELEMENTS",
+    "DEFAULT_SOLIDS",
+    "DKQShellElement",
+    "DKTShellElement",
+    "ElementRegistry",
+    "LayeredHex20Element",
+    "LayeredHex8Element",
+    "LayeredSolidElement",
+    "MITC3PlusShellElement",
+    "MITC4PlusShellElement",
+    "MITC9Quad8ShellElement",
+    "MITC9ShellElement",
+    "Quad4ShellElement",
+    "Quad8ShellElement",
+    "STANDARD_DOFS",
+    "STRIP_HEAVE_FORMULA",
+    "STRIP_HEAVE_SOURCE",
+    "ShellElement",
+    "SolidPoint",
+    "SolidRegistry",
+    "StripHeaveAddedMass",
+    "Tri3ShellElement",
+    "Tri6ShellElement",
+    "add_reference_node",
+    "couple_shell_to_solid",
+    "cross3",
+    "distributing_link",
+    "element_added_mass_matrix",
+    "merge_coincident_nodes",
+    "rigid_link",
+    "shape_functions",
+    "solid_block",
+    "strip_heave_added_mass_per_length",
+    "strip_heave_areal_density",
+]

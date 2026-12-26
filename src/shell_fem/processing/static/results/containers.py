@@ -13,8 +13,7 @@ from typing import Dict, Optional, Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.pre_processing.load_library.load_case import LoadCase
+from shell_fem.pre_processing import FEAMesh, LoadCase
 
 PLY_POSITIONS = ("bottom", "mid", "top")
 

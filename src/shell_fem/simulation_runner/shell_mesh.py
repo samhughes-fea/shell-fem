@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from shell_fem.pre_processing.containers.mesh import FEAMesh
+from shell_fem.pre_processing import FEAMesh
 
 
 def as_shell_mesh(model) -> FEAMesh:

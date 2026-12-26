@@ -12,10 +12,10 @@ from typing import TYPE_CHECKING, Callable, Dict, Iterable, List, Mapping, Optio
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_hygrothermal import NULL_STATE, HygrothermalState
+from laminate_constitutive_model import HygrothermalState, NULL_STATE
 
 if TYPE_CHECKING:
-    from shell_fem.pre_processing.element_library.shell import ShellElement
+    from shell_fem.pre_processing.element_library import ShellElement
 
 
 PressureLike = Union[float, Callable[[np.ndarray], float]]

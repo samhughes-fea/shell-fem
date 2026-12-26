@@ -22,14 +22,16 @@ from typing import Any, List, Optional, Protocol, Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.pre_processing.element_library.shell import STANDARD_DOFS
+from shell_fem.pre_processing import BoundaryConditions, FEAMesh, LoadCase, STANDARD_DOFS
 from shell_fem.processing.nonlinear.corotational import CorotationalShellGroup, element_second_order_operators
-from shell_fem.pre_processing.load_library.load_case import LoadCase
 from shell_fem.processing.nonlinear.rotations import batch_skew, rotation_matrix, rotation_vector
 from shell_fem.processing.nonlinear.scope import GeometricNonlinearityNotImplemented
-from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, SingularStiffnessError, _sp, _spla
+from shell_fem.processing.static import (
+    HAVE_SCIPY,
+    scipy_sparse,
+    scipy_sparse_linalg,
+    SingularStiffnessError,
+)
 
 
 class NonlinearConvergenceError(RuntimeError):
@@ -148,7 +150,7 @@ class AssembleTangentSystem:
         vals.append(self._spring_k)
         v = np.concatenate(vals)
         if self.sparse:
-            return f, _sp.csr_matrix((v, (self._rows, self._cols)), shape=(self.n_dof, self.n_dof))
+            return f, scipy_sparse.csr_matrix((v, (self._rows, self._cols)), shape=(self.n_dof, self.n_dof))
         K = np.zeros((self.n_dof, self.n_dof))
         np.add.at(K, (self._rows, self._cols), v)
         return f, K
@@ -158,7 +160,7 @@ def _solve(K_r, r: np.ndarray) -> np.ndarray:
     """Solve the (generally unsymmetric) reduced tangent system."""
     try:
         if HAVE_SCIPY and hasattr(K_r, "tocsc"):
-            lu = _spla.splu(K_r.tocsc(), permc_spec="MMD_ATA")
+            lu = scipy_sparse_linalg.splu(K_r.tocsc(), permc_spec="MMD_ATA")
             return lu.solve(r)
         return np.linalg.solve(np.asarray(K_r), r)
     except (RuntimeError, np.linalg.LinAlgError) as exc:
@@ -332,7 +334,7 @@ class AssembleFollowerPressure:
         v = np.concatenate(vals) if vals else np.zeros(0)
         v = v.ravel()
         if self.sparse:
-            return f, _sp.csr_matrix((v, (self._rows, self._cols)), shape=(self.n_dof, self.n_dof))
+            return f, scipy_sparse.csr_matrix((v, (self._rows, self._cols)), shape=(self.n_dof, self.n_dof))
         K = np.zeros((self.n_dof, self.n_dof))
         np.add.at(K, (self._rows, self._cols), v)
         return f, K

@@ -45,12 +45,15 @@ from typing import Callable, Dict, Optional
 
 import numpy as np
 
-from laminate_constitutive_model import Laminate
-from laminate_constitutive_model.laminate_kinematics import CLPTModel, FSDTModel, KinematicModel
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import DOF
-from shell_fem.pre_processing.mesh_library.builders import CylindricalPanelBuilder, NamedMesh, RectangularPlateBuilder
-from shell_fem.simulation_runner.vibration.vibration_simulation import VibrationModes, vibration_modes
+from laminate_constitutive_model import CLPTModel, FSDTModel, KinematicModel, Laminate
+from shell_fem.pre_processing import (
+    BoundaryConditions,
+    CylindricalPanelBuilder,
+    DOF,
+    NamedMesh,
+    RectangularPlateBuilder,
+)
+from shell_fem.simulation_runner import vibration_modes, VibrationModes
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 
 E_AL, NU_AL, RHO_AL = 70.0e9, 0.3, 2700.0

@@ -11,11 +11,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.processing.buckling.eigen import SolveBucklingEigenproblem
-from shell_fem.processing.eigenpairs import element_mode_energy
-from shell_fem.processing.stage_log import stage
+from shell_fem.pre_processing import BoundaryConditions, LoadCase
+from shell_fem.processing import element_mode_energy, SolveBucklingEigenproblem, stage
 from shell_fem.simulation_runner.buckling.linear_buckling_simulation import LinearBucklingRunner
 from shell_fem.simulation_runner.shell_mesh import as_shell_mesh
 

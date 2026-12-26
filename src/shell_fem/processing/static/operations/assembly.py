@@ -6,11 +6,8 @@ from typing import Optional
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.pre_processing.element_library.shell import ShellElement
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, _sp
+from shell_fem.pre_processing import BoundaryConditions, FEAMesh, LoadCase, ShellElement
+from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, scipy_sparse
 from shell_fem.processing.static.operations.solve_states import GlobalSystem
 
 
@@ -41,7 +38,7 @@ class GlobalAssembler:
             vals.append(np.array(list(bcs.springs.values())))
         rows, cols, vals = np.concatenate(rows), np.concatenate(cols), np.concatenate(vals)
         if self.sparse:
-            return _sp.csr_matrix((vals, (rows, cols)), shape=(n, n))
+            return scipy_sparse.csr_matrix((vals, (rows, cols)), shape=(n, n))
         K = np.zeros((n, n))
         np.add.at(K, (rows, cols), vals)
         return K
@@ -67,7 +64,7 @@ class GlobalAssembler:
             raise ValueError("Mesh has no elements")
         rows, cols, vals = np.concatenate(rows), np.concatenate(cols), np.concatenate(vals)
         if self.sparse:
-            return _sp.csr_matrix((vals, (rows, cols)), shape=(n, n))
+            return scipy_sparse.csr_matrix((vals, (rows, cols)), shape=(n, n))
         M = np.zeros((n, n))
         np.add.at(M, (rows, cols), vals)
         return M

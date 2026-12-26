@@ -36,14 +36,15 @@ from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple, Ty
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_hygrothermal import HygrothermalEngine, HygrothermalState
-from laminate_constitutive_model.laminate_kinematics import (
-    GeneralizedSection,
-    KinematicModel,
-    SectionStiffness,
+from laminate_constitutive_model import (
     generalized_hygrothermal,
+    GeneralizedSection,
+    HygrothermalEngine,
+    HygrothermalState,
+    KinematicModel,
+    Laminate,
+    SectionStiffness,
 )
-from laminate_constitutive_model.laminate_mechanics import Laminate
 from shell_fem.pre_processing.element_library._vectors import cross3
 
 STANDARD_DOFS = 6

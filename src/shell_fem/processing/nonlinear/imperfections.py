@@ -27,8 +27,8 @@ from typing import Optional, Sequence, Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.processing.buckling.results.modes import BucklingMode
+from shell_fem.pre_processing import FEAMesh
+from shell_fem.processing.buckling import BucklingMode
 from shell_fem.processing.nonlinear.rotations import rotation_matrix
 
 

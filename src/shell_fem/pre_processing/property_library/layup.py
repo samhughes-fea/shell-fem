@@ -43,8 +43,7 @@ from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence, 
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_materials import MaterialCard
-from laminate_constitutive_model.laminate_mechanics import Laminate, Ply
+from laminate_constitutive_model import Laminate, MaterialCard, Ply
 
 
 # ---------------------------------------------------------------------------
@@ -288,8 +287,8 @@ class Layup:
         Returns {ply name: {"index", "element", "strength_ratio", "mode"}}. The
         hygrothermal states come from ``load_case`` (the solution's load case by default).
         """
-        from laminate_constitutive_model.laminate_hygrothermal import NULL_STATE
-        from shell_fem.processing.static.results.stress_recovery import ExactStressRecoverer
+        from laminate_constitutive_model import NULL_STATE
+        from shell_fem.processing import ExactStressRecoverer
 
         recoverer = recoverer or ExactStressRecoverer(solution.mesh.hygrothermal_engine)
         load_case = load_case or solution.load_case

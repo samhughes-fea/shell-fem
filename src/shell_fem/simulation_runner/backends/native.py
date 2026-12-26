@@ -6,10 +6,10 @@ from typing import Dict, Optional
 
 import numpy as np
 
-from shell_fem.verification.benchmark_stress import ThicknessProfile
-from shell_fem.simulation_runner.buckling.linear_buckling_simulation import LinearBucklingRunner
-from shell_fem.simulation_runner.static.linear_static_simulation import StructuralGlobalSolver
-from shell_fem.processing.static.results.stress_recovery import ExactStressRecoverer, StressRecoverer
+from shell_fem.verification import ThicknessProfile
+from shell_fem.simulation_runner.buckling import LinearBucklingRunner
+from shell_fem.simulation_runner.static import StructuralGlobalSolver
+from shell_fem.processing import ExactStressRecoverer, StressRecoverer
 from .base import GLOBAL_COMPONENTS, MATERIAL_COMPONENTS, AnalysisModel, FEAKernel, KernelResult, KernelStatus, gauss2_heights, normalised_shape
 
 

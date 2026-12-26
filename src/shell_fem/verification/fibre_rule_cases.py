@@ -41,11 +41,10 @@ from typing import Any, Dict, Optional, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_kinematics import FSDTModel, integrate_abd
-from shell_fem.pre_processing.load_library.blade_loads import add_sectional_force, add_sectional_torque
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.processing.diagnostics.gci import GCIResult, grid_convergence_index
-from shell_fem.simulation_runner.blade.blade_static_simulation import BladeStaticRunner
+from laminate_constitutive_model import FSDTModel, integrate_abd
+from shell_fem.pre_processing import add_sectional_force, add_sectional_torque, LoadCase
+from shell_fem.processing import GCIResult, grid_convergence_index
+from shell_fem.simulation_runner import BladeStaticRunner
 
 #: Root diameter, length (m) and wall thickness (m) of the R6 tube.
 TUBE: Dict[str, float] = dict(root_chord=1.0, length=4.0, wall=0.004)

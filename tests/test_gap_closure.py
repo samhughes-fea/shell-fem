@@ -42,7 +42,7 @@ from shell_fem import (
     laminate_at_temperature,
     register_criterion,
 )
-from shell_fem.pre_processing.mesh_library.builders import _structured
+from shell_fem import structured_mesh
 
 ELEMENTS = ("quad4", "tri3", "quad8")
 
@@ -62,7 +62,7 @@ def distorted(element, laminate, kinematics, n=3):
         bump = 0.12 * np.sin(np.pi * s) * np.sin(np.pi * t)
         return np.array([s + bump * (1 - 2 * t), t + bump * (2 * s - 1), 0.0])
 
-    return _structured(n, n, point, laminate, kinematics, element, ("left", "right", "bottom", "top"), {})
+    return structured_mesh(n, n, point, laminate, kinematics, element, ("left", "right", "bottom", "top"), {})
 
 
 # ---------------------------------------------------------------- elements

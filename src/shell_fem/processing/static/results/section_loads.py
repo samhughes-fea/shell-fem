@@ -33,8 +33,8 @@ from typing import Optional, Sequence
 
 import numpy as np
 
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.processing.static.operations.assembly import GlobalAssembler
+from shell_fem.pre_processing import LoadCase
+from shell_fem.processing.static.operations import GlobalAssembler
 from shell_fem.processing.static.results.containers import SolutionResult
 
 

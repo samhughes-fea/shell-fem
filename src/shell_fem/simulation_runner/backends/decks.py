@@ -7,12 +7,9 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_hygrothermal import HygrothermalState
-from laminate_constitutive_model.laminate_materials import MaterialCard
-from laminate_constitutive_model.laminate_mechanics import Laminate
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.processing.static.operations.assembly import GlobalAssembler
-from shell_fem.pre_processing.load_library.load_case import LoadCase
+from laminate_constitutive_model import HygrothermalState, Laminate, MaterialCard
+from shell_fem.pre_processing import FEAMesh, LoadCase
+from shell_fem.processing import GlobalAssembler
 from .base import UnsupportedFeatureError
 
 

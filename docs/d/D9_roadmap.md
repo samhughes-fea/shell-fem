@@ -75,7 +75,7 @@ callback that exists today:
   release with the rules, then the R6 case. R6 is built ([V12](../v/V12_section_reference_cases.md),
   Example 45): a tube with a geodesic tape, running in CI on kernel v0.9.16.
 - **R7:** the general material of laminate-constitutive-model (done; the pin is at
-  0.12.0).
+  0.14.0).
 
 R8 needed a feature
 ([#140](https://github.com/samhughes-fea/shell-fem/issues/140)), now built: modes about

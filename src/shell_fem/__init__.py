@@ -20,7 +20,8 @@ Solution        FEAMesh, BoundaryConditions, LoadCase, LoadCombination; LinearSt
 Meshing         BladeBuilder.from_shell_mesh (shell models on the geometry kernel's
                 shell mesh; PcompAssignment and solve_kernel_pcomp; needs the
                 geometry kernel, the ``blade`` extra), RectangularPlateBuilder,
-                CylindricalPanelBuilder, GmshPlateBuilder, GmshMeshImporter (optional gmsh)
+                CylindricalPanelBuilder, structured_mesh (a grid on any surface
+                ``point(s, t)``), GmshPlateBuilder, GmshMeshImporter (optional gmsh)
 Connections     add_reference_node, rigid_link (RBE2), distributing_link (RBE3)
 Beam properties beam_section_properties: beam stiffness extracted from a shell model
                 (Timoshenko 6 x 6 with all couplings, classical 4 x 4, optional
@@ -63,148 +64,182 @@ Section theory (thin-wall sections, torsion, GBT) lives in
 ``anisotropic_section_model``; this package never imports it.
 """
 
-from shell_fem.pre_processing.property_library.temperature import apply_operating_temperature  # shell-fem's own (needs the mesh and load case)
-from shell_fem.verification.benchmark_stress import DistributionErrorStatistics, StressDistributionVerifier, ThicknessProfile
-from shell_fem.processing.static.results.equilibrium import EquilibriumStressRecoverer, InterfaceCheck
-from shell_fem.pre_processing.model_check import ModelChecker, ModelIssue, ModelReport
-from shell_fem.pre_processing.element_library.shell import (
-    DEFAULT_ELEMENTS,
-    CompositePlateElement,
-    ElementRegistry,
-    Quad4ShellElement,
-    Quad8ShellElement,
-    ShellElement,
-    Tri3ShellElement,
-    shape_functions,
-)
-from shell_fem.pre_processing.mesh_library.builders import CylindricalPanelBuilder, NamedMesh, RectangularPlateBuilder
-from shell_fem.pre_processing.property_library.orientation import CylindricalDirection, FieldDirection, FixedDirection
-from shell_fem.pre_processing.mesh_library.gmsh import (
+from shell_fem.pre_processing import (
+    add_reference_node,
+    AngleField,
+    apply_operating_temperature,
+    BladeBuilder,
+    BladeMesh,
+    BladeSection,
+    BodyLoad,
+    BoundaryConditions,
+    CentrifugalLoad,
     CircularHole,
+    CompositePlateElement,
+    couple_shell_to_solid,
+    CurvedQuad4ShellElement,
+    CurvedQuad8ShellElement,
+    CurvedShellElement,
+    CylindricalDirection,
+    CylindricalPanelBuilder,
+    DEFAULT_ELEMENTS,
+    DEFAULT_SOLIDS,
+    distributing_link,
+    DKQShellElement,
+    DKTShellElement,
+    DOF,
+    element_added_mass_matrix,
+    ElementRegistry,
+    EnrichedDOF,
+    FEAMesh,
+    FieldDirection,
+    FixedDirection,
     GmshMesh,
     GmshMeshImporter,
     GmshPlateBuilder,
     GmshSession,
     GmshUnavailableError,
-    UnsupportedMeshError,
-)
-from shell_fem.pre_processing.containers.mesh import DOF, EnrichedDOF, FEAMesh
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions, LinearConstraint
-from shell_fem.pre_processing.load_library.load_case import (BodyLoad, CentrifugalLoad, LineLoad, LoadCase, LoadCombination,
-                                                             SurfaceTraction)
-from shell_fem.processing.static.operations import (
-    AssembleGlobalSystem,
-    AssembleLoadVector,
-    ConstrainedSystem,
-    ConstrainGlobalSystem,
-    ConstraintEliminator,
-    DenseLinearSolver,
-    FactorisedSystem,
-    GlobalAssembler,
-    GlobalSystem,
-    LinearSystemSolver,
-    ReconstructGlobalField,
-    ReduceConstrainedSystem,
-    ReducedSystem,
-    SingularStiffnessError,
-    SolveReducedSystem,
-    SparseLinearSolver,
-)
-from shell_fem.processing.static.results.compute_primary import ComputePrimaryResults, combine_solutions
-from shell_fem.simulation_runner.static.linear_static_simulation import (
-    LinearStaticResults,
-    LinearStaticRunner,
-    StaticDiagnostics,
-    StructuralGlobalSolver,
-)
-from shell_fem.processing.static.results.containers import (
-    ElementField,
-    FormulationField,
-    GaussPointField,
-    GlobalTotals,
-    NodalField,
-    PlyPointField,
-    SolidPointField,
-    SolutionResult,
-)
-from shell_fem.processing.static.results.results_extractor import (
-    RESULTS_CSV_SCHEMA,
-    ResultsExtractor,
-    extrapolation_matrix,
-    ply_stack_stress_strain,
-)
-from shell_fem.processing.static.results.stress_recovery import ExactStressRecoverer, PointStressState, StressRecoverer
-from shell_fem.processing.static.results.deflection import DeflectionProfile, deflection_profile
-from shell_fem.processing.static.results.outer_ply import OuterPlyField, outer_ply_stress_strain
-from shell_fem.pre_processing.element_library.curved_shell import (CurvedQuad4ShellElement, CurvedQuad8ShellElement,
-                                                                  CurvedShellElement, MITC3PlusShellElement,
-                                                                  MITC4PlusShellElement, MITC9Quad8ShellElement,
-                                                                  MITC9ShellElement,
-                                                                  Tri6ShellElement)
-from shell_fem.pre_processing.element_library.kirchhoff_shell import DKQShellElement, DKTShellElement
-from shell_fem.processing.isogeometric import (KernelBladeReissnerMindlinShell, KernelBladeShell,
-                                               KernelPatchSurface, KirchhoffLovePatch, KirchhoffLoveShell,
-                                               KirchhoffLoveSolution, ParametricSurface, ReissnerMindlinPatch,
-                                               ReissnerMindlinShell, ReissnerMindlinShellSolution,
-                                               ReissnerMindlinSolution)
-from shell_fem.pre_processing.property_library.layup import AngleField, Layup, PlyDefinition, PlyDrop, ReferenceDirection, TabulatedDrape
-from shell_fem.pre_processing.element_library.solid import (
-    DEFAULT_SOLIDS,
-    LayeredHex8Element,
     LayeredHex20Element,
+    LayeredHex8Element,
     LayeredSolidElement,
+    Layup,
+    LinearConstraint,
+    LineLoad,
+    LoadCase,
+    LoadCombination,
+    merge_coincident_nodes,
+    MITC3PlusShellElement,
+    MITC4PlusShellElement,
+    MITC9Quad8ShellElement,
+    MITC9ShellElement,
+    ModelChecker,
+    ModelIssue,
+    ModelReport,
+    NamedMesh,
+    PcompAssignment,
+    PlyDefinition,
+    PlyDrop,
+    Quad4ShellElement,
+    Quad8ShellElement,
+    RectangularPlateBuilder,
+    ReferenceDirection,
+    rigid_link,
+    SectionSegment,
+    shape_functions,
+    ShellElement,
+    solid_block,
     SolidPoint,
     SolidRegistry,
-    couple_shell_to_solid,
-    merge_coincident_nodes,
-    solid_block,
-)
-from shell_fem.post_processing.vtk import VTKExporter, write_pvd, write_vtu
-from shell_fem.pre_processing.mesh_library.blade import BladeBuilder, BladeMesh
-from shell_fem.pre_processing.mesh_library.blade_section import BladeSection, SectionSegment
-from shell_fem.post_processing.beam_section_properties import (
-    BeamSectionProperties,
-    beam_section_properties,
-    transform_beam_stiffness,
-)
-from shell_fem.pre_processing.mesh_library.blade_kernel_mesh import PcompAssignment
-from shell_fem.simulation_runner.static.kernel_pcomp import PcompCaseResult, solve_kernel_pcomp
-from shell_fem.processing.buckling.eigen import SolveBucklingEigenproblem
-from shell_fem.processing.buckling.results import BucklingMode, ComputeBucklingModes
-from shell_fem.simulation_runner.buckling.buckling_simulation import BucklingResult, linear_buckling
-from shell_fem.simulation_runner.buckling.linear_buckling_simulation import LinearBucklingResults, LinearBucklingRunner
-from shell_fem.processing.nonlinear import (
-    ArcLengthEquilibrium,
-    AssembleFollowerPressure,
-    AssembleTangentSystem,
-    GeometricNonlinearityNotImplemented,
-    GeometricNonlinearityScope,
-    Imperfection,
-    ModalImperfection,
-    NewtonEquilibrium,
-    NonlinearConvergenceError,
-    geometric_nonlinearity_scope,
-)
-from shell_fem.simulation_runner.nonlinear import (
-    ArcLengthResults,
-    ArcLengthRunner,
-    CriticalPoint,
-    GeometricNonlinearRunner,
-    NonlinearStaticResults,
-)
-from shell_fem.pre_processing.element_library.added_mass import (
+    strip_heave_added_mass_per_length,
+    strip_heave_areal_density,
+    structured_mesh,
     STRIP_HEAVE_FORMULA,
     STRIP_HEAVE_SOURCE,
     StripHeaveAddedMass,
-    element_added_mass_matrix,
-    strip_heave_added_mass_per_length,
-    strip_heave_areal_density,
+    SurfaceTraction,
+    TabulatedDrape,
+    Tri3ShellElement,
+    Tri6ShellElement,
+    UnsupportedMeshError,
 )
-from shell_fem.processing.vibration.added_mass import AssembleAddedMassMatrix
-from shell_fem.simulation_runner.vibration.rotating_simulation import (CampbellDiagram, RotatingModes, campbell_diagram,
-                                                                       rotating_modes)
-from shell_fem.simulation_runner.vibration.vibration_simulation import VibrationModes, vibration_modes
-from shell_fem.pre_processing.element_library.connectors import add_reference_node, distributing_link, rigid_link
+from shell_fem.verification import DistributionErrorStatistics, StressDistributionVerifier, ThicknessProfile
+from shell_fem.processing import (
+    ArcLengthEquilibrium,
+    AssembleAddedMassMatrix,
+    AssembleFollowerPressure,
+    AssembleGlobalSystem,
+    AssembleLoadVector,
+    AssembleTangentSystem,
+    BucklingMode,
+    combine_solutions,
+    ComputeBucklingModes,
+    ComputePrimaryResults,
+    ConstrainedSystem,
+    ConstrainGlobalSystem,
+    ConstraintEliminator,
+    deflection_profile,
+    DeflectionProfile,
+    DenseLinearSolver,
+    ElementField,
+    EquilibriumStressRecoverer,
+    ExactStressRecoverer,
+    extrapolation_matrix,
+    FactorisedSystem,
+    FormulationField,
+    GaussPointField,
+    geometric_nonlinearity_scope,
+    GeometricNonlinearityNotImplemented,
+    GeometricNonlinearityScope,
+    GlobalAssembler,
+    GlobalSystem,
+    GlobalTotals,
+    Imperfection,
+    InterfaceCheck,
+    KernelBladeReissnerMindlinShell,
+    KernelBladeShell,
+    KernelPatchSurface,
+    KirchhoffLovePatch,
+    KirchhoffLoveShell,
+    KirchhoffLoveSolution,
+    LinearSystemSolver,
+    ModalImperfection,
+    NewtonEquilibrium,
+    NodalField,
+    NonlinearConvergenceError,
+    outer_ply_stress_strain,
+    OuterPlyField,
+    ParametricSurface,
+    ply_stack_stress_strain,
+    PlyPointField,
+    PointStressState,
+    ReconstructGlobalField,
+    ReduceConstrainedSystem,
+    ReducedSystem,
+    ReissnerMindlinPatch,
+    ReissnerMindlinShell,
+    ReissnerMindlinShellSolution,
+    ReissnerMindlinSolution,
+    RESULTS_CSV_SCHEMA,
+    ResultsExtractor,
+    SingularStiffnessError,
+    SolidPointField,
+    SolutionResult,
+    SolveBucklingEigenproblem,
+    SolveReducedSystem,
+    SparseLinearSolver,
+    StressRecoverer,
+)
+from shell_fem.simulation_runner import (
+    ArcLengthResults,
+    ArcLengthRunner,
+    BucklingResult,
+    campbell_diagram,
+    CampbellDiagram,
+    CriticalPoint,
+    GeometricNonlinearRunner,
+    linear_buckling,
+    LinearBucklingResults,
+    LinearBucklingRunner,
+    LinearStaticResults,
+    LinearStaticRunner,
+    NonlinearStaticResults,
+    PcompCaseResult,
+    rotating_modes,
+    RotatingModes,
+    solve_kernel_pcomp,
+    StaticDiagnostics,
+    StructuralGlobalSolver,
+    vibration_modes,
+    VibrationModes,
+)
+from shell_fem.post_processing import (
+    beam_section_properties,
+    BeamSectionProperties,
+    transform_beam_stiffness,
+    VTKExporter,
+    write_pvd,
+    write_vtu,
+)
 
 __version__ = "0.2.0"
 
@@ -234,7 +269,7 @@ _BACKENDS = frozenset({
     "create_kernel",
 })
 if _TYPE_CHECKING:  # the same names, for type checkers and code scanning
-    from .simulation_runner.backends import (
+    from shell_fem.simulation_runner import (
         AnalysisModel,
         CalculiXDeckWriter,
         CalculiXKernelAdapter,
@@ -290,9 +325,9 @@ def __getattr__(name: str):
     the deprecated re-exports (removed in 0.4.0): laminate_constitutive_model's names, and
     the geometry kernel's ``Airfoil`` and ``Station``."""
     if name in _BACKENDS:
-        from shell_fem.simulation_runner import backends as _backends
+        from shell_fem import simulation_runner as _simulation_runner
 
-        value = getattr(_backends, name)
+        value = getattr(_simulation_runner, name)
         globals()[name] = value
         return value
     if name in __deprecated__:
@@ -351,6 +386,6 @@ __all__ = [
     "element_added_mass_matrix", "extrapolation_matrix", "geometric_nonlinearity_scope", "linear_buckling",
     "merge_coincident_nodes", "outer_ply_stress_strain", "ply_stack_stress_strain", "rigid_link",
     "rotating_modes", "shape_functions", "solid_block", "solve_kernel_pcomp",
-    "strip_heave_added_mass_per_length", "strip_heave_areal_density", "transform_beam_stiffness",
+    "strip_heave_added_mass_per_length", "strip_heave_areal_density", "structured_mesh", "transform_beam_stiffness",
     "vibration_modes", "write_pvd", "write_vtu",
 ]

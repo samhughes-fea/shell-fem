@@ -9,10 +9,9 @@ from typing import Optional
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.mesh import FEAMesh
+from shell_fem.pre_processing import FEAMesh
 from shell_fem.processing.buckling.states import GeometricSystem
-from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, _sp
-from shell_fem.processing.static.results.containers import SolutionResult
+from shell_fem.processing.static import HAVE_SCIPY, scipy_sparse, SolutionResult
 
 
 class AssembleGeometricStiffness:
@@ -47,7 +46,7 @@ class AssembleGeometricStiffness:
             raise ValueError("Mesh has no elements")
         rows, cols, vals = np.concatenate(rows), np.concatenate(cols), np.concatenate(vals)
         if self.sparse:
-            K_g = _sp.csr_matrix((vals, (rows, cols)), shape=(n, n))
+            K_g = scipy_sparse.csr_matrix((vals, (rows, cols)), shape=(n, n))
         else:
             K_g = np.zeros((n, n))
             np.add.at(K_g, (rows, cols), vals)

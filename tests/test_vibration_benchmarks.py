@@ -119,7 +119,7 @@ def test_kirchhoff_elements_run_with_clpt_by_default_on_the_cylinder():
 @pytest.mark.parametrize("element", ["quad8_curved", "quad4_curved", "tri6", "quad9_mitc9", "tri3_mitc3p"])
 def test_frequencies_of_an_offset_curved_element_do_not_depend_on_its_attitude(element, kinematics):
     """SO-004: the fibre was taken along global z whatever way the wall faced."""
-    from shell_fem.pre_processing.mesh_library.builders import _structured
+    from shell_fem import structured_mesh
 
     if element == "tri3_mitc3p" and isinstance(kinematics, RefinedZigZagModel):
         pytest.skip("MITC3+ takes classical kinematics only")
@@ -128,7 +128,7 @@ def test_frequencies_of_an_offset_curved_element_do_not_depend_on_its_attitude(e
     def frequencies(name, point):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            named = _structured(4, 2, point, wall, kinematics, name, ("root", "tip", "a", "b"), {})
+            named = structured_mesh(4, 2, point, wall, kinematics, name, ("root", "tip", "a", "b"), {})
             return vibration_modes(named.mesh, BoundaryConditions().clamp(named.nodes("root")), 4).frequencies_hz
 
     flat = frequencies(element, lambda s, t: np.array([0.5 * s, 0.2 * t, 0.0]))
@@ -154,9 +154,9 @@ def test_an_offset_tube_has_the_rotary_inertia_of_its_wall(element):
 
 def test_added_mass_acts_along_the_normal_of_a_curved_element():
     """SO-004: on curved elements it acted along global z."""
-    from shell_fem.pre_processing.mesh_library.builders import _structured
+    from shell_fem import structured_mesh
 
-    named = _structured(2, 2, lambda s, t: np.array([0.5 * s, 0.0, 0.2 * t]), PLATE, FSDTModel(), "quad8_curved",
+    named = structured_mesh(2, 2, lambda s, t: np.array([0.5 * s, 0.0, 0.2 * t]), PLATE, FSDTModel(), "quad8_curved",
                         ("", "", "", ""), {})
     M = AssembleAddedMassMatrix(named.mesh, StripHeaveAddedMass(1000.0, 0.2)).run()
     rigid = rigid_body_displacements(named.mesh)[:, :3]

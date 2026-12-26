@@ -22,12 +22,15 @@ from __future__ import annotations
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_kinematics import FSDTModel
-from shell_fem.pre_processing.load_library.blade_loads import add_sectional_force, add_sectional_torque
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.pre_processing.mesh_library.blade import BladeMesh
-from shell_fem.pre_processing.mesh_library.builders import _structured
-from shell_fem.simulation_runner.blade.blade_static_simulation import BladeStaticRunner
+from laminate_constitutive_model import FSDTModel
+from shell_fem.pre_processing import (
+    add_sectional_force,
+    add_sectional_torque,
+    BladeMesh,
+    LoadCase,
+    structured_mesh,
+)
+from shell_fem.simulation_runner import BladeStaticRunner
 from shell_fem.verification.shell_benchmarks import BenchmarkResult, isotropic_laminate
 
 R, T, L = 0.5, 0.01, 10.0
@@ -49,8 +52,8 @@ def tube_blade(element: str = "quad8_curved", n_around: int = 16, n_span: int = 
         a = 2.0 * np.pi * s
         return np.array([cx + R * np.cos(a), cy + R * np.sin(a), L * t])
 
-    named = _structured(n_around, n_span, point, lam, FSDTModel(), element, ("", "", "root", "tip"),
-                        element_options, periodic_u=True)
+    named = structured_mesh(n_around, n_span, point, lam, FSDTModel(), element, ("", "", "root", "tip"),
+                            element_options, periodic_u=True)
     sets = {"skin": list(named.element_sets["all"]), "all": list(named.element_sets["all"])}
     return BladeMesh(named.mesh, dict(named.node_sets), sets, (), np.linspace(0.0, L, n_span + 1))
 

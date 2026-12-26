@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
-from laminate_constitutive_model.laminate_kinematics import CLPTModel
+from laminate_constitutive_model import CLPTModel
 
 from shell_fem.verification import shell_benchmarks as _sb
 

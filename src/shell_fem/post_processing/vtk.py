@@ -141,7 +141,7 @@ class VTKExporter:
     """
 
     def __init__(self, source, criterion=None, load_case=None, recoverer=None):
-        from shell_fem.processing.static.results.results_extractor import ResultsExtractor
+        from shell_fem.processing import ResultsExtractor
 
         if hasattr(source, "displacements"):
             self.solution = source

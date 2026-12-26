@@ -28,9 +28,8 @@ from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Union
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_kinematics import KinematicModel
-from laminate_constitutive_model.laminate_mechanics import Laminate
-from shell_fem.pre_processing.containers.mesh import FEAMesh
+from laminate_constitutive_model import KinematicModel, Laminate
+from shell_fem.pre_processing.containers import FEAMesh
 
 GMSH_TRIANGLE, GMSH_QUAD4, GMSH_TRI6, GMSH_QUAD8 = 2, 3, 9, 16
 _SUPPORTED = {GMSH_TRIANGLE: 3, GMSH_QUAD4: 4, GMSH_TRI6: 6, GMSH_QUAD8: 8}

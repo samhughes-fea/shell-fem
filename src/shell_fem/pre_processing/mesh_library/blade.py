@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from implicit_geometry_kernel import Station
-    from shell_fem.pre_processing.containers.mesh import FEAMesh
+    from shell_fem.pre_processing.containers import FEAMesh
     from shell_fem.pre_processing.mesh_library.blade_kernel_mesh import KernelMeshBladeBuilder
 
 

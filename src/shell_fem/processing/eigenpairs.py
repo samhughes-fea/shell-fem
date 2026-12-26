@@ -12,11 +12,14 @@ from typing import Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.processing.static.operations.constraints import ConstraintEliminator
-from shell_fem.processing.static.operations.linear_solvers import (
-    HAVE_SCIPY, SingularStiffnessError, _sp, splu_stiffness)
+from shell_fem.pre_processing import BoundaryConditions, FEAMesh
+from shell_fem.processing.static import (
+    ConstraintEliminator,
+    HAVE_SCIPY,
+    scipy_sparse,
+    SingularStiffnessError,
+    splu_stiffness,
+)
 
 # Dense factorisation stays comfortable well past the verification meshes.
 # Above this free-DOF count the solve switches to ARPACK.
@@ -69,7 +72,7 @@ def negative_eigenvalues(K, factor=None) -> int:
     ``factor`` (its SuperLU factors) where that kept its pivots on the diagonal, else
     those of a second elimination that does.
     """
-    if not HAVE_SCIPY or not _sp.issparse(K):
+    if not HAVE_SCIPY or not scipy_sparse.issparse(K):
         return int(np.count_nonzero(np.linalg.eigvalsh(_dense(K)) < 0.0))
     if factor is None or not np.array_equal(factor.perm_r, factor.perm_c):
         factor = splu_stiffness(K.tocsc(), diag_pivot_thresh=0.0)
@@ -230,10 +233,10 @@ def _factors_from_mu(mu: np.ndarray, vecs: np.ndarray, n_modes: int) -> Tuple[np
 
 
 def _csr(A):
-    if _sp.issparse(A):
+    if scipy_sparse.issparse(A):
         A = 0.5 * (A + A.T)
         return A.tocsr()
-    return _sp.csr_matrix(_dense(A))
+    return scipy_sparse.csr_matrix(_dense(A))
 
 
 def element_mode_energy(mesh: FEAMesh, modes: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:

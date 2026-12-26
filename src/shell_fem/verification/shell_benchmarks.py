@@ -50,15 +50,27 @@ from typing import Callable, Dict, List, Optional, Sequence
 
 import numpy as np
 
-from laminate_constitutive_model import (ElasticProperties3D, HygrothermalProperties, Laminate, MaterialCard,
-                                         StrengthProperties3D)
-from laminate_constitutive_model.laminate_kinematics import CLPTModel, FSDTModel, KinematicModel
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import DOF
-from shell_fem.pre_processing.element_library.connectors import add_reference_node, distributing_link
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.pre_processing.mesh_library.builders import CylindricalPanelBuilder, NamedMesh, _structured
-from shell_fem.simulation_runner.static.linear_static_simulation import StructuralGlobalSolver
+from laminate_constitutive_model import (
+    CLPTModel,
+    ElasticProperties3D,
+    FSDTModel,
+    HygrothermalProperties,
+    KinematicModel,
+    Laminate,
+    MaterialCard,
+    StrengthProperties3D,
+)
+from shell_fem.pre_processing import (
+    add_reference_node,
+    BoundaryConditions,
+    CylindricalPanelBuilder,
+    distributing_link,
+    DOF,
+    LoadCase,
+    NamedMesh,
+    structured_mesh,
+)
+from shell_fem.simulation_runner import StructuralGlobalSolver
 from shell_fem.verification import isogeometric_benchmarks as _iga
 
 ELEMENTS = ("quad4", "tri3", "quad8", "quad8_curved", "tri6")
@@ -148,8 +160,8 @@ def simply_supported_plate(element: str, n: int, kinematics: Optional[KinematicM
     def point(s, t):
         return np.array([a * s, a * t, 0.0])
 
-    named = _structured(n, n, point, lam, kinematics, element, ("x0", "x1", "y0", "y1"), element_options,
-                        distortion=distortion)
+    named = structured_mesh(n, n, point, lam, kinematics, element, ("x0", "x1", "y0", "y1"), element_options,
+                            distortion=distortion)
     mesh = named.mesh
     bcs = BoundaryConditions()
     bcs.fix(named.nodes("x0") + named.nodes("x1"), [DOF.UX, DOF.UY, DOF.UZ, DOF.RX])
@@ -217,8 +229,8 @@ def pinched_cylinder(element: str, n: int, kinematics: Optional[KinematicModel] 
             phi = 0.5 * np.pi * (1.0 - (1.0 - s) ** grading)
             return np.array([(1.0 - (1.0 - t) ** grading) * L / 2, R * np.cos(phi), R * np.sin(phi)])
 
-        named = _structured(n, n, point, lam, kinematics or FSDTModel(), element, ("phi0", "phi1", "x0", "x1"),
-                            element_options, distortion=distortion)
+        named = structured_mesh(n, n, point, lam, kinematics or FSDTModel(), element, ("phi0", "phi1", "x0", "x1"),
+                                element_options, distortion=distortion)
     mesh = named.mesh
     bcs = BoundaryConditions()
     bcs.fix(named.nodes("x0"), [DOF.UY, DOF.UZ, DOF.RX])          # diaphragm
@@ -251,8 +263,8 @@ def pinched_hemisphere(element: str, n: int, kinematics: Optional[KinematicModel
         theta = theta0 + (0.5 * np.pi - theta0) * t
         return np.array([R * np.sin(theta) * np.cos(phi), R * np.sin(theta) * np.sin(phi), R * np.cos(theta)])
 
-    named = _structured(n, n, point, lam, kinematics or FSDTModel(), element, ("phi0", "phi90", "hole", "equator"),
-                        element_options, distortion=distortion)
+    named = structured_mesh(n, n, point, lam, kinematics or FSDTModel(), element, ("phi0", "phi90", "hole", "equator"),
+                            element_options, distortion=distortion)
     mesh = named.mesh
     bcs = BoundaryConditions()
     bcs.fix(named.nodes("phi0"), [DOF.UY, DOF.RX, DOF.RZ])        # plane y = 0
@@ -290,8 +302,8 @@ def hyperboloid(element: str, n: int, ends: str = "clamped", kinematics: Optiona
         r = np.sqrt(1.0 + y * y)
         return np.array([r * np.cos(theta), y, r * np.sin(theta)])
 
-    named = _structured(n, n, point, lam, kinematics or FSDTModel(), element, ("theta0", "theta90", "y0", "y1"),
-                        element_options, distortion=distortion)
+    named = structured_mesh(n, n, point, lam, kinematics or FSDTModel(), element, ("theta0", "theta90", "y0", "y1"),
+                            element_options, distortion=distortion)
     mesh = named.mesh
     bcs = BoundaryConditions()
     bcs.fix(named.nodes("theta0"), [DOF.UZ, DOF.RX, DOF.RY])     # plane z = 0
@@ -326,8 +338,8 @@ def twisted_beam(element: str, n: int, direction: str = "in_plane", kinematics: 
         twist = 0.5 * np.pi * t
         return np.array([t * L, y * np.cos(twist), y * np.sin(twist)])
 
-    named = _structured(max(1, n // 6), n, point, lam, kinematics or FSDTModel(), element, ("e0", "e1", "root", "tip"),
-                        element_options)
+    named = structured_mesh(max(1, n // 6), n, point, lam, kinematics or FSDTModel(), element, ("e0", "e1", "root", "tip"),
+                            element_options)
     mesh = named.mesh
     bcs = BoundaryConditions().clamp(named.nodes("root"))
     ref = add_reference_node(mesh, (L, 0.0, 0.0))

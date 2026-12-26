@@ -14,9 +14,9 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from shell_fem.verification.benchmark_stress import ThicknessProfile
-from laminate_constitutive_model.laminate_hygrothermal import HygrothermalState
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
+from shell_fem.verification import ThicknessProfile
+from laminate_constitutive_model import HygrothermalState
+from shell_fem.pre_processing import BoundaryConditions
 from .base import (
     MATERIAL_COMPONENTS,
     AnalysisModel,

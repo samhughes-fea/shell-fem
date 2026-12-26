@@ -56,9 +56,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_kinematics import FSDTModel
-from laminate_constitutive_model.laminate_mechanics import Laminate
-from shell_fem.pre_processing.element_library._vectors import cross3
+from laminate_constitutive_model import FSDTModel, Laminate
+from shell_fem.pre_processing import cross3
 from shell_fem.processing.isogeometric.basis import BSplineBasis
 from shell_fem.processing.isogeometric.kirchhoff_love import AXES, EDGES, KirchhoffLovePatch, _Point
 

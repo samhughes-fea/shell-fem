@@ -21,7 +21,7 @@ from typing import Callable, Dict, Hashable, Iterator, List, Optional, Sequence,
 
 import numpy as np
 
-from shell_fem.processing.diagnostics.gci import GCIResult, grid_convergence_index, mesh_size
+from shell_fem.processing import GCIResult, grid_convergence_index, mesh_size
 
 
 @dataclass
@@ -192,7 +192,7 @@ def blade_convergence_study(build_blade: Callable[[Hashable], object], load_case
     maps names to functions of its ``BladeCaseResult`` (``BLADE_QUANTITIES`` by default),
     and ``buckling_modes`` > 0 adds its critical buckling load factor as ``buckling``.
     """
-    from shell_fem.simulation_runner.blade.blade_static_simulation import BladeStaticRunner
+    from shell_fem.simulation_runner.blade import BladeStaticRunner
 
     tracked = dict(BLADE_QUANTITIES if quantities is None else quantities)
 

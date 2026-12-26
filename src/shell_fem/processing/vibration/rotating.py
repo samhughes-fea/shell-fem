@@ -21,21 +21,29 @@ from typing import Any, Optional, Sequence, Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.pre_processing.element_library.shell import ShellElement
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.processing.buckling.geometric import AssembleGeometricStiffness
+from shell_fem.pre_processing import BoundaryConditions, FEAMesh, LoadCase, ShellElement
+from shell_fem.processing.buckling import AssembleGeometricStiffness
 from shell_fem.processing.eigenpairs import DENSE_LIMIT, _require_modes, negative_eigenvalues
-from shell_fem.processing.nonlinear.corotational import best_fit_rotation
-from shell_fem.processing.nonlinear.operations import (AssembleTangentSystem, NewtonEquilibrium,
-                                                       NonlinearConvergenceError, NonlinearState)
-from shell_fem.processing.nonlinear.scope import GeometricNonlinearityNotImplemented
-from shell_fem.processing.static.operations.assembly import AssembleLoadVector, GlobalAssembler
-from shell_fem.processing.static.operations.constraints import ConstraintEliminator
-from shell_fem.processing.static.operations.linear_solvers import (HAVE_SCIPY, SingularStiffnessError, SparseLinearSolver, _sp,
-                                                                 _spla, splu_stiffness)
-from shell_fem.processing.static.results.containers import SolutionResult
+from shell_fem.processing.nonlinear import (
+    AssembleTangentSystem,
+    best_fit_rotation,
+    GeometricNonlinearityNotImplemented,
+    NewtonEquilibrium,
+    NonlinearConvergenceError,
+    NonlinearState,
+)
+from shell_fem.processing.static import (
+    AssembleLoadVector,
+    ConstraintEliminator,
+    GlobalAssembler,
+    HAVE_SCIPY,
+    scipy_sparse,
+    scipy_sparse_linalg,
+    SingularStiffnessError,
+    SolutionResult,
+    SparseLinearSolver,
+    splu_stiffness,
+)
 from shell_fem.processing.vibration.operations import MASS_MATRICES, lumped_mass_matrix
 
 #: A growth rate below this fraction of the frequency counts as none: round-off on the
@@ -240,12 +248,12 @@ def gyroscopic_eigenpairs(K, M, G, n_modes: int, shift: float = 0.0) -> Tuple[np
     if 2 * n <= DENSE_LIMIT or not HAVE_SCIPY:
         mu, vectors = np.linalg.eig(operator(np.eye(2 * n)))
     else:
-        op = _spla.LinearOperator((2 * n, 2 * n), matvec=lambda x: operator(np.asarray(x).ravel()), dtype=complex)
+        op = scipy_sparse_linalg.LinearOperator((2 * n, 2 * n), matvec=lambda x: operator(np.asarray(x).ravel()), dtype=complex)
         start = np.random.default_rng(0).standard_normal(2 * n).astype(complex)
         if definite and shift == 0.0:
-            mu, vectors = _spla.eigs(op, k=n_modes, which="LR", v0=start)
+            mu, vectors = scipy_sparse_linalg.eigs(op, k=n_modes, which="LR", v0=start)
         else:
-            mu, vectors = _spla.eigs(op, k=min(2 * n_modes + 4, 2 * n - 2), which="LM", v0=start)
+            mu, vectors = scipy_sparse_linalg.eigs(op, k=min(2 * n_modes + 4, 2 * n - 2), which="LM", v0=start)
     keep = np.abs(mu) > 1e-14 * np.max(np.abs(mu))
     omega, phi = shift + 1.0 / mu[keep], vectors[:n, keep]
     frequency, growth = omega.real.copy(), -omega.imag
@@ -272,12 +280,12 @@ def gyroscopic_eigenpairs(K, M, G, n_modes: int, shift: float = 0.0) -> Tuple[np
 def _factor(K, M, G, shift: float):
     """Solver of (K + i shift G - shift^2 M) a = b for complex b, and whether K is known positive definite."""
     if shift == 0.0:
-        if not HAVE_SCIPY or not _sp.issparse(K):
+        if not HAVE_SCIPY or not scipy_sparse.issparse(K):
             K = np.asarray(K, dtype=float)
             if np.linalg.cond(K) > 1e16:
                 raise SingularStiffnessError(_SINGULAR)
             return lambda b: np.linalg.solve(K, b), bool(np.linalg.eigvalsh(K)[0] > 0.0)
-        K = _sp.csc_matrix(0.5 * (K + K.T))
+        K = scipy_sparse.csc_matrix(0.5 * (K + K.T))
         try:
             lu = splu_stiffness(K)
         except RuntimeError as exc:
@@ -294,9 +302,9 @@ def _factor(K, M, G, shift: float):
 
         return solve, negative_eigenvalues(K, lu) == 0
     Q = K + 1j * shift * G - shift ** 2 * M
-    if not HAVE_SCIPY or not _sp.issparse(Q):
+    if not HAVE_SCIPY or not scipy_sparse.issparse(Q):
         return lambda b: np.linalg.solve(Q, b), False
-    return _spla.splu(_sp.csc_matrix(Q)).solve, False
+    return scipy_sparse_linalg.splu(scipy_sparse.csc_matrix(Q)).solve, False
 
 
 _SINGULAR = ("The stiffness of the spinning structure is singular: a rigid-body mode is unrestrained, or the speed or "

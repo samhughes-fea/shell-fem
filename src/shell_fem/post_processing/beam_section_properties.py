@@ -14,9 +14,9 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_mechanics import Laminate
+from laminate_constitutive_model import Laminate
 
-from shell_fem.pre_processing.mesh_library.blade import BladeMesh
+from shell_fem.pre_processing import BladeMesh
 
 @dataclass(frozen=True)
 class BeamSectionProperties:
@@ -172,10 +172,8 @@ def beam_section_properties(
     is fitted to the twist along the span with GJ from the 6 x 6, giving EΓ and the
     warping shear stiffness S.
     """
-    from shell_fem.pre_processing.element_library.connectors import add_reference_node, distributing_link, rigid_link
-    from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-    from shell_fem.pre_processing.load_library.load_case import LoadCase
-    from shell_fem.simulation_runner.static.linear_static_simulation import StructuralGlobalSolver
+    from shell_fem.pre_processing import add_reference_node, BoundaryConditions, distributing_link, LoadCase, rigid_link
+    from shell_fem.simulation_runner import StructuralGlobalSolver
 
     mesh = blade.mesh.copy()
     zs = np.asarray(blade.span_positions)
@@ -276,7 +274,7 @@ def beam_section_properties(
 
 def _membrane_et(e, cache: Dict[int, float]) -> float:
     """Et of a shell element along the beam axis: 1 / (A^-1)_11 with material axis 1 turned onto z."""
-    from laminate_constitutive_model.laminate_kinematics import integrate_abd
+    from laminate_constitutive_model import integrate_abd
 
     key = id(e.laminate)
     if key not in cache:
@@ -338,9 +336,7 @@ def _fit_warping_stiffness(blade: BladeMesh, shear_centre, solver) -> Tuple[floa
     theory holds (no shear strain from warping; S is then returned as ``None``). Returns
     (EΓ, S, GJ of the rigid-section run).
     """
-    from shell_fem.pre_processing.element_library.connectors import add_reference_node, rigid_link
-    from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-    from shell_fem.pre_processing.load_library.load_case import LoadCase
+    from shell_fem.pre_processing import add_reference_node, BoundaryConditions, LoadCase, rigid_link
 
     mesh = blade.mesh.copy()
     zs = np.asarray(blade.span_positions)

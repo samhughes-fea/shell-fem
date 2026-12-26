@@ -17,6 +17,10 @@ from shell_fem import RectangularPlateBuilder, RefinedZigZagModel
 mesh = RectangularPlateBuilder(0.4, 0.2, 20, 10, element="quad8").build(laminate, RefinedZigZagModel())
 ```
 
+Any other surface you can write as `point(s, t)`, with `s` and `t` from 0 to 1, takes a
+structured mesh from `structured_mesh`. It names the four edges, and `periodic_u=True`
+closes the mesh in `s`, for a tube.
+
 ## Mesh with Gmsh
 
 For other geometry, mesh it in [Gmsh](https://gmsh.info) and import it. Physical surfaces

@@ -6,9 +6,8 @@ from typing import Dict, Optional
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, _sp
+from shell_fem.pre_processing import BoundaryConditions, FEAMesh
+from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, scipy_sparse
 from shell_fem.processing.static.operations.solve_states import ConstrainedSystem, GlobalSystem
 
 
@@ -62,7 +61,7 @@ class ConstraintEliminator:
                     cols.append(column[m])
                     vals.append(coef)
         if HAVE_SCIPY:
-            T = _sp.csr_matrix((vals, (rows, cols)), shape=(n, len(free)))
+            T = scipy_sparse.csr_matrix((vals, (rows, cols)), shape=(n, len(free)))
         else:
             T = np.zeros((n, len(free)))
             np.add.at(T, (np.array(rows), np.array(cols)), np.array(vals))

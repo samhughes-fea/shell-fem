@@ -26,22 +26,24 @@ from typing import Callable, List, Optional
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.processing.nonlinear.arc_length import ArcLengthEquilibrium, TangentFactor, factor_tangent
-from shell_fem.processing.nonlinear.imperfections import ModalImperfection
-from shell_fem.processing.nonlinear.operations import (
+from shell_fem.pre_processing import BoundaryConditions, FEAMesh, LoadCase
+from shell_fem.processing import (
+    ArcLengthEquilibrium,
     AssembleFollowerPressure,
     AssembleTangentSystem,
+    factor_tangent,
+    ModalImperfection,
     NonlinearState,
-    _with_follower,
-    without_pressure,
+    TangentFactor,
 )
-from shell_fem.processing.static.operations.assembly import AssembleLoadVector
-from shell_fem.processing.static.operations.constraints import ConstraintEliminator
-from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, _spla
-from shell_fem.processing.stage_log import stage
+from shell_fem.processing.nonlinear.operations import _with_follower, without_pressure
+from shell_fem.processing import (
+    AssembleLoadVector,
+    ConstraintEliminator,
+    HAVE_SCIPY,
+    scipy_sparse_linalg,
+    stage,
+)
 from shell_fem.simulation_runner.nonlinear.geometric_nonlinear_simulation import (
     GeometricNonlinearRunner,
     NonlinearStaticResults,
@@ -330,7 +332,7 @@ def _nearest_eigenvalue(system: AssembleTangentSystem, results: ArcLengthResults
     K_s = 0.5 * (K_r + K_r.T)
     try:
         if HAVE_SCIPY and hasattr(K_s, "tocsc") and K_s.shape[0] > 50:
-            mu = _spla.eigsh(K_s.tocsc(), k=1, sigma=0.0, which="LM", return_eigenvectors=False)
+            mu = scipy_sparse_linalg.eigsh(K_s.tocsc(), k=1, sigma=0.0, which="LM", return_eigenvectors=False)
             return float(mu[0])
         dense = np.asarray(K_s.toarray() if hasattr(K_s, "toarray") else K_s)
         w = np.linalg.eigvalsh(dense)

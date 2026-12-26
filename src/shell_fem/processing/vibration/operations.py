@@ -6,10 +6,9 @@ from typing import Optional, Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import FEAMesh
+from shell_fem.pre_processing import BoundaryConditions, FEAMesh
 from shell_fem.processing.eigenpairs import expand_modes, reduce_matrices, vibration_eigenpairs
-from shell_fem.processing.static.operations.assembly import GlobalAssembler
+from shell_fem.processing.static import GlobalAssembler
 
 
 def rigid_body_displacements(mesh: FEAMesh) -> np.ndarray:

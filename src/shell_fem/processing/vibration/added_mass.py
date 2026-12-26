@@ -11,10 +11,8 @@ from typing import Optional
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.pre_processing.element_library.added_mass import StripHeaveAddedMass, element_added_mass_matrix
-from shell_fem.pre_processing.element_library.shell import ShellElement
-from shell_fem.processing.static.operations.assembly import GlobalAssembler
+from shell_fem.pre_processing import element_added_mass_matrix, FEAMesh, ShellElement, StripHeaveAddedMass
+from shell_fem.processing.static import GlobalAssembler
 
 
 class AssembleAddedMassMatrix:

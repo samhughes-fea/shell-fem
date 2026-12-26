@@ -21,18 +21,23 @@ import time
 from dataclasses import dataclass, field
 from typing import Dict, Iterator, List, Optional, Sequence
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.pre_processing.load_library.load_case import LoadCase, LoadCombination
-from shell_fem.processing.static.operations.assembly import AssembleGlobalSystem, AssembleLoadVector, GlobalAssembler
-from shell_fem.processing.static.operations.constraints import ConstrainGlobalSystem, ConstraintEliminator
-from shell_fem.processing.static.operations.linear_solvers import LinearSystemSolver, default_linear_solver
-from shell_fem.processing.static.operations.reconstruction import ReconstructGlobalField
-from shell_fem.processing.static.operations.reduction import ReduceConstrainedSystem
-from shell_fem.processing.static.operations.solution import SolveReducedSystem
-from shell_fem.processing.static.results.compute_primary import ComputePrimaryResults, combine_solutions
-from shell_fem.processing.static.results.containers import SolutionResult
-from shell_fem.processing.stage_log import stage
+from shell_fem.pre_processing import BoundaryConditions, FEAMesh, LoadCase, LoadCombination
+from shell_fem.processing import (
+    AssembleGlobalSystem,
+    AssembleLoadVector,
+    combine_solutions,
+    ComputePrimaryResults,
+    ConstrainGlobalSystem,
+    ConstraintEliminator,
+    default_linear_solver,
+    GlobalAssembler,
+    LinearSystemSolver,
+    ReconstructGlobalField,
+    ReduceConstrainedSystem,
+    SolutionResult,
+    SolveReducedSystem,
+    stage,
+)
 
 
 @dataclass
@@ -69,7 +74,7 @@ class LinearStaticResults:
         return len(self.cases)
 
 
-class _Timer:
+class PhaseTimer:
     def __init__(self, diagnostics: StaticDiagnostics, phase: str):
         self.diagnostics, self.phase = diagnostics, phase
 
@@ -100,11 +105,11 @@ def _run_stages(mesh: FEAMesh, bcs: BoundaryConditions, load_cases: Sequence[Loa
     """Run the static stages for several load cases on one mesh and one set of constraints."""
     start = time.perf_counter()
     with stage("shell_fem", "assemble") as rec:
-        with _Timer(diagnostics, "assemble"):
+        with PhaseTimer(diagnostics, "assemble"):
             system = AssembleGlobalSystem(mesh, bcs, assembler).run()
-        with _Timer(diagnostics, "constrain"):
+        with PhaseTimer(diagnostics, "constrain"):
             constrained = ConstrainGlobalSystem(mesh, bcs, eliminator).run(system)
-        with _Timer(diagnostics, "reduce"):
+        with PhaseTimer(diagnostics, "reduce"):
             reduced = ReduceConstrainedSystem().run(constrained)
         rec.set("elements", int(mesh.n_elements))
         rec.set("free_dof", int(constrained.n_free))
@@ -115,7 +120,7 @@ def _run_stages(mesh: FEAMesh, bcs: BoundaryConditions, load_cases: Sequence[Loa
         solver_name = _solver_name(linear_solver.name)
         if solver_name is not None:
             rec.set("solver", solver_name)
-        with _Timer(diagnostics, "factorise"):
+        with PhaseTimer(diagnostics, "factorise"):
             factorised = solver.factorise(reduced)
     setup = time.perf_counter() - start
     diagnostics.n_dof, diagnostics.n_free, diagnostics.linear_solver = mesh.n_dof, constrained.n_free, linear_solver.name
@@ -128,13 +133,13 @@ def _run_stages(mesh: FEAMesh, bcs: BoundaryConditions, load_cases: Sequence[Loa
         rec.set("elements", int(mesh.n_elements))
         for load_case in load_cases:
             t0 = time.perf_counter()
-            with _Timer(diagnostics, "assemble_loads"):
+            with PhaseTimer(diagnostics, "assemble_loads"):
                 F = loads.run(load_case)
-            with _Timer(diagnostics, "solve"):
+            with PhaseTimer(diagnostics, "solve"):
                 q = solver.solve(factorised, F)
-            with _Timer(diagnostics, "reconstruct"):
+            with PhaseTimer(diagnostics, "reconstruct"):
                 U = reconstruct.run(reduced, q)
-            with _Timer(diagnostics, "primary_results"):
+            with PhaseTimer(diagnostics, "primary_results"):
                 elapsed = time.perf_counter() - t0 + (setup if not results else 0.0)
                 results.append(primary.run(U, F, load_case, elapsed, info))
     return results
@@ -179,7 +184,7 @@ class LinearStaticRunner:
                             self.linear_solver, diagnostics)
         cases: Dict[str, SolutionResult] = {c.name: r for c, r in zip(self.load_cases, basic)}
         by_name = {c.name: c for c in self.load_cases}
-        with _Timer(diagnostics, "combinations"):
+        with PhaseTimer(diagnostics, "combinations"):
             for combo in self.combinations:
                 terms = [(cases[case.name], factor) for case, factor in combo.terms(by_name)]
                 cases[combo.name] = combine_solutions(terms, name=combo.name)

@@ -34,14 +34,17 @@ from typing import Callable, Dict, Optional
 
 import numpy as np
 
-from laminate_constitutive_model import HygrothermalState, Laminate
-from laminate_constitutive_model.laminate_kinematics import FSDTModel, KinematicModel
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import DOF
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.pre_processing.mesh_library.builders import CylindricalPanelBuilder, NamedMesh, RectangularPlateBuilder
-from shell_fem.processing.buckling.eigen import SolveBucklingEigenproblem
-from shell_fem.simulation_runner.buckling.linear_buckling_simulation import LinearBucklingResults, LinearBucklingRunner
+from laminate_constitutive_model import FSDTModel, HygrothermalState, KinematicModel, Laminate
+from shell_fem.pre_processing import (
+    BoundaryConditions,
+    CylindricalPanelBuilder,
+    DOF,
+    LoadCase,
+    NamedMesh,
+    RectangularPlateBuilder,
+)
+from shell_fem.processing import SolveBucklingEigenproblem
+from shell_fem.simulation_runner import LinearBucklingResults, LinearBucklingRunner
 from shell_fem.verification.shell_benchmarks import BenchmarkResult, isotropic_laminate
 
 E_AL, NU_AL, ALPHA_AL = 70.0e9, 0.3, 23.0e-6
