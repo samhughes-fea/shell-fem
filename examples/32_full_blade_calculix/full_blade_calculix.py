@@ -9,9 +9,9 @@ Each case goes into one ``AnalysisModel`` and through ``NativePythonKernelAdapte
 and ``CalculiXKernelAdapter``. CalculiX takes the curved mesh node for node, as S8R and
 S6 composite shells, and expands every shell into a brick its laminate thick
 (C3D20R and C3D15 with the plies inside), so it also checks the cap offsets and the
-web-to-skin joints in 3D. The aero tractions and the centrifugal load go to CalculiX as
-the consistent nodal forces of the native elements; gravity goes as ``GRAV``, which
-CalculiX integrates over the bricks.
+web-to-skin joints in 3D. The aero tractions go to CalculiX as the consistent
+nodal forces of the native elements; gravity and rotation go as ``GRAV`` and ``CENTRIF``,
+which CalculiX integrates over the bricks.
 
 Compared:
 

@@ -39,9 +39,9 @@ ccx = CalculiXKernelAdapter(work_dir=...).run(model)  # a *STATIC job, then a *B
 native.buckling_factors, ccx.buckling_factors, ccx.buckling_shapes[0]
 ```
 
-The aero tractions and the centrifugal load go to CalculiX as the consistent nodal
-forces of the native elements, and gravity as `GRAV`, which CalculiX integrates over
-the bricks. Deflection and twist come from the node translations of each mesh section
+The aero tractions go to CalculiX as the consistent nodal forces of the native
+elements, and gravity and rotation as `GRAV` and `CENTRIF`, which CalculiX integrates
+over the bricks. Deflection and twist come from the node translations of each mesh section
 (the mean, and the least-squares rotation about the span axis), because CalculiX does not
 print shell rotations. Mode shapes are compared by the modal assurance criterion (MAC)
 of the node translations.
@@ -52,7 +52,7 @@ of the node translations.
 |---|---|---|---|---|
 | aero | 251.3 / 252.7 (−0.6%) | 11.68 / 11.76 (−0.7%) | −0.270 / −0.269 (0.5%) | 0.6% |
 | gravity | −1.82 / −1.83 | −10.59 / −10.59 (0.0%) | 0.001 / 0.001 | 0.5% |
-| rotation | −0.01 / −0.01 | −0.01 / −0.01 | ~0 | 3.4% |
+| rotation | −0.01 / −0.01 | −0.01 / −0.01 | ~0 | 1.7% |
 | ULS | 337.3 / 339.2 (−0.6%) | 4.10 / 4.22 (−2.7%) | −0.364 / −0.363 (0.5%) | 0.6% |
 
 The flapwise node error is the largest difference in any node's flapwise translation,
