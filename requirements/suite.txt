@@ -3,3 +3,5 @@
 # One home for this pin: tests.yml installs this file, and so does the geometry
 # kernel's consumer check (`pip install -r consumer/requirements/suite.txt`).
 laminate-constitutive-model @ git+https://github.com/samhughes-fea/laminate-constitutive-model@v0.12.0
+# Examples only (49, the added mass of a blade in water); the package never imports it.
+bem @ git+https://github.com/samhughes-fea/bem@v0.3.0

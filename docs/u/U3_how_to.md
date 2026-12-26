@@ -291,7 +291,10 @@ shapes, with generalised mass, rigid-body mass participation and per-element mod
 energy. `mass="lumped"` uses HRZ-lumped mass instead of the consistent default. An
 optional `StripHeaveAddedMass(areal_density=...)` adds strip-theory added mass for blades in
 water, in kg/m² on the shell normal: the added mass per unit span
-(`rho_fluid * pi * (chord/2)**2` for a flat plate) divided by the chord. See
+(`rho_fluid * pi * (chord/2)**2` for a flat plate) divided by the chord. Every shell carries
+it, so halve it on a closed section, whose two skins share it. It suits the bending of slender
+plates; twist needs 3/8 of it
+([Example 49](../../examples/49_vibration_in_water/)). See also
 [Example 38](../../examples/38_free_vibration/) and [V9](../v/V9_vibration.md).
 
 `prestress=` takes a static solution of the same mesh and gives the modes about that

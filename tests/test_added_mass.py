@@ -12,9 +12,12 @@ import pytest
 from conftest import simply_supported
 from shell_fem import (
     AssembleAddedMassMatrix,
+    BoundaryConditions,
+    DOF,
     FEAMesh,
     FSDTModel,
     Laminate,
+    RectangularPlateBuilder,
     STRIP_HEAVE_FORMULA,
     STRIP_HEAVE_SOURCE,
     StripHeaveAddedMass,
@@ -25,6 +28,8 @@ from shell_fem import (
     vibration_modes,
 )
 from shell_fem.processing.vibration import AssembleMassMatrix
+from shell_fem.verification.rotating_benchmarks import BOX_LENGTH, r8_box
+from shell_fem.verification.section_reference_cases import BOX
 
 
 def _dense(matrix):
@@ -116,3 +121,28 @@ def test_given_areal_density_matches_the_deprecated_plate_input(aluminium):
 def test_mixed_or_missing_coefficients_are_refused(given, match):
     with pytest.raises(ValueError, match=match):
         StripHeaveAddedMass(**given)
+
+
+def test_strip_in_water_bends_as_a_beam_and_twists_with_the_uniform_density(aluminium):
+    """A slender strip's bending frequencies all fall by sqrt(m / (m + m_a)); so does its twist."""
+    length, chord, h = 1.0, 0.1, 0.004
+    named = RectangularPlateBuilder(length, chord, 10, 2, element="quad8").build_named(
+        Laminate.from_angles(aluminium, [0.0], h), FSDTModel())
+    bcs = BoundaryConditions().fix(named.mesh.node_ids, [DOF.UX, DOF.UY, DOF.RZ]).clamp(named.nodes("left"))
+    plate = named.mesh.elements[0].laminate.areal_density()
+    water = 1000.0 * np.pi * chord / 4.0
+    dry = vibration_modes(named.mesh, bcs, n_modes=4)
+    wet = vibration_modes(named.mesh, bcs, n_modes=4, added_mass=StripHeaveAddedMass(areal_density=water))
+    assert wet.frequencies_hz / dry.frequencies_hz == pytest.approx(np.sqrt(plate / (plate + water)), rel=1e-3)
+
+
+def test_both_skins_of_a_closed_box_carry_the_added_mass():
+    """Rigid flap of a box meets the density on both skins, and rigid edge motion on both side walls."""
+    blade, _ = r8_box("quad8", 2)
+    mesh, density = blade.mesh, 50.0
+    Ma = AssembleAddedMassMatrix(mesh, StripHeaveAddedMass(areal_density=density)).run()
+    dofs = mesh.standard_dof_indices()
+    for axis, wall in ((1, BOX["width"]), (0, BOX["height"])):
+        u = np.zeros(mesh.n_dof)
+        u[dofs[:, axis]] = 1.0
+        assert float(u @ (Ma @ u)) == pytest.approx(2.0 * density * wall * BOX_LENGTH, rel=1e-9)

@@ -199,7 +199,7 @@ the stages `AssembleMassMatrix` (with `matrix="lumped"` for (R12.3), `hrz_lumped
 ## 6. Limits
 
 No damping; the strip-heave added mass is a strip theory with no end or free-surface
-effects. Lumped mass drops the offset coupling of an unsymmetric laminate.
+effects, one density on every shell, and 8/3 of a flat plate's added inertia in pitch (V9). Lumped mass drops the offset coupling of an unsymmetric laminate.
 
 The steady state is linear: the structure vibrates about the shape of its mesh. A thin
 plate set at an angle to the plane of rotation untwists enough to matter (V9), and so would a very

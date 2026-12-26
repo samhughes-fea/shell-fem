@@ -11,6 +11,10 @@
   shape of its mesh: the steady state adds its stresses, not its displacements, so a very
   flexible blade that untwists under rotation is not followed. Shells only, on supports
   that turn with the structure ([R12](../r/R12_free_vibration.md)).
+- `StripHeaveAddedMass` puts one density on every shell. Against potential flow it reads
+  bending in water 4 to 5% low on a plate ten chords long and 25 to 31% low on a square one, and first
+  twist 30 to 35% low on any. It cannot follow a chord that changes along the span or
+  leave webs out ([V9](../v/V9_vibration.md)).
 - There is no progressive damage or stiffness degradation: failure criteria report
   first-ply failure only.
 - Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use

@@ -106,11 +106,43 @@ cylinder against CalculiX and the R8 box against (R12.9). Drawn by
 - **A buckled state is refused.** `vibration_modes(prestress=)` goes to zero at the
   linear buckling load of [R7](../r/R7_linear_buckling.md) and raises past it.
 
+(vibration-in-water)=
+
+## Vibration in water
+
+Example 49 puts the strip-heave added mass, with the flat plate's coefficient, on
+cantilever plates and a closed box. The square plate is that of {cite:t}`lindholm1965`, whose
+measurements are taken from {cite:t}`wu2009`. The longer plates are compared with a potential-flow
+solution by doublet panels, itself within 0.5% of the formula of {cite:t}`gracey1941` for rigid
+plates 5 to 20 chords long.
+
+```{figure} ../../examples/49_vibration_in_water/figures/vibration_in_water.png
+:width: 100%
+
+**Figure V9.3.** The square plate against the measurements, longer plates against potential
+flow, and a closed box against a beam. Drawn by `examples/49_vibration_in_water`.
+```
+
+| Span / chord | First bending | Second bending | First twist | First twist, 3/8 of the density |
+|---|---|---|---|---|
+| 1 | −25.0% | −31.3% | −35.0% | −7.6% |
+| 5 | −7.6% | −9.4% | −30.4% | −1.0% |
+| 10 | −4.0% | −4.8% | −29.9% | −0.4% |
+
+- **Against the measurements** the strip model reads 14 to 36% low on the square plate's five
+  modes; potential flow reads 3 to 14% high.
+- **Twist is wrong at every length.** The uniform density has 8/3 of the water's pitch
+  inertia. Three eighths of it gives the twisting modes, in a run of their own.
+- **On a closed section every wall carries the density.** Half the plate's value gives the box's
+  flap frequency within 0.2% of a beam with the same added mass; the full value reads
+  26% low. The side walls still add mass edgewise, which no single density avoids.
+
 ## Limits
 
 There is no damping. The plates of the first part are
-thin, so a thick-plate (Mindlin) reference is not tested here. Vibration in water, with
-the strip-heave added mass, is the subject of a later example.
+thin, so a thick-plate (Mindlin) reference is not tested here. The water is ideal, still and
+unbounded, and no whole blade is checked in it.
 
-The tests: `tests/test_vibration_benchmarks.py`, `tests/test_rotating_modes.py`. The
-examples: `examples/38_free_vibration`, `examples/46_spinning_structures`.
+The tests: `tests/test_vibration_benchmarks.py`, `tests/test_rotating_modes.py`,
+`tests/test_added_mass.py`. The examples: `examples/38_free_vibration`,
+`examples/46_spinning_structures`, `examples/49_vibration_in_water`.
