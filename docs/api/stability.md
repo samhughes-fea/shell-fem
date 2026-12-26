@@ -134,6 +134,26 @@ Linear buckling, the Newton solver with corotational shells, and natural frequen
 
 .. autofunction:: vibration_modes
 
+.. autoclass:: RotatingModes
+   :members:
+
+.. autoclass:: CampbellDiagram
+   :members:
+
+.. autofunction:: rotating_modes
+
+.. autofunction:: campbell_diagram
+
+.. autoclass:: shell_fem.processing.vibration.rotating.RotatingSystem
+   :members:
+
+.. autoclass:: shell_fem.processing.vibration.rotating.AssembleRotatingSystem
+   :members:
+
+.. autofunction:: shell_fem.processing.vibration.rotating.gyroscopic_eigenpairs
+
+.. autofunction:: shell_fem.processing.vibration.rotating.whirl_ratio
+
 .. autoclass:: shell_fem.processing.vibration.operations.AssembleMassMatrix
    :members:
 

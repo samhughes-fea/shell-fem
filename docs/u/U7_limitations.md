@@ -7,6 +7,10 @@
   kinematics. Multi-point constraints (RBE2, RBE3, skew supports) stay linear, so they
   are exact only while the constrained nodes rotate little, and Tri6 locks as in linear
   analyses. Every other analysis is linear and small-deflection.
+- `rotating_modes` and `vibration_modes(prestress=)` vibrate the structure about the
+  shape of its mesh: the steady state adds its stresses, not its displacements, so a very
+  flexible blade that untwists under rotation is not followed. Shells only, on supports
+  that turn with the structure ([R12](../r/R12_free_vibration.md)).
 - There is no progressive damage or stiffness degradation: failure criteria report
   first-ply failure only.
 - Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use

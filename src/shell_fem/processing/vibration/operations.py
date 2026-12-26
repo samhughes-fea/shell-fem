@@ -113,7 +113,8 @@ class SolveVibrationEigenproblem:
         self.bcs = bcs
         self.n_modes = n_modes
 
-    def run(self, K, M) -> Tuple[np.ndarray, np.ndarray]:
+    def run(self, K, M, prestressed: bool = False) -> Tuple[np.ndarray, np.ndarray]:
+        """``prestressed``: K holds a geometric stiffness (see ``vibration_eigenpairs``)."""
         T, (K_r, M_r), _ = reduce_matrices(self.mesh, self.bcs, K, M)
-        omega, reduced = vibration_eigenpairs(K_r, M_r, self.n_modes)
+        omega, reduced = vibration_eigenpairs(K_r, M_r, self.n_modes, prestressed)
         return omega, expand_modes(T, reduced)

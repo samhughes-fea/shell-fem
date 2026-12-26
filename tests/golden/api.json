@@ -196,6 +196,17 @@
   },
   "signature": "()"
  },
+ "shell_fem.CampbellDiagram": {
+  "kind": "class",
+  "members": {
+   "angular_frequencies_rad_s": "",
+   "frequencies_hz": "",
+   "growth_rates": "",
+   "spin_rates": "",
+   "whirl": ""
+  },
+  "signature": "(results: 'Tuple[RotatingModes, ...]') -> None"
+ },
  "shell_fem.CentrifugalLoad": {
   "kind": "class",
   "members": {
@@ -1463,6 +1474,13 @@
   },
   "signature": "(solution: 'SolutionResult', load_case: 'Optional[LoadCase]' = None, recoverer: 'Optional[StressRecoverer]' = None, criterion: 'Optional[FailureCriterion]' = None)"
  },
+ "shell_fem.RotatingModes": {
+  "kind": "class",
+  "members": {
+   "stable": ""
+  },
+  "signature": "(spin_rate: 'float', angular_frequencies_rad_s: 'np.ndarray', frequencies_hz: 'np.ndarray', growth_rates: 'np.ndarray', whirl: 'np.ndarray', modes: 'np.ndarray', negative_stiffness: 'int' = 0) -> None"
+ },
  "shell_fem.STRIP_HEAVE_FORMULA": {
   "kind": "str",
   "signature": ""
@@ -1526,6 +1544,7 @@
    "generalized_strains": "(self, u_elem: 'np.ndarray', xi: 'float' = 0.0, eta: 'float' = 0.0) -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'",
    "geometric_stiffness_matrix": "(self, u_elem: 'Optional[np.ndarray]' = None, state: 'Optional[HygrothermalState]' = None, resultants: 'Optional[Sequence[float]]' = None) -> 'np.ndarray'",
    "global_coordinates": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
+   "gyroscopic_matrix": "(self, axis: 'Sequence[float]') -> 'np.ndarray'",
    "hygrothermal_engine": "",
    "hygrothermal_load_vector": "(self, state: 'HygrothermalState') -> 'np.ndarray'",
    "hygrothermal_resultants": "(self, state: 'HygrothermalState') -> 'Tuple[np.ndarray, np.ndarray]'",
@@ -1541,6 +1560,7 @@
    "membrane_prestress": "(self, u_elem: 'np.ndarray', xi: 'float', eta: 'float', state: 'Optional[HygrothermalState]' = None) -> 'np.ndarray'",
    "n_dof": "",
    "n_enrichment": "",
+   "point_frame": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
    "pressure_load_vector": "(self, pressure: 'Pressure') -> 'np.ndarray'",
    "quality": "(self) -> 'Dict[str, float]'",
    "recovery_basis": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
@@ -1551,6 +1571,7 @@
    "shear_B": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
    "shear_operator": "(self, xi: 'float', eta: 'float') -> 'np.ndarray'",
    "shear_rule": "(self) -> 'List[Tuple[float, float, float]]'",
+   "spin_softening_matrix": "(self, axis: 'Sequence[float]') -> 'np.ndarray'",
    "stiffness_matrix": "(self) -> 'np.ndarray'",
    "stiffness_rule": "(self) -> 'List[Tuple[float, float, float]]'",
    "strain_energy": "(self, u_elem: 'np.ndarray') -> 'float'",
@@ -1851,6 +1872,10 @@
  "shell_fem.bond_matrix_3d": {
   "kind": "function",
   "signature": "(R: 'ArrayLike') -> 'np.ndarray'"
+ },
+ "shell_fem.campbell_diagram": {
+  "kind": "function",
+  "signature": "(mesh, bcs: 'BoundaryConditions', omegas: 'Sequence[float]', axis: 'Sequence[float]' = (0.0, 1.0, 0.0), origin: 'Sequence[float]' = (0.0, 0.0, 0.0), n_modes: 'int' = 6, load_case: 'Optional[LoadCase]' = None, static_bcs: 'Optional[BoundaryConditions]' = None, mass: 'str' = 'consistent', coriolis: 'bool' = True, shift: 'float' = 0.0) -> 'CampbellDiagram'"
  },
  "shell_fem.combine_solutions": {
   "kind": "function",
@@ -2261,6 +2286,10 @@
   "kind": "function",
   "signature": "(strain_material: 'np.ndarray', theta_deg: 'float') -> 'np.ndarray'"
  },
+ "shell_fem.rotating_modes": {
+  "kind": "function",
+  "signature": "(mesh, bcs: 'BoundaryConditions', omega: 'float', axis: 'Sequence[float]' = (0.0, 1.0, 0.0), origin: 'Sequence[float]' = (0.0, 0.0, 0.0), n_modes: 'int' = 6, load_case: 'Optional[LoadCase]' = None, static_bcs: 'Optional[BoundaryConditions]' = None, mass: 'str' = 'consistent', coriolis: 'bool' = True, shift: 'float' = 0.0) -> 'RotatingModes'"
+ },
  "shell_fem.shape_functions": {
   "kind": "function",
   "signature": "(xi: 'float', eta: 'float') -> 'Tuple[np.ndarray, np.ndarray]'"
@@ -2606,7 +2635,7 @@
  },
  "shell_fem.vibration_modes": {
   "kind": "function",
-  "signature": "(mesh, bcs: 'BoundaryConditions', n_modes: 'int' = 6, added_mass: 'Optional[StripHeaveAddedMass]' = None, mass: 'str' = 'consistent') -> 'VibrationModes'"
+  "signature": "(mesh, bcs: 'BoundaryConditions', n_modes: 'int' = 6, added_mass: 'Optional[StripHeaveAddedMass]' = None, mass: 'str' = 'consistent', prestress: 'Optional[SolutionResult]' = None) -> 'VibrationModes'"
  },
  "shell_fem.write_pvd": {
   "kind": "function",
