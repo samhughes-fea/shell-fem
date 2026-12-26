@@ -37,7 +37,9 @@ Results         ResultsExtractor (Gauss point, element, node, ply, solid and glo
                 GeometricNonlinearRunner (Newton with load or displacement control) and
                 ArcLengthRunner (Crisfield arc length through limit points and snap-back);
                 vibration_modes (natural frequencies and mass-normalised blade modes;
-                optional labelled strip-heave added mass);
+                optional labelled strip-heave added mass and static prestress);
+                rotating_modes and campbell_diagram (a spinning structure: centrifugal
+                prestress, spin softening, Coriolis, whirl);
                 write_vtu, write_pvd, VTKExporter (ParaView output, per-ply cells)
 Post-processing ExactStressRecoverer, EquilibriumStressRecoverer (sigma_z and interlaminar
                 shear from 3D equilibrium)
@@ -199,6 +201,8 @@ from shell_fem.pre_processing.element_library.added_mass import (
     strip_heave_areal_density,
 )
 from shell_fem.processing.vibration.added_mass import AssembleAddedMassMatrix
+from shell_fem.simulation_runner.vibration.rotating_simulation import (CampbellDiagram, RotatingModes, campbell_diagram,
+                                                                       rotating_modes)
 from shell_fem.simulation_runner.vibration.vibration_simulation import VibrationModes, vibration_modes
 from shell_fem.pre_processing.element_library.connectors import add_reference_node, distributing_link, rigid_link
 

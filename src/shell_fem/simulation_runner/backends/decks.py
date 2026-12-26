@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
@@ -114,12 +115,18 @@ class DeckCatalogue:
         return self.materials[material_key(card)][0]
 
 
+def _without_centrifugal(load_case: LoadCase) -> LoadCase:
+    rest = copy.copy(load_case)
+    rest.centrifugal_loads = []
+    return rest
+
+
 def equivalent_nodal_forces(mesh: FEAMesh, load_case: LoadCase, body_loads: bool = True) -> Dict[int, np.ndarray]:
     """Nodal forces and moments from nodal, line, body, traction and centrifugal loads (consistent element vectors).
 
     Pressures and hygrothermal states are written with the deck's own cards instead.
-    ``body_loads=False`` leaves the body loads out, for decks that write them as
-    accelerations (CalculiX ``GRAV``).
+    ``body_loads=False`` leaves the body and centrifugal loads out, for decks that write
+    them as accelerations (CalculiX ``GRAV`` and ``CENTRIF``).
     """
     forces: Dict[int, np.ndarray] = {}
     for (node, dof), value in load_case.nodal_loads.items():
@@ -132,6 +139,8 @@ def equivalent_nodal_forces(mesh: FEAMesh, load_case: LoadCase, body_loads: bool
         for element in mesh.elements:
             if body.applies_to(element.element_id):
                 vector[mesh.element_dofs(element)] += element.body_load_vector(body.acceleration)
+    if not body_loads:
+        load_case = _without_centrifugal(load_case)
     if load_case.tractions or load_case.centrifugal_loads:
         for element in mesh.elements:
             vector[mesh.element_dofs(element)] += assembler.surface_load_vector(element, load_case)
