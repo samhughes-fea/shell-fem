@@ -66,6 +66,12 @@ through the offset. Example 32's tip twist agrees within 0.5% only because it fi
 every node of the tip section, which the tip closure holds rigid
 ([bug log EX-002](../d/D6_bug_log.md#ex-002)).
 
+A wall that is both curved and offset comes out too stiff in CalculiX by about $t / 2R$
+(thickness over twice the radius): each element's bricks stand on its own normal, so they
+overlap where neighbours meet at an angle. A tube with its nodes on the outer face bends
+1.7% less than the native solution at $t / R = 0.03$ and 7% less at 0.13; with its nodes on
+the mid-surface the two agree within 0.3%.
+
 ## Limits
 
 The comparison needs a local CalculiX; the tests that run it are skipped without one.
