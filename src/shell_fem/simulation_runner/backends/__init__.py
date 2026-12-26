@@ -33,7 +33,7 @@ from .base import (
     kill_process_tree,
     program_version,
 )
-from .calculix import CalculiXDeck, CalculiXDeckWriter, CalculiXKernelAdapter, CalculiXResultReader
+from .calculix import CalculiXDeck, CalculiXDeckWriter, CalculiXKernelAdapter, CalculiXResultReader, CalculiXSteps
 from .decks import DeckCatalogue, equivalent_alphas, equivalent_nodal_forces, equivalent_thermal_load
 from .nastran import NastranDeck, NastranDeckWriter, NastranF06Reader, NastranFieldFormatter, NastranKernelAdapter
 from .native import NativePythonKernelAdapter
@@ -42,7 +42,7 @@ from .registry import DEFAULT_KERNELS, KernelRegistry, create_kernel
 __all__ = [
     "GLOBAL_COMPONENTS", "MATERIAL_COMPONENTS", "AnalysisModel", "FEAKernel", "KernelResult", "KernelStatus",
     "ProcessRunner", "UnsupportedFeatureError", "gauss2_heights", "kill_process_tree", "program_version", "CalculiXDeck", "CalculiXDeckWriter",
-    "CalculiXKernelAdapter", "CalculiXResultReader", "DeckCatalogue", "equivalent_alphas",
+    "CalculiXKernelAdapter", "CalculiXResultReader", "CalculiXSteps", "DeckCatalogue", "equivalent_alphas",
     "equivalent_nodal_forces", "equivalent_thermal_load", "NastranDeck", "NastranDeckWriter", "NastranF06Reader",
     "NastranFieldFormatter", "NastranKernelAdapter", "NativePythonKernelAdapter", "DEFAULT_KERNELS",
     "KernelRegistry", "create_kernel",

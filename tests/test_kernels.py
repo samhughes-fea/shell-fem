@@ -225,6 +225,64 @@ def test_calculix_runs_a_clamped_offset_blade_under_gravity(cfrp, tmp_path):
     assert ccx.displacements[tip][1] == pytest.approx(native.displacements[tip][1], rel=0.05)
 
 
+def _cantilever(cfrp, reverse=False):
+    """A 1 m by 0.2 m plate clamped at x = 0, and four load cases."""
+    from shell_fem import BoundaryConditions
+
+    mesh = FEAMesh.rectangular_plate(1.0, 0.2, 20, 6, Laminate.from_angles(cfrp, [0, 0, 90, 90, 0, 0], 1.0e-3), FSDTModel())
+    xyz = {n: mesh.node_coordinates(n) for n in mesh.node_ids}
+    bcs = BoundaryConditions().clamp([n for n in xyz if xyz[n][0] < 1e-9])
+    tip = [n for n in xyz if xyz[n][0] > 1.0 - 1e-9]
+    force = LoadCase("force")
+    for n in tip:
+        force.add_nodal_load(n, DOF.UZ, 10.0)
+    cases = [force, LoadCase("pressure").add_pressure(200.0), LoadCase("gravity").add_body_load((0.0, 0.0, -9.81)),
+             LoadCase("spin").add_centrifugal(20.0, (-1.0, 0.0, 0.0), (0.0, 0.0, 1.0))]
+    return mesh, bcs, cases[::-1] if reverse else cases, tip
+
+
+def test_calculix_deck_of_several_steps(cfrp, tmp_path):
+    mesh, bcs, cases, tip = _cantilever(cfrp)
+    deck = CalculiXDeckWriter().write_steps(mesh, bcs, cases, tmp_path, "job", frequency_modes=3, print_nodes=tip)
+    text = deck.path.read_text(encoding="utf-8")
+    assert text.count("*STATIC") == 4 and text.count("*DLOAD, OP=NEW") == 4 and text.count("*FREQUENCY\n3\n") == 1
+    assert "EALL, CENTRIF, 400, -1, 0, 0, 0, 0, 1" in text
+    layers = text.split("*SHELL SECTION")[1].split("*BOUNDARY")[0].splitlines()[1:]
+    assert [line.split(",")[0] for line in layers] == ["0.002"] * 3  # six plies, merged in pairs
+    spins = LoadCase("two").add_centrifugal(1.0).add_centrifugal(2.0)
+    with pytest.raises(UnsupportedFeatureError, match="one centrifugal"):
+        CalculiXDeckWriter().write_steps(mesh, bcs, [spins], tmp_path, "job")
+    hot = LoadCase("hot").set_hygrothermal(HygrothermalState(10.0, 0.0))
+    with pytest.raises(UnsupportedFeatureError, match="hot"):
+        CalculiXDeckWriter().write_steps(mesh, bcs, [hot], tmp_path, "job")
+
+
+@pytest.mark.external
+@pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) is not installed")
+@pytest.mark.parametrize("reverse", [False, True])
+def test_calculix_steps_agree_with_the_native_solver(cfrp, tmp_path, reverse):
+    """Every load case stands on its own, in any order; so do the frequencies, the mass and the reactions."""
+    from shell_fem import StructuralGlobalSolver, vibration_modes
+
+    mesh, bcs, cases, tip = _cantilever(cfrp, reverse)
+    CalculiXDeckWriter().write_steps(mesh, bcs, cases, tmp_path, "job", frequency_modes=3, print_nodes=tip,
+                                     mode_print_nodes=tip)
+    subprocess.run(["ccx", "job"], cwd=tmp_path, check=True, capture_output=True)
+    steps = CalculiXResultReader().read_steps(tmp_path / "job.dat")
+    native = StructuralGlobalSolver().solve_many(mesh, bcs, cases)
+    mass = 1.0 * 0.2 * 6.0e-3 * cfrp.density
+    assert steps.mass == pytest.approx(mass, rel=1e-6)
+    assert len(steps.displacements) == len(cases) + 3 and len(steps.reactions) == len(cases)
+    for case, u, solution in zip(cases, steps.displacements, native):
+        dof = 0 if case.name == "spin" else 2
+        expected = np.mean([solution.node_displacement(n)[dof] for n in tip])
+        assert np.mean([u[n][dof] for n in tip]) == pytest.approx(expected, rel=0.01), case.name
+    force = steps.reactions[[c.name for c in cases].index("force")]
+    assert force == pytest.approx([0.0, 0.0, -10.0 * len(tip)], abs=1e-3)
+    modes = vibration_modes(mesh, bcs, n_modes=3)
+    assert steps.frequencies == pytest.approx(modes.frequencies_hz[:3], rel=0.01)
+
+
 def _strip_with_alternating_stacks(stacks, nx=10, ny=5):
     """A 1 m by 0.5 m plate bent into a cylinder by a 100 N tip force, stacks alternating like a chessboard."""
     from shell_fem import BoundaryConditions

@@ -7,7 +7,7 @@ import re
 import shutil
 import tempfile
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import cycle
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
@@ -15,7 +15,10 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 from shell_fem.verification.benchmark_stress import ThicknessProfile
+from laminate_constitutive_model.laminate_hygrothermal import HygrothermalState
 from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
+from shell_fem.pre_processing.containers.mesh import FEAMesh
+from shell_fem.pre_processing.load_library.load_case import LoadCase
 from .base import (
     MATERIAL_COMPONENTS,
     AnalysisModel,
@@ -45,6 +48,21 @@ class CalculiXDeck:
     layer_heights: Dict[int, np.ndarray]
 
 
+@dataclass
+class CalculiXSteps:
+    """What the ``.dat`` file of a ``CalculiXDeckWriter.write_steps`` deck holds, in step order."""
+
+    displacements: List[Dict[int, np.ndarray]] = field(default_factory=list)
+    """Node translations, one entry per printed block: each load step, then each mode."""
+    reactions: List[np.ndarray] = field(default_factory=list)
+    """Total force of the supports on the model in each static step. Load on a supported node itself is not in it."""
+    mass: Optional[float] = None
+    frequencies: List[float] = field(default_factory=list)
+    """Natural frequencies, Hz."""
+    buckling_factors: List[float] = field(default_factory=list)
+    """Load factors of the last ``*BUCKLE`` step."""
+
+
 class CalculiXDeckWriter:
     """Writes composite shell decks for CalculiX.
 
@@ -69,12 +87,85 @@ class CalculiXDeckWriter:
     place of the ``*STATIC`` step: CalculiX solves the load case linearly, builds the
     stress stiffness of the expanded bricks from it and prints the factors (which
     multiply the whole load case) and the mode shapes.
+
+    An offset wall that curves comes out too stiff in CalculiX by about t / 2R (thickness t,
+    radius R): each element's bricks stand on its own normal, so they overlap where
+    neighbours meet at an angle. A tube with its nodes on the outer face bends 1.7% less
+    than the same shell-fem model at t / R = 0.03 and 7% less at 0.13.
     """
 
     def write(self, model: AnalysisModel, directory: Path, jobname: str, buckling_modes: int = 0) -> CalculiXDeck:
-        mesh, bcs, loads = model.mesh, model.boundary_conditions, model.load_case
-        catalogue = DeckCatalogue(mesh)
+        mesh, loads = model.mesh, model.load_case
         temperature_load, state = equivalent_thermal_load(loads, mesh)
+        lines, midside, layer_heights = self._model(
+            mesh, model.boundary_conditions, model.title, state, monitor_elements=model.monitor_elements)
+        if state is not None:
+            lines += ["*INITIAL CONDITIONS, TYPE=TEMPERATURE", "NALL, 0."]
+        lines += ["*STEP", "*STATIC"] if buckling_modes <= 0 else ["*STEP", "*BUCKLE", str(int(buckling_modes))]
+        lines += self._loads(mesh, loads)
+        if state is not None:
+            lines += ["*TEMPERATURE", f"NALL, {temperature_load:.12g}"]
+        lines += ["*NODE PRINT, NSET=NALL", "U"]
+        if model.monitor_elements and buckling_modes <= 0:
+            lines += ["*EL PRINT, ELSET=EMON", "S"]
+        lines.append("*END STEP")
+        return CalculiXDeck(self._save(lines, directory, jobname), mesh.node_ids, midside, layer_heights)
+
+    def write_steps(self, mesh: FEAMesh, bcs: BoundaryConditions, load_cases: Sequence[LoadCase], directory: Path,
+                    jobname: str, *, frequency_modes: int = 0, buckling_modes: int = 0,
+                    print_nodes: Sequence[int] = (), mode_print_nodes: Sequence[int] = ()) -> CalculiXDeck:
+        """One deck with a step per load case, then a ``*FREQUENCY`` step if ``frequency_modes`` > 0.
+
+        Each load case is a linear ``*STATIC`` step on its own (no load carries over), or with
+        ``buckling_modes`` > 0 a ``*BUCKLE`` step for that many load factors. The ``.dat`` file gets
+        the displacements of ``print_nodes`` in every load step and of ``mode_print_nodes`` in every
+        mode, the total reaction of the supports in every static step and the mass in the first
+        (``CalculiXResultReader.read_steps``).
+        The ``.frd`` file gets all displacements. Identical neighbouring plies are merged into one
+        layer: it changes nothing in the solution and CalculiX's cost grows with the layers.
+        """
+        for case in load_cases:
+            if equivalent_thermal_load(case, mesh)[1] is not None:
+                raise UnsupportedFeatureError(f"a deck of several steps takes no hygrothermal loads ('{case.name}')")
+        lines, midside, layer_heights = self._model(mesh, bcs, jobname, None, merge=True)
+        for name, ids in (("PRINTN", print_nodes), ("MODEN", mode_print_nodes)):
+            if len(ids):
+                lines += [f"*NSET, NSET={name}", *self._chunk(ids)]
+        supports = sorted({node for node, _ in self._expand_prescribed(bcs, midside)})
+        if supports:
+            lines += ["*NSET, NSET=SUPPORT", *self._chunk(supports)]
+        for i, case in enumerate(load_cases):
+            lines += [f"** load case {case.name}", "*STEP"]
+            lines += ["*STATIC"] if buckling_modes <= 0 else ["*BUCKLE", str(int(buckling_modes))]
+            lines += ["*CLOAD, OP=NEW", "*DLOAD, OP=NEW", *self._loads(mesh, case)]
+            if buckling_modes <= 0 and supports:
+                lines += ["*NODE PRINT, NSET=SUPPORT, TOTALS=ONLY", "RF"]
+            if len(print_nodes):
+                lines += ["*NODE PRINT, NSET=PRINTN", "U"]
+            if buckling_modes <= 0 and i == 0:
+                lines += ["*EL PRINT, ELSET=EALL, TOTALS=ONLY", "EMAS"]
+            lines += ["*NODE FILE", "U", "*END STEP"]
+        if frequency_modes > 0:
+            lines += ["*STEP", "*FREQUENCY", str(int(frequency_modes))]
+            if len(mode_print_nodes):
+                lines += ["*NODE PRINT, NSET=MODEN", "U"]
+            lines += ["*NODE FILE", "U", "*END STEP"]
+        return CalculiXDeck(self._save(lines, directory, jobname), mesh.node_ids, midside, layer_heights)
+
+    @staticmethod
+    def _save(lines: Sequence[str], directory: Path, jobname: str) -> Path:
+        directory = Path(directory)
+        directory.mkdir(parents=True, exist_ok=True)
+        path = directory / f"{jobname}.inp"
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return path
+
+    def _model(self, mesh: FEAMesh, bcs: BoundaryConditions, title: str, state: Optional[HygrothermalState], *,
+               monitor_elements: Sequence[int] = (), merge: bool = False,
+               ) -> Tuple[List[str], Dict[Tuple[int, int], int], Dict[int, np.ndarray]]:
+        """The deck up to its first step: mesh, sections, supports and constraints. Returns the
+        lines, the inserted mid-side nodes and each element's stress heights."""
+        catalogue = DeckCatalogue(mesh)
         next_id = max(mesh.node_ids) + 1
         midside: Dict[Tuple[int, int], int] = {}
         coords: Dict[int, np.ndarray] = {n: mesh.node_coordinates(n) for n in mesh.node_ids}
@@ -97,7 +188,7 @@ class CalculiXDeckWriter:
                 mids.append(midside[key])
             connectivity[_CCX_TYPE[topo]][element.element_id] = list(n) + mids
 
-        lines: List[str] = [f"** {model.title} - written by shell_fem", "*HEADING", model.title]
+        lines: List[str] = [f"** {title} - written by shell_fem", "*HEADING", title]
         lines.append("*NODE, NSET=NALL")
         lines += [f"{nid}, {xyz[0]:.12g}, {xyz[1]:.12g}, {xyz[2]:.12g}" for nid, xyz in coords.items()]
         for ccx_type, conn in connectivity.items():
@@ -107,9 +198,9 @@ class CalculiXDeckWriter:
         for name, laminate, axes, eids in catalogue.groups.values():
             lines.append(f"*ELSET, ELSET={name}")
             lines += self._chunk(eids)
-        if model.monitor_elements:
+        if monitor_elements:
             lines.append("*ELSET, ELSET=EMON")
-            lines += self._chunk(model.monitor_elements)
+            lines += self._chunk(monitor_elements)
         lines += self._springs(bcs, max(mesh.element_ids) + 1)
 
         for name, card in catalogue.materials.values():
@@ -134,14 +225,14 @@ class CalculiXDeckWriter:
         sections: List[List[str]] = []
         for name, laminate, axes, eids in catalogue.groups.values():
             offset = 0.0 - laminate.offset / laminate.thickness
-            layers = self._layers(laminate)
+            layers = self._layers(laminate, merge)
             section = [f"*SHELL SECTION, ELSET={name}, COMPOSITE, OFFSET={offset:.10g}"]
             for (z_b, z_t), ply in layers:
                 orientation = catalogue.orientations[(axes, ply.angle)]
                 section.append(f"{z_t - z_b:.10g}, , {catalogue.material_name(ply.material)}, {orientation}")
             lines += section
             sections.append(section)
-            if len(layers) > MAX_PRINTED_LAYERS and set(eids) & set(model.monitor_elements):
+            if len(layers) > MAX_PRINTED_LAYERS and set(eids) & set(monitor_elements):
                 raise UnsupportedFeatureError(
                     f"ccx cannot print stresses of a shell with {len(layers)} layers (at most {MAX_PRINTED_LAYERS})")
             heights = self._gauss2(layers)
@@ -161,9 +252,11 @@ class CalculiXDeckWriter:
             terms = [(c.slave, 1.0)] + [(k, -coef) for k, coef in c.masters]
             lines.append(", ".join(f"{k[0]}, {k[1] + 1}, {coef:.12g}" for k, coef in terms))
 
-        if state is not None:
-            lines += ["*INITIAL CONDITIONS, TYPE=TEMPERATURE", "NALL, 0."]
-        lines += ["*STEP", "*STATIC"] if buckling_modes <= 0 else ["*STEP", "*BUCKLE", str(int(buckling_modes))]
+        return lines, midside, layer_heights
+
+    def _loads(self, mesh: FEAMesh, loads: LoadCase) -> List[str]:
+        """The load cards of one step, without temperatures."""
+        lines: List[str] = []
         forces = equivalent_nodal_forces(mesh, loads, body_loads=False)
         cloads = [(n, d, v) for n, vec in sorted(forces.items()) for d, v in enumerate(vec) if v != 0.0]
         if cloads:
@@ -174,23 +267,12 @@ class CalculiXDeckWriter:
         if pressures:
             lines.append("*DLOAD")
             lines += [f"{e}, P, {p:.12g}" for e, p in pressures.items()]
-        lines += self._gravity(mesh, loads)
-        if state is not None:
-            lines += ["*TEMPERATURE", f"NALL, {temperature_load:.12g}"]
-        lines += ["*NODE PRINT, NSET=NALL", "U"]
-        if model.monitor_elements and buckling_modes <= 0:
-            lines += ["*EL PRINT, ELSET=EMON", "S"]
-        lines.append("*END STEP")
-
-        directory.mkdir(parents=True, exist_ok=True)
-        path = directory / f"{jobname}.inp"
-        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        return CalculiXDeck(path, mesh.node_ids, midside, layer_heights)
+        return lines + self._gravity(mesh, loads) + self._centrifugal(loads)
 
     @staticmethod
-    def _layers(laminate) -> List[Tuple[Tuple[float, float], object]]:
-        """The CalculiX layers of ``laminate``: its plies, or, above ``MAX_PRINTED_LAYERS``
-        plies, its plies with neighbours of the same material and angle merged.
+    def _layers(laminate, merge: bool = False) -> List[Tuple[Tuple[float, float], object]]:
+        """The CalculiX layers of ``laminate``: its plies, or, with ``merge`` or above
+        ``MAX_PRINTED_LAYERS`` plies, its plies with neighbours of the same material and angle merged.
 
         Merging changes nothing in the solution: CalculiX integrates each layer of the
         expanded brick with two points through the thickness, which is exact for one
@@ -198,7 +280,7 @@ class CalculiXDeckWriter:
         """
         bounds = laminate.ply_bounds()
         layers = [((float(b), float(t)), ply) for (b, t), ply in zip(bounds, laminate.plies)]
-        if len(layers) <= MAX_PRINTED_LAYERS:
+        if not merge and len(layers) <= MAX_PRINTED_LAYERS:
             return layers
         merged: List[Tuple[Tuple[float, float], object]] = []
         for (z_b, z_t), ply in layers:
@@ -285,6 +367,21 @@ class CalculiXDeckWriter:
         return lines
 
     @staticmethod
+    def _centrifugal(loads: LoadCase) -> List[str]:
+        """Rotation as ``CENTRIF`` distributed loads, integrated over the expanded elements as gravity is."""
+        if len(loads.centrifugal_loads) > 1:
+            raise UnsupportedFeatureError("CalculiX decks take one centrifugal load per load case")
+        lines: List[str] = []
+        for load in loads.centrifugal_loads:
+            axis = np.asarray(load.axis, dtype=float) / np.linalg.norm(load.axis)
+            numbers = (load.factor * load.omega**2, *load.origin, *axis)
+            card = "CENTRIF, " + ", ".join(f"{v:.12g}" for v in numbers)
+            lines.append("*DLOAD")
+            lines += ([f"EALL, {card}"] if load.element_ids is None
+                      else [f"{eid}, {card}" for eid in sorted(load.element_ids)])
+        return lines
+
+    @staticmethod
     def _expand_prescribed(bcs: BoundaryConditions, midside: Dict[Tuple[int, int], int]) -> Dict[Tuple[int, int], float]:
         numeric = bcs.numeric_prescribed()
         prescribed = dict(numeric)
@@ -299,6 +396,7 @@ class CalculiXResultReader:
     """Parses ``*NODE PRINT`` displacements and ``*EL PRINT`` stresses from a ``.dat`` file."""
 
     _FLOAT = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
+    _TABLE_HEADINGS = ("mode", "factor", "real", "(rad", "imaginary")  # between a table's title and its numbers
 
     def read(self, dat_path: Path) -> Tuple[Dict[int, np.ndarray], Dict[int, List[Tuple[int, np.ndarray]]]]:
         displacements: Dict[int, np.ndarray] = {}
@@ -360,6 +458,43 @@ class CalculiXResultReader:
             elif section == "u" and len(tokens) >= 4:
                 blocks[-1][int(tokens[0])] = np.array([float(v) for v in tokens[1:4]])
         return np.array(factors), blocks
+
+    def read_steps(self, dat_path: Path) -> CalculiXSteps:
+        """Every step of a ``CalculiXDeckWriter.write_steps`` deck."""
+        out = CalculiXSteps()
+        section = None
+        for raw in dat_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            tokens = raw.split()
+            if not tokens:
+                continue
+            if not re.fullmatch(self._FLOAT, tokens[0]):
+                title = " ".join(tokens).lower()
+                if title.startswith("displacements"):
+                    section = "u"
+                    out.displacements.append({})
+                elif title.startswith("total force") and not out.frequencies:  # a mode's reactions have no scale
+                    section = "rf"
+                elif title.startswith("total mass for"):
+                    section = "mass"
+                elif title.startswith("e i g e n v a l u e o u t p u t"):
+                    section, out.frequencies = "f", []
+                elif title.startswith("b u c k l i n g f a c t o r"):
+                    section, out.buckling_factors = "b", []
+                elif not (section in ("f", "b") and title.startswith(self._TABLE_HEADINGS)):
+                    section = None
+                continue
+            values = [float(t) if re.fullmatch(self._FLOAT, t) else np.nan for t in tokens]
+            if section == "u" and len(values) == 4:
+                out.displacements[-1][int(tokens[0])] = np.array(values[1:])
+            elif section == "rf" and len(values) == 3:
+                out.reactions.append(np.array(values))
+            elif section == "mass":
+                out.mass = values[0]
+            elif section == "f" and len(values) == 5:
+                out.frequencies.append(values[3])
+            elif section == "b" and len(values) == 2:
+                out.buckling_factors.append(values[1])
+        return out
 
     @staticmethod
     def thickness_profile(element_id: int, rows: List[Tuple[int, np.ndarray]], heights: np.ndarray) -> ThicknessProfile:
