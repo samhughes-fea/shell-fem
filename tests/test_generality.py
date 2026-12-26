@@ -136,14 +136,14 @@ def test_drape_fields_change_the_fibre_angle(cfrp):
     layup = Layup([
         PlyDefinition("global_x", cfrp, 1e-4, 0, drape=ReferenceDirection((1, 0, 0))),
         PlyDefinition("sheared", cfrp, 1e-4, 0, drape=AngleField(lambda x: 100.0 * x[0])),
-        PlyDefinition("table", cfrp, 1e-4, 90, drape=TabulatedDrape([(0, 0, 0), (0.1, 0.1, 0)], [5.0, -5.0])),
+        PlyDefinition("table", cfrp, 1e-4, 90, drape=TabulatedDrape([(0, 0, 0), (0.1, 0, 0)], [5.0, -5.0])),
     ])
     layup.apply(mesh)
     for e in mesh.elements:
         a = [p.angle for p in e.laminate.plies]
         assert a[0] == pytest.approx(-45.0)  # global x is -45 degrees from the element axis
         assert a[1] == pytest.approx(100.0 * e.centroid[0])
-        assert a[2] == pytest.approx(95.0 if e.centroid[0] + e.centroid[1] < 0.1 else 85.0)
+        assert a[2] == pytest.approx(95.0 if e.centroid[0] < 0.05 else 85.0)
 
 
 def test_ply_failure_reports_each_named_ply(cfrp, strip):
