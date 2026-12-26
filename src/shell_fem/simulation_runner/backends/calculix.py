@@ -53,7 +53,7 @@ class CalculiXSteps:
     """What the ``.dat`` file of a ``CalculiXDeckWriter.write_steps`` deck holds, in step order."""
 
     displacements: List[Dict[int, np.ndarray]] = field(default_factory=list)
-    """Node translations, one entry per printed block: each load step, then each mode."""
+    """Node translations of each load step, then of each mode, where they are printed."""
     reactions: List[np.ndarray] = field(default_factory=list)
     """Total force of the supports on the model in each static step. Load on a supported node itself is not in it."""
     mass: Optional[float] = None
