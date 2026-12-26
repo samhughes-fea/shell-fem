@@ -32,7 +32,8 @@ import numpy as np
 from _shared.plotting import SERIES, TEXT_SECONDARY, plt, save
 from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
 import implicit_geometry_kernel.mesh as kernel_mesh
-from shell_fem import BladeBuilder, FSDTModel, Laminate, LoadCase, create_default_library
+from laminate_constitutive_model import FSDTModel, Laminate, create_default_library
+from shell_fem import BladeBuilder, LoadCase
 from shell_fem.processing.isogeometric import KernelBladeReissnerMindlinShell, KernelBladeShell
 from shell_fem.simulation_runner.blade import BladeStaticRunner
 

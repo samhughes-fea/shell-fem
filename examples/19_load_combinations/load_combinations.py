@@ -24,20 +24,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 
 from _shared.plotting import SERIES, TEXT_SECONDARY, plt, save
+from laminate_constitutive_model import FSDTModel, HygrothermalState, Laminate, TsaiWuCriterion, create_default_library
 from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    FSDTModel,
-    HygrothermalState,
-    Laminate,
-    LoadCase,
-    LoadCombination,
-    RectangularPlateBuilder,
-    ExactStressRecoverer,
-    StructuralGlobalSolver,
-    TsaiWuCriterion,
-    create_default_library,
-)
+    DOF, BoundaryConditions, LoadCase, LoadCombination, RectangularPlateBuilder, ExactStressRecoverer,
+    StructuralGlobalSolver)
 
 SPAN, CHORD, NX, NY = 1.0, 0.25, 40, 10
 P0, TIP, STRUT_K = 1.0e3, 50.0, 5.0e5

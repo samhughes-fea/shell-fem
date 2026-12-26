@@ -30,19 +30,10 @@ import numpy as np
 from matplotlib.tri import Triangulation
 
 from _shared.plotting import DIVERGING, SERIES, TEXT_SECONDARY, plt, save
+from laminate_constitutive_model import FSDTModel, Laminate, create_default_library
 from shell_fem import (
-    BoundaryConditions,
-    FEAMesh,
-    FSDTModel,
-    Laminate,
-    LoadCase,
-    RectangularPlateBuilder,
-    StructuralGlobalSolver,
-    couple_shell_to_solid,
-    create_default_library,
-    merge_coincident_nodes,
-    solid_block,
-)
+    BoundaryConditions, FEAMesh, LoadCase, RectangularPlateBuilder, StructuralGlobalSolver, couple_shell_to_solid,
+    merge_coincident_nodes, solid_block)
 
 T_PLY, N_THICK, N_DROP = 1.0e-3, 10, 2
 WIDTH, L_SOLID, L_SHELL = 10e-3, 10e-3, 60e-3

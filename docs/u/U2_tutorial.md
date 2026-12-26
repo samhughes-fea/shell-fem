@@ -13,7 +13,7 @@ A material card from the default library (SI units), and a $[0/45/-45/90]$ stack
 0.25 mm plies. Plies are listed bottom to top ([U4](U4_conventions.md)).
 
 ```{testcode} tutorial
-from shell_fem import FSDTModel, Laminate, create_default_library
+from laminate_constitutive_model import FSDTModel, Laminate, create_default_library
 
 card = create_default_library().get("T300/5208")
 laminate = Laminate.from_angles(card, [0, 45, -45, 90], ply_thickness=0.25e-3)
@@ -27,7 +27,8 @@ the in-plane rigid-body motion. The load case carries 1 kPa of pressure and a 50
 cool-down.
 
 ```{testcode} tutorial
-from shell_fem import DOF, BoundaryConditions, FEAMesh, HygrothermalState, LoadCase
+from laminate_constitutive_model import HygrothermalState
+from shell_fem import DOF, BoundaryConditions, FEAMesh, LoadCase
 
 mesh = FEAMesh.rectangular_plate(0.2, 0.2, 10, 10, laminate, FSDTModel())
 
@@ -43,7 +44,8 @@ loads = LoadCase().add_pressure(1e3).set_hygrothermal(HygrothermalState(delta_te
 ## 3. Solve and recover the ply stresses
 
 ```{testcode} tutorial
-from shell_fem import ExactStressRecoverer, HashinCriterion, StructuralGlobalSolver
+from laminate_constitutive_model import HashinCriterion
+from shell_fem import ExactStressRecoverer, StructuralGlobalSolver
 
 result = StructuralGlobalSolver().solve(mesh, bcs, loads)
 

@@ -21,17 +21,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 
 from _shared.plotting import REFERENCE, SERIES, TEXT_SECONDARY, plt, save
-from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    FEAMesh,
-    FSDTModel,
-    Laminate,
-    LoadCase,
-    StructuralGlobalSolver,
-    create_default_library,
-    integrate_abd,
-)
+from laminate_constitutive_model import FSDTModel, Laminate, create_default_library, integrate_abd
+from shell_fem import DOF, BoundaryConditions, FEAMesh, LoadCase, StructuralGlobalSolver
 
 L, B, PLY_T, P = 0.3, 0.05, 0.125e-3, 0.1  # P = 0.1 N tip load (results scale linearly)
 NX, NY = 30, 6

@@ -6,7 +6,8 @@ import numpy as np
 import pytest
 
 from conftest import navier_clpt_centre, simply_supported
-from shell_fem import CLPTModel, DKQShellElement, FSDTModel, Laminate, LoadCase, StructuralGlobalSolver, integrate_abd
+from laminate_constitutive_model import CLPTModel, FSDTModel, Laminate, integrate_abd
+from shell_fem import DKQShellElement, LoadCase, StructuralGlobalSolver
 from shell_fem.pre_processing.mesh_library.builders import RectangularPlateBuilder
 from shell_fem.verification.buckling_benchmarks import plate_compression
 from shell_fem.verification.shell_benchmarks import isotropic_laminate, locking_sweep, pinched_cylinder

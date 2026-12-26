@@ -20,7 +20,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from shell_fem import integrate_abd
+from laminate_constitutive_model import integrate_abd
 
 
 @dataclass(frozen=True)

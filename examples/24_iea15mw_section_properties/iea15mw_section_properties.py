@@ -46,15 +46,8 @@ except PrivateDataUnavailable as exc:  # the blade lives in the private catalogu
 from _shared.plotting import GRID, REFERENCE, SERIES, TEXT_SECONDARY, plt, save
 from implicit_geometry_kernel import BladeGeometry
 from implicit_geometry_kernel.mesh import quadratic_shell_mesh, shell_mesh
-from shell_fem import (
-    Airfoil,
-    BladeBuilder,
-    FSDTModel,
-    Laminate,
-    Ply,
-    Station,
-    beam_section_properties,
-)
+from laminate_constitutive_model import FSDTModel, Laminate, Ply
+from shell_fem import Airfoil, BladeBuilder, Station, beam_section_properties
 
 LENGTH_CHORDS = 8.0   # segment length in chords (the middle fifth is measured)
 ELEMENT = "quad8_curved"

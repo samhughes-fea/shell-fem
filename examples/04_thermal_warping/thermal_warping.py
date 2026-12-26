@@ -24,20 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 
 from _shared.plotting import DIVERGING, TEXT_SECONDARY, plt, save
-from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    FEAMesh,
-    FSDTModel,
-    HygrothermalEngine,
-    HygrothermalState,
-    Laminate,
-    LoadCase,
-    ResultsExtractor,
-    StructuralGlobalSolver,
-    create_default_library,
-    integrate_abd,
-)
+from laminate_constitutive_model import (
+    FSDTModel, HygrothermalEngine, HygrothermalState, Laminate, create_default_library, integrate_abd)
+from shell_fem import DOF, BoundaryConditions, FEAMesh, LoadCase, ResultsExtractor, StructuralGlobalSolver
 
 A, N_ELEM, PLY_T, DELTA_T = 0.1, 16, 0.125e-3, -150.0
 STACKS = {"[0/90]": [0, 90], "[45/-45]": [45, -45], "[0/90]s": [0, 90, 90, 0]}

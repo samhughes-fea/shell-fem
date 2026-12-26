@@ -10,23 +10,11 @@ import numpy as np
 import pytest
 
 from conftest import simply_supported
+from laminate_constitutive_model import FSDTModel, Laminate
 from shell_fem import (
-    AssembleAddedMassMatrix,
-    BoundaryConditions,
-    DOF,
-    FEAMesh,
-    FSDTModel,
-    Laminate,
-    RectangularPlateBuilder,
-    STRIP_HEAVE_FORMULA,
-    STRIP_HEAVE_SOURCE,
-    StripHeaveAddedMass,
-    element_added_mass_matrix,
-    solid_block,
-    strip_heave_added_mass_per_length,
-    strip_heave_areal_density,
-    vibration_modes,
-)
+    AssembleAddedMassMatrix, BoundaryConditions, DOF, FEAMesh, RectangularPlateBuilder, STRIP_HEAVE_FORMULA,
+    STRIP_HEAVE_SOURCE, StripHeaveAddedMass, element_added_mass_matrix, solid_block,
+    strip_heave_added_mass_per_length, strip_heave_areal_density, vibration_modes)
 from shell_fem.processing.vibration import AssembleMassMatrix
 from shell_fem.verification.rotating_benchmarks import BOX_LENGTH, r8_box
 from shell_fem.verification.section_reference_cases import BOX

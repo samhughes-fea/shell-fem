@@ -144,6 +144,8 @@ ignore_errors = true
 testpaths = ["tests"]
 pythonpath = ["src", "tests"]
 addopts = ["--strict-markers"]
+# the tests take the constitutive model's names from it, not through shell_fem (deprecated)
+filterwarnings = ["error:shell_fem.* is laminate_constitutive_model's:DeprecationWarning"]
 markers = [
     "slow: over about 5 s; left out of the pull request fast lane",
     "private_data: needs a checkout of a private database repository; skipped without it",

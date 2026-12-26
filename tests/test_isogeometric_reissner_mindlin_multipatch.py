@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from shell_fem import Laminate, create_default_library
+from laminate_constitutive_model import Laminate, create_default_library
 from shell_fem.processing.isogeometric import (
     KirchhoffLovePatch,
     KirchhoffLoveShell,

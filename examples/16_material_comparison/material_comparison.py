@@ -22,16 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 
 from _shared.plotting import SERIES, TEXT_SECONDARY, plt, save, simply_supported
-from shell_fem import (
-    FEAMesh,
-    FSDTModel,
-    Laminate,
-    LoadCase,
-    ResultsExtractor,
-    StructuralGlobalSolver,
-    TsaiWuCriterion,
-    create_default_library,
-)
+from laminate_constitutive_model import FSDTModel, Laminate, TsaiWuCriterion, create_default_library
+from shell_fem import FEAMesh, LoadCase, ResultsExtractor, StructuralGlobalSolver
 
 A, H, Q, N_ELEM = 0.2, 2.0e-3, 5.0e3, 12
 QUASI_ISO = [0, 45, -45, 90, 90, -45, 45, 0]

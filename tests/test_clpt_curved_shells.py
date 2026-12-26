@@ -15,7 +15,7 @@ as the baseline a true Kirchhoff-Love element has to beat:
 
 import pytest
 
-from shell_fem import CLPTModel, FSDTModel
+from laminate_constitutive_model import CLPTModel, FSDTModel
 from shell_fem.verification.shell_benchmarks import PROBLEMS
 
 CURVED = ("scordelis_lo", "pinched_cylinder", "pinched_hemisphere")

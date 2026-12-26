@@ -1,13 +1,8 @@
 import numpy as np
 import pytest
 
-from shell_fem import (
-    CompositePlateElement,
-    FSDTModel,
-    HygrothermalState,
-    Laminate,
-    RefinedZigZagModel,
-)
+from laminate_constitutive_model import FSDTModel, HygrothermalState, Laminate, RefinedZigZagModel
+from shell_fem import CompositePlateElement
 
 
 @pytest.fixture

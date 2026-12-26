@@ -24,19 +24,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 
 from _shared.plotting import SERIES, TEXT_SECONDARY, plt, save, simply_supported
+from laminate_constitutive_model import FSDTModel, Laminate, create_default_library
 from shell_fem import (
-    AnalysisModel,
-    CalculiXKernelAdapter,
-    DenseLinearSolver,
-    FEAMesh,
-    FSDTModel,
-    GlobalAssembler,
-    Laminate,
-    LoadCase,
-    SparseLinearSolver,
-    StructuralGlobalSolver,
-    create_default_library,
-)
+    AnalysisModel, CalculiXKernelAdapter, DenseLinearSolver, FEAMesh, GlobalAssembler, LoadCase, SparseLinearSolver,
+    StructuralGlobalSolver)
 
 A = 0.2
 MESHES = [4, 8, 12, 16, 24, 32, 40, 48]

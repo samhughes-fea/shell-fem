@@ -34,22 +34,10 @@ from _shared.plotting import REFERENCE, SERIES, TEXT_SECONDARY, plt, save
 from _shared.thin_wall import Region, Web, thin_wall_stiffness
 from implicit_geometry_kernel import BladeGeometry
 from implicit_geometry_kernel.mesh import quadratic_shell_mesh, shell_mesh
+from laminate_constitutive_model import FSDTModel, Laminate, Ply, TsaiWuCriterion, create_default_library
 from shell_fem import (
-    Airfoil,
-    BladeBuilder,
-    BoundaryConditions,
-    FSDTModel,
-    Laminate,
-    Ply,
-    Layup,
-    LoadCase,
-    PlyDefinition,
-    Station,
-    StructuralGlobalSolver,
-    TsaiWuCriterion,
-    create_default_library,
-    write_vtu,
-)
+    Airfoil, BladeBuilder, BoundaryConditions, Layup, LoadCase, PlyDefinition, Station, StructuralGlobalSolver,
+    write_vtu)
 
 LENGTH, N_SPAN = 10.0, 40
 H = 0.05  # element size round the section [m]

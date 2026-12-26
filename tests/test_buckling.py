@@ -10,8 +10,8 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import (BoundaryConditions, DOF, FEAMesh, FSDTModel, Laminate, LoadCase, RectangularPlateBuilder,
-                       StructuralGlobalSolver)
+from laminate_constitutive_model import FSDTModel, Laminate
+from shell_fem import BoundaryConditions, DOF, FEAMesh, LoadCase, RectangularPlateBuilder, StructuralGlobalSolver
 from shell_fem.processing.buckling.eigen import SolveBucklingEigenproblem
 from shell_fem.simulation_runner.buckling import LinearBucklingRunner
 from shell_fem.verification.buckling_benchmarks import (column, cylinder_axial, plate_compression, plate_shear,

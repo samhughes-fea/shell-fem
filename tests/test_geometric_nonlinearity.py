@@ -12,21 +12,11 @@ import numpy as np
 import pytest
 
 from conftest import simply_supported
+from laminate_constitutive_model import FSDTModel, Laminate
 from shell_fem import (
-    AssembleFollowerPressure,
-    DOF,
-    FEAMesh,
-    FSDTModel,
-    GeometricNonlinearRunner,
-    GeometricNonlinearityScope,
-    Laminate,
-    LinearBucklingRunner,
-    LinearStaticRunner,
-    LoadCase,
-    NewtonEquilibrium,
-    geometric_nonlinearity_scope,
-    linear_buckling,
-)
+    AssembleFollowerPressure, DOF, FEAMesh, GeometricNonlinearRunner, GeometricNonlinearityScope,
+    LinearBucklingRunner, LinearStaticRunner, LoadCase, NewtonEquilibrium, geometric_nonlinearity_scope,
+    linear_buckling)
 from shell_fem.pre_processing.element_library.shell import ShellElement
 
 

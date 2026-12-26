@@ -6,9 +6,10 @@ import numpy as np
 import pytest
 
 import shell_fem.processing.vibration.rotating as rotating
-from shell_fem import (DOF, BoundaryConditions, CylindricalPanelBuilder, FSDTModel, HygrothermalState, LoadCase,
-                       RectangularPlateBuilder, StructuralGlobalSolver, campbell_diagram, linear_buckling, rotating_modes, solid_block,
-                       vibration_modes)
+from laminate_constitutive_model import FSDTModel, HygrothermalState
+from shell_fem import (
+    DOF, BoundaryConditions, CylindricalPanelBuilder, LoadCase, RectangularPlateBuilder, StructuralGlobalSolver,
+    campbell_diagram, linear_buckling, rotating_modes, solid_block, vibration_modes)
 from shell_fem.processing.eigenpairs import negative_eigenvalues
 from shell_fem.processing.nonlinear import NewtonEquilibrium, NonlinearConvergenceError
 from shell_fem.processing.nonlinear.rotations import rotation_matrix

@@ -12,16 +12,8 @@ from typing import Optional, Tuple
 
 import numpy as np
 
-from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    ExactStressRecoverer,
-    FEAMesh,
-    FSDTModel,
-    HygrothermalState,
-    LoadCase,
-    StructuralGlobalSolver,
-)
+from laminate_constitutive_model import FSDTModel, HygrothermalState
+from shell_fem import DOF, BoundaryConditions, ExactStressRecoverer, FEAMesh, LoadCase, StructuralGlobalSolver
 
 
 @dataclass

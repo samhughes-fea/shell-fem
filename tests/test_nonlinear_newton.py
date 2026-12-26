@@ -9,19 +9,10 @@ import numpy as np
 import pytest
 
 from conftest import simply_supported
+from laminate_constitutive_model import FSDTModel, Laminate
 from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    FEAMesh,
-    FSDTModel,
-    GeometricNonlinearityNotImplemented,
-    GeometricNonlinearRunner,
-    Laminate,
-    LinearBucklingRunner,
-    LinearStaticRunner,
-    LoadCase,
-    NonlinearConvergenceError,
-)
+    DOF, BoundaryConditions, FEAMesh, GeometricNonlinearityNotImplemented, GeometricNonlinearRunner,
+    LinearBucklingRunner, LinearStaticRunner, LoadCase, NonlinearConvergenceError)
 from shell_fem.pre_processing.mesh_library.builders import CylindricalPanelBuilder, RectangularPlateBuilder
 from shell_fem.processing.nonlinear import AssembleTangentSystem, CorotationalShell, NonlinearState
 from shell_fem.processing.nonlinear.rotations import (
@@ -259,8 +250,8 @@ def test_runner_lands_on_every_requested_load_factor():
 
 
 def test_unsupported_models_raise(aluminium, cfrp):
-    from shell_fem import HygrothermalState
-    from shell_fem import LayerwiseModel
+    from laminate_constitutive_model import HygrothermalState
+    from laminate_constitutive_model import LayerwiseModel
 
     mesh = FEAMesh.rectangular_plate(0.1, 0.1, 2, 2, Laminate.from_angles(aluminium, [0.0], 0.002), FSDTModel())
     bcs = BoundaryConditions().clamp(mesh.nodes_on_line(0, 0.0))

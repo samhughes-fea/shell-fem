@@ -3,15 +3,8 @@
 import numpy as np
 import pytest
 
-from shell_fem import (
-    DOF,
-    ArcLengthRunner,
-    BoundaryConditions,
-    FSDTModel,
-    GeometricNonlinearRunner,
-    LinearBucklingRunner,
-    LoadCase,
-)
+from laminate_constitutive_model import FSDTModel
+from shell_fem import DOF, ArcLengthRunner, BoundaryConditions, GeometricNonlinearRunner, LinearBucklingRunner, LoadCase
 from shell_fem.pre_processing.mesh_library.builders import RectangularPlateBuilder
 from shell_fem.processing.nonlinear import factor_tangent
 from shell_fem.verification import nonlinear_benchmarks as nb

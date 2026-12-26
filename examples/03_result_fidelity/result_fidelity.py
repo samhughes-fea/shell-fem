@@ -25,17 +25,8 @@ from matplotlib.colors import Normalize
 
 from _shared.analytical import navier_clpt_moment_field
 from _shared.plotting import REFERENCE, SEQUENTIAL, SERIES, TEXT_SECONDARY, plt, save, simply_supported
-from shell_fem import (
-    CLPTModel,
-    FEAMesh,
-    FSDTModel,
-    Laminate,
-    LoadCase,
-    ResultsExtractor,
-    StructuralGlobalSolver,
-    create_default_library,
-    integrate_abd,
-)
+from laminate_constitutive_model import CLPTModel, FSDTModel, Laminate, create_default_library, integrate_abd
+from shell_fem import FEAMesh, LoadCase, ResultsExtractor, StructuralGlobalSolver
 
 A, Q = 0.2, 1.0e3
 STACK = [0, 90, 90, 0]

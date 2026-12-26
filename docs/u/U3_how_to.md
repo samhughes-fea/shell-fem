@@ -12,7 +12,8 @@ builders return a `NamedMesh` with node and element sets for supports and loads,
 exact surface normals to `quad4_curved`.
 
 ```python
-from shell_fem import RectangularPlateBuilder, RefinedZigZagModel
+from laminate_constitutive_model import RefinedZigZagModel
+from shell_fem import RectangularPlateBuilder
 
 mesh = RectangularPlateBuilder(0.4, 0.2, 20, 10, element="quad8").build(laminate, RefinedZigZagModel())
 ```
@@ -27,7 +28,8 @@ For other geometry, mesh it in [Gmsh](https://gmsh.info) and import it. Physical
 choose the laminate of each region, and every physical group becomes a named node set:
 
 ```python
-from shell_fem import CircularHole, DOF, FSDTModel, GmshMeshImporter, GmshPlateBuilder
+from laminate_constitutive_model import FSDTModel
+from shell_fem import CircularHole, DOF, GmshMeshImporter, GmshPlateBuilder
 
 importer = GmshMeshImporter({"skin": skin, "doubler": doubler}, FSDTModel())
 gm = importer.from_file("panel.geo")        # or .step / .brep (meshed in quads), or a .msh
@@ -58,7 +60,8 @@ shell model on that mesh with no remeshing:
 ```python
 from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
 from implicit_geometry_kernel.mesh import quadratic_shell_mesh, shell_mesh
-from shell_fem import BladeBuilder, BoundaryConditions, FSDTModel, beam_section_properties
+from laminate_constitutive_model import FSDTModel
+from shell_fem import BladeBuilder, BoundaryConditions, beam_section_properties
 
 stations = [Station(0.0, 1.2, Airfoil.naca4("0024"), pitch_axis=0.35),
             Station(10.0, 0.6, Airfoil.naca4("0018"), twist=-6.0, pitch_axis=0.35)]
@@ -141,7 +144,8 @@ A `Layup` defines a laminate ply by ply over element sets, with ply drops, inste
 laminate per region:
 
 ```python
-from shell_fem import Layup, PlyDefinition, TsaiWuCriterion
+from laminate_constitutive_model import TsaiWuCriterion
+from shell_fem import Layup, PlyDefinition
 
 plies = [PlyDefinition("cap_12", glass, 1.0e-3, 0.0, elements="spar_cap", region=lambda x: x[2] < 4.0), ...]
 layup = Layup(plies, reference="top")
@@ -284,7 +288,8 @@ linear buckling of each case (`buckling_modes=`) and the ply failure field of ea
 (`failure_criterion=`):
 
 ```python
-from shell_fem import BladeStaticRunner, TsaiWuCriterion
+from laminate_constitutive_model import TsaiWuCriterion
+from shell_fem.simulation_runner.blade.blade_static_simulation import BladeStaticRunner
 
 results = BladeStaticRunner(blade, [aero, gravity, rotation], [uls], buckling_modes=4,
                             failure_criterion=TsaiWuCriterion()).execute().get_results()
@@ -406,7 +411,8 @@ v = solution.displacement(0, 0.5, 1.0)   # patch 0 at (s, t)
 `ResultsExtractor` turns a solution into arrays at each level of fidelity:
 
 ```python
-from shell_fem import ResultsExtractor, TsaiWuCriterion
+from laminate_constitutive_model import TsaiWuCriterion
+from shell_fem import ResultsExtractor
 
 ex = ResultsExtractor(result, load_case=loads, criterion=TsaiWuCriterion())
 ex.gauss_points()   # strains and N, M, Q at the Gauss points
@@ -460,7 +466,8 @@ damage. See [Example 31](../../examples/31_ply_failure/).
 ## Write ParaView files
 
 ```python
-from shell_fem import TsaiWuCriterion, write_pvd, write_vtu
+from laminate_constitutive_model import TsaiWuCriterion
+from shell_fem import write_pvd, write_vtu
 
 write_vtu("out/blade", solution, TsaiWuCriterion(), layered=True)   # model and one cell per ply
 write_pvd("out/cases", {"dead": dead_solution, "wind": wind_solution})

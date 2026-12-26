@@ -5,16 +5,8 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import (
-    DOF,
-    ArcLengthRunner,
-    BoundaryConditions,
-    CLPTModel,
-    FSDTModel,
-    GeometricNonlinearRunner,
-    LinearBucklingRunner,
-    LoadCase,
-)
+from laminate_constitutive_model import CLPTModel, FSDTModel
+from shell_fem import DOF, ArcLengthRunner, BoundaryConditions, GeometricNonlinearRunner, LinearBucklingRunner, LoadCase
 from shell_fem.pre_processing.mesh_library.builders import CylindricalPanelBuilder
 from shell_fem.processing.nonlinear import AssembleFollowerPressure, NonlinearState
 from shell_fem.processing.nonlinear.operations import without_pressure

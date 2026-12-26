@@ -5,7 +5,8 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import CurvedQuad4ShellElement, FSDTModel, MITC4PlusShellElement
+from laminate_constitutive_model import FSDTModel
+from shell_fem import CurvedQuad4ShellElement, MITC4PlusShellElement
 from shell_fem.verification.shell_benchmarks import hyperboloid, isotropic_laminate
 
 WARPED = np.array([[0.0, 0.0, 0.0], [1.2, 0.1, 0.15], [0.9, 1.1, 0.0], [-0.1, 0.8, 0.2]])

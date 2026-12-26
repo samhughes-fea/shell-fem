@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from conftest import navier_fsdt_centre
-from shell_fem import Laminate
+from laminate_constitutive_model import Laminate
 from shell_fem.processing.isogeometric import KirchhoffLovePatch, ParametricSurface, ReissnerMindlinPatch
 from shell_fem.verification.shell_benchmarks import (
     isotropic_laminate,

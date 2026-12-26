@@ -1,18 +1,8 @@
 import numpy as np
 import pytest
 
-from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    ExactStressRecoverer,
-    FEAMesh,
-    FSDTModel,
-    Laminate,
-    LoadCase,
-    RefinedZigZagModel,
-    StructuralGlobalSolver,
-    integrate_abd,
-)
+from laminate_constitutive_model import FSDTModel, Laminate, RefinedZigZagModel, integrate_abd
+from shell_fem import DOF, BoundaryConditions, ExactStressRecoverer, FEAMesh, LoadCase, StructuralGlobalSolver
 from conftest import simply_supported
 
 

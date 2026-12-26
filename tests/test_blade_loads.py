@@ -9,7 +9,8 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import FEAMesh, FSDTModel, LoadCase, LoadCombination
+from laminate_constitutive_model import FSDTModel
+from shell_fem import FEAMesh, LoadCase, LoadCombination
 from shell_fem.pre_processing.load_library.blade_loads import (add_sectional_force, add_sectional_torque,
                                                                add_spanwise_pressure, clamp_root, span_bays, spanwise)
 from shell_fem.simulation_runner.blade import BladeStaticRunner, resultant_about

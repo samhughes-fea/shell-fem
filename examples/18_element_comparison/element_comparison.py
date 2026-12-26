@@ -22,19 +22,10 @@ from matplotlib.collections import PolyCollection
 
 from _shared.plotting import SERIES, TEXT_SECONDARY, plt, save
 from open_hole_gmsh import L, PLY_T, R, W, lekhnitskii
+from laminate_constitutive_model import FSDTModel, Laminate, create_default_library
 from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    CircularHole,
-    FSDTModel,
-    GmshMeshImporter,
-    GmshPlateBuilder,
-    Laminate,
-    LoadCase,
-    ResultsExtractor,
-    StructuralGlobalSolver,
-    create_default_library,
-)
+    DOF, BoundaryConditions, CircularHole, GmshMeshImporter, GmshPlateBuilder, LoadCase, ResultsExtractor,
+    StructuralGlobalSolver)
 
 NX = 1.0e5
 ELEMENTS = {"Tri3": "tri3", "Quad4": "quad4", "Quad8": "quad8", "Tri6": "tri6", "Curved Quad8": "quad8_curved"}

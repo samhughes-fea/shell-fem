@@ -10,28 +10,11 @@ import pytest
 from _kernel_labels import by_label
 
 from conftest import simply_supported
+from laminate_constitutive_model import FSDTModel, HygrothermalState, Laminate
 from shell_fem import (
-    DOF,
-    AnalysisModel,
-    CalculiXDeckWriter,
-    CalculiXKernelAdapter,
-    CalculiXResultReader,
-    FEAMesh,
-    FSDTModel,
-    HygrothermalState,
-    KernelStatus,
-    Laminate,
-    LoadCase,
-    NastranDeckWriter,
-    NastranF06Reader,
-    NastranFieldFormatter,
-    NastranKernelAdapter,
-    NativePythonKernelAdapter,
-    ProcessRunner,
-    StressDistributionVerifier,
-    UnsupportedFeatureError,
-    create_kernel,
-)
+    DOF, AnalysisModel, CalculiXDeckWriter, CalculiXKernelAdapter, CalculiXResultReader, FEAMesh, KernelStatus,
+    LoadCase, NastranDeckWriter, NastranF06Reader, NastranFieldFormatter, NastranKernelAdapter,
+    NativePythonKernelAdapter, ProcessRunner, StressDistributionVerifier, UnsupportedFeatureError, create_kernel)
 
 A = 0.2
 
@@ -306,7 +289,7 @@ def _strip_with_alternating_stacks(stacks, nx=10, ny=5):
 
 def _thick_poisson_card():
     """A triaxial glass fabric: nu13 and nu23 are large, and there is no strength data."""
-    from shell_fem import ElasticProperties3D, MaterialCard
+    from laminate_constitutive_model import ElasticProperties3D, MaterialCard
 
     return MaterialCard("triax", ElasticProperties3D(
         E1=21.79e9, E2=14.67e9, E3=14.67e9, G12=9.413e9, G13=9.413e9, G23=9.413e9, v12=0.48, v13=0.48, v23=0.48), None)

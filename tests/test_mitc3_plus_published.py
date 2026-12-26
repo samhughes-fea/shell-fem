@@ -10,7 +10,8 @@ other; the continuum element reproduces the plate tables of Ko, Lee, Lee and Bat
 import numpy as np
 import pytest
 
-from shell_fem import FSDTModel, MITC3PlusShellElement
+from laminate_constitutive_model import FSDTModel
+from shell_fem import MITC3PlusShellElement
 from shell_fem.verification import mitc3_plus_continuum as mc
 from shell_fem.verification.shell_benchmarks import isotropic_laminate, pinched_cylinder
 from shell_fem.verification.thin_shell_convergence import PUBLISHED

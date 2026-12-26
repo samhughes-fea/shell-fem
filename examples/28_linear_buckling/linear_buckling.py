@@ -18,8 +18,9 @@ import numpy as np
 from matplotlib.ticker import NullFormatter
 
 from _shared.plotting import DIVERGING, REFERENCE, SERIES, plt, save
-from shell_fem import (BoundaryConditions, CLPTModel, DOF, FSDTModel, Laminate, LinearBucklingRunner, LoadCase,
-                       RectangularPlateBuilder, SolveBucklingEigenproblem, create_default_library)
+from laminate_constitutive_model import CLPTModel, FSDTModel, Laminate, create_default_library
+from shell_fem import (
+    BoundaryConditions, DOF, LinearBucklingRunner, LoadCase, RectangularPlateBuilder, SolveBucklingEigenproblem)
 from shell_fem.verification.buckling_benchmarks import PROBLEMS, plate_compression
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 

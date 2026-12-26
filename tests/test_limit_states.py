@@ -6,22 +6,10 @@ import numpy as np
 import pytest
 
 from conftest import simply_supported
+from laminate_constitutive_model import CLPTModel, Laminate, integrate_abd
 from shell_fem import (
-    DOF,
-    AssembleGlobalSystem,
-    BoundaryConditions,
-    CLPTModel,
-    ExactStressRecoverer,
-    FEAMesh,
-    Laminate,
-    LoadCase,
-    StructuralGlobalSolver,
-    deflection_profile,
-    integrate_abd,
-    linear_buckling,
-    outer_ply_stress_strain,
-    vibration_modes,
-)
+    DOF, AssembleGlobalSystem, BoundaryConditions, ExactStressRecoverer, FEAMesh, LoadCase, StructuralGlobalSolver,
+    deflection_profile, linear_buckling, outer_ply_stress_strain, vibration_modes)
 from shell_fem.processing import eigenpairs
 from shell_fem.processing.vibration.operations import AssembleMassMatrix, rigid_body_displacements
 

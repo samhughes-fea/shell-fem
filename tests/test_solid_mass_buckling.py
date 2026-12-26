@@ -3,16 +3,8 @@
 import numpy as np
 import pytest
 
-from shell_fem import (
-    BoundaryConditions,
-    DOF,
-    FEAMesh,
-    Laminate,
-    LinearBucklingRunner,
-    LoadCase,
-    solid_block,
-    vibration_modes,
-)
+from laminate_constitutive_model import Laminate
+from shell_fem import BoundaryConditions, DOF, FEAMesh, LinearBucklingRunner, LoadCase, solid_block, vibration_modes
 
 
 def _brick(aluminium, element, nx=1, ny=1):

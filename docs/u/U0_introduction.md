@@ -32,8 +32,9 @@ of the suite: the beam and section models are checked against it.
 | Beam solvers | [1d-fem](https://github.com/samhughes-fea/1d-fem) |
 
 shell-fem imports the geometry kernel and the constitutive model, and never the
-section model or the beam solver ([D1](../d/D1_architecture.md)). The names of the
-constitutive model are re-exported, so a model can be built from `shell_fem` alone.
+section model or the beam solver ([D1](../d/D1_architecture.md)). Materials, plies,
+laminates and kinematic theories are imported from `laminate_constitutive_model`; the
+names of them that `shell_fem` still passes on are deprecated ([U6](U6_stability.md)).
 There is no progressive damage, and loads in the nonlinear solver are dead
 ([U7](U7_limitations.md)).
 

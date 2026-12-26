@@ -36,8 +36,9 @@ import implicit_geometry_kernel.mesh as kernel_mesh
 from _shared.plotting import REFERENCE, SERIES, plt, save
 from full_blade_loading import ULS, load_cases
 from isogeometric_blade import box_motion, corners, geometry
-from shell_fem import (DOF, BladeBuilder, BoundaryConditions, CLPTModel, FSDTModel, Laminate, LinearBucklingRunner,
-                       LoadCase, StructuralGlobalSolver, create_default_library, vibration_modes)
+from laminate_constitutive_model import CLPTModel, FSDTModel, Laminate, create_default_library
+from shell_fem import (
+    DOF, BladeBuilder, BoundaryConditions, LinearBucklingRunner, LoadCase, StructuralGlobalSolver, vibration_modes)
 from shell_fem.pre_processing.load_library.blade_loads import clamp_root
 from shell_fem.pre_processing.mesh_library.builders import RectangularPlateBuilder
 from shell_fem.verification.buckling_benchmarks import SHEAR_COEFFICIENT

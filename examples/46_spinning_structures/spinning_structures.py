@@ -33,7 +33,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 
 from _shared.plotting import REFERENCE, SERIES, plt, save
-from shell_fem import BoundaryConditions, CylindricalPanelBuilder, FSDTModel, campbell_diagram
+from laminate_constitutive_model import FSDTModel
+from shell_fem import BoundaryConditions, CylindricalPanelBuilder, campbell_diagram
 from shell_fem.verification import rotating_benchmarks as rb
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 

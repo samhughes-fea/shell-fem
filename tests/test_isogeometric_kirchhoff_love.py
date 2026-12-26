@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from conftest import navier_clpt_centre, navier_clpt_centre_moments
-from shell_fem import Laminate, integrate_abd
+from laminate_constitutive_model import Laminate, integrate_abd
 from shell_fem.processing.isogeometric import BSplineBasis, KernelPatchSurface, KirchhoffLovePatch, ParametricSurface
 from shell_fem.verification.shell_benchmarks import (
     isotropic_laminate,

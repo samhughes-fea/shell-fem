@@ -6,7 +6,8 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import FEAMesh, FSDTModel, LoadCase
+from laminate_constitutive_model import FSDTModel
+from shell_fem import FEAMesh, LoadCase
 from shell_fem.pre_processing.load_library.blade_loads import add_sectional_force, add_sectional_torque
 from shell_fem.processing.diagnostics import grid_convergence_index, mesh_size
 from shell_fem.simulation_runner.convergence import MeshConvergenceStudy, blade_convergence_study
