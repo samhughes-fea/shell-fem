@@ -190,7 +190,6 @@ A sandwich blade segment under pressure, gravity and outboard loads, against a b
 
 :::{grid-item-card} 24 · IEA 15 MW blade: section properties against PreComp
 :link: https://github.com/samhughes-fea/shell-fem/tree/main/examples/24_iea15mw_section_properties
-:img-top: ../../examples/24_iea15mw_section_properties/figures/iea15mw_properties.png
 
 The IEA 15 MW blade at six stations against PreComp and the published data.
 :::
@@ -239,7 +238,6 @@ The native solver against CalculiX on the benchmark plate.
 
 :::{grid-item-card} 25 · CalculiX cross-check on a 20 m blade segment
 :link: https://github.com/samhughes-fea/shell-fem/tree/main/examples/25_blade_calculix_crosscheck
-:img-top: ../../examples/25_blade_calculix_crosscheck/figures/blade_calculix_crosscheck.png
 
 A 20 m IEA 15 MW segment against CalculiX S8R.
 :::
