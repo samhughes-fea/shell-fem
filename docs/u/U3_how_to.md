@@ -308,8 +308,10 @@ diagram.growth_rates          # positive: that mode is unstable
 ```
 
 Loads that do not depend on the speed go in `load_case=`. `coriolis=False` leaves Coriolis
-out. See [Example 46](../../examples/46_spinning_structures/) and
-[R12](../r/R12_free_vibration.md).
+out. A structure with no supports, such as a free ring, has rigid motions: give
+`static_bcs=` just enough supports to hold it in the static solve, and a `shift=` (rad/s)
+near the modes you want, so that the search does not start at the rigid ones. See
+[Example 46](../../examples/46_spinning_structures/) and [R12](../r/R12_free_vibration.md).
 
 ## Study mesh convergence
 
