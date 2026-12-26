@@ -62,10 +62,12 @@ and how to read the results.
 | 43 | [Section reference hygrothermal](43_section_reference_hygrothermal/) | Reference case R4 for the section model: the Example 41 tube heated, wetted and under a gradient through the wall, against the walls' free strains | `shell_fem.verification.section_reference_cases` |
 | 44 | [Section reference end effects](44_section_reference_end_effects/) | Reference case R5 for the section model: the Example 40 box's stress near its clamp under a tip force and a tip torque, and the wall bending at a two-ply drop | `shell_fem.verification.section_reference_cases` |
 | 45 | [Fibre rule tube](45_fibre_rule_tube/) | Reference case R6 for the section model: a tube whose carbon tape follows a geodesic rule the kernel evaluates per element; Clairaut's angles, the cylinder against a constant angle, mesh convergence | `shell_fem.verification.fibre_rule_cases` |
+| 46 | [Spinning structures](46_spinning_structures/) | Reference case R8 for the section model, and the checks of the spinning-frame modes: a spinning ring against the closed form, a rotating strip against beam theory, a plate and a cylinder against CalculiX, and a box spinning about its long axis, turning like a blade and under an axial load | `rotating_modes`, `campbell_diagram`, `vibration_modes(prestress=...)` |
 
 Examples 01–27 are linear static analyses. Example 28 is linear buckling, example 33
 geometrically nonlinear statics, example 38 free vibration, example 39 a matrix of
-linear static benchmarks and examples 40 to 45 reference cases for the section model. Each one compares its results with a
+linear static benchmarks, examples 40 to 45 reference cases for the section model and example 46
+vibration of spinning and prestressed structures. Each one compares its results with a
 reference: a closed-form or series solution, exact 3D elasticity, laminate or
 thin-walled beam theory, CalculiX, PreComp or published data.
 
@@ -84,7 +86,8 @@ The scripts also run straight from a clone without installing, because they add
 as `ccx` (`apt install calculix-ccx`) and skip themselves without it. Examples 24 and 25
 read the IEA 15 MW blade from the private blade data (clone it to
 `private_data/`, git-ignored, or set `PRIVATE_DATA_DIR`) and skip themselves
-without it; blade definitions are never committed here. Example 02
+without it; blade definitions, and the numbers and figures computed from them, are never
+committed here. Example 02
 adds a CalculiX overlay when `ccx` is present.
 
 ## Layout

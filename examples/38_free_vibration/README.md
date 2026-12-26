@@ -66,10 +66,10 @@ mass, and the observed order of the fundamental frequency from the three meshes:
 | Element | n | SS plate | Clamped plate | Cantilever plate | [0/90]s plate | Cylinder | Tolerance | Observed order |
 |---|---|---|---|---|---|---|---|---|
 | Quad8 | 16 | 0.16 % | 0.34 % | 0.93 % | 0.15 % | 0.12 % | 1 % | (converged) |
-| Curved Quad8 | 16 | 0.16 % | 0.34 % | 0.93 % | 0.15 % | 0.12 % | 1 % | (converged) |
-| Tri6 | 16 | 0.15 % | 0.31 % | 0.75 % | 0.14 % | 0.12 % | 1 % | (converged) |
+| Curved Quad8 | 16 | 0.16 % | 0.34 % | 0.93 % | 0.15 % | 0.10 % | 1 % | (converged) |
+| Tri6 | 16 | 0.15 % | 0.31 % | 0.75 % | 0.14 % | 0.10 % | 1 % | (converged) |
 | Quad4 | 32 | 0.79 % | 1.04 % | 0.59 % | 0.90 % | 0.67 % | 2 % | 2.0 |
-| Curved Quad4 | 32 | 0.79 % | 1.04 % | 0.59 % | 0.90 % | 0.66 % | 2 % | 2.0 |
+| Curved Quad4 | 32 | 0.79 % | 1.04 % | 0.59 % | 0.90 % | 0.68 % | 2 % | 2.0 |
 | Tri3 | 32 | 1.14 % | 1.54 % | 0.56 % | 2.14 % | 0.80 % | 3 % | 2.5–3.4 |
 | DKT | 32 | 0.66 % | 0.64 % | 0.59 % | 0.82 % | 0.55 % | 1 % | 2.0 |
 | DKQ | 32 | 0.63 % | 0.64 % | 0.60 % | 0.66 % | 0.52 % | 1 % | 2.0 |

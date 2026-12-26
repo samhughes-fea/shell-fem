@@ -124,7 +124,7 @@ EA and GJ, which the B matrix hardly touches, agree within 1.1%.
   in torsion or coupling.** Its GJ is 41% below the other two, and with off-axis
   caps it keeps far more flap stiffness (0.69 of the 0° value at 20°, against
   0.45) and gives less than half the coupling. This matches example 24, where
-  PreComp's GJ falls to half the published value outboard, and the published
+  PreComp's GJ falls short of the published value outboard, and the published
   comparisons of section tools, which single out PreComp's torsion and coupling
   terms as its weakest outputs. For bend-twist-coupled designs, use the shell
   model (or thin-wall theory) rather than PreComp.

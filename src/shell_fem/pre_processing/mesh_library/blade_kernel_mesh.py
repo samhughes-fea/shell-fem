@@ -21,8 +21,10 @@ up per layer by wall label, then the label before ``:``:
 resort, by kind (``{"skin": ..., "cap": ..., "web": ..., "rib": ...}``, and ``"skin"``
 for the tip closure), is deprecated and removed in 0.4.0: name the labels, or bind the
 kernel's layer keys through ``build_layered``. A value may
-be a ``Laminate`` or a function of z returning one (evaluated at the element's
-centroid). Where a spar cap is bonded to the skin the element's layers are the cap
+be a ``Laminate`` or a function of z returning one, evaluated at the element's owning
+station (``ShellMesh.owner_z``): the one station the kernel takes its layers,
+thickness and offset from, so a ply drop between two stations reaches all of them
+together. Where a spar cap is bonded to the skin the element's layers are the cap
 then the skin: their plies are stacked (cap inside) and the stack takes the offset
 the kernel's layer intervals give (``implicit_geometry_kernel.mesh.layer_intervals``,
 the stack's mid-plane at ``-eccentricity``), so it lies inside the skin mid-surface where
@@ -31,7 +33,7 @@ mesh's layer thicknesses (within ``thickness_tol``).
 
 ``build_layered`` takes one function, ``laminate_for(keys, thicknesses, z)``, and
 calls it with each element's own layer keys and thicknesses (innermost first, as
-the kernel's layer extents give them) at the element's centroid; the stack it
+the kernel's layer extents give them) at the element's owning station; the stack it
 returns is offset by the mesh eccentricity. Where the kernel reports fibre angles
 (``layer_angles``, from a ply book's fibre rules) they are passed on as
 ``laminate_for(keys, thicknesses, z, angles=)``. A ply book binds there; shell-fem
@@ -221,8 +223,8 @@ class KernelMeshBladeBuilder:
         ``laminate_for(keys, thicknesses, z)`` is called once per kernel element with
         the element's layer keys and thicknesses as the mesh carries them, innermost
         first (``shell_mesh.layers[i]``, ``shell_mesh.layer_thicknesses[i]``; with
-        kernel layer extents, ``apply_layer_extents``), and ``z`` at the element's
-        centroid. It returns the element's whole stack as a ``Laminate``, bottom ply
+        kernel layer extents, ``apply_layer_extents``), and ``z`` of the element's
+        owning station, which those layers belong to. It returns the element's whole stack as a ``Laminate``, bottom ply
         first (the kernel's innermost layer is the laminate's bottom). A ply book
         such as plybook's ``PlyBook.laminate`` fits as it is; this method never
         reads one. Elements with equal keys, thicknesses and ``z`` share one call.
@@ -345,6 +347,7 @@ class KernelMeshBladeBuilder:
         mesh = FEAMesh()
         for k, p in enumerate(xyz):
             mesh.add_node(k + 1, p)
+        owner_z = self._owner_z(xyz)
         next_node = len(xyz) + 1
         elements: Dict[str, List[int]] = {}
         source: List[Tuple[int, ...]] = []
@@ -356,7 +359,7 @@ class KernelMeshBladeBuilder:
                 continue
             used.update(k + 1 for k in conn)
             pts = xyz[list(conn)]
-            lam = laminate_for(i, float(pts[:, 2].mean()))
+            lam = laminate_for(i, float(owner_z[i]))
             surface = sm.surface[i]
             layers = tuple(sm.layers[i])
             region = sm.name[i]
@@ -422,6 +425,20 @@ class KernelMeshBladeBuilder:
         blade.node_sets["root"] = list(blade.section(float(span[0])).nodes)
         blade.node_sets["tip"] = list(blade.section(float(span[-1])).nodes)
         return blade
+
+    def _owner_z(self, xyz: np.ndarray) -> np.ndarray:
+        """The span station each kernel element's layers, thickness and eccentricity belong to.
+
+        ``ShellMesh.owner_z``, the bay's root station for a skin or web element. The
+        centroid is mid-bay, where a laminate that steps between the bay's stations can
+        already be on the far side of the step (issue 46). A mesh without ``owner_z``
+        gives the centroid.
+        """
+        sm = self.shell_mesh
+        owner = getattr(getattr(sm, "linear", sm), "owner_z", ())
+        if len(owner) == len(sm.elements):
+            return np.asarray(owner, dtype=float)
+        return np.array([xyz[list(conn), 2].mean() for conn in sm.elements])
 
     def _flat_axes(self) -> Dict[int, np.ndarray]:
         """The kernel's 0-degree direction on each rib and tip-closure element, by kernel element.
