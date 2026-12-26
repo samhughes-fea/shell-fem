@@ -17,6 +17,7 @@ deleted. GitHub issues stays the live tracker.
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
 | [EX-002](#ex-002) | examples | Example 36 puts CalculiX's 2.3% lower blade twist down to the open tip; it is the cap offset at CalculiX's knots | Fixed (#103) | [#101](https://github.com/samhughes-fea/shell-fem/issues/101) |
+| [EX-003](#ex-003) | examples | Example 27 stops with a `KeyError` in its locking figure, which loops over problems it has no title or axes for | Fixed (#189) | [#188](https://github.com/samhughes-fea/shell-fem/issues/188) |
 
 Areas: `PR` pre-processing, `SO` solvers, `PO` post-processing, `EX` examples, `PK`
 packaging.
@@ -240,6 +241,20 @@ the open tip caused it.
 **Status:** Fixed (#103). The example and [V7](../v/V7_calculix.md) now give the cause.
 No solver code changes, so there is no failing test: the evidence above is the check.
 Part of the gap was [SO-003](#so-003): with that fixed it is 1.3%, from 1.9% on the same mesh.
+
+### EX-003
+
+**Symptom:** Example 27 stops with `KeyError: 'simply_supported_plate'` in `locking()`,
+after the obstacle course itself has run.
+
+**Evidence:** found on 24 December 2026 by the first full CI run of the examples (#76).
+
+**Cause:** the locking figure looped over `LOCKING_PROBLEMS`, which gained a flat plate
+and two hyperboloids for the curvature matrix (Example 39, #135). The figure has titles
+and axes for its three curved shells only.
+
+**Status:** Fixed (#189). The example names its three shells. No result or figure
+changes. `tests/test_example_27_locking.py` failed with the `KeyError` before the fix.
 
 ## Fixed
 
