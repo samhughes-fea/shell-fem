@@ -8,6 +8,7 @@ import shutil
 import tempfile
 import time
 from dataclasses import dataclass
+from itertools import cycle
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -55,6 +56,14 @@ class CalculiXDeckWriter:
     material axes (the projection of its ``material_axis``), rotated by the ply angle
     about the shell normal, so curved and rotated meshes keep the native fibre directions.
     Laminate offsets become ``OFFSET`` (fraction of the thickness, opposite sign).
+
+    Materials are written with nu13 = nu23 = 0. Shell theory is in plane stress and never
+    uses them, but CalculiX expands the shell into bricks and ties every node where
+    neighbouring elements differ in thickness, offset or normal into a rigid knot, so the
+    wall there cannot change thickness. With the material's own nu13 and nu23 that
+    constraint stiffens the wall (a plate whose elements alternate in thickness by 0.01%
+    deflects about half as much as it should); with zero the bricks are in plane stress
+    whether or not a node is a knot.
 
     ``buckling_modes`` > 0 writes a ``*BUCKLE`` step for that many load factors in
     place of the ``*STATIC`` step: CalculiX solves the load case linearly, builds the
@@ -108,7 +117,8 @@ class CalculiXDeckWriter:
             lines.append(f"** material {name}: {card.name}")
             lines.append(f"*MATERIAL, NAME={name}")
             lines.append("*ELASTIC, TYPE=ENGINEERING CONSTANTS")
-            lines.append(f"{e.E1:.10g}, {e.E2:.10g}, {e.E3:.10g}, {e.v12:.10g}, {e.v13:.10g}, {e.v23:.10g}, {e.G12:.10g}, {e.G13:.10g}")
+            # nu13 = nu23 = 0: plane stress in the expanded bricks (see the class docstring)
+            lines.append(f"{e.E1:.10g}, {e.E2:.10g}, {e.E3:.10g}, {e.v12:.10g}, 0, 0, {e.G12:.10g}, {e.G13:.10g}")
             lines.append(f"{e.G23:.10g}, 0.")
             a1, a2, a3 = equivalent_alphas(card, state)
             if state is not None:
@@ -121,19 +131,23 @@ class CalculiXDeckWriter:
             lines += [f"*ORIENTATION, NAME={name}, SYSTEM=RECTANGULAR", a, f"3, {angle:.10g}"]
 
         layer_heights: Dict[int, np.ndarray] = {}
+        sections: List[List[str]] = []
         for name, laminate, axes, eids in catalogue.groups.values():
             offset = 0.0 - laminate.offset / laminate.thickness
-            lines.append(f"*SHELL SECTION, ELSET={name}, COMPOSITE, OFFSET={offset:.10g}")
             layers = self._layers(laminate)
+            section = [f"*SHELL SECTION, ELSET={name}, COMPOSITE, OFFSET={offset:.10g}"]
             for (z_b, z_t), ply in layers:
                 orientation = catalogue.orientations[(axes, ply.angle)]
-                lines.append(f"{z_t - z_b:.10g}, , {catalogue.material_name(ply.material)}, {orientation}")
+                section.append(f"{z_t - z_b:.10g}, , {catalogue.material_name(ply.material)}, {orientation}")
+            lines += section
+            sections.append(section)
             if len(layers) > MAX_PRINTED_LAYERS and set(eids) & set(model.monitor_elements):
                 raise UnsupportedFeatureError(
                     f"ccx cannot print stresses of a shell with {len(layers)} layers (at most {MAX_PRINTED_LAYERS})")
             heights = self._gauss2(layers)
             for eid in eids:
                 layer_heights[eid] = heights
+        lines += self._repeated_sections(catalogue, connectivity, sections)
 
         prescribed = self._expand_prescribed(bcs, midside)
         if prescribed:
@@ -195,6 +209,35 @@ class CalculiXDeckWriter:
                     continue
             merged.append(((z_b, z_t), ply))
         return merged
+
+    @staticmethod
+    def _repeated_sections(catalogue: DeckCatalogue, connectivity: Dict[str, Dict[int, List[int]]],
+                           sections: Sequence[List[str]]) -> List[str]:
+        """Section cards to write a second time so that ccx reserves room for its own nodes.
+
+        At a node, ccx expands each distinct section (laminate or normal) into 3 nodes, 3 more
+        per layer of the thickest-stacked section of the whole model if it has several layers, and up to 3
+        for the knot's equations. It reserves 64 nodes per element and 20 per layer of the
+        element's own section, once per card (``gen3dnor.f`` and ``allocation.f`` of 2.21).
+        A model whose sections change from element to element overruns that where most have
+        fewer layers than the thickest, and stops with "increase nk_". Repeating a card
+        sets the same section again and changes nothing but the room.
+        """
+        groups = list(catalogue.groups.values())
+        counts = [len(section) - 1 for section in sections]
+        most = max(counts, default=0)
+        nodes = {eid: conn for elements in connectivity.values() for eid, conn in elements.items()}
+        expansions = {(node, name): 6 + (3 * most if count > 1 else 0)
+                      for (name, _, _, eids), count in zip(groups, counts) for eid in eids for node in nodes[eid]}
+        room = [20 * count * len(eids) for (_, _, _, eids), count in zip(groups, counts)]
+        short = sum(expansions.values()) + 2 * len({node for node, _ in expansions}) - sum(room) - 64 * len(nodes)
+        repeated: List[str] = []
+        for section, extra in cycle(list(zip(sections, room))):
+            if short <= 0:
+                return repeated
+            repeated += section
+            short -= extra
+        return repeated
 
     @staticmethod
     def _gauss2(layers) -> np.ndarray:

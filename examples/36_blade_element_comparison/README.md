@@ -39,14 +39,14 @@ Tip of the spar box (the mean of its four corners) and its twist, ULS:
 
 | Model | DOFs | Time | Flap v (mm) | Edge u (mm) | Twist (°) | Buckling λ1, λ2 |
 |---|---|---|---|---|---|---|
-| Curved Quad8/Tri6 | 53,760 | 88 s | 337.2 | 4.13 | −0.4125 | 1.585, 1.598 |
-| CalculiX | 53,760 | 75 s | 339.1 (+0.6%) | 4.25 (+2.8%) | −0.4030 (−2.3%) | 1.569, 1.583 |
-| Flat DKQ, h = 0.1 m | 43,416 | 77 s | 339.7 (+0.7%) | 4.45 (+7.8%) | −0.4106 (−0.5%) | 1.770, 1.784 |
-| Flat DKQ, h = 0.05 m | 91,332 | 193 s | 338.2 (+0.3%) | 4.25 (+2.9%) | −0.4101 (−0.6%) | 1.670, 1.684 |
-| Spline blade | 3,105 | 34 s | 337.1 (−0.0%) | 4.13 (−0.1%) | −0.4092 (−0.8%) | – |
+| Curved Quad8/Tri6 | 51,948 | 102 s | 337.2 | 4.13 | −0.4106 | 1.581, 1.595 |
+| CalculiX | 51,948 | 76 s | 339.1 (+0.6%) | 4.24 (+2.7%) | −0.4053 (−1.3%) | 1.569, 1.583 |
+| Flat DKQ, h = 0.1 m | 43,416 | 80 s | 339.8 (+0.8%) | 4.46 (+7.9%) | −0.4105 (−0.0%) | 1.769, 1.783 |
+| Flat DKQ, h = 0.05 m | 91,332 | 229 s | 338.2 (+0.3%) | 4.25 (+2.9%) | −0.4102 (−0.1%) | 1.670, 1.684 |
+| Spline blade | 3,105 | 32 s | 337.1 (−0.0%) | 4.12 (−0.1%) | −0.4091 (−0.4%) | – |
 
 Aero alone: flap 251.3 mm on Quad8, 252.0 on DKQ at 0.05 m, 251.2 on the splines;
-edge 11.68, 11.77 and 11.67 mm; twist −0.306°, −0.304° and −0.303°. Gravity moves the
+edge 11.68, 11.77 and 11.66 mm; twist −0.304°, −0.304° and −0.303°. Gravity moves the
 tip edgewise by 10.57 mm in every model within 0.1%.
 
 ULS carbon fibre stress in the caps (mean through the carbon), peak and the largest
@@ -54,11 +54,15 @@ difference from Quad8 along the span:
 
 | Model | Suction cap (MPa) | Pressure cap (MPa) |
 |---|---|---|
-| Curved Quad8/Tri6 | −139.9 | 138.9 |
-| CalculiX | −140.5 (0.4%) | 139.3 (0.3%) |
-| Flat DKQ, h = 0.1 m | −139.2 (1.2%) | 139.9 (1.2%) |
-| Flat DKQ, h = 0.05 m | −142.3 (2.5%) | 139.7 (0.8%) |
-| Spline blade | −141.6 (2.8%) | 138.1 (1.3%) |
+| Curved Quad8/Tri6 | −140.3 | 135.0 |
+| CalculiX | −140.9 (0.4%) | 135.3 (0.2%) |
+| Flat DKQ, h = 0.1 m | −138.4 (1.4%) | 140.2 (3.8%) |
+| Flat DKQ, h = 0.05 m | −142.7 (2.4%) | 139.7 (3.4%) |
+| Spline blade | −143.5 (2.3%) | 138.1 (2.3%) |
+
+Run on geometry kernel v0.9.17, whose curved mesh has 51,948 DOFs; the figure is from an
+earlier kernel's mesh of 53,760, with the CalculiX decks as they were before
+[SO-003](../../docs/d/D6_bug_log.md#so-003).
 
 Times include building the model and every load case, on one core.
 
@@ -67,22 +71,22 @@ Times include building the model and every load case, on one core.
 - **The Kirchhoff-Love models agree with Quad8 within 1% in flap and twist.** The spline
   blade matches the flap and edge deflection to 0.1% with 17 times fewer DOFs, and runs
   in a third of the time.
-- **Twist is 0.5–0.8% lower in Kirchhoff-Love.** This is the transverse shear that
+- **Twist is up to 0.4% lower in Kirchhoff-Love.** This is the transverse shear that
   FSDT carries through the 4 mm offset of the spar-cap stack and Kirchhoff-Love leaves
   out (the tip-twist study of plan v2 B1, [PR 87](https://github.com/samhughes-fea/shell-fem/pull/87)): with the cap offset set to zero, or
   the transverse shear moduli raised a hundredfold, the spline blade and Quad8 agree
   within 0.3%.
-- **CalculiX reads the twist 2.3% lower than Quad8 because of the cap offset, not the
-  open tip.** With the tip closure the spar-box twist differs by the same amount; the
-  0.5% of [Example 32](../32_full_blade_calculix/) is a fit to every node of the tip
-  section, which the closure holds rigid. Under pure torque CalculiX is 1.7% stiffer with
-  the 4 mm cap offset and within 0.1% with the caps centred. CalculiX makes every node
-  where a web meets a cap a rigid knot, and offsets with knots deform too stiffly; about
-  0.7% of the gap is the FSDT shear above. See bug log entry EX-002 in the D manual.
+- **CalculiX reads the twist 1.3% lower than Quad8 because of the cap offset, not the
+  open tip.** With the tip closure the spar-box twist differs by about the same amount; the
+  agreement of [Example 32](../32_full_blade_calculix/) is a fit to every node of the tip
+  section, which the closure holds rigid. CalculiX makes every node where a web meets a
+  cap a rigid knot, and offsets with knots deform too stiffly (bug log entry EX-002 in the
+  D manual). The gap was 1.9% on this mesh until the decks were put in plane stress, which
+  stops the knots from also stiffening the wall through its thickness (entry SO-003).
 - **Flat DKQ converges from above in edge bending** (+7.8% and +2.9% at 0.1 m and
   0.05 m on a 4 mm tip motion, a small quantity in the ULS case), as flat facets do on
   the curved leading edge.
-- **Fibre stress agrees within 3%.** The largest differences sit at the root, where the
+- **Fibre stress agrees within 4%.** The largest differences sit at the root, where the
   clamp's local bending differs between the theories.
 - **Flat DKQ overstates the buckling factor and falls toward Quad8's as the mesh is refined**:
   1.77 at 0.1 m and 1.67 at 0.05 m against 1.585 on Quad8 and 1.569 in CalculiX. The

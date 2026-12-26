@@ -52,12 +52,12 @@ python examples/07_calculix_crosscheck/calculix_crosscheck.py
 
 | Quantity | Max error / peak |
 |---|---|
-| UX | 0.49% |
-| UY | 0.58% |
+| UX | 0.64% |
+| UY | 0.66% |
 | UZ | 1.12% |
 | σ11 at the centre element | 1.64% |
 | σ22 | 0.36% |
-| τ12 | 0.1% of the largest stress (14.4% of its own small peak) |
+| τ12 | 0.1% of the largest stress (14.3% of its own small peak) |
 
 - **Left:** every corner node's deflection lies on the line of perfect
   agreement. The 1% difference comes from the two element formulations
