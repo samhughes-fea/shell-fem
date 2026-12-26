@@ -71,6 +71,12 @@ NACA 0024 segment at θ = 0°:
   Quad8's 1.585 as the mesh is refined: 1.67 at h = 0.05 m, 1.631 at 0.025 m and
   264,660 DOFs, 2.9% above.
 
+- **The same blade on DKT triangles** (example 48) is within 0.5% of Quad8 in flap and twist
+  on meshes of h = 0.2, 0.1 and 0.05 m. Its constant-strain membrane is too stiff in
+  edgewise bending: 4.8, 2.1 and 1.0% under gravity. Its lowest buckling factor is not
+  usable at 0.2 or 0.1 m, where the webs are two and three elements deep: on the same nodes it
+  runs from 0.98 to 2.00 with the direction the quads are cut.
+
 ## The medial trailing edge
 
 **Pressed into the room they have, the trailing edge's laminates count its material once.**
@@ -99,4 +105,5 @@ The tests: `tests/test_blade.py`, `tests/test_blade_loads.py`,
 `tests/test_blade_from_kernel_mesh.py`, `tests/test_blade_trailing_edge.py`,
 `tests/test_isogeometric_multipatch.py`. The examples:
 `examples/20_blade_beam_properties`, `examples/24_iea15mw_section_properties`,
-`examples/29_full_blade_loading`, `examples/34_isogeometric_blade`.
+`examples/29_full_blade_loading`, `examples/34_isogeometric_blade`,
+`examples/48_blade_dkt_triangles`.

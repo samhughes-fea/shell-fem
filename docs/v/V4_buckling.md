@@ -69,6 +69,11 @@ The cylinder, n along the quarter arc and the half length:
 - **The quadratic elements converge to the closed forms.** The aluminium limit is
   0.9994: the closed forms are Kirchhoff results, and transverse shear takes 0.06% off
   at b/t = 100, which is the gap. DKT and DKQ, which have no shear, converge to 1.
+- **DKT in shear depends on which way the triangles are cut.** The table takes the lower of
+  the two signs of shear, where the cuts run along the tension. With the cuts along the
+  compression the same plate reads 311, 1.41 and 1.08 at n = 4, 8 and 16 instead of 0.813,
+  0.954 and 0.988. A blade web two or three elements deep therefore buckles far too early
+  or far too late on DKT ([Example 48](../../examples/48_blade_dkt_triangles/)).
 - **Flat and curved elements agree on flat plates**, as they should.
 - **The heated plate** gets its prestress through the hygrothermal state of the load
   case, so it checks that path too.
@@ -83,4 +88,5 @@ Linear buckling scales the whole reference load, and only membrane prestress ent
 $\mathbf K_g$. A load that should stay fixed while another grows, or post-buckling,
 needs the nonlinear solver ([V5](V5_nonlinear.md)).
 
-The test: `tests/test_buckling.py`. The example: `examples/28_linear_buckling`.
+The test: `tests/test_buckling.py`. The examples: `examples/28_linear_buckling`,
+`examples/48_blade_dkt_triangles`.
