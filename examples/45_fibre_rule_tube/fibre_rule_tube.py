@@ -86,7 +86,7 @@ def figure(results):
         v = np.array(cone["quantities"][q]["values"])
         ax.plot(cone["size"], 100.0 * (v / v[-1] - 1.0), "o-", color=SERIES[i], label=q.replace("_", " "))
     ax.set(xlabel="mean element size (m)", ylabel="difference from the finest mesh (%)",
-           title="The cone's answers move under 0.04% with the mesh")
+           title="The cone's answers move under 0.2% with the mesh")
     ax.invert_xaxis()
     ax.legend(frameon=False)
     fig.tight_layout()
