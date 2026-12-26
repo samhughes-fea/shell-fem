@@ -225,6 +225,99 @@ def test_calculix_runs_a_clamped_offset_blade_under_gravity(cfrp, tmp_path):
     assert ccx.displacements[tip][1] == pytest.approx(native.displacements[tip][1], rel=0.05)
 
 
+def _strip_with_alternating_stacks(stacks, nx=10, ny=5):
+    """A 1 m by 0.5 m plate bent into a cylinder by a 100 N tip force, stacks alternating like a chessboard."""
+    from shell_fem import BoundaryConditions
+
+    base = FEAMesh.rectangular_plate(1.0, 0.5, nx, ny, stacks[0], FSDTModel())
+    mesh = FEAMesh()
+    for node in base.node_ids:
+        mesh.add_node(node, base.node_coordinates(node))
+    for k, element in enumerate(base.elements):
+        i, j = divmod(k, nx)
+        mesh.add_element(element.element_id, element.node_ids, stacks[(i + j) % len(stacks)], FSDTModel())
+    xyz = {n: mesh.node_coordinates(n) for n in mesh.node_ids}
+    bcs = BoundaryConditions().clamp([n for n in xyz if xyz[n][0] < 1e-9])
+    bcs.fix([n for n in xyz if xyz[n][0] > 1e-9], (DOF.UY, DOF.RX))  # no strain or curvature across the width
+    loads = LoadCase()
+    tip = [n for n in xyz if xyz[n][0] > 1.0 - 1e-9]
+    for n in tip:
+        loads.add_nodal_load(n, DOF.UZ, 100.0 / ny * (0.5 if xyz[n][1] in (0.0, 0.5) else 1.0))
+    return AnalysisModel(mesh, bcs, loads, "strip"), tip
+
+
+def _thick_poisson_card():
+    """A triaxial glass fabric: nu13 and nu23 are large, and there is no strength data."""
+    from shell_fem import ElasticProperties3D, MaterialCard
+
+    return MaterialCard("triax", ElasticProperties3D(
+        E1=21.79e9, E2=14.67e9, E3=14.67e9, G12=9.413e9, G13=9.413e9, G23=9.413e9, v12=0.48, v13=0.48, v23=0.48), None)
+
+
+@pytest.mark.external
+@pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) is not installed")
+@pytest.mark.parametrize("step", [0.0, 1.0e-4])
+def test_calculix_bends_a_plate_whose_thickness_steps_as_plate_theory(tmp_path, step):
+    """Where neighbours differ in thickness ccx makes the node a knot; the wall must not stiffen there."""
+    card, t = _thick_poisson_card(), 0.02
+    stacks = [Laminate.from_angles(card, [0, 0], 0.5 * t * f) for f in (1.0, 1.0 + step)]
+    model, tip = _strip_with_alternating_stacks(stacks)
+    ccx = CalculiXKernelAdapter(work_dir=tmp_path).run(model)
+    assert ccx.ok, ccx.message
+    e, width, force = card.elastic, 0.5, 100.0
+    bending = e.E1 * t**3 / (12.0 * (1.0 - e.v12**2 * e.E2 / e.E1)) * width
+    theory = force / (3.0 * bending) + force / (5.0 / 6.0 * e.G13 * t * width)
+    assert np.mean([ccx.displacements[n][2] for n in tip]) == pytest.approx(theory, rel=2.0e-3)
+
+
+def _stacks_of_unequal_layer_counts():
+    card = _thick_poisson_card()
+    return [Laminate.from_angles(card, [0, 90, 0, 90, 0, 90, 0, 90, 0][:n], t) for n, t in
+            ((2, 2.5e-3), (2, 2.6e-3), (2, 2.7e-3), (9, 0.6e-3))]
+
+
+def _section_cards(lines):
+    """``(first line, whole card)`` of every ``*SHELL SECTION`` of a deck."""
+    starts = [k for k, line in enumerate(lines) if line.startswith("*SHELL SECTION")]
+    ends = [next(k for k in range(s + 1, len(lines)) if lines[k].startswith("*")) for s in starts]
+    return [(lines[s], tuple(lines[s:e])) for s, e in zip(starts, ends)]
+
+
+@pytest.mark.parametrize("writer, material", [(CalculiXDeckWriter, "*MATERIAL, NAME=M1"), (NastranDeckWriter, "MAT8")])
+def test_decks_take_materials_without_strength_data(tmp_path, writer, material):
+    model, _ = _strip_with_alternating_stacks([Laminate.from_angles(_thick_poisson_card(), [0, 90], 1.0e-3)])
+    text = writer().write(model, tmp_path, "job").path.read_text(encoding="utf-8")
+    assert material in text
+
+
+def test_calculix_deck_is_in_plane_stress(model, tmp_path):
+    lines = CalculiXDeckWriter().write(model, tmp_path, "job").path.read_text(encoding="utf-8").splitlines()
+    constants = lines[lines.index("*ELASTIC, TYPE=ENGINEERING CONSTANTS") + 1].split(",")
+    v12, v13, v23 = (float(c) for c in constants[3:6])
+    assert v12 == model.mesh.elements[0].laminate.plies[0].material.elastic.v12
+    assert (v13, v23) == (0.0, 0.0)
+
+
+def test_calculix_deck_repeats_sections_where_ccx_has_no_room(tmp_path):
+    """Sections that change from element to element are written again, identical; one section everywhere is not."""
+    stacks = _stacks_of_unequal_layer_counts()
+    for name, used, repeats in (("mixed", stacks, True), ("alike", stacks[-1:], False)):
+        model, _ = _strip_with_alternating_stacks(used)
+        lines = CalculiXDeckWriter().write(model, tmp_path, name).path.read_text(encoding="utf-8").splitlines()
+        cards = _section_cards(lines)
+        assert (len(cards) > len(set(cards))) is repeats
+        assert len({first for first, _ in cards}) == len(set(cards))  # a repeated card is the same card
+
+
+@pytest.mark.external
+@pytest.mark.skipif(shutil.which("ccx") is None, reason="CalculiX (ccx) is not installed")
+def test_calculix_runs_sections_of_different_layer_counts(tmp_path):
+    stacks = _stacks_of_unequal_layer_counts()
+    model, _ = _strip_with_alternating_stacks(stacks)
+    ccx = CalculiXKernelAdapter(work_dir=tmp_path).run(model)
+    assert ccx.ok, ccx.message  # stopped with "increase nk_" before sections were repeated
+
+
 def test_calculix_rejects_gradient_states(model, tmp_path):
     model.load_case.set_hygrothermal(HygrothermalState(-30.0, temperature_gradient=1e3))
     with pytest.raises(UnsupportedFeatureError):

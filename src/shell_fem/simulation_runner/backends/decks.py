@@ -67,7 +67,8 @@ def equivalent_alphas(card: MaterialCard, state: Optional[HygrothermalState]) ->
 def material_key(card: MaterialCard) -> tuple:
     hyg = card.hygrothermal
     hyg_key = None if hyg is None else (hyg.alpha1, hyg.alpha2, hyg.alpha3, hyg.beta1, hyg.beta2, hyg.beta3)
-    return (card.name, tuple(card.elastic.as_dict().values()), tuple(card.strength.as_dict().values()), hyg_key, card.density)
+    strength_key = None if card.strength is None else tuple(card.strength.as_dict().values())
+    return (card.name, tuple(card.elastic.as_dict().values()), strength_key, hyg_key, card.density)
 
 
 def laminate_key(laminate: Laminate) -> tuple:
