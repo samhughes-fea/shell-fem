@@ -86,7 +86,7 @@ def ply_book():
     A finite kernel angle (radians about E's ``e1``) is bound in degrees; a NaN, or no
     angles, keeps the tape's own angle ``TAPE["angle"]``, as plybook does.
     """
-    from shell_fem import Laminate, create_default_library
+    from laminate_constitutive_model import Laminate, create_default_library
 
     lib = create_default_library()
     wall, carbon = lib.get(WALL_MATERIAL), lib.get(TAPE_MATERIAL)
@@ -172,7 +172,7 @@ def tape_tube_case(tip_chord: float = 0.6, h: float = 0.1, rule: bool = True, ta
 
 def bare_tube_closed_form() -> Dict[str, float]:
     """Thin-tube extension q L^2 / (2 EA) and twist m L^2 / (2 GJ) of the untaped cylinder (mid-surface radius)."""
-    from shell_fem import Laminate, create_default_library
+    from laminate_constitutive_model import Laminate, create_default_library
 
     wall = create_default_library().get(WALL_MATERIAL)
     A = np.asarray(integrate_abd(Laminate.from_angles(wall, [0.0, 90.0, 90.0, 0.0], TUBE["wall"] / 4.0)))[:3, :3]

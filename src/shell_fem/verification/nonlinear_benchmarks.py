@@ -49,6 +49,12 @@ from shell_fem.simulation_runner.nonlinear.geometric_nonlinear_simulation import
 )
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 
+__all__ = [
+    "ArcLengthBenchmark", "NonlinearBenchmark", "cantilever_end_moment", "cantilever_end_shear",
+    "elastica_tip", "hinged_roof", "hinged_roof_arc_length", "path_distances", "pinched_hemisphere",
+    "roof_load_at", "slit_annular_plate",
+]
+
 if TYPE_CHECKING:
     from shell_fem.simulation_runner.nonlinear.arc_length_simulation import ArcLengthResults
 

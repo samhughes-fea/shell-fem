@@ -101,7 +101,7 @@ def navier_plate_centre(laminate: Laminate, span: float, pressure: float,
     rotation along the edge held).
     """
     kinematics = kinematics or FSDTModel()
-    from shell_fem import integrate_abd
+    from laminate_constitutive_model import integrate_abd
 
     D = integrate_abd(laminate)[3:, 3:]
     shear = None if isinstance(kinematics, CLPTModel) else kinematics.transverse_shear_matrix(laminate)
