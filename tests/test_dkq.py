@@ -60,6 +60,7 @@ def test_simply_supported_plate_matches_the_clpt_navier_solution(cfrp, a_over_h)
     assert ratios == pytest.approx([1.0031, 1.0012, 1.0003], abs=2e-4)  # the same at any thickness
 
 
+@pytest.mark.slow
 def test_pinched_cylinder_and_thin_hemisphere():
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")

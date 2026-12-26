@@ -21,6 +21,7 @@ def blade_geometry():
                          shear_web_thickness=0.004, web_positions=(0.18, 0.48), trailing_edge="pinch")
 
 
+@pytest.mark.slow
 def test_curved_kernel_mesh_converges_faster_than_flat_facets(aluminium, blade_geometry):
     geo = blade_geometry
     lam = Laminate.from_angles(aluminium, [0], 4e-3)

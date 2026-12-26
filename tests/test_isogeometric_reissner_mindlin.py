@@ -133,10 +133,12 @@ def sweep(**options):
         return [p.ratio for p in locking_sweep("pinched_hemisphere", "iga3_rm", n=8, **options)]
 
 
+@pytest.mark.slow
 def test_projected_strains_hold_the_thin_hemisphere():
     assert sweep() == pytest.approx([1.0, 1.0, 1.0], abs=0.015)  # R/t = 10, 100, 1000 on 8 x 8 spans
 
 
+@pytest.mark.slow
 def test_each_projection_is_needed_on_the_thin_hemisphere():
     assert sweep(shear="standard")[2] < 0.95
     assert sweep(membrane="standard")[2] < 0.80

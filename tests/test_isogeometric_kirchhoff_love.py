@@ -82,6 +82,7 @@ def sweep(element, **options):
         return locking_sweep("pinched_hemisphere", element, 8, slenderness=(100.0, 1000.0), reference_n=32, **options)
 
 
+@pytest.mark.slow
 def test_projected_membrane_holds_the_thin_hemisphere():
     assert all(p.ratio == pytest.approx(1.0, abs=0.025) for p in sweep("iga3"))  # 0.993 and 0.980
 

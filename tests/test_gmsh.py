@@ -54,6 +54,7 @@ def test_plain_plate_is_all_quads_with_named_edges(cfrp):
     assert np.allclose(elements.N[:, 1:], 0.0, atol=1e-3)
 
 
+@pytest.mark.slow
 def test_open_hole_matches_isotropic_stress_concentration(aluminium):
     length, width, radius = 0.4, 0.2, 0.005
     lam = Laminate.from_angles(aluminium, [0], 2e-3)

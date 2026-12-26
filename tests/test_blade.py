@@ -106,6 +106,7 @@ def test_the_kernel_mid_surface_keeps_the_torsion_of_a_thick_tube(aluminium, ele
     assert gj == pytest.approx(1.0, abs=0.01)
 
 
+@pytest.mark.slow
 def test_beam_properties_show_bend_twist_coupling_and_offset_centres(cfrp):
     plain = beam_section_properties(_segment(cfrp))
     assert max(np.abs(plain.bend_twist_coupling)) < 5e-3

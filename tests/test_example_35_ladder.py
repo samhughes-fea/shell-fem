@@ -45,6 +45,7 @@ def web_elements_through_depth(example, mesh: str, z: float = 1.3) -> float:
     return count / 2  # two webs
 
 
+@pytest.mark.slow
 def test_ladder_refines_the_webs_at_its_ratio(example):
     depth = [web_elements_through_depth(example, m) for m in example.LADDER]
     assert np.allclose(np.diff(depth) / np.asarray(depth[:-1]), 0.5), depth
