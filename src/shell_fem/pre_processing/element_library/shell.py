@@ -199,6 +199,10 @@ class ShellElement(ABC):
         dNdx = np.linalg.solve(J, dN)
         return J, detJ, dNdx
 
+    def point_frame(self, xi: float, eta: float) -> np.ndarray:
+        """Rows e1, e2, e3 of the element axes at (xi, eta), the same everywhere on a flat element."""
+        return self.frame
+
     @property
     def area(self) -> float:
         return float(sum(self.jacobian(xi, eta)[1] * w for xi, eta, w in self.stiffness_rule()))
@@ -557,6 +561,49 @@ class ShellElement(ABC):
         T = self.transformation
         return T.T @ self.local_mass_matrix() @ T
 
+    def _axis_in_dof_axes(self, axis: Sequence[float], frame: np.ndarray) -> np.ndarray:
+        """Cross-product matrix W of the unit spin axis in the axes of ``frame``: W v = a x v."""
+        a = np.asarray(axis, dtype=float).reshape(3)
+        a = frame @ (a / np.linalg.norm(a))
+        return np.array([[0.0, -a[2], a[1]], [a[2], 0.0, -a[0]], [-a[1], a[0], 0.0]])
+
+    def gyroscopic_matrix(self, axis: Sequence[float]) -> np.ndarray:
+        """Coriolis matrix per unit spin rate about ``axis``, G = 2 ∫ ρ u . (a x u) dV, in global DOFs.
+
+        Skew-symmetric. It uses the through-thickness displacement field and the rule of
+        the consistent mass, so rotary inertia and a laminate offset enter; the drilling
+        rotation, which is not in that field, has none.
+        """
+        T_z = self._section_inertia()
+        G = np.zeros((self.n_dof, self.n_dof))
+        for xi, eta, w in self.stiffness_rule():
+            Q, _ = self._field_rows(xi, eta)
+            _, detJ, _ = self.jacobian(xi, eta)
+            W = self._axis_in_dof_axes(axis, self.point_frame(xi, eta))
+            G += Q.T @ np.einsum("parb,pr->ab", T_z, W) @ Q * (2.0 * w * detJ)
+        T = self.transformation
+        return T.T @ (0.5 * (G - G.T)) @ T
+
+    def spin_softening_matrix(self, axis: Sequence[float]) -> np.ndarray:
+        """Spin softening per unit spin rate squared about ``axis``, ∫ ρ_A N^T (I - a a^T) N dA, in global DOFs.
+
+        The rate at which ``centrifugal_load_vector`` grows with the displacement: the
+        same areal density on the translations and the same rule, so a rigid turn about
+        the axis of a body in centrifugal prestress meets no stiffness. It is taken off
+        the stiffness.
+        """
+        d, curved = self.dofs_per_node, getattr(self, "CURVED", False)
+        W = self._axis_in_dof_axes(axis, np.eye(3) if curved else self.frame)
+        S = np.zeros((d, d))
+        S[:3, :3] = W.T @ W * self._laminate.areal_density()
+        M = np.zeros((self.n_dof, self.n_dof))
+        for xi, eta, w in self.load_rule():
+            N, _ = self.shape_functions(xi, eta)
+            _, detJ, _ = self.jacobian(xi, eta)
+            M += np.kron(np.outer(N, N), S) * (w * detJ)
+        T = self.transformation
+        return T.T @ (0.5 * (M + M.T)) @ T
+
     def membrane_prestress(self, u_elem: np.ndarray, xi: float, eta: float,
                            state: Optional[HygrothermalState] = None) -> np.ndarray:
         """Membrane resultants [Nx, Ny, Nxy] at (xi, eta) of a solved displacement field (local axes)."""
@@ -684,7 +731,8 @@ class ShellElement(ABC):
 
         The force per unit area is rho_A omega^2 r, with r the distance vector from the
         axis and rho_A the laminate areal density. The moment of a laminate offset is
-        neglected, and the rotation is steady (no Coriolis or spin softening).
+        neglected, and the rotation is steady: Coriolis and spin softening belong to
+        motion about this state (``gyroscopic_matrix``, ``spin_softening_matrix``).
         """
         a = np.asarray(axis, dtype=float)
         a = a / np.linalg.norm(a)

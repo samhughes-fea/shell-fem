@@ -62,14 +62,35 @@ def _require_modes(n_modes: int, n_free: int) -> int:
     return n_modes
 
 
-def vibration_eigenpairs(K, M, n_modes: int) -> Tuple[np.ndarray, np.ndarray]:
+def negative_eigenvalues(K, factor=None) -> int:
+    """How many eigenvalues of a symmetric matrix are negative (Sylvester's law of inertia).
+
+    On a sparse K they are the negative pivots of a symmetric elimination: those of
+    ``factor`` (its SuperLU factors) where that kept its pivots on the diagonal, else
+    those of a second elimination that does.
+    """
+    if not HAVE_SCIPY or not _sp.issparse(K):
+        return int(np.count_nonzero(np.linalg.eigvalsh(_dense(K)) < 0.0))
+    if factor is None or not np.array_equal(factor.perm_r, factor.perm_c):
+        factor = splu_stiffness(K.tocsc(), diag_pivot_thresh=0.0)
+    return int(np.count_nonzero(factor.U.diagonal() < 0.0))
+
+
+def vibration_eigenpairs(K, M, n_modes: int, prestressed: bool = False) -> Tuple[np.ndarray, np.ndarray]:
     """Smallest positive (ω, φ) of K φ = ω² M φ.
 
     φ columns are mass-normalised, φ^T M φ = 1, and ordered by increasing ω
-    in radians per second. ω² is the eigenvalue.
+    in radians per second. ω² is the eigenvalue. ``prestressed``: K holds a geometric
+    stiffness, so it is checked for negative eigenvalues first; the structure has
+    buckled then, and has no free vibration about that state.
     """
     n = int(K.shape[0])
     n_modes = _require_modes(n_modes, n)
+    if prestressed:
+        negative = negative_eigenvalues(K)
+        if negative:
+            raise ValueError(f"the prestressed stiffness has {negative} negative eigenvalue(s): the load is past "
+                             "buckling, or the spin rate past a critical speed")
     if n <= DENSE_LIMIT or not HAVE_SCIPY:
         if n > DENSE_LIMIT:
             raise ImportError("a shell model of this size needs SciPy for the vibration solve")
