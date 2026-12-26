@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0079",
+  "module": "src/shell_fem/verification/fibre_rule_cases.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.fibre_rule_cases.TubeAnswer",
+          "shell_fem.verification.fibre_rule_cases.TubeAnswer.as_dict",
+          "shell_fem.verification.fibre_rule_cases.bare_tube_closed_form",
+          "shell_fem.verification.fibre_rule_cases.ply_book",
+          "shell_fem.verification.fibre_rule_cases.tape_angles",
+          "shell_fem.verification.fibre_rule_cases.tape_tube",
+          "shell_fem.verification.fibre_rule_cases.tape_tube_case",
+          "shell_fem.verification.fibre_rule_cases.tape_tube_convergence"
+        ],
+        "coverage": 0.16,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/fibre_rule_cases.py, max_tokens=8000)",
+    "bundle_hash": "sha256:4f097f37f6195071e96c748485af693cab767a82a95c749f38e40418d69d23cc",
+    "tokens": 1978,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

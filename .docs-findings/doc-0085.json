@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0085",
+  "module": "src/shell_fem/verification/section_reference_cases.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.section_reference_cases.BoxSection",
+          "shell_fem.verification.section_reference_cases.BoxSection.area",
+          "shell_fem.verification.section_reference_cases.BoxSection.second_moment_x",
+          "shell_fem.verification.section_reference_cases.BoxSection.shear_area_y",
+          "shell_fem.verification.section_reference_cases.box_convergence",
+          "shell_fem.verification.section_reference_cases.corner_translation",
+          "shell_fem.verification.section_reference_cases.enclosed_area",
+          "shell_fem.verification.section_reference_cases.tube_blade",
+          "shell_fem.verification.section_reference_cases.tube_wall"
+        ],
+        "coverage": 0.16,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/section_reference_cases.py, max_tokens=8000)",
+    "bundle_hash": "sha256:02fb7bda4e7741a6c707964cae74d1a2d7446dc72acfde94dbf54b37577555fa",
+    "tokens": 6508,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

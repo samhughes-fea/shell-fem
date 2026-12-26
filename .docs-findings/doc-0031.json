@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0031",
+  "module": "src/shell_fem/processing/isogeometric/multipatch.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.isogeometric.multipatch.KirchhoffLoveShell.clear_loads",
+          "shell_fem.processing.isogeometric.multipatch.KirchhoffLoveShell.connect",
+          "shell_fem.processing.isogeometric.multipatch.KirchhoffLoveShell.couple",
+          "shell_fem.processing.isogeometric.multipatch.KirchhoffLoveShell.load_vector",
+          "shell_fem.processing.isogeometric.multipatch.KirchhoffLoveShell.n_control",
+          "shell_fem.processing.isogeometric.multipatch.KirchhoffLoveShell.n_dof",
+          "shell_fem.processing.isogeometric.multipatch.KirchhoffLoveShell.solve",
+          "shell_fem.processing.isogeometric.multipatch.KirchhoffLoveShell.stiffness_triplets",
+          "shell_fem.processing.isogeometric.multipatch.KirchhoffLoveShellSolution",
+          "shell_fem.processing.isogeometric.multipatch.KirchhoffLoveShellSolution.displacement",
+          "shell_fem.processing.isogeometric.multipatch.KirchhoffLoveShellSolution.resultants",
+          "shell_fem.processing.isogeometric.multipatch.ReissnerMindlinShellSolution",
+          "shell_fem.processing.isogeometric.multipatch.ReissnerMindlinShellSolution.resultants",
+          "shell_fem.processing.isogeometric.multipatch.ReissnerMindlinShellSolution.rotation",
+          "shell_fem.processing.isogeometric.multipatch.Seam"
+        ],
+        "coverage": 0.16,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/isogeometric/multipatch.py, max_tokens=8000)",
+    "bundle_hash": "sha256:2cae467a71876620396c188f233217a0ea605ff725e24a1d3efe0180453dab6a",
+    "tokens": 3843,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

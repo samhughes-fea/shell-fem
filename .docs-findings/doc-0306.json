@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0306",
+  "module": "src/shell_fem/pre_processing/element_library/shell.py",
+  "domain": "documentation",
+  "subclass": "context_fragmentation",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "graphify(scope=src/shell_fem/pre_processing/element_library/shell.py) files",
+      "result": {
+        "files": [
+          "src/shell_fem/__init__.py",
+          "src/shell_fem/pre_processing/containers/mesh.py",
+          "src/shell_fem/pre_processing/element_library/_vectors.py",
+          "src/shell_fem/pre_processing/element_library/added_mass.py",
+          "src/shell_fem/pre_processing/element_library/curved_shell.py",
+          "src/shell_fem/pre_processing/element_library/kirchhoff_shell.py",
+          "src/shell_fem/pre_processing/element_library/shell.py",
+          "src/shell_fem/processing/nonlinear/operations.py",
+          "src/shell_fem/processing/static/operations/assembly.py",
+          "src/shell_fem/processing/static/results/equilibrium.py",
+          "src/shell_fem/processing/static/results/results_extractor.py",
+          "src/shell_fem/processing/static/results/stress_recovery.py",
+          "src/shell_fem/processing/vibration/added_mass.py"
+        ],
+        "limit": 12,
+        "fan_in": 11,
+        "fan_out": 1
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    },
+    "measurement": {
+      "metric": "files",
+      "value": 13,
+      "unit": "files",
+      "threshold": 12
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/element_library/shell.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ed7bd84742d4c6bdc8fe4d306a2f53b8ad3912dea78ea91c6a3dafac03ff7ef0",
+    "tokens": 7091,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

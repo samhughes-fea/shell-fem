@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0240",
+  "module": "src/shell_fem/verification/mitc3_plus_continuum.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/shell_fem/verification/test_mitc3_plus_continuum.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/mitc3_plus_continuum.py, max_tokens=8000)",
+    "bundle_hash": "sha256:0c43a780147b8a31418a0085cf8bdb8e095a4f6459bad59778cb7cee3c42f462",
+    "tokens": 1492,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

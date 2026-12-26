@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0078",
+  "module": "src/shell_fem/verification/curvature_matrix.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.curvature_matrix.MatrixElement",
+          "shell_fem.verification.curvature_matrix.MatrixEntry",
+          "shell_fem.verification.curvature_matrix.MatrixEntry.error",
+          "shell_fem.verification.curvature_matrix.MatrixEntry.ratio",
+          "shell_fem.verification.curvature_matrix.MatrixEntry.singular",
+          "shell_fem.verification.curvature_matrix.check_claims",
+          "shell_fem.verification.curvature_matrix.covers",
+          "shell_fem.verification.curvature_matrix.curvature_of",
+          "shell_fem.verification.curvature_matrix.element",
+          "shell_fem.verification.curvature_matrix.reference",
+          "shell_fem.verification.curvature_matrix.run_entry",
+          "shell_fem.verification.curvature_matrix.run_matrix",
+          "shell_fem.verification.curvature_matrix.theory_gap"
+        ],
+        "coverage": 0.16,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/curvature_matrix.py, max_tokens=8000)",
+    "bundle_hash": "sha256:88dac627ed424fd15e5b1dbb8244b45e017ebe4d15e403bd5bd696bd79c6b003",
+    "tokens": 1650,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0267",
+  "module": "src/shell_fem/pre_processing/element_library",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/pre_processing/element_library)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/pre_processing/element_library/_vectors.py",
+            "b": "src/shell_fem/pre_processing/element_library/added_mass.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/_vectors.py",
+            "b": "src/shell_fem/pre_processing/element_library/connectors.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/_vectors.py",
+            "b": "src/shell_fem/pre_processing/element_library/curved_shell.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/_vectors.py",
+            "b": "src/shell_fem/pre_processing/element_library/kirchhoff_shell.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/_vectors.py",
+            "b": "src/shell_fem/pre_processing/element_library/shell.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/_vectors.py",
+            "b": "src/shell_fem/pre_processing/element_library/solid.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/added_mass.py",
+            "b": "src/shell_fem/pre_processing/element_library/connectors.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/added_mass.py",
+            "b": "src/shell_fem/pre_processing/element_library/curved_shell.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/added_mass.py",
+            "b": "src/shell_fem/pre_processing/element_library/kirchhoff_shell.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/added_mass.py",
+            "b": "src/shell_fem/pre_processing/element_library/shell.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/added_mass.py",
+            "b": "src/shell_fem/pre_processing/element_library/solid.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/connectors.py",
+            "b": "src/shell_fem/pre_processing/element_library/curved_shell.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/connectors.py",
+            "b": "src/shell_fem/pre_processing/element_library/kirchhoff_shell.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/connectors.py",
+            "b": "src/shell_fem/pre_processing/element_library/shell.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/connectors.py",
+            "b": "src/shell_fem/pre_processing/element_library/solid.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/curved_shell.py",
+            "b": "src/shell_fem/pre_processing/element_library/kirchhoff_shell.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/curved_shell.py",
+            "b": "src/shell_fem/pre_processing/element_library/shell.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/curved_shell.py",
+            "b": "src/shell_fem/pre_processing/element_library/solid.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/kirchhoff_shell.py",
+            "b": "src/shell_fem/pre_processing/element_library/shell.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/kirchhoff_shell.py",
+            "b": "src/shell_fem/pre_processing/element_library/solid.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/element_library/shell.py",
+            "b": "src/shell_fem/pre_processing/element_library/solid.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/element_library, max_tokens=8000)",
+    "bundle_hash": "sha256:cb08cdfbe2efd7a8ae27a7c4126d81f053b63237684af13b6fbc4527cd4372c2",
+    "tokens": 4837
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

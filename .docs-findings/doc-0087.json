@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0087",
+  "module": "src/shell_fem/verification/solver_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.solver_benchmarks",
+          "shell_fem.verification.solver_benchmarks.build_model",
+          "shell_fem.verification.solver_benchmarks.cli",
+          "shell_fem.verification.solver_benchmarks.failure_summary",
+          "shell_fem.verification.solver_benchmarks.format_table",
+          "shell_fem.verification.solver_benchmarks.kinematic_study",
+          "shell_fem.verification.solver_benchmarks.summary_matrix",
+          "shell_fem.verification.solver_benchmarks.verification_report"
+        ],
+        "coverage": 0.16,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/solver_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ee392f86d15ee67437ff451b00e2fb8b0539557af2a457383499cc2e2c57fff3",
+    "tokens": 1214,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

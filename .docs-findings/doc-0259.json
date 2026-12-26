@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0259",
+  "module": "src/shell_fem",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem)",
+      "result": {
+        "cohesion": 0.077,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/post_processing",
+            "b": "src/shell_fem/pre_processing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/post_processing",
+            "b": "src/shell_fem/processing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/post_processing",
+            "b": "src/shell_fem/simulation_runner",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/post_processing",
+            "b": "src/shell_fem/verification",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing",
+            "b": "src/shell_fem/processing",
+            "jaccard": 0.08
+          },
+          {
+            "a": "src/shell_fem/pre_processing",
+            "b": "src/shell_fem/simulation_runner",
+            "jaccard": 0.047619047619047616
+          },
+          {
+            "a": "src/shell_fem/pre_processing",
+            "b": "src/shell_fem/verification",
+            "jaccard": 0.08333333333333333
+          },
+          {
+            "a": "src/shell_fem/processing",
+            "b": "src/shell_fem/simulation_runner",
+            "jaccard": 0.375
+          },
+          {
+            "a": "src/shell_fem/processing",
+            "b": "src/shell_fem/verification",
+            "jaccard": 0.07142857142857142
+          },
+          {
+            "a": "src/shell_fem/simulation_runner",
+            "b": "src/shell_fem/verification",
+            "jaccard": 0.1111111111111111
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem, max_tokens=8000)",
+    "bundle_hash": "sha256:54ad0f41685d99e8d5efae65763a68033e955b6826fbb03469bf80225025e4a7",
+    "tokens": 5680
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}
