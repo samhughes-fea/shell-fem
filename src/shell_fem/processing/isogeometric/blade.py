@@ -23,7 +23,7 @@ from typing import Callable, Dict, List, Mapping, Optional, Sequence
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_mechanics import Laminate
+from laminate_constitutive_model import Laminate
 from shell_fem.processing.isogeometric.kirchhoff_love import KirchhoffLovePatch
 from shell_fem.processing.isogeometric.multipatch import KirchhoffLoveShell, ReissnerMindlinShell
 from shell_fem.processing.isogeometric.reissner_mindlin import ReissnerMindlinPatch

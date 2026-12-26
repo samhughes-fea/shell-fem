@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_kinematics import CLPTModel
+from laminate_constitutive_model import CLPTModel
 from shell_fem.pre_processing.element_library.shell import Quad4ShellElement, Quad8ShellElement, Tri3ShellElement
 
 

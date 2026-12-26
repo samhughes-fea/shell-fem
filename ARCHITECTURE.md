@@ -63,6 +63,11 @@ list:
 4. `post_processing` and `verification`: results, figures and the V manual's
    benchmarks, built on the layers below.
 
+Each directory's `__init__.py` lists in `__all__` the names it offers, and code outside
+the directory imports them from there, not from the module behind it:
+`from shell_fem.pre_processing import FEAMesh`. Modules of one directory import each
+other directly. `tests/golden/doors.txt` lists what does not follow this yet.
+
 Two imports point up today. They are debts to remove, not patterns to copy:
 
 - `pre_processing.property_library.layup` imports `ExactStressRecoverer` from

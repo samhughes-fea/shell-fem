@@ -11,9 +11,9 @@ from typing import Dict, Sequence
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_kinematics import KinematicModel
+from laminate_constitutive_model import KinematicModel
 
-from shell_fem.pre_processing.mesh_library.blade_kernel_mesh import PcompAssignment
+from shell_fem.pre_processing import PcompAssignment
 
 
 @dataclass
@@ -42,10 +42,9 @@ def solve_kernel_pcomp(shell_mesh, assignments: Sequence[PcompAssignment], bound
     Returns ``(blade, results)``. ``results`` is one :class:`PcompCaseResult`
     per load case, from the native static solver. One factorisation serves every case.
     """
-    from laminate_constitutive_model.laminate_kinematics import FSDTModel
+    from laminate_constitutive_model import FSDTModel
 
-    from shell_fem.pre_processing.load_library.load_case import LoadCase
-    from shell_fem.pre_processing.mesh_library.blade_kernel_mesh import KernelMeshBladeBuilder
+    from shell_fem.pre_processing import KernelMeshBladeBuilder, LoadCase
     from shell_fem.simulation_runner.static.linear_static_simulation import StructuralGlobalSolver
 
     if isinstance(load_cases, LoadCase):

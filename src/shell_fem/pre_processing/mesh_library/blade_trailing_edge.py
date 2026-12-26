@@ -29,7 +29,7 @@ from typing import Callable, Dict, List, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_mechanics import Laminate, Ply
+from laminate_constitutive_model import Laminate, Ply
 
 BOND = "trailing_edge_bond"
 

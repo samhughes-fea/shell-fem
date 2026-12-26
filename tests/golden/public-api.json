@@ -4670,6 +4670,10 @@
    "kind": "function",
    "signature": "(rho_fluid: 'float', chord: 'float') -> 'float'"
   },
+  "shell_fem.structured_mesh": {
+   "kind": "function",
+   "signature": "(nu: 'int', nv: 'int', point: 'Callable[[float, float], np.ndarray]', laminate: 'Laminate', kinematics: 'KinematicModel', element: 'str', edge_names: 'Tuple[str, str, str, str]', element_options: 'Optional[dict]' = None, periodic_u: 'bool' = False, distortion: 'float' = 0.0) -> 'NamedMesh'"
+  },
   "shell_fem.transform_beam_stiffness": {
    "kind": "function",
    "signature": "(K6: 'np.ndarray', offset: 'Tuple[float, float]', angle: 'float' = 0.0) -> 'np.ndarray'"
@@ -4948,11 +4952,836 @@
   }
  },
  "inner": {
+  "shell_fem.post_processing.BeamSectionProperties": {
+   "same as": "shell_fem.BeamSectionProperties"
+  },
+  "shell_fem.post_processing.VTKExporter": {
+   "same as": "shell_fem.VTKExporter"
+  },
+  "shell_fem.post_processing.beam_section_properties": {
+   "same as": "shell_fem.beam_section_properties"
+  },
+  "shell_fem.post_processing.transform_beam_stiffness": {
+   "same as": "shell_fem.transform_beam_stiffness"
+  },
+  "shell_fem.post_processing.write_pvd": {
+   "same as": "shell_fem.write_pvd"
+  },
+  "shell_fem.post_processing.write_vtu": {
+   "same as": "shell_fem.write_vtu"
+  },
+  "shell_fem.pre_processing.AngleField": {
+   "same as": "shell_fem.AngleField"
+  },
+  "shell_fem.pre_processing.BladeBuilder": {
+   "same as": "shell_fem.BladeBuilder"
+  },
+  "shell_fem.pre_processing.BladeMesh": {
+   "same as": "shell_fem.BladeMesh"
+  },
+  "shell_fem.pre_processing.BladeSection": {
+   "same as": "shell_fem.BladeSection"
+  },
+  "shell_fem.pre_processing.BodyLoad": {
+   "same as": "shell_fem.BodyLoad"
+  },
+  "shell_fem.pre_processing.BoundaryConditions": {
+   "same as": "shell_fem.BoundaryConditions"
+  },
+  "shell_fem.pre_processing.CentrifugalLoad": {
+   "same as": "shell_fem.CentrifugalLoad"
+  },
+  "shell_fem.pre_processing.CircularHole": {
+   "same as": "shell_fem.CircularHole"
+  },
+  "shell_fem.pre_processing.CompositePlateElement": {
+   "same as": "shell_fem.CompositePlateElement"
+  },
+  "shell_fem.pre_processing.CurvedQuad4ShellElement": {
+   "same as": "shell_fem.CurvedQuad4ShellElement"
+  },
+  "shell_fem.pre_processing.CurvedQuad8ShellElement": {
+   "same as": "shell_fem.CurvedQuad8ShellElement"
+  },
+  "shell_fem.pre_processing.CurvedShellElement": {
+   "same as": "shell_fem.CurvedShellElement"
+  },
+  "shell_fem.pre_processing.CylindricalDirection": {
+   "same as": "shell_fem.CylindricalDirection"
+  },
+  "shell_fem.pre_processing.CylindricalPanelBuilder": {
+   "same as": "shell_fem.CylindricalPanelBuilder"
+  },
+  "shell_fem.pre_processing.DEFAULT_ELEMENTS": {
+   "kind": "constant",
+   "value": "shell_fem.ElementRegistry"
+  },
+  "shell_fem.pre_processing.DEFAULT_SOLIDS": {
+   "kind": "constant",
+   "value": "shell_fem.SolidRegistry"
+  },
+  "shell_fem.pre_processing.DKQShellElement": {
+   "same as": "shell_fem.DKQShellElement"
+  },
+  "shell_fem.pre_processing.DKTShellElement": {
+   "same as": "shell_fem.DKTShellElement"
+  },
+  "shell_fem.pre_processing.DOF": {
+   "same as": "shell_fem.DOF"
+  },
+  "shell_fem.pre_processing.ElementRegistry": {
+   "same as": "shell_fem.ElementRegistry"
+  },
+  "shell_fem.pre_processing.EnrichedDOF": {
+   "same as": "shell_fem.EnrichedDOF"
+  },
+  "shell_fem.pre_processing.FEAMesh": {
+   "same as": "shell_fem.FEAMesh"
+  },
+  "shell_fem.pre_processing.FieldDirection": {
+   "same as": "shell_fem.FieldDirection"
+  },
+  "shell_fem.pre_processing.FixedDirection": {
+   "same as": "shell_fem.FixedDirection"
+  },
+  "shell_fem.pre_processing.GmshMesh": {
+   "same as": "shell_fem.GmshMesh"
+  },
+  "shell_fem.pre_processing.GmshMeshImporter": {
+   "same as": "shell_fem.GmshMeshImporter"
+  },
+  "shell_fem.pre_processing.GmshPlateBuilder": {
+   "same as": "shell_fem.GmshPlateBuilder"
+  },
+  "shell_fem.pre_processing.GmshSession": {
+   "same as": "shell_fem.GmshSession"
+  },
+  "shell_fem.pre_processing.GmshUnavailableError": {
+   "same as": "shell_fem.GmshUnavailableError"
+  },
+  "shell_fem.pre_processing.KernelMeshBladeBuilder": {
+   "kind": "class",
+   "signature": "(shell_mesh, geometry=None, material_axis=None, exclude=(), kirchhoff=False)",
+   "members": {
+    "build": "(self, laminates, kinematics: 'KinematicModel', thickness_tol: 'float' = 0.01, **element_options)",
+    "build_layered": "(self, laminate_for, kinematics: 'KinematicModel', thickness_tol=0.01, **element_options)",
+    "build_pcomp": "(self, assignments: 'Sequence[PcompAssignment]', kinematics: 'KinematicModel', material_axes=None, **element_options)"
+   },
+   "attributes": [
+    "exclude",
+    "geometry",
+    "kirchhoff",
+    "material_axis",
+    "shell_mesh"
+   ]
+  },
+  "shell_fem.pre_processing.LayeredHex20Element": {
+   "same as": "shell_fem.LayeredHex20Element"
+  },
+  "shell_fem.pre_processing.LayeredHex8Element": {
+   "same as": "shell_fem.LayeredHex8Element"
+  },
+  "shell_fem.pre_processing.LayeredSolidElement": {
+   "same as": "shell_fem.LayeredSolidElement"
+  },
+  "shell_fem.pre_processing.Layup": {
+   "same as": "shell_fem.Layup"
+  },
+  "shell_fem.pre_processing.LineLoad": {
+   "same as": "shell_fem.LineLoad"
+  },
+  "shell_fem.pre_processing.LinearConstraint": {
+   "same as": "shell_fem.LinearConstraint"
+  },
+  "shell_fem.pre_processing.LoadCase": {
+   "same as": "shell_fem.LoadCase"
+  },
+  "shell_fem.pre_processing.LoadCombination": {
+   "same as": "shell_fem.LoadCombination"
+  },
+  "shell_fem.pre_processing.MITC3PlusShellElement": {
+   "same as": "shell_fem.MITC3PlusShellElement"
+  },
+  "shell_fem.pre_processing.MITC4PlusShellElement": {
+   "same as": "shell_fem.MITC4PlusShellElement"
+  },
+  "shell_fem.pre_processing.MITC9Quad8ShellElement": {
+   "same as": "shell_fem.MITC9Quad8ShellElement"
+  },
+  "shell_fem.pre_processing.MITC9ShellElement": {
+   "same as": "shell_fem.MITC9ShellElement"
+  },
+  "shell_fem.pre_processing.ModelChecker": {
+   "same as": "shell_fem.ModelChecker"
+  },
+  "shell_fem.pre_processing.ModelIssue": {
+   "same as": "shell_fem.ModelIssue"
+  },
+  "shell_fem.pre_processing.ModelReport": {
+   "same as": "shell_fem.ModelReport"
+  },
+  "shell_fem.pre_processing.NamedMesh": {
+   "same as": "shell_fem.NamedMesh"
+  },
+  "shell_fem.pre_processing.PcompAssignment": {
+   "same as": "shell_fem.PcompAssignment"
+  },
+  "shell_fem.pre_processing.PlyDefinition": {
+   "same as": "shell_fem.PlyDefinition"
+  },
+  "shell_fem.pre_processing.PlyDrop": {
+   "same as": "shell_fem.PlyDrop"
+  },
+  "shell_fem.pre_processing.Quad4ShellElement": {
+   "same as": "shell_fem.CompositePlateElement"
+  },
+  "shell_fem.pre_processing.Quad8ShellElement": {
+   "same as": "shell_fem.Quad8ShellElement"
+  },
+  "shell_fem.pre_processing.RectangularPlateBuilder": {
+   "same as": "shell_fem.RectangularPlateBuilder"
+  },
+  "shell_fem.pre_processing.ReferenceDirection": {
+   "same as": "shell_fem.ReferenceDirection"
+  },
+  "shell_fem.pre_processing.STANDARD_DOFS": {
+   "kind": "constant",
+   "value": "6"
+  },
+  "shell_fem.pre_processing.STRIP_HEAVE_FORMULA": {
+   "kind": "constant",
+   "value": "'rho_fluid * pi * (chord/2)**2'"
+  },
+  "shell_fem.pre_processing.STRIP_HEAVE_SOURCE": {
+   "kind": "constant",
+   "value": "str of length 300, sha256 47286e879c89"
+  },
+  "shell_fem.pre_processing.SectionSegment": {
+   "same as": "shell_fem.SectionSegment"
+  },
+  "shell_fem.pre_processing.ShellElement": {
+   "same as": "shell_fem.ShellElement"
+  },
+  "shell_fem.pre_processing.SolidPoint": {
+   "same as": "shell_fem.SolidPoint"
+  },
+  "shell_fem.pre_processing.SolidRegistry": {
+   "same as": "shell_fem.SolidRegistry"
+  },
+  "shell_fem.pre_processing.StripHeaveAddedMass": {
+   "same as": "shell_fem.StripHeaveAddedMass"
+  },
+  "shell_fem.pre_processing.SurfaceTraction": {
+   "same as": "shell_fem.SurfaceTraction"
+  },
+  "shell_fem.pre_processing.TabulatedDrape": {
+   "same as": "shell_fem.TabulatedDrape"
+  },
+  "shell_fem.pre_processing.Tri3ShellElement": {
+   "same as": "shell_fem.Tri3ShellElement"
+  },
+  "shell_fem.pre_processing.Tri6ShellElement": {
+   "same as": "shell_fem.Tri6ShellElement"
+  },
+  "shell_fem.pre_processing.UnsupportedMeshError": {
+   "same as": "shell_fem.UnsupportedMeshError"
+  },
+  "shell_fem.pre_processing.add_reference_node": {
+   "same as": "shell_fem.add_reference_node"
+  },
+  "shell_fem.pre_processing.add_sectional_force": {
+   "same as": "shell_fem.pre_processing.load_library.blade_loads.add_sectional_force"
+  },
+  "shell_fem.pre_processing.add_sectional_torque": {
+   "same as": "shell_fem.pre_processing.load_library.blade_loads.add_sectional_torque"
+  },
+  "shell_fem.pre_processing.apply_operating_temperature": {
+   "same as": "shell_fem.apply_operating_temperature"
+  },
+  "shell_fem.pre_processing.clamp_root": {
+   "same as": "shell_fem.pre_processing.load_library.blade_loads.clamp_root"
+  },
+  "shell_fem.pre_processing.containers.BoundaryConditions": {
+   "same as": "shell_fem.BoundaryConditions"
+  },
+  "shell_fem.pre_processing.containers.DOF": {
+   "same as": "shell_fem.DOF"
+  },
+  "shell_fem.pre_processing.containers.EnrichedDOF": {
+   "same as": "shell_fem.EnrichedDOF"
+  },
+  "shell_fem.pre_processing.containers.FEAMesh": {
+   "same as": "shell_fem.FEAMesh"
+  },
+  "shell_fem.pre_processing.containers.LinearConstraint": {
+   "same as": "shell_fem.LinearConstraint"
+  },
+  "shell_fem.pre_processing.couple_shell_to_solid": {
+   "same as": "shell_fem.couple_shell_to_solid"
+  },
+  "shell_fem.pre_processing.cross3": {
+   "kind": "function",
+   "signature": "(a: 'np.ndarray', b: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "shell_fem.pre_processing.distributing_link": {
+   "same as": "shell_fem.distributing_link"
+  },
+  "shell_fem.pre_processing.element_added_mass_matrix": {
+   "same as": "shell_fem.element_added_mass_matrix"
+  },
+  "shell_fem.pre_processing.element_library.CompositePlateElement": {
+   "same as": "shell_fem.CompositePlateElement"
+  },
+  "shell_fem.pre_processing.element_library.CurvedQuad4ShellElement": {
+   "same as": "shell_fem.CurvedQuad4ShellElement"
+  },
+  "shell_fem.pre_processing.element_library.CurvedQuad8ShellElement": {
+   "same as": "shell_fem.CurvedQuad8ShellElement"
+  },
+  "shell_fem.pre_processing.element_library.CurvedShellElement": {
+   "same as": "shell_fem.CurvedShellElement"
+  },
+  "shell_fem.pre_processing.element_library.DEFAULT_ELEMENTS": {
+   "kind": "constant",
+   "value": "shell_fem.ElementRegistry"
+  },
+  "shell_fem.pre_processing.element_library.DEFAULT_SOLIDS": {
+   "kind": "constant",
+   "value": "shell_fem.SolidRegistry"
+  },
+  "shell_fem.pre_processing.element_library.DKQShellElement": {
+   "same as": "shell_fem.DKQShellElement"
+  },
+  "shell_fem.pre_processing.element_library.DKTShellElement": {
+   "same as": "shell_fem.DKTShellElement"
+  },
+  "shell_fem.pre_processing.element_library.ElementRegistry": {
+   "same as": "shell_fem.ElementRegistry"
+  },
+  "shell_fem.pre_processing.element_library.LayeredHex20Element": {
+   "same as": "shell_fem.LayeredHex20Element"
+  },
+  "shell_fem.pre_processing.element_library.LayeredHex8Element": {
+   "same as": "shell_fem.LayeredHex8Element"
+  },
+  "shell_fem.pre_processing.element_library.LayeredSolidElement": {
+   "same as": "shell_fem.LayeredSolidElement"
+  },
+  "shell_fem.pre_processing.element_library.MITC3PlusShellElement": {
+   "same as": "shell_fem.MITC3PlusShellElement"
+  },
+  "shell_fem.pre_processing.element_library.MITC4PlusShellElement": {
+   "same as": "shell_fem.MITC4PlusShellElement"
+  },
+  "shell_fem.pre_processing.element_library.MITC9Quad8ShellElement": {
+   "same as": "shell_fem.MITC9Quad8ShellElement"
+  },
+  "shell_fem.pre_processing.element_library.MITC9ShellElement": {
+   "same as": "shell_fem.MITC9ShellElement"
+  },
+  "shell_fem.pre_processing.element_library.Quad4ShellElement": {
+   "same as": "shell_fem.CompositePlateElement"
+  },
+  "shell_fem.pre_processing.element_library.Quad8ShellElement": {
+   "same as": "shell_fem.Quad8ShellElement"
+  },
+  "shell_fem.pre_processing.element_library.STANDARD_DOFS": {
+   "kind": "constant",
+   "value": "6"
+  },
+  "shell_fem.pre_processing.element_library.STRIP_HEAVE_FORMULA": {
+   "kind": "constant",
+   "value": "'rho_fluid * pi * (chord/2)**2'"
+  },
+  "shell_fem.pre_processing.element_library.STRIP_HEAVE_SOURCE": {
+   "kind": "constant",
+   "value": "str of length 300, sha256 47286e879c89"
+  },
+  "shell_fem.pre_processing.element_library.ShellElement": {
+   "same as": "shell_fem.ShellElement"
+  },
+  "shell_fem.pre_processing.element_library.SolidPoint": {
+   "same as": "shell_fem.SolidPoint"
+  },
+  "shell_fem.pre_processing.element_library.SolidRegistry": {
+   "same as": "shell_fem.SolidRegistry"
+  },
+  "shell_fem.pre_processing.element_library.StripHeaveAddedMass": {
+   "same as": "shell_fem.StripHeaveAddedMass"
+  },
+  "shell_fem.pre_processing.element_library.Tri3ShellElement": {
+   "same as": "shell_fem.Tri3ShellElement"
+  },
+  "shell_fem.pre_processing.element_library.Tri6ShellElement": {
+   "same as": "shell_fem.Tri6ShellElement"
+  },
+  "shell_fem.pre_processing.element_library.add_reference_node": {
+   "same as": "shell_fem.add_reference_node"
+  },
+  "shell_fem.pre_processing.element_library.couple_shell_to_solid": {
+   "same as": "shell_fem.couple_shell_to_solid"
+  },
+  "shell_fem.pre_processing.element_library.cross3": {
+   "same as": "shell_fem.pre_processing.cross3"
+  },
+  "shell_fem.pre_processing.element_library.distributing_link": {
+   "same as": "shell_fem.distributing_link"
+  },
+  "shell_fem.pre_processing.element_library.element_added_mass_matrix": {
+   "same as": "shell_fem.element_added_mass_matrix"
+  },
+  "shell_fem.pre_processing.element_library.merge_coincident_nodes": {
+   "same as": "shell_fem.merge_coincident_nodes"
+  },
+  "shell_fem.pre_processing.element_library.rigid_link": {
+   "same as": "shell_fem.rigid_link"
+  },
+  "shell_fem.pre_processing.element_library.shape_functions": {
+   "same as": "shell_fem.shape_functions"
+  },
+  "shell_fem.pre_processing.element_library.solid_block": {
+   "same as": "shell_fem.solid_block"
+  },
+  "shell_fem.pre_processing.element_library.strip_heave_added_mass_per_length": {
+   "same as": "shell_fem.strip_heave_added_mass_per_length"
+  },
+  "shell_fem.pre_processing.element_library.strip_heave_areal_density": {
+   "same as": "shell_fem.strip_heave_areal_density"
+  },
+  "shell_fem.pre_processing.load_library.BodyLoad": {
+   "same as": "shell_fem.BodyLoad"
+  },
+  "shell_fem.pre_processing.load_library.CentrifugalLoad": {
+   "same as": "shell_fem.CentrifugalLoad"
+  },
+  "shell_fem.pre_processing.load_library.LineLoad": {
+   "same as": "shell_fem.LineLoad"
+  },
+  "shell_fem.pre_processing.load_library.LoadCase": {
+   "same as": "shell_fem.LoadCase"
+  },
+  "shell_fem.pre_processing.load_library.LoadCombination": {
+   "same as": "shell_fem.LoadCombination"
+  },
+  "shell_fem.pre_processing.load_library.SurfaceTraction": {
+   "same as": "shell_fem.SurfaceTraction"
+  },
+  "shell_fem.pre_processing.load_library.add_sectional_force": {
+   "same as": "shell_fem.pre_processing.load_library.blade_loads.add_sectional_force"
+  },
+  "shell_fem.pre_processing.load_library.add_sectional_torque": {
+   "same as": "shell_fem.pre_processing.load_library.blade_loads.add_sectional_torque"
+  },
+  "shell_fem.pre_processing.load_library.clamp_root": {
+   "same as": "shell_fem.pre_processing.load_library.blade_loads.clamp_root"
+  },
+  "shell_fem.pre_processing.merge_coincident_nodes": {
+   "same as": "shell_fem.merge_coincident_nodes"
+  },
+  "shell_fem.pre_processing.mesh_library.BladeBuilder": {
+   "same as": "shell_fem.BladeBuilder"
+  },
+  "shell_fem.pre_processing.mesh_library.BladeMesh": {
+   "same as": "shell_fem.BladeMesh"
+  },
+  "shell_fem.pre_processing.mesh_library.BladeSection": {
+   "same as": "shell_fem.BladeSection"
+  },
+  "shell_fem.pre_processing.mesh_library.CircularHole": {
+   "same as": "shell_fem.CircularHole"
+  },
+  "shell_fem.pre_processing.mesh_library.CylindricalPanelBuilder": {
+   "same as": "shell_fem.CylindricalPanelBuilder"
+  },
+  "shell_fem.pre_processing.mesh_library.GmshMesh": {
+   "same as": "shell_fem.GmshMesh"
+  },
+  "shell_fem.pre_processing.mesh_library.GmshMeshImporter": {
+   "same as": "shell_fem.GmshMeshImporter"
+  },
+  "shell_fem.pre_processing.mesh_library.GmshPlateBuilder": {
+   "same as": "shell_fem.GmshPlateBuilder"
+  },
+  "shell_fem.pre_processing.mesh_library.GmshSession": {
+   "same as": "shell_fem.GmshSession"
+  },
+  "shell_fem.pre_processing.mesh_library.GmshUnavailableError": {
+   "same as": "shell_fem.GmshUnavailableError"
+  },
+  "shell_fem.pre_processing.mesh_library.KernelMeshBladeBuilder": {
+   "same as": "shell_fem.pre_processing.KernelMeshBladeBuilder"
+  },
+  "shell_fem.pre_processing.mesh_library.NamedMesh": {
+   "same as": "shell_fem.NamedMesh"
+  },
+  "shell_fem.pre_processing.mesh_library.PcompAssignment": {
+   "same as": "shell_fem.PcompAssignment"
+  },
+  "shell_fem.pre_processing.mesh_library.RectangularPlateBuilder": {
+   "same as": "shell_fem.RectangularPlateBuilder"
+  },
+  "shell_fem.pre_processing.mesh_library.SectionSegment": {
+   "same as": "shell_fem.SectionSegment"
+  },
+  "shell_fem.pre_processing.mesh_library.UnsupportedMeshError": {
+   "same as": "shell_fem.UnsupportedMeshError"
+  },
+  "shell_fem.pre_processing.mesh_library.structured_mesh": {
+   "same as": "shell_fem.structured_mesh"
+  },
+  "shell_fem.pre_processing.property_library.AngleField": {
+   "same as": "shell_fem.AngleField"
+  },
+  "shell_fem.pre_processing.property_library.CylindricalDirection": {
+   "same as": "shell_fem.CylindricalDirection"
+  },
+  "shell_fem.pre_processing.property_library.FieldDirection": {
+   "same as": "shell_fem.FieldDirection"
+  },
+  "shell_fem.pre_processing.property_library.FixedDirection": {
+   "same as": "shell_fem.FixedDirection"
+  },
+  "shell_fem.pre_processing.property_library.Layup": {
+   "same as": "shell_fem.Layup"
+  },
+  "shell_fem.pre_processing.property_library.PlyDefinition": {
+   "same as": "shell_fem.PlyDefinition"
+  },
+  "shell_fem.pre_processing.property_library.PlyDrop": {
+   "same as": "shell_fem.PlyDrop"
+  },
+  "shell_fem.pre_processing.property_library.ReferenceDirection": {
+   "same as": "shell_fem.ReferenceDirection"
+  },
+  "shell_fem.pre_processing.property_library.TabulatedDrape": {
+   "same as": "shell_fem.TabulatedDrape"
+  },
+  "shell_fem.pre_processing.property_library.apply_operating_temperature": {
+   "same as": "shell_fem.apply_operating_temperature"
+  },
+  "shell_fem.pre_processing.rigid_link": {
+   "same as": "shell_fem.rigid_link"
+  },
+  "shell_fem.pre_processing.shape_functions": {
+   "same as": "shell_fem.shape_functions"
+  },
+  "shell_fem.pre_processing.solid_block": {
+   "same as": "shell_fem.solid_block"
+  },
+  "shell_fem.pre_processing.strip_heave_added_mass_per_length": {
+   "same as": "shell_fem.strip_heave_added_mass_per_length"
+  },
+  "shell_fem.pre_processing.strip_heave_areal_density": {
+   "same as": "shell_fem.strip_heave_areal_density"
+  },
+  "shell_fem.pre_processing.structured_mesh": {
+   "same as": "shell_fem.structured_mesh"
+  },
+  "shell_fem.processing.ArcLengthEquilibrium": {
+   "same as": "shell_fem.ArcLengthEquilibrium"
+  },
+  "shell_fem.processing.AssembleAddedMassMatrix": {
+   "same as": "shell_fem.AssembleAddedMassMatrix"
+  },
+  "shell_fem.processing.AssembleFollowerPressure": {
+   "same as": "shell_fem.AssembleFollowerPressure"
+  },
+  "shell_fem.processing.AssembleGeometricStiffness": {
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh', sparse: 'Optional[bool]' = None)",
+   "members": {
+    "run": "(self, reference: 'SolutionResult') -> 'GeometricSystem'"
+   },
+   "attributes": [
+    "mesh",
+    "sparse"
+   ]
+  },
+  "shell_fem.processing.AssembleGlobalSystem": {
+   "same as": "shell_fem.AssembleGlobalSystem"
+  },
+  "shell_fem.processing.AssembleLoadVector": {
+   "same as": "shell_fem.AssembleLoadVector"
+  },
+  "shell_fem.processing.AssembleMassMatrix": {
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh', assembler: 'Optional[GlobalAssembler]' = None, matrix: 'str' = 'consistent')",
+   "members": {
+    "run": "(self)"
+   },
+   "attributes": [
+    "assembler",
+    "matrix",
+    "mesh"
+   ]
+  },
+  "shell_fem.processing.AssembleRotatingSystem": {
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh', axis: 'Sequence[float]', assembler: 'Optional[GlobalAssembler]' = None)",
+   "members": {
+    "run": "(self, K, M, centrifugal: 'SolutionResult', steady: 'Optional[SolutionResult]' = None) -> 'RotatingSystem'"
+   },
+   "attributes": [
+    "assembler",
+    "axis",
+    "mesh"
+   ]
+  },
+  "shell_fem.processing.AssembleTangentSystem": {
+   "same as": "shell_fem.AssembleTangentSystem"
+  },
+  "shell_fem.processing.BucklingMode": {
+   "same as": "shell_fem.BucklingMode"
+  },
+  "shell_fem.processing.ComputeBucklingModes": {
+   "same as": "shell_fem.ComputeBucklingModes"
+  },
+  "shell_fem.processing.ComputePrimaryResults": {
+   "same as": "shell_fem.ComputePrimaryResults"
+  },
+  "shell_fem.processing.ConstrainGlobalSystem": {
+   "same as": "shell_fem.ConstrainGlobalSystem"
+  },
+  "shell_fem.processing.ConstrainedSystem": {
+   "same as": "shell_fem.ConstrainedSystem"
+  },
+  "shell_fem.processing.ConstraintEliminator": {
+   "same as": "shell_fem.ConstraintEliminator"
+  },
+  "shell_fem.processing.DeflectionProfile": {
+   "same as": "shell_fem.DeflectionProfile"
+  },
+  "shell_fem.processing.DeformedRotatingSystem": {
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', axis: 'Sequence[float]', origin: 'Sequence[float]', load_case: 'Optional[LoadCase]' = None, static_bcs: 'Optional[BoundaryConditions]' = None, mass: 'str' = 'consistent', newton: 'Optional[NewtonEquilibrium]' = None, min_increment: 'float' = 0.001)",
+   "members": {
+    "advance": "(self, omega: 'float') -> 'int'",
+    "system": "(self) -> 'RotatingSystem'"
+   },
+   "attributes": [
+    "axis",
+    "mesh",
+    "min_increment",
+    "newton",
+    "spin_softening",
+    "state"
+   ]
+  },
+  "shell_fem.processing.DenseLinearSolver": {
+   "same as": "shell_fem.DenseLinearSolver"
+  },
+  "shell_fem.processing.ElementField": {
+   "same as": "shell_fem.ElementField"
+  },
+  "shell_fem.processing.EquilibriumStressRecoverer": {
+   "same as": "shell_fem.EquilibriumStressRecoverer"
+  },
+  "shell_fem.processing.ExactStressRecoverer": {
+   "same as": "shell_fem.ExactStressRecoverer"
+  },
+  "shell_fem.processing.FactorisedSystem": {
+   "same as": "shell_fem.FactorisedSystem"
+  },
+  "shell_fem.processing.FailureEnvelope": {
+   "same as": "shell_fem.processing.static.results.ply_failure.FailureEnvelope"
+  },
+  "shell_fem.processing.FormulationField": {
+   "same as": "shell_fem.FormulationField"
+  },
+  "shell_fem.processing.GCIResult": {
+   "same as": "shell_fem.processing.diagnostics.gci.GCIResult"
+  },
+  "shell_fem.processing.GaussPointField": {
+   "same as": "shell_fem.GaussPointField"
+  },
+  "shell_fem.processing.GeometricNonlinearityNotImplemented": {
+   "same as": "shell_fem.GeometricNonlinearityNotImplemented"
+  },
+  "shell_fem.processing.GeometricNonlinearityScope": {
+   "same as": "shell_fem.GeometricNonlinearityScope"
+  },
+  "shell_fem.processing.GlobalAssembler": {
+   "same as": "shell_fem.GlobalAssembler"
+  },
+  "shell_fem.processing.GlobalSystem": {
+   "same as": "shell_fem.GlobalSystem"
+  },
+  "shell_fem.processing.GlobalTotals": {
+   "same as": "shell_fem.GlobalTotals"
+  },
+  "shell_fem.processing.HAVE_SCIPY": {
+   "kind": "constant",
+   "value": "True"
+  },
+  "shell_fem.processing.Imperfection": {
+   "same as": "shell_fem.Imperfection"
+  },
+  "shell_fem.processing.InterfaceCheck": {
+   "same as": "shell_fem.InterfaceCheck"
+  },
+  "shell_fem.processing.KernelBladeReissnerMindlinShell": {
+   "same as": "shell_fem.KernelBladeReissnerMindlinShell"
+  },
+  "shell_fem.processing.KernelBladeShell": {
+   "same as": "shell_fem.KernelBladeShell"
+  },
+  "shell_fem.processing.KernelPatchSurface": {
+   "same as": "shell_fem.KernelPatchSurface"
+  },
+  "shell_fem.processing.KirchhoffLovePatch": {
+   "same as": "shell_fem.KirchhoffLovePatch"
+  },
+  "shell_fem.processing.KirchhoffLoveShell": {
+   "same as": "shell_fem.KirchhoffLoveShell"
+  },
+  "shell_fem.processing.KirchhoffLoveSolution": {
+   "same as": "shell_fem.KirchhoffLoveSolution"
+  },
+  "shell_fem.processing.LinearSystemSolver": {
+   "same as": "shell_fem.LinearSystemSolver"
+  },
+  "shell_fem.processing.ModalImperfection": {
+   "same as": "shell_fem.ModalImperfection"
+  },
+  "shell_fem.processing.NewtonEquilibrium": {
+   "same as": "shell_fem.NewtonEquilibrium"
+  },
+  "shell_fem.processing.NodalField": {
+   "same as": "shell_fem.NodalField"
+  },
+  "shell_fem.processing.NonlinearConvergenceError": {
+   "same as": "shell_fem.NonlinearConvergenceError"
+  },
+  "shell_fem.processing.NonlinearState": {
+   "same as": "shell_fem.processing.nonlinear.NonlinearState"
+  },
+  "shell_fem.processing.OuterPlyField": {
+   "same as": "shell_fem.OuterPlyField"
+  },
+  "shell_fem.processing.ParametricSurface": {
+   "same as": "shell_fem.ParametricSurface"
+  },
+  "shell_fem.processing.PlyFailureField": {
+   "same as": "shell_fem.processing.static.results.ply_failure.PlyFailureField"
+  },
+  "shell_fem.processing.PlyPointField": {
+   "same as": "shell_fem.PlyPointField"
+  },
+  "shell_fem.processing.PointStressState": {
+   "same as": "shell_fem.PointStressState"
+  },
+  "shell_fem.processing.RESULTS_CSV_SCHEMA": {
+   "kind": "constant",
+   "value": "'shell-fem/results@1'"
+  },
+  "shell_fem.processing.ReconstructGlobalField": {
+   "same as": "shell_fem.ReconstructGlobalField"
+  },
+  "shell_fem.processing.ReduceConstrainedSystem": {
+   "same as": "shell_fem.ReduceConstrainedSystem"
+  },
+  "shell_fem.processing.ReducedSystem": {
+   "same as": "shell_fem.ReducedSystem"
+  },
+  "shell_fem.processing.ReissnerMindlinPatch": {
+   "same as": "shell_fem.ReissnerMindlinPatch"
+  },
+  "shell_fem.processing.ReissnerMindlinShell": {
+   "same as": "shell_fem.ReissnerMindlinShell"
+  },
+  "shell_fem.processing.ReissnerMindlinShellSolution": {
+   "same as": "shell_fem.ReissnerMindlinShellSolution"
+  },
+  "shell_fem.processing.ReissnerMindlinSolution": {
+   "same as": "shell_fem.ReissnerMindlinSolution"
+  },
+  "shell_fem.processing.ResultsExtractor": {
+   "same as": "shell_fem.ResultsExtractor"
+  },
+  "shell_fem.processing.RotatingSystem": {
+   "kind": "class",
+   "signature": "(stiffness: 'Any', centrifugal_stiffness: 'Any', spin_softening: 'Any', gyroscopic: 'Any', mass: 'Any') -> None",
+   "members": {
+    "gyroscopic_at": "(self, omega: 'float')",
+    "stiffness_at": "(self, omega: 'float')"
+   },
+   "attributes": [
+    "centrifugal_stiffness",
+    "gyroscopic",
+    "mass",
+    "spin_softening",
+    "stiffness"
+   ]
+  },
+  "shell_fem.processing.SectionLoadIntegrator": {
+   "same as": "shell_fem.processing.static.results.section_loads.SectionLoadIntegrator"
+  },
+  "shell_fem.processing.SectionLoads": {
+   "same as": "shell_fem.processing.static.results.section_loads.SectionLoads"
+  },
+  "shell_fem.processing.SingularStiffnessError": {
+   "same as": "shell_fem.SingularStiffnessError"
+  },
+  "shell_fem.processing.SolidPointField": {
+   "same as": "shell_fem.SolidPointField"
+  },
+  "shell_fem.processing.SolutionResult": {
+   "same as": "shell_fem.SolutionResult"
+  },
+  "shell_fem.processing.SolveBucklingEigenproblem": {
+   "same as": "shell_fem.SolveBucklingEigenproblem"
+  },
+  "shell_fem.processing.SolveReducedSystem": {
+   "same as": "shell_fem.SolveReducedSystem"
+  },
+  "shell_fem.processing.SolveVibrationEigenproblem": {
+   "kind": "class",
+   "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', n_modes: 'int' = 6)",
+   "members": {
+    "run": "(self, K, M, prestressed: 'bool' = False) -> 'Tuple[np.ndarray, np.ndarray]'"
+   },
+   "attributes": [
+    "bcs",
+    "mesh",
+    "n_modes"
+   ]
+  },
+  "shell_fem.processing.SparseLinearSolver": {
+   "same as": "shell_fem.SparseLinearSolver"
+  },
+  "shell_fem.processing.StressRecoverer": {
+   "same as": "shell_fem.StressRecoverer"
+  },
+  "shell_fem.processing.TangentFactor": {
+   "same as": "shell_fem.processing.nonlinear.TangentFactor"
+  },
+  "shell_fem.processing.buckling.AssembleGeometricStiffness": {
+   "same as": "shell_fem.processing.AssembleGeometricStiffness"
+  },
+  "shell_fem.processing.buckling.BucklingMode": {
+   "same as": "shell_fem.BucklingMode"
+  },
+  "shell_fem.processing.buckling.ComputeBucklingModes": {
+   "same as": "shell_fem.ComputeBucklingModes"
+  },
+  "shell_fem.processing.buckling.SolveBucklingEigenproblem": {
+   "same as": "shell_fem.SolveBucklingEigenproblem"
+  },
   "shell_fem.processing.buckling.results.BucklingMode": {
    "same as": "shell_fem.BucklingMode"
   },
   "shell_fem.processing.buckling.results.ComputeBucklingModes": {
    "same as": "shell_fem.ComputeBucklingModes"
+  },
+  "shell_fem.processing.combine_solutions": {
+   "same as": "shell_fem.combine_solutions"
+  },
+  "shell_fem.processing.default_linear_solver": {
+   "kind": "function",
+   "signature": "() -> 'LinearSystemSolver'"
+  },
+  "shell_fem.processing.deflection_profile": {
+   "same as": "shell_fem.deflection_profile"
   },
   "shell_fem.processing.diagnostics.GCIResult": {
    "same as": "shell_fem.processing.diagnostics.gci.GCIResult"
@@ -4962,6 +5791,33 @@
   },
   "shell_fem.processing.diagnostics.mesh_size": {
    "same as": "shell_fem.processing.diagnostics.gci.mesh_size"
+  },
+  "shell_fem.processing.element_mode_energy": {
+   "kind": "function",
+   "signature": "(mesh: 'FEAMesh', modes: 'np.ndarray') -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "shell_fem.processing.expand_modes": {
+   "kind": "function",
+   "signature": "(T, modes: 'np.ndarray') -> 'np.ndarray'"
+  },
+  "shell_fem.processing.extrapolation_matrix": {
+   "same as": "shell_fem.extrapolation_matrix"
+  },
+  "shell_fem.processing.factor_tangent": {
+   "same as": "shell_fem.processing.nonlinear.factor_tangent"
+  },
+  "shell_fem.processing.failure_envelope": {
+   "same as": "shell_fem.processing.static.results.ply_failure.failure_envelope"
+  },
+  "shell_fem.processing.geometric_nonlinearity_scope": {
+   "same as": "shell_fem.geometric_nonlinearity_scope"
+  },
+  "shell_fem.processing.grid_convergence_index": {
+   "same as": "shell_fem.processing.diagnostics.gci.grid_convergence_index"
+  },
+  "shell_fem.processing.gyroscopic_eigenpairs": {
+   "kind": "function",
+   "signature": "(K, M, G, n_modes: 'int', shift: 'float' = 0.0) -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'"
   },
   "shell_fem.processing.isogeometric.BSplineBasis": {
    "kind": "class",
@@ -5036,6 +5892,174 @@
     "reversed"
    ]
   },
+  "shell_fem.processing.mesh_size": {
+   "same as": "shell_fem.processing.diagnostics.gci.mesh_size"
+  },
+  "shell_fem.processing.modal_mass_metrics": {
+   "kind": "function",
+   "signature": "(mesh: 'FEAMesh', modes: 'np.ndarray', mass) -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "shell_fem.processing.negative_eigenvalues": {
+   "kind": "function",
+   "signature": "(K, factor=None) -> 'int'"
+  },
+  "shell_fem.processing.outer_ply_stress_strain": {
+   "same as": "shell_fem.outer_ply_stress_strain"
+  },
+  "shell_fem.processing.ply_failure_field": {
+   "same as": "shell_fem.processing.static.results.ply_failure.ply_failure_field"
+  },
+  "shell_fem.processing.ply_stack_stress_strain": {
+   "same as": "shell_fem.ply_stack_stress_strain"
+  },
+  "shell_fem.processing.reduce_matrices": {
+   "kind": "function",
+   "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', *matrices)"
+  },
+  "shell_fem.processing.resultant_about": {
+   "same as": "shell_fem.processing.static.results.section_loads.resultant_about"
+  },
+  "shell_fem.processing.scipy_sparse_linalg": {
+   "kind": "module"
+  },
+  "shell_fem.processing.stage": {
+   "kind": "function",
+   "signature": "(package: 'str', name: 'str') -> 'Iterator[StageSlot]'"
+  },
+  "shell_fem.processing.static.AssembleGlobalSystem": {
+   "same as": "shell_fem.AssembleGlobalSystem"
+  },
+  "shell_fem.processing.static.AssembleLoadVector": {
+   "same as": "shell_fem.AssembleLoadVector"
+  },
+  "shell_fem.processing.static.ComputePrimaryResults": {
+   "same as": "shell_fem.ComputePrimaryResults"
+  },
+  "shell_fem.processing.static.ConstrainGlobalSystem": {
+   "same as": "shell_fem.ConstrainGlobalSystem"
+  },
+  "shell_fem.processing.static.ConstrainedSystem": {
+   "same as": "shell_fem.ConstrainedSystem"
+  },
+  "shell_fem.processing.static.ConstraintEliminator": {
+   "same as": "shell_fem.ConstraintEliminator"
+  },
+  "shell_fem.processing.static.DeflectionProfile": {
+   "same as": "shell_fem.DeflectionProfile"
+  },
+  "shell_fem.processing.static.DenseLinearSolver": {
+   "same as": "shell_fem.DenseLinearSolver"
+  },
+  "shell_fem.processing.static.ElementField": {
+   "same as": "shell_fem.ElementField"
+  },
+  "shell_fem.processing.static.EquilibriumStressRecoverer": {
+   "same as": "shell_fem.EquilibriumStressRecoverer"
+  },
+  "shell_fem.processing.static.ExactStressRecoverer": {
+   "same as": "shell_fem.ExactStressRecoverer"
+  },
+  "shell_fem.processing.static.FactorisedSystem": {
+   "same as": "shell_fem.FactorisedSystem"
+  },
+  "shell_fem.processing.static.FailureEnvelope": {
+   "same as": "shell_fem.processing.static.results.ply_failure.FailureEnvelope"
+  },
+  "shell_fem.processing.static.FormulationField": {
+   "same as": "shell_fem.FormulationField"
+  },
+  "shell_fem.processing.static.GaussPointField": {
+   "same as": "shell_fem.GaussPointField"
+  },
+  "shell_fem.processing.static.GlobalAssembler": {
+   "same as": "shell_fem.GlobalAssembler"
+  },
+  "shell_fem.processing.static.GlobalSystem": {
+   "same as": "shell_fem.GlobalSystem"
+  },
+  "shell_fem.processing.static.GlobalTotals": {
+   "same as": "shell_fem.GlobalTotals"
+  },
+  "shell_fem.processing.static.HAVE_SCIPY": {
+   "kind": "constant",
+   "value": "True"
+  },
+  "shell_fem.processing.static.InterfaceCheck": {
+   "same as": "shell_fem.InterfaceCheck"
+  },
+  "shell_fem.processing.static.LinearSystemSolver": {
+   "same as": "shell_fem.LinearSystemSolver"
+  },
+  "shell_fem.processing.static.NodalField": {
+   "same as": "shell_fem.NodalField"
+  },
+  "shell_fem.processing.static.OuterPlyField": {
+   "same as": "shell_fem.OuterPlyField"
+  },
+  "shell_fem.processing.static.PlyFailureField": {
+   "same as": "shell_fem.processing.static.results.ply_failure.PlyFailureField"
+  },
+  "shell_fem.processing.static.PlyPointField": {
+   "same as": "shell_fem.PlyPointField"
+  },
+  "shell_fem.processing.static.PointStressState": {
+   "same as": "shell_fem.PointStressState"
+  },
+  "shell_fem.processing.static.RESULTS_CSV_SCHEMA": {
+   "kind": "constant",
+   "value": "'shell-fem/results@1'"
+  },
+  "shell_fem.processing.static.ReconstructGlobalField": {
+   "same as": "shell_fem.ReconstructGlobalField"
+  },
+  "shell_fem.processing.static.ReduceConstrainedSystem": {
+   "same as": "shell_fem.ReduceConstrainedSystem"
+  },
+  "shell_fem.processing.static.ReducedSystem": {
+   "same as": "shell_fem.ReducedSystem"
+  },
+  "shell_fem.processing.static.ResultsExtractor": {
+   "same as": "shell_fem.ResultsExtractor"
+  },
+  "shell_fem.processing.static.SectionLoadIntegrator": {
+   "same as": "shell_fem.processing.static.results.section_loads.SectionLoadIntegrator"
+  },
+  "shell_fem.processing.static.SectionLoads": {
+   "same as": "shell_fem.processing.static.results.section_loads.SectionLoads"
+  },
+  "shell_fem.processing.static.SingularStiffnessError": {
+   "same as": "shell_fem.SingularStiffnessError"
+  },
+  "shell_fem.processing.static.SolidPointField": {
+   "same as": "shell_fem.SolidPointField"
+  },
+  "shell_fem.processing.static.SolutionResult": {
+   "same as": "shell_fem.SolutionResult"
+  },
+  "shell_fem.processing.static.SolveReducedSystem": {
+   "same as": "shell_fem.SolveReducedSystem"
+  },
+  "shell_fem.processing.static.SparseLinearSolver": {
+   "same as": "shell_fem.SparseLinearSolver"
+  },
+  "shell_fem.processing.static.StressRecoverer": {
+   "same as": "shell_fem.StressRecoverer"
+  },
+  "shell_fem.processing.static.combine_solutions": {
+   "same as": "shell_fem.combine_solutions"
+  },
+  "shell_fem.processing.static.default_linear_solver": {
+   "same as": "shell_fem.processing.default_linear_solver"
+  },
+  "shell_fem.processing.static.deflection_profile": {
+   "same as": "shell_fem.deflection_profile"
+  },
+  "shell_fem.processing.static.extrapolation_matrix": {
+   "same as": "shell_fem.extrapolation_matrix"
+  },
+  "shell_fem.processing.static.failure_envelope": {
+   "same as": "shell_fem.processing.static.results.ply_failure.failure_envelope"
+  },
   "shell_fem.processing.static.operations.AssembleGlobalSystem": {
    "same as": "shell_fem.AssembleGlobalSystem"
   },
@@ -5089,86 +6113,154 @@
    "same as": "shell_fem.SparseLinearSolver"
   },
   "shell_fem.processing.static.operations.default_linear_solver": {
+   "same as": "shell_fem.processing.default_linear_solver"
+  },
+  "shell_fem.processing.static.operations.scipy_sparse": {
+   "kind": "module"
+  },
+  "shell_fem.processing.static.operations.scipy_sparse_linalg": {
+   "kind": "module"
+  },
+  "shell_fem.processing.static.operations.splu_stiffness": {
+   "same as": "shell_fem.processing.static.splu_stiffness"
+  },
+  "shell_fem.processing.static.outer_ply_stress_strain": {
+   "same as": "shell_fem.outer_ply_stress_strain"
+  },
+  "shell_fem.processing.static.ply_failure_field": {
+   "same as": "shell_fem.processing.static.results.ply_failure.ply_failure_field"
+  },
+  "shell_fem.processing.static.ply_stack_stress_strain": {
+   "same as": "shell_fem.ply_stack_stress_strain"
+  },
+  "shell_fem.processing.static.resultant_about": {
+   "same as": "shell_fem.processing.static.results.section_loads.resultant_about"
+  },
+  "shell_fem.processing.static.results.ComputePrimaryResults": {
+   "same as": "shell_fem.ComputePrimaryResults"
+  },
+  "shell_fem.processing.static.results.DeflectionProfile": {
+   "same as": "shell_fem.DeflectionProfile"
+  },
+  "shell_fem.processing.static.results.ElementField": {
+   "same as": "shell_fem.ElementField"
+  },
+  "shell_fem.processing.static.results.EquilibriumStressRecoverer": {
+   "same as": "shell_fem.EquilibriumStressRecoverer"
+  },
+  "shell_fem.processing.static.results.ExactStressRecoverer": {
+   "same as": "shell_fem.ExactStressRecoverer"
+  },
+  "shell_fem.processing.static.results.FailureEnvelope": {
+   "same as": "shell_fem.processing.static.results.ply_failure.FailureEnvelope"
+  },
+  "shell_fem.processing.static.results.FormulationField": {
+   "same as": "shell_fem.FormulationField"
+  },
+  "shell_fem.processing.static.results.GaussPointField": {
+   "same as": "shell_fem.GaussPointField"
+  },
+  "shell_fem.processing.static.results.GlobalTotals": {
+   "same as": "shell_fem.GlobalTotals"
+  },
+  "shell_fem.processing.static.results.InterfaceCheck": {
+   "same as": "shell_fem.InterfaceCheck"
+  },
+  "shell_fem.processing.static.results.NodalField": {
+   "same as": "shell_fem.NodalField"
+  },
+  "shell_fem.processing.static.results.OuterPlyField": {
+   "same as": "shell_fem.OuterPlyField"
+  },
+  "shell_fem.processing.static.results.PlyFailureField": {
+   "same as": "shell_fem.processing.static.results.ply_failure.PlyFailureField"
+  },
+  "shell_fem.processing.static.results.PlyPointField": {
+   "same as": "shell_fem.PlyPointField"
+  },
+  "shell_fem.processing.static.results.PointStressState": {
+   "same as": "shell_fem.PointStressState"
+  },
+  "shell_fem.processing.static.results.RESULTS_CSV_SCHEMA": {
+   "kind": "constant",
+   "value": "'shell-fem/results@1'"
+  },
+  "shell_fem.processing.static.results.ResultsExtractor": {
+   "same as": "shell_fem.ResultsExtractor"
+  },
+  "shell_fem.processing.static.results.SectionLoadIntegrator": {
+   "same as": "shell_fem.processing.static.results.section_loads.SectionLoadIntegrator"
+  },
+  "shell_fem.processing.static.results.SectionLoads": {
+   "same as": "shell_fem.processing.static.results.section_loads.SectionLoads"
+  },
+  "shell_fem.processing.static.results.SolidPointField": {
+   "same as": "shell_fem.SolidPointField"
+  },
+  "shell_fem.processing.static.results.SolutionResult": {
+   "same as": "shell_fem.SolutionResult"
+  },
+  "shell_fem.processing.static.results.StressRecoverer": {
+   "same as": "shell_fem.StressRecoverer"
+  },
+  "shell_fem.processing.static.results.combine_solutions": {
+   "same as": "shell_fem.combine_solutions"
+  },
+  "shell_fem.processing.static.results.deflection_profile": {
+   "same as": "shell_fem.deflection_profile"
+  },
+  "shell_fem.processing.static.results.extrapolation_matrix": {
+   "same as": "shell_fem.extrapolation_matrix"
+  },
+  "shell_fem.processing.static.results.failure_envelope": {
+   "same as": "shell_fem.processing.static.results.ply_failure.failure_envelope"
+  },
+  "shell_fem.processing.static.results.outer_ply_stress_strain": {
+   "same as": "shell_fem.outer_ply_stress_strain"
+  },
+  "shell_fem.processing.static.results.ply_failure_field": {
+   "same as": "shell_fem.processing.static.results.ply_failure.ply_failure_field"
+  },
+  "shell_fem.processing.static.results.ply_stack_stress_strain": {
+   "same as": "shell_fem.ply_stack_stress_strain"
+  },
+  "shell_fem.processing.static.results.resultant_about": {
+   "same as": "shell_fem.processing.static.results.section_loads.resultant_about"
+  },
+  "shell_fem.processing.static.scipy_sparse": {
+   "kind": "module"
+  },
+  "shell_fem.processing.static.scipy_sparse_linalg": {
+   "kind": "module"
+  },
+  "shell_fem.processing.static.splu_stiffness": {
    "kind": "function",
-   "signature": "() -> 'LinearSystemSolver'"
+   "signature": "(K, ordering: 'str' = 'MMD_AT_PLUS_A', symmetric: 'bool' = True, diag_pivot_thresh: 'float' = 0.001)"
   },
   "shell_fem.processing.vibration.AssembleAddedMassMatrix": {
    "same as": "shell_fem.AssembleAddedMassMatrix"
   },
   "shell_fem.processing.vibration.AssembleMassMatrix": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', assembler: 'Optional[GlobalAssembler]' = None, matrix: 'str' = 'consistent')",
-   "members": {
-    "run": "(self)"
-   },
-   "attributes": [
-    "assembler",
-    "matrix",
-    "mesh"
-   ]
+   "same as": "shell_fem.processing.AssembleMassMatrix"
   },
   "shell_fem.processing.vibration.AssembleRotatingSystem": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', axis: 'Sequence[float]', assembler: 'Optional[GlobalAssembler]' = None)",
-   "members": {
-    "run": "(self, K, M, centrifugal: 'SolutionResult', steady: 'Optional[SolutionResult]' = None) -> 'RotatingSystem'"
-   },
-   "attributes": [
-    "assembler",
-    "axis",
-    "mesh"
-   ]
+   "same as": "shell_fem.processing.AssembleRotatingSystem"
   },
   "shell_fem.processing.vibration.DeformedRotatingSystem": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', axis: 'Sequence[float]', origin: 'Sequence[float]', load_case: 'Optional[LoadCase]' = None, static_bcs: 'Optional[BoundaryConditions]' = None, mass: 'str' = 'consistent', newton: 'Optional[NewtonEquilibrium]' = None, min_increment: 'float' = 0.001)",
-   "members": {
-    "advance": "(self, omega: 'float') -> 'int'",
-    "system": "(self) -> 'RotatingSystem'"
-   },
-   "attributes": [
-    "axis",
-    "mesh",
-    "min_increment",
-    "newton",
-    "spin_softening",
-    "state"
-   ]
+   "same as": "shell_fem.processing.DeformedRotatingSystem"
   },
   "shell_fem.processing.vibration.MASS_MATRICES": {
    "kind": "constant",
    "value": "('consistent', 'lumped')"
   },
   "shell_fem.processing.vibration.RotatingSystem": {
-   "kind": "class",
-   "signature": "(stiffness: 'Any', centrifugal_stiffness: 'Any', spin_softening: 'Any', gyroscopic: 'Any', mass: 'Any') -> None",
-   "members": {
-    "gyroscopic_at": "(self, omega: 'float')",
-    "stiffness_at": "(self, omega: 'float')"
-   },
-   "attributes": [
-    "centrifugal_stiffness",
-    "gyroscopic",
-    "mass",
-    "spin_softening",
-    "stiffness"
-   ]
+   "same as": "shell_fem.processing.RotatingSystem"
   },
   "shell_fem.processing.vibration.SolveVibrationEigenproblem": {
-   "kind": "class",
-   "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', n_modes: 'int' = 6)",
-   "members": {
-    "run": "(self, K, M, prestressed: 'bool' = False) -> 'Tuple[np.ndarray, np.ndarray]'"
-   },
-   "attributes": [
-    "bcs",
-    "mesh",
-    "n_modes"
-   ]
+   "same as": "shell_fem.processing.SolveVibrationEigenproblem"
   },
   "shell_fem.processing.vibration.gyroscopic_eigenpairs": {
-   "kind": "function",
-   "signature": "(K, M, G, n_modes: 'int', shift: 'float' = 0.0) -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'"
+   "same as": "shell_fem.processing.gyroscopic_eigenpairs"
   },
   "shell_fem.processing.vibration.hrz_lumped": {
    "kind": "function",
@@ -5179,16 +6271,118 @@
    "signature": "(element) -> 'np.ndarray'"
   },
   "shell_fem.processing.vibration.modal_mass_metrics": {
-   "kind": "function",
-   "signature": "(mesh: 'FEAMesh', modes: 'np.ndarray', mass) -> 'Tuple[np.ndarray, np.ndarray]'"
+   "same as": "shell_fem.processing.modal_mass_metrics"
   },
   "shell_fem.processing.vibration.rigid_body_displacements": {
    "kind": "function",
    "signature": "(mesh: 'FEAMesh') -> 'np.ndarray'"
   },
   "shell_fem.processing.vibration.whirl_ratio": {
+   "same as": "shell_fem.processing.whirl_ratio"
+  },
+  "shell_fem.processing.vibration_eigenpairs": {
+   "kind": "function",
+   "signature": "(K, M, n_modes: 'int', prestressed: 'bool' = False) -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "shell_fem.processing.whirl_ratio": {
    "kind": "function",
    "signature": "(modes: 'np.ndarray', mass, gyroscopic) -> 'np.ndarray'"
+  },
+  "shell_fem.simulation_runner.AnalysisModel": {
+   "same as": "shell_fem.AnalysisModel"
+  },
+  "shell_fem.simulation_runner.ArcLengthResults": {
+   "same as": "shell_fem.ArcLengthResults"
+  },
+  "shell_fem.simulation_runner.ArcLengthRunner": {
+   "same as": "shell_fem.ArcLengthRunner"
+  },
+  "shell_fem.simulation_runner.BladeStaticRunner": {
+   "same as": "shell_fem.simulation_runner.blade.blade_static_simulation.BladeStaticRunner"
+  },
+  "shell_fem.simulation_runner.BucklingResult": {
+   "same as": "shell_fem.BucklingResult"
+  },
+  "shell_fem.simulation_runner.CalculiXDeckWriter": {
+   "same as": "shell_fem.CalculiXDeckWriter"
+  },
+  "shell_fem.simulation_runner.CalculiXKernelAdapter": {
+   "same as": "shell_fem.CalculiXKernelAdapter"
+  },
+  "shell_fem.simulation_runner.CalculiXResultReader": {
+   "same as": "shell_fem.CalculiXResultReader"
+  },
+  "shell_fem.simulation_runner.CampbellDiagram": {
+   "same as": "shell_fem.CampbellDiagram"
+  },
+  "shell_fem.simulation_runner.CriticalPoint": {
+   "same as": "shell_fem.CriticalPoint"
+  },
+  "shell_fem.simulation_runner.FEAKernel": {
+   "same as": "shell_fem.FEAKernel"
+  },
+  "shell_fem.simulation_runner.GeometricNonlinearRunner": {
+   "same as": "shell_fem.GeometricNonlinearRunner"
+  },
+  "shell_fem.simulation_runner.KernelRegistry": {
+   "same as": "shell_fem.KernelRegistry"
+  },
+  "shell_fem.simulation_runner.KernelResult": {
+   "same as": "shell_fem.KernelResult"
+  },
+  "shell_fem.simulation_runner.KernelStatus": {
+   "same as": "shell_fem.KernelStatus"
+  },
+  "shell_fem.simulation_runner.LinearBucklingResults": {
+   "same as": "shell_fem.LinearBucklingResults"
+  },
+  "shell_fem.simulation_runner.LinearBucklingRunner": {
+   "same as": "shell_fem.LinearBucklingRunner"
+  },
+  "shell_fem.simulation_runner.LinearStaticResults": {
+   "same as": "shell_fem.LinearStaticResults"
+  },
+  "shell_fem.simulation_runner.LinearStaticRunner": {
+   "same as": "shell_fem.LinearStaticRunner"
+  },
+  "shell_fem.simulation_runner.NastranDeckWriter": {
+   "same as": "shell_fem.NastranDeckWriter"
+  },
+  "shell_fem.simulation_runner.NastranF06Reader": {
+   "same as": "shell_fem.NastranF06Reader"
+  },
+  "shell_fem.simulation_runner.NastranFieldFormatter": {
+   "same as": "shell_fem.NastranFieldFormatter"
+  },
+  "shell_fem.simulation_runner.NastranKernelAdapter": {
+   "same as": "shell_fem.NastranKernelAdapter"
+  },
+  "shell_fem.simulation_runner.NativePythonKernelAdapter": {
+   "same as": "shell_fem.NativePythonKernelAdapter"
+  },
+  "shell_fem.simulation_runner.NonlinearStaticResults": {
+   "same as": "shell_fem.NonlinearStaticResults"
+  },
+  "shell_fem.simulation_runner.PcompCaseResult": {
+   "same as": "shell_fem.PcompCaseResult"
+  },
+  "shell_fem.simulation_runner.ProcessRunner": {
+   "same as": "shell_fem.ProcessRunner"
+  },
+  "shell_fem.simulation_runner.RotatingModes": {
+   "same as": "shell_fem.RotatingModes"
+  },
+  "shell_fem.simulation_runner.StaticDiagnostics": {
+   "same as": "shell_fem.StaticDiagnostics"
+  },
+  "shell_fem.simulation_runner.StructuralGlobalSolver": {
+   "same as": "shell_fem.StructuralGlobalSolver"
+  },
+  "shell_fem.simulation_runner.UnsupportedFeatureError": {
+   "same as": "shell_fem.UnsupportedFeatureError"
+  },
+  "shell_fem.simulation_runner.VibrationModes": {
+   "same as": "shell_fem.VibrationModes"
   },
   "shell_fem.simulation_runner.backends.AnalysisModel": {
    "same as": "shell_fem.AnalysisModel"
@@ -5340,6 +6534,9 @@
   "shell_fem.simulation_runner.buckling.linear_buckling": {
    "same as": "shell_fem.linear_buckling"
   },
+  "shell_fem.simulation_runner.campbell_diagram": {
+   "same as": "shell_fem.campbell_diagram"
+  },
   "shell_fem.simulation_runner.convergence.BLADE_QUANTITIES": {
    "kind": "constant",
    "value": "dict"
@@ -5355,6 +6552,12 @@
   },
   "shell_fem.simulation_runner.convergence.blade_convergence_study": {
    "same as": "shell_fem.simulation_runner.convergence.mesh_convergence_study.blade_convergence_study"
+  },
+  "shell_fem.simulation_runner.create_kernel": {
+   "same as": "shell_fem.create_kernel"
+  },
+  "shell_fem.simulation_runner.linear_buckling": {
+   "same as": "shell_fem.linear_buckling"
   },
   "shell_fem.simulation_runner.nonlinear.ArcLengthResults": {
    "same as": "shell_fem.ArcLengthResults"
@@ -5384,17 +6587,38 @@
     "rotations"
    ]
   },
+  "shell_fem.simulation_runner.rotating_modes": {
+   "same as": "shell_fem.rotating_modes"
+  },
+  "shell_fem.simulation_runner.solve_kernel_pcomp": {
+   "same as": "shell_fem.solve_kernel_pcomp"
+  },
   "shell_fem.simulation_runner.static.LinearStaticResults": {
    "same as": "shell_fem.LinearStaticResults"
   },
   "shell_fem.simulation_runner.static.LinearStaticRunner": {
    "same as": "shell_fem.LinearStaticRunner"
   },
+  "shell_fem.simulation_runner.static.PcompCaseResult": {
+   "same as": "shell_fem.PcompCaseResult"
+  },
+  "shell_fem.simulation_runner.static.PhaseTimer": {
+   "kind": "class",
+   "signature": "(diagnostics: 'StaticDiagnostics', phase: 'str')",
+   "attributes": [
+    "diagnostics",
+    "phase",
+    "t0"
+   ]
+  },
   "shell_fem.simulation_runner.static.StaticDiagnostics": {
    "same as": "shell_fem.StaticDiagnostics"
   },
   "shell_fem.simulation_runner.static.StructuralGlobalSolver": {
    "same as": "shell_fem.StructuralGlobalSolver"
+  },
+  "shell_fem.simulation_runner.static.solve_kernel_pcomp": {
+   "same as": "shell_fem.solve_kernel_pcomp"
   },
   "shell_fem.simulation_runner.vibration.CampbellDiagram": {
    "same as": "shell_fem.CampbellDiagram"
@@ -5413,6 +6637,18 @@
   },
   "shell_fem.simulation_runner.vibration.vibration_modes": {
    "same as": "shell_fem.vibration_modes"
+  },
+  "shell_fem.simulation_runner.vibration_modes": {
+   "same as": "shell_fem.vibration_modes"
+  },
+  "shell_fem.verification.DistributionErrorStatistics": {
+   "same as": "shell_fem.DistributionErrorStatistics"
+  },
+  "shell_fem.verification.StressDistributionVerifier": {
+   "same as": "shell_fem.StressDistributionVerifier"
+  },
+  "shell_fem.verification.ThicknessProfile": {
+   "same as": "shell_fem.ThicknessProfile"
   }
  }
 }

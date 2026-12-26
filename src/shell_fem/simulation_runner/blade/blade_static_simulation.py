@@ -25,17 +25,22 @@ from typing import Dict, Iterator, Optional, Sequence
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.load_library.blade_loads import clamp_root
-from shell_fem.pre_processing.load_library.load_case import LoadCase, LoadCombination
-from shell_fem.processing.static.operations.linear_solvers import LinearSystemSolver
-from shell_fem.processing.static.results.containers import SolutionResult
-from shell_fem.processing.static.results.deflection import DeflectionProfile, deflection_profile
-from shell_fem.processing.static.results.ply_failure import (FailureEnvelope, PlyFailureField, failure_envelope,
-                                                            ply_failure_field)
-from shell_fem.processing.static.results.section_loads import SectionLoadIntegrator, SectionLoads, resultant_about
-from shell_fem.simulation_runner.buckling.linear_buckling_simulation import LinearBucklingResults, LinearBucklingRunner
-from shell_fem.simulation_runner.static.linear_static_simulation import LinearStaticRunner, StaticDiagnostics
+from shell_fem.pre_processing import BoundaryConditions, clamp_root, LoadCase, LoadCombination
+from shell_fem.processing import (
+    deflection_profile,
+    DeflectionProfile,
+    failure_envelope,
+    FailureEnvelope,
+    LinearSystemSolver,
+    ply_failure_field,
+    PlyFailureField,
+    resultant_about,
+    SectionLoadIntegrator,
+    SectionLoads,
+    SolutionResult,
+)
+from shell_fem.simulation_runner.buckling import LinearBucklingResults, LinearBucklingRunner
+from shell_fem.simulation_runner.static import LinearStaticRunner, StaticDiagnostics
 
 __all__ = [
     "BladeCaseResult", "BladeStaticResults", "BladeStaticRunner",

@@ -7,10 +7,9 @@ from typing import List
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.mesh import FEAMesh
+from shell_fem.pre_processing import FEAMesh
 from shell_fem.processing.buckling.states import BucklingEigenState
-from shell_fem.processing.static.operations.solve_states import ReducedSystem
-from shell_fem.processing.static.results.containers import SolutionResult
+from shell_fem.processing.static import ReducedSystem, SolutionResult
 
 
 @dataclass(frozen=True)

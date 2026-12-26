@@ -37,7 +37,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Union
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
+from shell_fem.pre_processing.containers import BoundaryConditions
 from shell_fem.pre_processing.load_library.load_case import LoadCase
 
 Distribution = Union[Callable[[float], object], "SpanwiseTable"]

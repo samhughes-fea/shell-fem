@@ -30,22 +30,27 @@ from typing import Iterator, List, Optional
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.processing.buckling.eigen import SolveBucklingEigenproblem
-from shell_fem.processing.buckling.geometric import AssembleGeometricStiffness
-from shell_fem.processing.buckling.results.modes import BucklingMode, ComputeBucklingModes
-from shell_fem.processing.static.operations.assembly import AssembleGlobalSystem, AssembleLoadVector, GlobalAssembler
-from shell_fem.processing.static.operations.constraints import ConstrainGlobalSystem, ConstraintEliminator
-from shell_fem.processing.static.operations.linear_solvers import LinearSystemSolver, default_linear_solver
-from shell_fem.processing.static.operations.reconstruction import ReconstructGlobalField
-from shell_fem.processing.static.operations.reduction import ReduceConstrainedSystem
-from shell_fem.processing.static.operations.solution import SolveReducedSystem
-from shell_fem.processing.static.results.compute_primary import ComputePrimaryResults
-from shell_fem.processing.static.results.containers import SolutionResult
-from shell_fem.processing.stage_log import stage
-from shell_fem.simulation_runner.static.linear_static_simulation import StaticDiagnostics, _Timer
+from shell_fem.pre_processing import BoundaryConditions, FEAMesh, LoadCase
+from shell_fem.processing import (
+    AssembleGeometricStiffness,
+    AssembleGlobalSystem,
+    AssembleLoadVector,
+    BucklingMode,
+    ComputeBucklingModes,
+    ComputePrimaryResults,
+    ConstrainGlobalSystem,
+    ConstraintEliminator,
+    default_linear_solver,
+    GlobalAssembler,
+    LinearSystemSolver,
+    ReconstructGlobalField,
+    ReduceConstrainedSystem,
+    SolutionResult,
+    SolveBucklingEigenproblem,
+    SolveReducedSystem,
+    stage,
+)
+from shell_fem.simulation_runner.static import PhaseTimer, StaticDiagnostics
 
 
 def _nonzeros(matrix: object) -> int:
@@ -114,30 +119,30 @@ class LinearBucklingRunner:
 
     def execute(self) -> "LinearBucklingRunner":
         mesh, bcs, d = self.mesh, self.bcs, StaticDiagnostics()
-        with _Timer(d, "assemble"):
+        with PhaseTimer(d, "assemble"):
             system = AssembleGlobalSystem(mesh, bcs, self.assembler).run()
-        with _Timer(d, "constrain"):
+        with PhaseTimer(d, "constrain"):
             constrained = ConstrainGlobalSystem(mesh, bcs, self.eliminator).run(system)
-        with _Timer(d, "reduce"):
+        with PhaseTimer(d, "reduce"):
             reduced = ReduceConstrainedSystem().run(constrained)
         solver = SolveReducedSystem(self.linear_solver)
-        with _Timer(d, "factorise"):
+        with PhaseTimer(d, "factorise"):
             factorised = solver.factorise(reduced)
-        with _Timer(d, "assemble_loads"):
+        with PhaseTimer(d, "assemble_loads"):
             F = AssembleLoadVector(mesh, self.assembler).run(self.load_case)
-        with _Timer(d, "solve"):
+        with PhaseTimer(d, "solve"):
             U = ReconstructGlobalField().run(reduced, solver.solve(factorised, F))
         info = {"n_dof": mesh.n_dof, "n_free": constrained.n_free, "linear_solver": self.linear_solver.name}
-        with _Timer(d, "primary_results"):
+        with PhaseTimer(d, "primary_results"):
             reference = ComputePrimaryResults(mesh, system).run(U, F, self.load_case, 0.0, info)
-        with _Timer(d, "assemble_geometric"), stage("shell_fem", "geometric_stiffness") as rec:
+        with PhaseTimer(d, "assemble_geometric"), stage("shell_fem", "geometric_stiffness") as rec:
             geometric = AssembleGeometricStiffness(mesh, self.assembler.sparse).run(reference)
             rec.set("elements", int(mesh.n_elements))
             rec.set("nonzeros", _nonzeros(geometric.K_g))
-        with _Timer(d, "eigen"), stage("shell_fem", "eigen_solve") as rec:
+        with PhaseTimer(d, "eigen"), stage("shell_fem", "eigen_solve") as rec:
             state = self.eigensolver.run(factorised, geometric)
             rec.set("modes", int(state.n_modes))
-        with _Timer(d, "modes"):
+        with PhaseTimer(d, "modes"):
             modes = ComputeBucklingModes(mesh).run(reduced, state)
         d.n_dof, d.n_free, d.linear_solver = mesh.n_dof, constrained.n_free, self.linear_solver.name
         self._results = LinearBucklingResults(modes, reference, d, state.method)

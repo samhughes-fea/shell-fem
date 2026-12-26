@@ -13,16 +13,23 @@ from typing import Iterator, Optional, Sequence, Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.processing.eigenpairs import expand_modes, negative_eigenvalues, reduce_matrices, vibration_eigenpairs
-from shell_fem.processing.stage_log import stage
-from shell_fem.processing.static.operations.assembly import AssembleGlobalSystem
-from shell_fem.processing.vibration.operations import AssembleMassMatrix
-from shell_fem.processing.vibration.rotating import (AssembleRotatingSystem, DeformedRotatingSystem, RotatingSystem,
-                                                     gyroscopic_eigenpairs, whirl_ratio)
+from shell_fem.pre_processing import BoundaryConditions, LoadCase
+from shell_fem.processing import (
+    AssembleGlobalSystem,
+    AssembleMassMatrix,
+    AssembleRotatingSystem,
+    DeformedRotatingSystem,
+    expand_modes,
+    gyroscopic_eigenpairs,
+    negative_eigenvalues,
+    reduce_matrices,
+    RotatingSystem,
+    stage,
+    vibration_eigenpairs,
+    whirl_ratio,
+)
 from shell_fem.simulation_runner.shell_mesh import as_shell_mesh
-from shell_fem.simulation_runner.static.linear_static_simulation import StructuralGlobalSolver
+from shell_fem.simulation_runner.static import StructuralGlobalSolver
 
 STEADY_STATES = ("linear", "nonlinear")
 

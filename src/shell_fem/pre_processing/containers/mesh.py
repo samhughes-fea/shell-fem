@@ -13,13 +13,8 @@ from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple, Un
 
 import numpy as np
 
-from shell_fem.pre_processing.element_library.shell import DEFAULT_ELEMENTS, STANDARD_DOFS, ElementRegistry, ShellElement
-from shell_fem.pre_processing.element_library import curved_shell as _curved  # noqa: F401  (registers the curved elements)
-from shell_fem.pre_processing.element_library import kirchhoff_shell as _kirchhoff  # noqa: F401  (registers tri3_dkt and quad4_dkq)
-from shell_fem.pre_processing.element_library import solid as _solid
-from laminate_constitutive_model.laminate_hygrothermal import HygrothermalEngine
-from laminate_constitutive_model.laminate_kinematics import KinematicModel
-from laminate_constitutive_model.laminate_mechanics import Laminate
+from shell_fem.pre_processing.element_library import DEFAULT_ELEMENTS, DEFAULT_SOLIDS, ElementRegistry, ShellElement, STANDARD_DOFS
+from laminate_constitutive_model import HygrothermalEngine, KinematicModel, Laminate
 
 
 class DOF(IntEnum):
@@ -73,7 +68,7 @@ class FEAMesh:
         self._elements: Dict[int, ShellElement] = {}
         self.hygrothermal_engine = hygrothermal_engine or HygrothermalEngine()
         self.element_registry = element_registry or DEFAULT_ELEMENTS
-        self.solid_registry = solid_registry or _solid.DEFAULT_SOLIDS
+        self.solid_registry = solid_registry or DEFAULT_SOLIDS
         self._layout: Optional[Tuple[Dict[int, int], Dict[int, int], int]] = None
 
     # ---------------------------------------------------------------- nodes
@@ -349,7 +344,7 @@ class FEAMesh:
         **element_options,
     ) -> "FEAMesh":
         """Structured nx-by-ny Quad4 mesh in the xy-plane (see ``RectangularPlateBuilder``)."""
-        from shell_fem.pre_processing.mesh_library.builders import RectangularPlateBuilder
+        from shell_fem.pre_processing.mesh_library import RectangularPlateBuilder
 
         return RectangularPlateBuilder(length_x, length_y, nx, ny, origin=origin, element="quad4").build(
             laminate, kinematics, **element_options)

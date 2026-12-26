@@ -38,15 +38,9 @@ from typing import TYPE_CHECKING, Any, Dict, Mapping, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_kinematics import FSDTModel
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import DOF
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.pre_processing.mesh_library.builders import NamedMesh, _structured
-from shell_fem.simulation_runner.nonlinear.geometric_nonlinear_simulation import (
-    GeometricNonlinearRunner,
-    NonlinearStaticResults,
-)
+from laminate_constitutive_model import FSDTModel
+from shell_fem.pre_processing import BoundaryConditions, DOF, LoadCase, NamedMesh, structured_mesh
+from shell_fem.simulation_runner import GeometricNonlinearRunner, NonlinearStaticResults
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 
 __all__ = [
@@ -56,7 +50,7 @@ __all__ = [
 ]
 
 if TYPE_CHECKING:
-    from shell_fem.simulation_runner.nonlinear.arc_length_simulation import ArcLengthResults
+    from shell_fem.simulation_runner import ArcLengthResults
 
 # Sze, Liu and Lo (2004): (fraction of the maximum load, monitored displacements)
 SZE_END_SHEAR = {0.25: (0.563, 3.015), 0.5: (1.604, 4.933), 1.0: (3.286, 6.698)}  # Table 2a: -U_tip, W_tip
@@ -104,7 +98,7 @@ def _strip(length: float, width: float, n: int, element: str, thickness: float, 
     def point(s, t):  # s across the width, t along the length
         return np.array([t * length, (s - 0.5) * width, 0.0])
 
-    return _structured(1, n, point, lam, FSDTModel(), element, ("side0", "side1", "root", "tip"), {})
+    return structured_mesh(1, n, point, lam, FSDTModel(), element, ("side0", "side1", "root", "tip"), {})
 
 
 def _edge_weights(named: NamedMesh, nodes: Sequence[int], axis: int) -> Dict[int, float]:
@@ -234,8 +228,8 @@ def slit_annular_plate(element: str = "quad4", n_radial: int = 6, n_hoop: int = 
         r, phi = Ri + (Ro - Ri) * s, 2.0 * np.pi * t
         return np.array([r * np.cos(phi), r * np.sin(phi), 0.0])
 
-    named = _structured(n_radial, n_hoop, point, lam, FSDTModel(), element, ("inner", "outer", "clamped", "loaded"),
-                        {})
+    named = structured_mesh(n_radial, n_hoop, point, lam, FSDTModel(), element, ("inner", "outer", "clamped", "loaded"),
+                            {})
     bcs = BoundaryConditions().clamp(named.nodes("clamped"))
     load = LoadCase("lifting line force").add_line_load(named.nodes("loaded"), (0.0, 0.0, q))
     results = _run(named, bcs, load, _merge_targets(steps, SZE_SLIT_PLATE), **runner_options)
@@ -269,7 +263,7 @@ def pinched_hemisphere(element: str = "quad8_curved", n: int = 8, steps: int = 2
         theta = theta0 + (0.5 * np.pi - theta0) * t
         return np.array([R * np.sin(theta) * np.cos(phi), R * np.sin(theta) * np.sin(phi), R * np.cos(theta)])
 
-    named = _structured(n, n, point, lam, FSDTModel(), element, ("phi0", "phi90", "hole", "equator"), {})
+    named = structured_mesh(n, n, point, lam, FSDTModel(), element, ("phi0", "phi90", "hole", "equator"), {})
     bcs = BoundaryConditions()
     bcs.fix(named.nodes("phi0"), [DOF.UY, DOF.RX, DOF.RZ])
     bcs.fix(named.nodes("phi90"), [DOF.UX, DOF.RY, DOF.RZ])
@@ -301,7 +295,7 @@ def hinged_roof(element: str = "quad8_curved", n: int = 8, w_max: float = 30.0, 
         phi = half_angle * s
         return np.array([t * half_length, R * np.sin(phi), R * np.cos(phi) - R])
 
-    named = _structured(n, n, point, lam, FSDTModel(), element, ("crown", "hinged", "middle", "free"), {})
+    named = structured_mesh(n, n, point, lam, FSDTModel(), element, ("crown", "hinged", "middle", "free"), {})
     bcs = BoundaryConditions()
     bcs.fix(named.nodes("hinged"), [DOF.UX, DOF.UY, DOF.UZ])
     bcs.fix(named.nodes("crown"), [DOF.UY, DOF.RX, DOF.RZ])     # symmetry plane y = 0
@@ -381,7 +375,7 @@ def hinged_roof_arc_length(element: str = "quad8_curved", n: int = 12, thickness
     ``reference`` is Sze et al. Table 9d; distances are scaled by the first limit load
     of the table and its largest deflection.
     """
-    from shell_fem.simulation_runner.nonlinear.arc_length_simulation import ArcLengthRunner
+    from shell_fem.simulation_runner import ArcLengthRunner
 
     R, half_angle, half_length, E, nu, P_ref = 2540.0, 0.1, 254.0, 3102.75, 0.3, 1000.0
     lam = isotropic_laminate(E, nu, thickness)
@@ -390,7 +384,7 @@ def hinged_roof_arc_length(element: str = "quad8_curved", n: int = 12, thickness
         phi = half_angle * s
         return np.array([t * half_length, R * np.sin(phi), R * np.cos(phi) - R])
 
-    named = _structured(n, n, point, lam, FSDTModel(), element, ("crown", "hinged", "middle", "free"), {})
+    named = structured_mesh(n, n, point, lam, FSDTModel(), element, ("crown", "hinged", "middle", "free"), {})
     bcs = BoundaryConditions()
     bcs.fix(named.nodes("hinged"), [DOF.UX, DOF.UY, DOF.UZ])
     bcs.fix(named.nodes("crown"), [DOF.UY, DOF.RX, DOF.RZ])

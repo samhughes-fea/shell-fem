@@ -116,6 +116,8 @@ The mesh and its DOFs, supports and constraints, loads, lay-ups and material dir
 .. autoclass:: RectangularPlateBuilder
    :members:
 
+.. autofunction:: structured_mesh
+
 ```
 
 ```{eval-rst}

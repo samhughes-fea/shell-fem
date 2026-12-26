@@ -8,13 +8,13 @@ from typing import Callable
 import numpy as np
 
 try:  # SciPy is optional: sparse assembly and factorisation when available.
-    import scipy.sparse as _sp
-    import scipy.sparse.linalg as _spla
+    import scipy.sparse as scipy_sparse
+    import scipy.sparse.linalg as scipy_sparse_linalg
 
     HAVE_SCIPY = True
 except ImportError:  # pragma: no cover - exercised only without SciPy
-    _sp = None
-    _spla = None
+    scipy_sparse = None
+    scipy_sparse_linalg = None
     HAVE_SCIPY = False
 
 
@@ -98,7 +98,7 @@ class SparseLinearSolver(LinearSystemSolver):
             raise ImportError("SparseLinearSolver requires SciPy")
 
     def factorize(self, K):
-        K = _sp.csc_matrix(K)
+        K = scipy_sparse.csc_matrix(K)
         try:
             lu = splu_stiffness(K, self.ordering, self.symmetric, self.diag_pivot_thresh)
         except RuntimeError as exc:  # exactly singular
@@ -138,9 +138,9 @@ def splu_stiffness(K, ordering: str = "MMD_AT_PLUS_A", symmetric: bool = True,
                    diag_pivot_thresh: float = 1e-3):
     """SuperLU factors of a CSC matrix; symmetric ordering and mode for a stiffness matrix."""
     if symmetric:
-        return _spla.splu(K, permc_spec=ordering, diag_pivot_thresh=diag_pivot_thresh,
+        return scipy_sparse_linalg.splu(K, permc_spec=ordering, diag_pivot_thresh=diag_pivot_thresh,
                           options={"SymmetricMode": True})
-    return _spla.splu(K, permc_spec=ordering)
+    return scipy_sparse_linalg.splu(K, permc_spec=ordering)
 
 
 def default_linear_solver() -> LinearSystemSolver:

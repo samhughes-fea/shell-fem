@@ -65,8 +65,7 @@ from typing import Dict, List, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_kinematics import KinematicModel
-from laminate_constitutive_model.laminate_mechanics import Laminate, Ply
+from laminate_constitutive_model import KinematicModel, Laminate, Ply
 
 from shell_fem.pre_processing.mesh_library.blade_trailing_edge import with_trailing_edge
 
@@ -346,7 +345,7 @@ class KernelMeshBladeBuilder:
         return self._assemble(laminate_for, kinematics, caps, material_axes, element_options)
 
     def _assemble(self, laminate_for, kinematics, caps, material_axes, element_options):
-        from shell_fem.pre_processing.containers.mesh import FEAMesh
+        from shell_fem.pre_processing.containers import FEAMesh
         from shell_fem.pre_processing.mesh_library.blade import BladeMesh
 
 

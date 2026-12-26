@@ -16,11 +16,9 @@ from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
-from shell_fem.verification.benchmark_stress import ThicknessProfile
-from laminate_constitutive_model.laminate_mechanics import Laminate
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.pre_processing.load_library.load_case import LoadCase
+from shell_fem.verification import ThicknessProfile
+from laminate_constitutive_model import Laminate
+from shell_fem.pre_processing import BoundaryConditions, FEAMesh, LoadCase
 
 GLOBAL_COMPONENTS = ("sxx", "syy", "txy", "tyz", "txz")
 MATERIAL_COMPONENTS = ("s11", "s22", "t12", "t23", "t13")

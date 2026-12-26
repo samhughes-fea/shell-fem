@@ -24,23 +24,18 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.processing.nonlinear.imperfections import Imperfection, ModalImperfection
-from shell_fem.processing.nonlinear.operations import (
+from shell_fem.pre_processing import BoundaryConditions, FEAMesh, LoadCase
+from shell_fem.processing import (
     AssembleFollowerPressure,
     AssembleTangentSystem,
+    Imperfection,
+    ModalImperfection,
     NewtonEquilibrium,
     NonlinearConvergenceError,
     NonlinearState,
-    _with_follower,
-    without_pressure,
 )
-from shell_fem.processing.nonlinear.scope import GeometricNonlinearityNotImplemented
-from shell_fem.processing.static.operations.assembly import AssembleLoadVector
-from shell_fem.processing.static.operations.constraints import ConstraintEliminator
-from shell_fem.processing.stage_log import stage
+from shell_fem.processing.nonlinear.operations import _with_follower, without_pressure
+from shell_fem.processing import AssembleLoadVector, ConstraintEliminator, GeometricNonlinearityNotImplemented, stage
 
 
 @dataclass

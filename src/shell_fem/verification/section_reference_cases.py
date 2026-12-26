@@ -96,16 +96,23 @@ from typing import Callable, Dict, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model import (AnisotropicProperties3D, ElasticProperties3D, HygrothermalEngine, HygrothermalState, Laminate, MaterialCard, Ply, StrengthProperties3D,
-                                         integrate_abd, rotate_stiffness_to_axes)
-from laminate_constitutive_model.laminate_kinematics import FSDTModel
-from laminate_constitutive_model.laminate_materials import create_default_library
-from shell_fem.pre_processing.load_library.blade_loads import add_sectional_force
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.pre_processing.mesh_library.blade import BladeMesh
-from shell_fem.pre_processing.mesh_library.builders import _structured
-from shell_fem.processing.diagnostics.gci import GCIResult, grid_convergence_index
-from shell_fem.simulation_runner.blade.blade_static_simulation import BladeStaticRunner
+from laminate_constitutive_model import (
+    AnisotropicProperties3D,
+    create_default_library,
+    ElasticProperties3D,
+    FSDTModel,
+    HygrothermalEngine,
+    HygrothermalState,
+    integrate_abd,
+    Laminate,
+    MaterialCard,
+    Ply,
+    rotate_stiffness_to_axes,
+    StrengthProperties3D,
+)
+from shell_fem.pre_processing import add_sectional_force, BladeMesh, LoadCase, structured_mesh
+from shell_fem.processing import GCIResult, grid_convergence_index
+from shell_fem.simulation_runner import BladeStaticRunner
 from shell_fem.verification import blade_benchmarks as _tube
 from shell_fem.verification.shell_benchmarks import BenchmarkResult, isotropic_laminate
 
@@ -168,8 +175,8 @@ def box_blade(element: str = "quad8", n: int = 4, width: float = BOX["width"], h
         xy = (1.0 - f) * corners[k] + f * corners[k + 1]
         return np.array([xy[0], xy[1], length * t])
 
-    named = _structured(int(counts.sum()), nz, point, lam, FSDTModel(), element, ("", "", "root", "tip"),
-                        element_options, periodic_u=True)
+    named = structured_mesh(int(counts.sum()), nz, point, lam, FSDTModel(), element, ("", "", "root", "tip"),
+                            element_options, periodic_u=True)
     sets: Dict[str, list] = {"skin": list(named.element_sets["all"]), "all": list(named.element_sets["all"]),
                              "right": [], "top": [], "left": [], "bottom": []}
     tol = 1e-9 * max(width, height)
@@ -384,7 +391,7 @@ def tube_blade(variant: str = "straight", wall: str = "aluminium", h: float = 0.
     """
     import implicit_geometry_kernel.mesh as kernel_mesh
 
-    from shell_fem.pre_processing.mesh_library.blade import BladeBuilder
+    from shell_fem.pre_processing import BladeBuilder
 
     shape = TUBE_VARIANTS[variant]
     geometry = tube_geometry(shape["twist"], shape["curve"], taper=shape.get("taper", 1.0))

@@ -21,7 +21,7 @@ import numpy as np
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
+    from shell_fem.pre_processing.containers import BoundaryConditions
 
 ALL = (0, 1, 2, 3, 4, 5)
 

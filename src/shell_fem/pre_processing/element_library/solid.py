@@ -37,9 +37,14 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple, Type
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_hygrothermal import NULL_STATE, HygrothermalEngine, HygrothermalState
-from laminate_constitutive_model.laminate_materials_3d import rotate_stiffness_3d, stress_rotation_3d
-from laminate_constitutive_model.laminate_mechanics import Laminate
+from laminate_constitutive_model import (
+    HygrothermalEngine,
+    HygrothermalState,
+    Laminate,
+    NULL_STATE,
+    rotate_stiffness_3d,
+    stress_rotation_3d,
+)
 
 STANDARD_DOFS = 6
 
@@ -463,7 +468,7 @@ class LayeredSolidElement:
         s23, s13, s12]. Rotational DOFs stay at zero. Compression makes K_g
         negative. The buckling problem is (K + λ K_g) φ = 0.
         """
-        from laminate_constitutive_model.laminate_hygrothermal import NULL_STATE
+        from laminate_constitutive_model import NULL_STATE
 
         if u_elem is None and stress is None:
             raise ValueError("give either the element displacements or a uniform Cauchy stress")
@@ -652,8 +657,8 @@ def solid_block(
     ``nx`` and ``ny`` are element counts, or increasing sequences of node positions
     as fractions from 0 to 1 for graded meshes (for example fine towards free edges).
     """
-    from laminate_constitutive_model.laminate_mechanics import Ply
-    from shell_fem.pre_processing.mesh_library.builders import NamedMesh
+    from laminate_constitutive_model import Ply
+    from shell_fem.pre_processing.mesh_library import NamedMesh
 
     if element not in ("hex8", "hex20"):
         raise ValueError("element must be 'hex8' or 'hex20'")

@@ -6,9 +6,8 @@ from typing import Dict, Optional, Sequence, Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.mesh import FEAMesh
-from shell_fem.pre_processing.load_library.load_case import LoadCase
-from shell_fem.processing.static.operations.solve_states import GlobalSystem
+from shell_fem.pre_processing import FEAMesh, LoadCase
+from shell_fem.processing.static.operations import GlobalSystem
 from shell_fem.processing.static.results.containers import SolutionResult
 
 

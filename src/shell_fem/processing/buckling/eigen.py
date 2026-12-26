@@ -11,8 +11,7 @@ import numpy as np
 
 from shell_fem.processing import eigenpairs
 from shell_fem.processing.buckling.states import BucklingEigenState, GeometricSystem
-from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, _sp, _spla
-from shell_fem.processing.static.operations.solve_states import FactorisedSystem
+from shell_fem.processing.static import FactorisedSystem, HAVE_SCIPY, scipy_sparse, scipy_sparse_linalg
 
 
 class SolveBucklingEigenproblem:
@@ -80,11 +79,11 @@ class SolveBucklingEigenproblem:
         return mu, np.linalg.solve(L.T, y)
 
     def _lanczos(self, factorised: FactorisedSystem, K_g, n: int):
-        K_r = _sp.csr_matrix(factorised.reduced.K_r)
-        A = -_sp.csr_matrix(K_g)
+        K_r = scipy_sparse.csr_matrix(factorised.reduced.K_r)
+        A = -scipy_sparse.csr_matrix(K_g)
         A = 0.5 * (A + A.T)
-        Minv = _spla.LinearOperator((n, n), matvec=lambda x: factorised.solve(np.asarray(x).ravel()), dtype=float)
+        Minv = scipy_sparse_linalg.LinearOperator((n, n), matvec=lambda x: factorised.solve(np.asarray(x).ravel()), dtype=float)
         k = min(n - 2, self.n_modes if self.signs == "positive" else 2 * self.n_modes)
         which = "LA" if self.signs == "positive" else "LM"
-        mu, phi = _spla.eigsh(A, k=max(k, 1), M=K_r, Minv=Minv, which=which, tol=self.tolerance)
+        mu, phi = scipy_sparse_linalg.eigsh(A, k=max(k, 1), M=K_r, Minv=Minv, which=which, tol=self.tolerance)
         return mu, phi

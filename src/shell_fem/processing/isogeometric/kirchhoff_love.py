@@ -55,9 +55,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_kinematics import integrate_abd
-from laminate_constitutive_model.laminate_mechanics import Laminate
-from shell_fem.pre_processing.element_library._vectors import cross3
+from laminate_constitutive_model import integrate_abd, Laminate
+from shell_fem.pre_processing import cross3
 from shell_fem.processing.isogeometric.basis import BSplineBasis
 
 EDGES = ("s0", "s1", "t0", "t1")

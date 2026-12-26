@@ -35,10 +35,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_failure_criteria import FailureCriterion
-from shell_fem.pre_processing.element_library.shell import ShellElement
-from laminate_constitutive_model.laminate_hygrothermal import HygrothermalState
-from shell_fem.pre_processing.load_library.load_case import LoadCase
+from laminate_constitutive_model import FailureCriterion, HygrothermalState
+from shell_fem.pre_processing import LoadCase, ShellElement
 from shell_fem.processing.static.results.containers import (
     PLY_POSITIONS, ElementField, FormulationField, GaussPointField, GlobalTotals, NodalField,
     PlyPointField, SolidPointField, SolutionResult,

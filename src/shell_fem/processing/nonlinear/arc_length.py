@@ -44,7 +44,7 @@ from shell_fem.processing.nonlinear.operations import (
     NonlinearState,
     _with_follower,
 )
-from shell_fem.processing.static.operations.linear_solvers import HAVE_SCIPY, splu_stiffness
+from shell_fem.processing.static import HAVE_SCIPY, splu_stiffness
 
 
 @dataclass(frozen=True)

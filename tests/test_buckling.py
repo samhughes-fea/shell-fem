@@ -172,9 +172,9 @@ def test_linear_buckling_runs_the_runner_and_keeps_its_result_shape():
 
 
 def test_the_old_linear_buckling_stages_are_gone():
-    import shell_fem.processing.buckling as buckling
+    from shell_fem.processing import buckling
 
-    for name in ("AssembleGeometricStiffness", "SolveBucklingEigenproblem"):
-        assert not hasattr(buckling, name)
+    assert buckling.AssembleGeometricStiffness.__module__ == "shell_fem.processing.buckling.geometric"
+    assert buckling.SolveBucklingEigenproblem.__module__ == "shell_fem.processing.buckling.eigen"
     with pytest.raises(ModuleNotFoundError):
         importlib.import_module("shell_fem.processing.buckling.operations")

@@ -23,8 +23,8 @@ from typing import Dict, Mapping, Optional, Sequence
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_failure_criteria import FailureCriterion
-from shell_fem.pre_processing.load_library.load_case import LoadCase
+from laminate_constitutive_model import FailureCriterion
+from shell_fem.pre_processing import LoadCase
 from shell_fem.processing.static.results.containers import SolutionResult
 from shell_fem.processing.static.results.results_extractor import ResultsExtractor
 from shell_fem.processing.static.results.stress_recovery import ExactStressRecoverer

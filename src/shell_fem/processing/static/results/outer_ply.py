@@ -17,8 +17,8 @@ from typing import Dict, Optional
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_hygrothermal import NULL_STATE
-from shell_fem.pre_processing.load_library.load_case import LoadCase
+from laminate_constitutive_model import NULL_STATE
+from shell_fem.pre_processing import LoadCase
 from shell_fem.processing.static.results.containers import SolutionResult
 from shell_fem.processing.stage_log import stage
 

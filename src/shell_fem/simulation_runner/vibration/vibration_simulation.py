@@ -11,18 +11,19 @@ from typing import Any, Optional
 
 import numpy as np
 
-from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
-from shell_fem.pre_processing.element_library.added_mass import StripHeaveAddedMass
-from shell_fem.processing.buckling.geometric import AssembleGeometricStiffness
-from shell_fem.processing.eigenpairs import element_mode_energy
-from shell_fem.processing.static.operations.assembly import AssembleGlobalSystem
-from shell_fem.processing.static.results.containers import SolutionResult
-from shell_fem.processing.vibration.added_mass import AssembleAddedMassMatrix
-from shell_fem.processing.vibration.operations import (
-    AssembleMassMatrix, SolveVibrationEigenproblem, modal_mass_metrics,
+from shell_fem.pre_processing import BoundaryConditions, StripHeaveAddedMass
+from shell_fem.processing import (
+    AssembleAddedMassMatrix,
+    AssembleGeometricStiffness,
+    AssembleGlobalSystem,
+    AssembleMassMatrix,
+    element_mode_energy,
+    modal_mass_metrics,
+    SolutionResult,
+    SolveVibrationEigenproblem,
+    stage,
 )
 from shell_fem.simulation_runner.shell_mesh import as_shell_mesh
-from shell_fem.processing.stage_log import stage
 
 
 @dataclass(frozen=True)

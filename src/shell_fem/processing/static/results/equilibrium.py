@@ -30,11 +30,15 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
-from shell_fem.pre_processing.element_library.shell import ShellElement
-from laminate_constitutive_model.laminate_failure_criteria import DelaminationOnsetCriterion, FailureCriterion, FailureResult
-from laminate_constitutive_model.laminate_hygrothermal import NULL_STATE, HygrothermalState
-from laminate_constitutive_model.laminate_kinematics import strain_operators_at
-from shell_fem.pre_processing.load_library.load_case import LoadCase
+from shell_fem.pre_processing import LoadCase, ShellElement
+from laminate_constitutive_model import (
+    DelaminationOnsetCriterion,
+    FailureCriterion,
+    FailureResult,
+    HygrothermalState,
+    NULL_STATE,
+    strain_operators_at,
+)
 from shell_fem.processing.static.results.containers import SolutionResult
 from shell_fem.processing.static.results.stress_recovery import ExactStressRecoverer, PointStressState, StressRecoverer
 

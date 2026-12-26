@@ -19,17 +19,16 @@ mid-side nodes on the exact geometry, so the curved elements follow it.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Callable, Dict, List, Sequence, Tuple
+from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_kinematics import KinematicModel
-from laminate_constitutive_model.laminate_mechanics import Laminate
+from laminate_constitutive_model import KinematicModel, Laminate
 
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from shell_fem.pre_processing.containers.mesh import FEAMesh
+    from shell_fem.pre_processing.containers import FEAMesh
 
 
 @dataclass
@@ -83,7 +82,7 @@ def _distort(point: Callable[[float, float], np.ndarray], ds: float, dt: float) 
     return distorted
 
 
-def _structured(
+def structured_mesh(
     nu: int,
     nv: int,
     point: Callable[[float, float], np.ndarray],
@@ -91,7 +90,7 @@ def _structured(
     kinematics: KinematicModel,
     element: str,
     edge_names: Tuple[str, str, str, str],
-    element_options: dict,
+    element_options: Optional[dict] = None,
     periodic_u: bool = False,
     distortion: float = 0.0,
 ) -> NamedMesh:
@@ -99,14 +98,15 @@ def _structured(
 
     ``periodic_u`` closes the mesh in s (s = 1 is s = 0), for full barrels; the s
     edges then have no names. ``distortion`` moves the interior nodes off the
-    parameter lines, by up to that fraction of an element (``_distort``); the
-    boundary nodes and the centre stay where they are.
+    parameter lines, by up to that fraction of an element; the boundary nodes and
+    the centre stay where they are. ``element_options`` go to every element.
     """
+    element_options = element_options or {}
     if distortion:
         if periodic_u:
             raise ValueError("a closed mesh cannot be distorted")
         point = _distort(point, distortion / nu, distortion / nv)
-    from shell_fem.pre_processing.containers.mesh import FEAMesh
+    from shell_fem.pre_processing.containers import FEAMesh
 
     if nu < 1 or nv < 1:
         raise ValueError("the number of elements in each direction must be >= 1")
@@ -189,6 +189,9 @@ def _structured(
     return NamedMesh(mesh, sets, {"all": mesh.element_ids})
 
 
+_structured = structured_mesh  # the name before the door offered it; kept for code that still imports it
+
+
 @dataclass
 class RectangularPlateBuilder:
     """nx-by-ny plate in the plane z = origin_z; node ids start at 1, row by row.
@@ -206,8 +209,8 @@ class RectangularPlateBuilder:
     def build_named(self, laminate: Laminate, kinematics: KinematicModel, **element_options) -> NamedMesh:
         x0, y0, z0 = (list(self.origin) + [0.0, 0.0, 0.0])[:3]
         point = lambda s, t: np.array([x0 + s * self.length_x, y0 + t * self.length_y, z0])  # noqa: E731
-        return _structured(self.nx, self.ny, point, laminate, kinematics, self.element,
-                           ("left", "right", "bottom", "top"), element_options)
+        return structured_mesh(self.nx, self.ny, point, laminate, kinematics, self.element,
+                               ("left", "right", "bottom", "top"), element_options)
 
     def build(self, laminate: Laminate, kinematics: KinematicModel, **element_options):
         return self.build_named(laminate, kinematics, **element_options).mesh
@@ -223,7 +226,7 @@ class CylindricalPanelBuilder:
 
     Node sets: ``x0`` and ``x1`` (the two ends) and, for open panels, ``phi0`` and
     ``phi1`` (the straight edges). ``distortion`` moves an open panel's interior
-    nodes off the grid lines (see ``_structured``).
+    nodes off the grid lines (see ``structured_mesh``).
     """
 
     radius: float
@@ -245,8 +248,8 @@ class CylindricalPanelBuilder:
             phi = np.radians(self.phi_start + s * span)
             return np.array([t * self.length, self.radius * np.cos(phi), self.radius * np.sin(phi)])
 
-        named = _structured(self.n_hoop, self.n_axial, point, laminate, kinematics, self.element,
-                            ("phi0", "phi1", "x0", "x1"), element_options, distortion=self.distortion)
+        named = structured_mesh(self.n_hoop, self.n_axial, point, laminate, kinematics, self.element,
+                                ("phi0", "phi1", "x0", "x1"), element_options, distortion=self.distortion)
         return named
 
     def _closed(self, laminate, kinematics, element_options) -> NamedMesh:
@@ -254,8 +257,8 @@ class CylindricalPanelBuilder:
             phi = np.radians(self.phi_start + 360.0 * s)
             return np.array([t * self.length, self.radius * np.cos(phi), self.radius * np.sin(phi)])
 
-        return _structured(self.n_hoop, self.n_axial, point, laminate, kinematics, self.element,
-                           ("phi0", "phi1", "x0", "x1"), element_options, periodic_u=True)
+        return structured_mesh(self.n_hoop, self.n_axial, point, laminate, kinematics, self.element,
+                               ("phi0", "phi1", "x0", "x1"), element_options, periodic_u=True)
 
     def build(self, laminate: Laminate, kinematics: KinematicModel, **element_options):
         return self.build_named(laminate, kinematics, **element_options).mesh

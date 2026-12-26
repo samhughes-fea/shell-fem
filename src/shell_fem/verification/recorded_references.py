@@ -36,7 +36,7 @@ def plate_model():
 
 def calculix_deck_sha256(model=None) -> str:
     """SHA-256 of the CalculiX deck the adapter writes for ``model`` (the plate by default)."""
-    from shell_fem.simulation_runner.backends import CalculiXDeckWriter
+    from shell_fem.simulation_runner import CalculiXDeckWriter
 
     model = model if model is not None else plate_model()
     with tempfile.TemporaryDirectory() as tmp:
@@ -46,7 +46,7 @@ def calculix_deck_sha256(model=None) -> str:
 
 def record_calculix_plate(adapter=None) -> Dict[str, Any]:
     """Run the plate through CalculiX and return the numbers to record, with provenance."""
-    from shell_fem.simulation_runner.backends import CalculiXKernelAdapter
+    from shell_fem.simulation_runner import CalculiXKernelAdapter
 
     model = plate_model()
     adapter = adapter if adapter is not None else CalculiXKernelAdapter()

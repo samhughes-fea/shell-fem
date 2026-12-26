@@ -12,7 +12,7 @@ from typing import List, Sequence
 
 import numpy as np
 
-from laminate_constitutive_model.laminate_kinematics import CLPTModel
+from laminate_constitutive_model import CLPTModel
 
 
 @dataclass(frozen=True)
