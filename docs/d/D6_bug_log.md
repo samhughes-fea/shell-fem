@@ -13,6 +13,7 @@ deleted. GitHub issues stays the live tracker.
 | [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
 | [SO-004](#so-004) | solvers | Curved shell elements give wrong natural frequencies when the laminate is offset | Fixed (#195) | [#194](https://github.com/samhughes-fea/shell-fem/issues/194) |
+| [SO-005](#so-005) | solvers | Reference case R6 leaves the glass wall out under the tape | Fixed (#199) | [#198](https://github.com/samhughes-fea/shell-fem/issues/198) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -170,6 +171,24 @@ operators, u + z θ × d, in the frame of each integration point ([R12](../r/R12
 `test_an_offset_tube_has_the_rotary_inertia_of_its_wall` and
 `test_added_mass_acts_along_the_normal_of_a_curved_element` fail without it. Example 38's
 frequencies on the curved elements move by at most 0.04%.
+
+### SO-005
+
+**Symptom:** the taped tubes of reference case R6 (Example 45, V12) are 7% too soft: their
+taped elements carry the 2 mm carbon tape alone, not the 4 mm glass wall with the tape on it.
+
+**Evidence:** the laminates of the 216 taped elements at h = 0.2 m have one layer, `tape`.
+The stored taped cylinder was softer in torsion than the bare one. Found by comparing with
+anisotropic-section-model, whose stations of the documented tube were 7% stiffer and with
+the tape alone within 1.2%.
+
+**Cause:** an element under a kernel `LayerExtent` reports the layers of the extents that
+cover it, not its host's wall, and the case passed only the tape.
+
+**Status:** Fixed (#199). The wall is an extent too, below the tape.
+`test_a_taped_element_carries_the_wall_and_the_tape` fails without it. Example 45's numbers
+and figure are regenerated: the cone extends 284.1 µm (301.9 before) and its coupled twist is
+57.0 µrad (151.1 before).
 
 ## Packaging (PK)
 
