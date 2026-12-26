@@ -59,6 +59,12 @@ The solver-kernel interface and the native, CalculiX and Nastran adapters with t
 .. autoclass:: CalculiXResultReader
    :members:
 
+.. autoclass:: shell_fem.simulation_runner.backends.CalculiXDeck
+   :members:
+
+.. autoclass:: shell_fem.simulation_runner.backends.CalculiXSteps
+   :members:
+
 ```
 
 ## Nastran
