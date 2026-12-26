@@ -210,6 +210,7 @@ __version__ = "0.2.0"
 
 import importlib as _importlib
 import warnings as _warnings
+from typing import TYPE_CHECKING as _TYPE_CHECKING
 
 # The solver backends (native, CalculiX, Nastran) are re-exported here but loaded only
 # when one is first used, so importing shell_fem never imports the external-program
@@ -232,6 +233,25 @@ _BACKENDS = frozenset({
     "UnsupportedFeatureError",
     "create_kernel",
 })
+if _TYPE_CHECKING:  # the same names, for type checkers and code scanning
+    from .simulation_runner.backends import (
+        AnalysisModel,
+        CalculiXDeckWriter,
+        CalculiXKernelAdapter,
+        CalculiXResultReader,
+        FEAKernel,
+        KernelRegistry,
+        KernelResult,
+        KernelStatus,
+        NastranDeckWriter,
+        NastranF06Reader,
+        NastranFieldFormatter,
+        NastranKernelAdapter,
+        NativePythonKernelAdapter,
+        ProcessRunner,
+        UnsupportedFeatureError,
+        create_kernel,
+    )
 
 
 # laminate_constitutive_model's names, which this package used to pass on. They work
