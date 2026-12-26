@@ -1,8 +1,10 @@
 """Labelled strip-heave added mass on shells (Newman 1977 / Theodorsen 1935).
 
 Default vibration is unchanged. The hook attaches only when a StripHeaveAddedMass
-is passed; it uses the same per-span formula as 1d-fem, spread over the chord.
+is passed; it takes the mass per area, or (deprecated) the plate formula's density and chord.
 """
+
+import warnings
 
 import numpy as np
 import pytest
@@ -87,3 +89,30 @@ def test_added_mass_skips_layered_solids(aluminium):
     assert np.allclose(Ma, 0.0)
     M = _dense(AssembleMassMatrix(named.mesh).run())
     assert float(np.linalg.norm(M)) > 0.0
+
+
+def test_given_areal_density_matches_the_deprecated_plate_input(aluminium):
+    """Both inputs give the same element matrix to the last bit; only the old one warns."""
+    chord, h = 0.5, 0.005
+    element = FEAMesh.rectangular_plate(
+        chord, 1.2, 1, 1, Laminate.from_angles(aluminium, [0.0], h), FSDTModel()).elements[0]
+    with pytest.warns(DeprecationWarning, match="removed in 0.4.0"):
+        old = StripHeaveAddedMass(rho_fluid=1025.0, chord=chord)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        new = StripHeaveAddedMass(areal_density=1025.0 * np.pi * (chord / 2.0) ** 2 / chord)
+        given = element_added_mass_matrix(element, new)
+    assert np.abs(given).max() > 0.0
+    assert np.array_equal(given, element_added_mass_matrix(element, old))
+    assert new.mass_per_length is None
+
+
+@pytest.mark.parametrize("given, match", [
+    ({}, "needs areal_density"),
+    ({"areal_density": 1.0, "rho_fluid": 1000.0, "chord": 0.2}, "not both"),
+    ({"rho_fluid": 1000.0}, "go together"),
+    ({"areal_density": -1.0}, "finite and >= 0"),
+])
+def test_mixed_or_missing_coefficients_are_refused(given, match):
+    with pytest.raises(ValueError, match=match):
+        StripHeaveAddedMass(**given)
