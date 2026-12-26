@@ -286,7 +286,8 @@ def _section_cards(lines):
 @pytest.mark.parametrize("writer, material", [(CalculiXDeckWriter, "*MATERIAL, NAME=M1"), (NastranDeckWriter, "MAT8")])
 def test_decks_take_materials_without_strength_data(tmp_path, writer, material):
     model, _ = _strip_with_alternating_stacks([Laminate.from_angles(_thick_poisson_card(), [0, 90], 1.0e-3)])
-    assert material in writer().write(model, tmp_path, "job").path.read_text(encoding="utf-8")
+    text = writer().write(model, tmp_path, "job").path.read_text(encoding="utf-8")
+    assert material in text
 
 
 def test_calculix_deck_is_in_plane_stress(model, tmp_path):
