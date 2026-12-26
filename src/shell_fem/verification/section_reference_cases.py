@@ -85,6 +85,8 @@ monoclinic about z, the most general a ply of a shell can be. ``TUBE_WALLS["gene
 is four such plies at 0 degrees with the stiffness turned by 20 degrees: the
 ``off_axis`` wall given as a material. ``tube_response`` of the two must agree, which
 checks the path from a general C through the laminate to the shell.
+
+R8, the spinning and prestressed box, is in :mod:`shell_fem.verification.rotating_benchmarks`.
 """
 
 from __future__ import annotations

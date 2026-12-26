@@ -199,6 +199,10 @@ class ShellElement(ABC):
         dNdx = np.linalg.solve(J, dN)
         return J, detJ, dNdx
 
+    def point_frame(self, xi: float, eta: float) -> np.ndarray:
+        """Rows e1, e2, e3 of the element axes at (xi, eta), the same everywhere on a flat element."""
+        return self.frame
+
     @property
     def area(self) -> float:
         return float(sum(self.jacobian(xi, eta)[1] * w for xi, eta, w in self.stiffness_rule()))
@@ -478,20 +482,21 @@ class ShellElement(ABC):
         T = self.transformation
         return T.T @ self.local_stiffness_matrix() @ T
 
-    def _inertia_per_area(self) -> np.ndarray:
-        """Mass per unit area on the local nodal DOFs, ∫ ρ L(z)^T L(z) dz.
+    def _section_inertia(self) -> np.ndarray:
+        """Second moments of the wall's density over its displacement field, ∫ ρ Φ ⊗ Φ dz.
 
-        The shell kinematics are u = u0 + z θ_y, v = v0 - z θ_x, w = w0, plus any
-        through-thickness enrichment H(z) a. θ_z is not in that field; it takes the
-        same rotary inertia as bending so a free drilling DOF does not leave the
-        mass matrix singular. z is measured from the reference surface, so a laminate
-        offset (PCOMP Z0) moves the mass centre off the nodes.
+        The displacement at height z is Φ(z) q, in the axes of the section, with
+        q = [mid-surface translation (3), its rate of change through z (3), enrichment
+        amplitudes (2m)] and Φ(z) = [I, z I, H(z)]. The result T[p, a, r, b] holds
+        ∫ ρ Φ_pa Φ_rb dz, so ∫ ρ Φ^T W Φ dz = einsum("parb,pr->ab", T, W) for any 3 x 3 W:
+        the identity gives the mass. z is measured from the reference surface, so a
+        laminate offset (PCOMP Z0) moves the mass centre off the nodes.
         """
         if self._inertia is not None:
             return self._inertia
-        d = self.dofs_per_node
-        C = np.zeros((d, d))
         basis = self.section.basis
+        k = 6 + 2 * self.n_enrichment
+        T = np.zeros((3, k, 3, k))
         pts, wts = _gauss_1d(3)
         for (z_b, z_t), ply in zip(self.laminate.ply_bounds(), self.laminate.plies):
             rho = ply.material.density
@@ -500,39 +505,54 @@ class ShellElement(ABC):
             half, mid = 0.5 * (z_t - z_b), 0.5 * (z_t + z_b)
             for g, w in zip(pts, wts):
                 z = mid + half * g
-                L = np.zeros((3, d))
-                L[0, 0] = 1.0
-                L[0, 4] = z
-                L[1, 1] = 1.0
-                L[1, 3] = -z
-                L[2, 2] = 1.0
+                phi = np.zeros((3, k))
+                phi[:, :3] = np.eye(3)
+                phi[:, 3:6] = z * np.eye(3)
                 if basis is not None:
                     H, _ = basis.evaluate(float(z))
                     for j in range(basis.n_functions):
-                        ax = 6 + 2 * j
-                        L[0, ax] += H[j, 0, 0]
-                        L[0, ax + 1] += H[j, 0, 1]
-                        L[1, ax] += H[j, 1, 0]
-                        L[1, ax + 1] += H[j, 1, 1]
-                C += rho * (L.T @ L) * (w * half)
-        rotary = float(C[3, 3] + C[4, 4])
-        if rotary <= 0.0:
-            rotary = float(C[2, 2]) * self.laminate.thickness ** 2 / 12.0
-        C[5, 5] += rotary
-        self._inertia = C
-        return C
+                        phi[:2, 6 + 2 * j:8 + 2 * j] = H[j]
+                T += np.multiply.outer(phi, phi) * (rho * w * half)
+        self._inertia = T
+        return T
+
+    def _drilling_inertia(self) -> float:
+        """Inertia per area of the drilling rotation, the sum of the two rotary inertias.
+
+        The drilling rotation is not in the displacement field; without inertia a free
+        one would leave the mass matrix singular.
+        """
+        T = self._section_inertia()
+        rotary = float(T[0, 3, 0, 3] + T[1, 4, 1, 4])
+        return rotary if rotary > 0.0 else float(T[2, 2, 2, 2]) * self.laminate.thickness ** 2 / 12.0
+
+    def _field_rows(self, xi: float, eta: float) -> Tuple[np.ndarray, np.ndarray]:
+        """Rows giving q of ``_section_inertia`` and the drilling rotation from the local DOFs.
+
+        On a flat element the fibre turns with the interpolated rotation:
+        u = u0 + z θ_y, v = v0 - z θ_x, w = w0.
+        """
+        N, _ = self.shape_functions(xi, eta)
+        d = self.dofs_per_node
+        E = np.zeros((d, d))
+        E[0, 0] = E[1, 1] = E[2, 2] = 1.0
+        E[3, 4], E[4, 3] = 1.0, -1.0
+        for j in range(6, d):
+            E[j, j] = 1.0
+        drill = np.zeros(d)
+        drill[5] = 1.0
+        return np.kron(N, E), np.kron(N, drill)
 
     def local_mass_matrix(self) -> np.ndarray:
-        """Consistent mass in local DOFs, ∫ N^T (∫ ρ L^T L dz) N dA."""
+        """Consistent mass in local DOFs, ∫ Q^T (∫ ρ Φ^T Φ dz) Q dA with Q from ``_field_rows``."""
         if self._M_local is not None:
             return self._M_local
-        C = self._inertia_per_area()
+        C, drilling = np.einsum("papb->ab", self._section_inertia()), self._drilling_inertia()
         M = np.zeros((self.n_dof, self.n_dof))
         for xi, eta, w in self.stiffness_rule():
-            N, _ = self.shape_functions(xi, eta)
+            Q, drill = self._field_rows(xi, eta)
             _, detJ, _ = self.jacobian(xi, eta)
-            # Block i, j is N_i N_j C. kron places C in that block.
-            M += np.kron(np.outer(N, N), C) * (w * detJ)
+            M += (Q.T @ C @ Q + drilling * np.outer(drill, drill)) * (w * detJ)
         self._M_local = 0.5 * (M + M.T)
         return self._M_local
 
@@ -540,6 +560,49 @@ class ShellElement(ABC):
         """Element consistent mass in global DOFs."""
         T = self.transformation
         return T.T @ self.local_mass_matrix() @ T
+
+    def _axis_in_dof_axes(self, axis: Sequence[float], frame: np.ndarray) -> np.ndarray:
+        """Cross-product matrix W of the unit spin axis in the axes of ``frame``: W v = a x v."""
+        a = np.asarray(axis, dtype=float).reshape(3)
+        a = frame @ (a / np.linalg.norm(a))
+        return np.array([[0.0, -a[2], a[1]], [a[2], 0.0, -a[0]], [-a[1], a[0], 0.0]])
+
+    def gyroscopic_matrix(self, axis: Sequence[float]) -> np.ndarray:
+        """Coriolis matrix per unit spin rate about ``axis``, G = 2 ∫ ρ u . (a x u) dV, in global DOFs.
+
+        Skew-symmetric. It uses the through-thickness displacement field and the rule of
+        the consistent mass, so rotary inertia and a laminate offset enter; the drilling
+        rotation, which is not in that field, has none.
+        """
+        T_z = self._section_inertia()
+        G = np.zeros((self.n_dof, self.n_dof))
+        for xi, eta, w in self.stiffness_rule():
+            Q, _ = self._field_rows(xi, eta)
+            _, detJ, _ = self.jacobian(xi, eta)
+            W = self._axis_in_dof_axes(axis, self.point_frame(xi, eta))
+            G += Q.T @ np.einsum("parb,pr->ab", T_z, W) @ Q * (2.0 * w * detJ)
+        T = self.transformation
+        return T.T @ (0.5 * (G - G.T)) @ T
+
+    def spin_softening_matrix(self, axis: Sequence[float]) -> np.ndarray:
+        """Spin softening per unit spin rate squared about ``axis``, ∫ ρ_A N^T (I - a a^T) N dA, in global DOFs.
+
+        The rate at which ``centrifugal_load_vector`` grows with the displacement: the
+        same areal density on the translations and the same rule, so a rigid turn about
+        the axis of a body in centrifugal prestress meets no stiffness. It is taken off
+        the stiffness.
+        """
+        d, curved = self.dofs_per_node, getattr(self, "CURVED", False)
+        W = self._axis_in_dof_axes(axis, np.eye(3) if curved else self.frame)
+        S = np.zeros((d, d))
+        S[:3, :3] = W.T @ W * self._laminate.areal_density()
+        M = np.zeros((self.n_dof, self.n_dof))
+        for xi, eta, w in self.load_rule():
+            N, _ = self.shape_functions(xi, eta)
+            _, detJ, _ = self.jacobian(xi, eta)
+            M += np.kron(np.outer(N, N), S) * (w * detJ)
+        T = self.transformation
+        return T.T @ (0.5 * (M + M.T)) @ T
 
     def membrane_prestress(self, u_elem: np.ndarray, xi: float, eta: float,
                            state: Optional[HygrothermalState] = None) -> np.ndarray:
@@ -668,7 +731,8 @@ class ShellElement(ABC):
 
         The force per unit area is rho_A omega^2 r, with r the distance vector from the
         axis and rho_A the laminate areal density. The moment of a laminate offset is
-        neglected, and the rotation is steady (no Coriolis or spin softening).
+        neglected, and the rotation is steady: Coriolis and spin softening belong to
+        motion about this state (``gyroscopic_matrix``, ``spin_softening_matrix``).
         """
         a = np.asarray(axis, dtype=float)
         a = a / np.linalg.norm(a)

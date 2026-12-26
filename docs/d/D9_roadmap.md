@@ -66,7 +66,7 @@ example; its results are compared, never handed to the section model as inputs
 | R5 | Stress near a clamp and at a ply drop (done on the R1 box; the solid detail is Example 22's: [V12](../v/V12_section_reference_cases.md), Example 44) | P7 end effects | Converges near the feature; a solid model where the shell cannot resolve it |
 | R6 | A blade with fibre angles varying per element from the ply book's rules | K4, plybook PB2 | Element angles equal the ply book's binding |
 | R7 | A ply with a general anisotropic material (done: [V12](../v/V12_section_reference_cases.md)) | G10, laminate-constitutive-model L1 | Same result as the orthotropic card when given one |
-| R8 | Prestressed and spinning boxes: natural frequencies about a centrifugal or named-load prestress, and whirl (forward and backward) about a spin axis | B1 section dynamics (G15, P8) | Spinning thin ring matches the closed form, Bryan's split included; a rotating cantilever plate's Campbell diagram |
+| R8 | Prestressed and spinning boxes: natural frequencies about a centrifugal or named-load prestress, and whirl (forward and backward) about a spin axis (done: [V12](../v/V12_section_reference_cases.md), [V9](../v/V9_vibration.md), Example 46) | B1 section dynamics (G15, P8) | Spinning thin ring matches the closed form, Bryan's split included; a rotating cantilever plate's Campbell diagram |
 
 R1 to R7 need only two small code changes, and both arrive through the laminate
 callback that exists today:
@@ -80,17 +80,13 @@ callback that exists today:
 - **R7:** the general material of laminate-constitutive-model (done; the pin is at
   0.12.0).
 
-R8 needs a feature, not a small change
-([#140](https://github.com/samhughes-fea/shell-fem/issues/140)): free vibration
-([R12](../r/R12_free_vibration.md)) and the buckling geometric stiffness exist, but
-there is no modal solve about a prestressed state, no spin-softening stiffness and no
-Coriolis matrix. Needed: a prestressed modal state that takes a static solution's
-stresses into K + K_sigma, spin softening and Coriolis matrices from the mass about a
-spin axis, and the quadratic (gyroscopic) eigen solve
-(K + K_sigma - Omega^2 M_soft) + i omega G - omega^2 M. Until then the section model
-checks its rotating spectrum against closed forms only.
+R8 needed a feature
+([#140](https://github.com/samhughes-fea/shell-fem/issues/140)), now built: modes about
+the stresses of a static solution (`vibration_modes(prestress=)`), and in the frame of a
+spinning structure with spin softening and Coriolis (`rotating_modes`,
+`campbell_diagram`, [R12](../r/R12_free_vibration.md)).
 
-Status: R1 to R7 done, R8 open. Boundaries checked on `main` at bf859e2 (v0.2.0).
+Status: R1 to R8 done.
 
 ## Later
 

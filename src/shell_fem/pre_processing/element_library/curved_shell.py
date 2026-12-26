@@ -224,6 +224,25 @@ class CurvedShellElement(ShellElement):
         frame = self._point(xi, eta)["frame"]
         return np.einsum("rk,ick->irc", frame[:2], self.nodal_frames)
 
+    def _field_rows(self, xi: float, eta: float) -> Tuple[np.ndarray, np.ndarray]:
+        """The displacement field in the axes of the point frame, from the global DOFs.
+
+        The fibre at each node turns with that node's director, u = Σ N_i (u_i + z θ_i x d_i),
+        the kinematics of the strain operators; the drilling rotation is the one about e3.
+        """
+        p = self._point(xi, eta)
+        N, frame = p["N"], p["frame"]
+        m, d = self.n_enrichment, self.dofs_per_node
+        Q, drill = np.zeros((6 + 2 * m, self.n_dof)), np.zeros(self.n_dof)
+        P = self._enrichment_projection(xi, eta) if m else np.zeros((self.N_NODES, 2, 2))
+        for i in range(self.N_NODES):
+            Q[:3, d * i:d * i + 3] = N[i] * frame
+            Q[3:6, d * i + 3:d * i + 6] = -N[i] * frame @ _skew(self.directors[i])
+            drill[d * i + 3:d * i + 6] = N[i] * frame[2]
+            for j in range(m):
+                Q[6 + 2 * j:8 + 2 * j, d * i + 6 + 2 * j:d * i + 8 + 2 * j] = N[i] * P[i]
+        return Q, drill
+
     def in_plane_operator(self, xi: float, eta: float) -> np.ndarray:
         m, d = self.n_enrichment, self.dofs_per_node
         B = np.zeros((6 + 4 * m, self.n_dof))

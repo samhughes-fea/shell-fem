@@ -92,6 +92,13 @@ Mesh convergence and the grid convergence index, the stress-distribution verifie
    :members:
 ```
 
+### <span class="sf-badge sf-module">mod</span> `verification.rotating_benchmarks`
+
+```{eval-rst}
+.. automodule:: shell_fem.verification.rotating_benchmarks
+   :members:
+```
+
 ### <span class="sf-badge sf-module">mod</span> `verification.vibration_benchmarks`
 
 ```{eval-rst}

@@ -1,16 +1,18 @@
-# R12 · Free vibration
+# R12 · Free vibration, at rest, prestressed and spinning
 
 ## 1. Problem
 
 Find the natural frequencies and mode shapes of a shell (or shell and solid) model
-about its unloaded state, on the supports a static solve would use.
+about its unloaded state, about a loaded one, or about steady rotation, on the supports a
+static solve would use.
 
 ## 2. Definitions and assumptions
 
 1. $\mathbf K_r$ is the reduced stiffness of (R6.2) and $\mathbf M_r = \mathbf T^\mathsf{T}
    \mathbf M \mathbf T$ the mass reduced on the same constraints.
-2. Small vibration about the unloaded state: no prestress enters, so the frequencies of
-   a loaded or spinning structure need its geometric stiffness added by the caller.
+2. Small vibration about a steady state found by a linear static solve. Its stresses
+   enter through the geometric stiffness $\mathbf K_\sigma$ of [R7](R7_linear_buckling.md);
+   its displacements do not move the mesh.
 3. Every element has a positive mass: shells through the density of their plies,
    layered solids through their plies' density on the three translations.
 
@@ -30,6 +32,12 @@ $C_{11} = C_{22} = C_{33}$ is the areal density, $C_{44}$ and $C_{55}$ the rotar
 inertia $\int \rho z^2\,\mathrm dz$, and the coupling terms vanish for a symmetric
 laminate. The drilling rotation is given the sum of the two rotary inertias so that the
 mass matrix is positive definite.
+
+A curved element carries global DOFs, and the fibre at a node turns with that node's
+director $\mathbf d_i$, as in its strains ([R3](R3_curved_shells.md)): the displacement is
+$\sum_i N_i (\mathbf u_i + z\, \boldsymbol\theta_i \times \mathbf d_i)$. Its components in the
+frame of the integration point take the place of $\mathbf L(z)\,\mathbf d$, and the drilling
+rotation is the one about the normal there.
 
 **Consistent mass.** With shape functions $N_i$ the element mass in local DOFs is
 
@@ -70,31 +78,142 @@ By the Rayleigh quotient, consistent mass gives an upper bound on each frequency
 discrete model; lumped mass lowers the kinetic energy of short waves and usually gives
 frequencies from below, which is what V9 shows.
 
+### 3.1 About a loaded state
+
+The second-order work of the prestress adds $\mathbf K_\sigma$ to the stiffness:
+
+\begin{equation*}
+(\mathbf K + \mathbf K_\sigma)_r\, \boldsymbol\phi = \omega^2\, \mathbf M_r\, \boldsymbol\phi .
+\tag{R12.5}
+\end{equation*}
+
+Tension raises the frequencies. Compression lowers them, to zero at the load factor of
+(R7.1).
+
+### 3.2 In a spinning frame
+
+The structure and its supports turn at the constant rate $\Omega$ about the unit vector
+$\mathbf a$ through a fixed point. Seen from the frame that turns with it, a particle at
+$\mathbf x$ from that point moves by $\mathbf u$ and has the velocity
+$\dot{\mathbf u} + \Omega\, \mathbf a \times (\mathbf x + \mathbf u)$. With
+$\mathbf W \mathbf v = \mathbf a \times \mathbf v$ the kinetic energy is
+
+\begin{equation*}
+\tfrac12 \int \rho \left( |\dot{\mathbf u}|^2
++ 2 \Omega\, \dot{\mathbf u} \cdot \mathbf W (\mathbf x + \mathbf u)
++ \Omega^2 |\mathbf W (\mathbf x + \mathbf u)|^2 \right) \mathrm dV ,
+\end{equation*}
+
+and Lagrange's equations give, besides the centrifugal load
+$\rho \Omega^2 \mathbf W^\mathsf{T} \mathbf W \mathbf x$ of the steady state,
+
+\begin{equation*}
+\mathbf M \ddot{\mathbf u} + \Omega\, \mathbf G\, \dot{\mathbf u}
++ \left( \mathbf K + \mathbf K_{\sigma 0} + \Omega^2 (\mathbf K_{\sigma 1} - \mathbf S) \right) \mathbf u = \mathbf 0 .
+\tag{R12.6}
+\end{equation*}
+
+$\mathbf K_{\sigma 1}$ is the geometric stiffness of the centrifugal load at 1 rad/s and
+$\mathbf K_{\sigma 0}$ that of the loads that do not depend on the speed.
+
+**Coriolis matrix.** $\mathbf G = 2 \int \rho\, \mathbf N^\mathsf{T} \mathbf W \mathbf N\, \mathrm dV$
+is skew-symmetric. It is integrated through the thickness as (R12.1) is, with $\mathbf W$ between
+the two factors, so rotary inertia and a laminate offset are in it. The drilling
+rotation moves no mass and has no part in it.
+
+**Spin softening.** $\mathbf S = \int \rho_A\, \mathbf N^\mathsf{T} \mathbf W^\mathsf{T} \mathbf W \mathbf N\, \mathrm dA$
+acts on the mid-surface translations alone, with the areal density $\rho_A$ and the quadrature of the
+centrifugal load: it is the rate at which that load grows as the structure moves
+outwards. The match matters: turning a free body rigidly about the axis costs nothing,
+and $\mathbf K_{\sigma 1} - \mathbf S$ gives that motion no stiffness only if both come from
+the same load.
+
+**Eigenproblem.** With $\mathbf u = \boldsymbol\phi\, e^{i \omega t}$, $\mathbf K_\Omega$ the bracket of
+(R12.6) and $\mathbf v = \dot{\mathbf u}$, the problem is linear in $\omega$:
+
+\begin{equation*}
+\begin{bmatrix} \mathbf K_\Omega & \mathbf 0 \\ \mathbf 0 & \mathbf M \end{bmatrix} \mathbf x
+= \omega\, \mathbf H\, \mathbf x , \qquad
+\mathbf H = -i \begin{bmatrix} \Omega \mathbf G & \mathbf M \\ -\mathbf M & \mathbf 0 \end{bmatrix} , \qquad
+\mathbf x = \begin{bmatrix} \boldsymbol\phi \\ i \omega \boldsymbol\phi \end{bmatrix} .
+\tag{R12.7}
+\end{equation*}
+
+Both matrices are Hermitian. While $\mathbf K_\Omega$ is positive definite every
+$\omega$ is therefore real, in pairs $\pm\omega$, and the structure is stable. Past a
+critical speed or a buckling load it is not, and $\omega$ may be complex: a mode then
+grows as $e^{-\operatorname{Im}(\omega) t}$, standing still if $\operatorname{Re}(\omega) = 0$
+(divergence). Coriolis can also hold the structure stable there.
+
+**Whirl.** The modes are complex: the points of the structure move on ellipses. The sense
+of that motion about the axis is
+
+\begin{equation*}
+\chi = \frac{-i\, \boldsymbol\phi^\mathsf{H} \mathbf G \boldsymbol\phi}{2\, \boldsymbol\phi^\mathsf{H} \mathbf M \boldsymbol\phi} ,
+\tag{R12.8}
+\end{equation*}
+
+1 where every point circles the axis the way the structure spins (forward), −1 the other
+way (backward), 0 in a plane that holds the axis. To first order in $\Omega$ a frequency changes
+by $-\chi \Omega$: forward modes are the slower ones seen from the structure.
+
+**Two checks in closed form.** For a thin inextensible ring with $n$ waves, (R12.6) gives
+$\omega = \sqrt{\omega_0^2 + \Omega^2 n^2 (n^2 - 1)^2 / (n^2 + 1)^2} \mp 2 n \Omega / (n^2 + 1)$,
+Bryan's split {cite:p}`bryan1890` about a mean raised by the hoop tension. For a
+shaft whose first bending frequencies at rest are $\omega_1$ and $\omega_2$ in its two planes,
+
+\begin{equation*}
+(\omega_1^2 - \Omega^2 - \omega^2)(\omega_2^2 - \Omega^2 - \omega^2) = 4 \Omega^2 \omega^2 ,
+\tag{R12.9}
+\end{equation*}
+
+which has an imaginary root, a divergence, for $\Omega$ between $\omega_1$ and $\omega_2$.
+
 ## 4. Algorithm
 
 Assemble $\mathbf K$ and $\mathbf M$ (consistent or lumped), add the strip-heave added
 mass when one is passed, reduce both on the constraints, solve (R12.4) densely below 800
 independent DOFs (or without SciPy) and by shift-invert Lanczos above, mass-normalise and
 expand the modes with (R6.1), then compute participation and per-element modal strain
-energy.
+energy. About a loaded state, add $\mathbf K_\sigma$ of the given static solution first and
+stop if the sum has a negative eigenvalue (counted from the pivots of a symmetric
+elimination).
+
+For a spinning structure: solve the static problem for the centrifugal load at 1 rad/s and
+for the steady loads on one factorisation; assemble the matrices of (R12.6) once and
+reduce them; at each speed form $\mathbf K_\Omega$ and find the eigenvalues of (R12.7)
+nearest a shift $\sigma$ (0 by default) from those of its shift-inverted operator, densely
+below 400 independent DOFs and by Arnoldi iteration above. Each application costs one solve with
+$\mathbf K_\Omega + i \sigma \Omega \mathbf G - \sigma^2 \mathbf M$, since the second block row of (R12.7) eliminates $\mathbf v$.
 
 ## 5. Implementation
 
 {py:func}`~shell_fem.vibration_modes`, returning {py:class}`~shell_fem.VibrationModes`;
 the stages `AssembleMassMatrix` (with `matrix="lumped"` for (R12.3), `hrz_lumped`) and
-`SolveVibrationEigenproblem` in `processing.vibration`.
+`SolveVibrationEigenproblem` in `processing.vibration`. `vibration_modes(prestress=)` for
+(R12.5). {py:func}`~shell_fem.rotating_modes` and {py:func}`~shell_fem.campbell_diagram` for
+(R12.6) to (R12.8), returning {py:class}`~shell_fem.RotatingModes`; the stages
+`AssembleRotatingSystem` and `gyroscopic_eigenpairs` in `processing.vibration.rotating`, on the elements'
+`gyroscopic_matrix` and `spin_softening_matrix`.
 
 ## 6. Limits
 
-No prestress or spin softening; no damping; the strip-heave added mass is a strip
-theory with no end or free-surface effects. Lumped mass drops the offset coupling of an
-unsymmetric laminate.
+No damping; the strip-heave added mass is a strip theory with no end or free-surface
+effects. Lumped mass drops the offset coupling of an unsymmetric laminate.
+
+The steady state is linear: the structure vibrates about the shape of its mesh. A thin
+plate set at an angle to the plane of rotation untwists enough to matter (V9), and so would a very
+flexible blade. The geometric stiffness is that of the membrane resultants only. The
+centrifugal load and the spin softening act at the reference surface, so the moment of a
+laminate offset is left out of both. A spinning model takes shells only, about one fixed axis
+through supports that turn with it: no shaft, bearings or stationary supports.
 
 ## 7. Verification
 
 Plates and a cylinder against {cite:t}`leissa1969`, {cite:t}`leissa1973plates`, the
-Navier series and Sanders' shell equations: [V9](../v/V9_vibration.md).
+Navier series and Sanders' shell equations; a spinning ring, rotating beams, a spinning
+box and CalculiX for the spinning frame: [V9](../v/V9_vibration.md).
 
 ## 8. References
 
-{cite:t}`hinton1976` for the lumping; the reference frequencies are cited in V9.
+{cite:t}`hinton1976` for the lumping; {cite:t}`bryan1890` for the ring; the reference frequencies are cited in V9.

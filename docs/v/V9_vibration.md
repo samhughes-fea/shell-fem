@@ -4,7 +4,8 @@
 
 Checks the mass matrices and the eigenproblem of [R12](../r/R12_free_vibration.md) for
 every shell element, with consistent and HRZ-lumped mass, against published and
-closed-form natural frequencies of plates and a cylinder.
+closed-form natural frequencies of plates and a cylinder. Then checks structures that
+spin or carry a load ([below](#prestressed-and-spinning-structures)).
 
 ## Method
 
@@ -62,10 +63,54 @@ outside its tolerance fails the build:
   m = 1 with n = 3 to 8 circumferential waves, and the quadratic elements match all six
   to 0.12 %.
 
+(prestressed-and-spinning-structures)=
+
+## Prestressed and spinning structures
+
+`rotating_modes` solves the vibration problem in the frame that spins with the structure
+(R12.6): centrifugal prestress, spin softening and Coriolis. The problems are in
+{py:mod}`shell_fem.verification.rotating_benchmarks` and Example 46 runs them.
+
+| Problem | Checks | Reference |
+|---|---|---|
+| Thin ring spinning about its axis, 0 to 400 rad/s, two, three and four waves | Coriolis, softening and hoop tension together | closed form of the thin ring; Bryan's split {cite:p}`bryan1890` in the inextensible limit |
+| Slender strip turning about its root, flapping and lagging | tension stiffening, softening | Euler-Bernoulli beam by Ritz, equal to {cite:t}`wright1982` |
+| Strip under a dead axial force | prestress from any load | the same beam |
+| Square plate at 0° and 45° to the plane of rotation | the same on a plate | CalculiX 2.21, S8R on the same nodes |
+| Cylinder clamped at one end, spinning about its axis | Coriolis on a shell with every edge effect | CalculiX, `*COMPLEX FREQUENCY, CORIOLIS` |
+| Box spinning about its long axis (R8) | whirl, divergence, stability above the critical speeds | (R12.9) |
+
+```{figure} ../../examples/46_spinning_structures/figures/spinning_structures.png
+:width: 100%
+
+**Figure V9.2.** The ring against its closed form, the strip against the beam, the
+cylinder against CalculiX and the R8 box against (R12.9). Drawn by
+`examples/46_spinning_structures`.
+```
+
+| Problem | Largest difference from the reference |
+|---|---|
+| Ring, 24 curved Quad8 round | 0.22% (four waves at rest); 0.01% for two waves at any speed |
+| Strip, flap; lag | 0.04%; 0.13% |
+| Cylinder over CalculiX | 0.33% at rest, 0.32% at 200 rad/s |
+| Plate at 0° over CalculiX | 1.4% at rest, 1.3% at the highest speed |
+| Plate at 45° over CalculiX | 1.4% at rest; 2.1% on its twisting mode at the highest speed |
+| R8 box, first two modes | 0.2% up to half the first critical speed; growth rate within 3.1% between them |
+
+- **The spin terms add no error of their own.** Where the shell and its reference differ
+  at rest, through the mesh or the clamp, the ratio stays the same as the speed rises.
+- **The steady state's shape is not followed.** At 45° the centrifugal load untwists the plate.
+  CalculiX vibrates it about the untwisted shape and shell-fem about the mesh, which is
+  the 2.1% above. A plate five times thinner moves by about twice its thickness at the same
+  dimensionless speed, and its twisting mode reads 8.7 against CalculiX's 10.3.
+- **A buckled state is refused.** `vibration_modes(prestress=)` goes to zero at the
+  linear buckling load of [R7](../r/R7_linear_buckling.md) and raises past it.
+
 ## Limits
 
-No prestress or spin enters the stiffness, and there is no damping. The plates are
+There is no damping. The plates of the first part are
 thin, so a thick-plate (Mindlin) reference is not tested here. Vibration in water, with
 the strip-heave added mass, is the subject of a later example.
 
-The test: `tests/test_vibration_benchmarks.py`. The example: `examples/38_free_vibration`.
+The tests: `tests/test_vibration_benchmarks.py`, `tests/test_rotating_modes.py`. The
+examples: `examples/38_free_vibration`, `examples/46_spinning_structures`.
