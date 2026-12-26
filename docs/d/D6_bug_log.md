@@ -11,6 +11,7 @@ deleted. GitHub issues stays the live tracker.
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Open | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
 | [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Not a defect (#170) | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
 | [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
+| [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -126,6 +127,26 @@ the old measure put a small bending moment in it.
 `test_a_free_heated_elliptical_tube_grows_without_changing_shape`. R4 can move back to the
 curved kernel mesh.
 
+### SO-003
+
+**Symptom:** a blade whose layup changes from element to element bends too stiffly in
+CalculiX when its deck comes from `CalculiXDeckWriter`.
+
+**Evidence:** a 20 mm plate, 1 m by 0.5 m, of one material with
+$\nu_{12} = \nu_{13} = \nu_{23} = 0.48$, bent into a cylinder by a tip force (ccx 2.21).
+Plate theory gives 3.879 mm. Elements of one thickness give 3.703 mm, and elements
+alternating in thickness by 0.01% give 1.852 mm.
+
+**Cause:** CalculiX expands shells into bricks and ties a node where neighbouring elements
+differ in thickness, offset or normal into a rigid knot. The wall there cannot change
+thickness, and with nonzero $\nu_{13}$ and $\nu_{23}$ that constraint stiffens it.
+
+**Status:** Fixed (#193). The writer sets $\nu_{13} = \nu_{23} = 0$, which shell theory
+never uses: both plates give 3.878 mm.
+`test_calculix_bends_a_plate_whose_thickness_steps_as_plate_theory` fails without it. The
+same change fixes two stops met on such models: "increase nk_" where sections differ in
+layer count, and an `AttributeError` for a material without strength data.
+
 ## Packaging (PK)
 
 ### PK-001
@@ -200,6 +221,7 @@ the open tip caused it.
 
 **Status:** Fixed (#103). The example and [V7](../v/V7_calculix.md) now give the cause.
 No solver code changes, so there is no failing test: the evidence above is the check.
+Part of the gap was [SO-003](#so-003): with that fixed it is 1.3%, from 1.9% on the same mesh.
 
 ### EX-003
 

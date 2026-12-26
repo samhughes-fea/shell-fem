@@ -110,6 +110,7 @@ def test_errors(laminates):
         BladeBuilder.from_shell_mesh(sm).build(by_label(sm, **dict(laminates, skin=thick)), FSDTModel())
 
 
+@pytest.mark.slow
 def test_beam_properties_of_flat_and_curved_kernel_meshes_agree(laminates):
     """Flat 4-node facets and curved 8-node elements on the same kernel mesh give the same beam."""
     geo = _geometry("2D-F-LC-0R", length=6.0)

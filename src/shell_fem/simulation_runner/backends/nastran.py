@@ -219,9 +219,10 @@ class NastranDeckWriter:
             mid = int(name[1:])
             e, s = material.elastic, material.strength
             a1, a2, _ = equivalent_alphas(material, alpha_state)
+            strengths = [None] * 5 if s is None else [s.Xt, s.Xc, s.Yt, s.Yc, s.S12]
             lines.append(f"$ MAT8 {mid}: {material.name}")
             lines += card("MAT8", [mid, e.E1, e.E2, e.v12, e.G12, e.G13, e.G23, float(material.density),
-                                   float(a1), float(a2), 0.0, s.Xt, s.Xc, s.Yt, s.Yc, s.S12])
+                                   float(a1), float(a2), 0.0, *strengths])
 
         lines += self._spc_cards(bcs)
         for c in bcs.constraints:

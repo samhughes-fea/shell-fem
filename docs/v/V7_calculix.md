@@ -14,14 +14,19 @@ together.
 
 The CalculiX backend ({py:class}`~shell_fem.CalculiXKernelAdapter`) writes the same mesh node
 for node, with the same laminates, supports and loads, runs `ccx` and reads its results
-back. CalculiX 2.21 is run with one thread: multithreaded runs of the 54k-DOF blade
-gave wrong and varying results.
+back. Materials are written with $\nu_{13} = \nu_{23} = 0$, which shell theory never uses:
+CalculiX ties a node where neighbouring elements differ in thickness, offset or normal
+into a rigid knot, so the wall there cannot change thickness, and with zero the bricks are
+in plane stress all the same ([bug log SO-003](../d/D6_bug_log.md#so-003)). CalculiX 2.21
+is run with one thread: multithreaded runs of the 54k-DOF blade gave wrong and varying
+results.
 
 | Model | Mesh | Loads |
 |---|---|---|
 | Plate (example 07) | 200 mm $[0/45/-45/90/0/90]$ T300/5208, simply supported; 10 × 10 Quad4 against S8R | 1 kPa and a 50 K cool-down |
 | Blade segment (example 25) | IEA 15 MW, r = 64.5 to 84.7 m; kernel Quad4 (4440) and curved Quad8 (1380) meshes | pressure, gravity, tip shear |
 | Full blade (example 32) | 10 m blade of example 29; 3129 curved Quad8 and Tri6, 53,916 DOF | aero, gravity, rotation, ULS; linear buckling |
+| Stepped plate (`tests/test_kernels.py`) | 1 m by 0.5 m, 20 mm, one material with $\nu = 0.48$; elements alternating in thickness by 0 and 0.01% | tip force in cylindrical bending |
 
 ```{figure} ../../examples/32_full_blade_calculix/figures/full_blade_calculix.png
 :width: 100%
@@ -34,16 +39,17 @@ gave wrong and varying results.
 
 | Model | Quantity | Difference |
 |---|---|---|
-| Plate | UX, UY, UZ | 0.49%, 0.58%, 1.12% of the peak |
+| Plate | UX, UY, UZ | 0.64%, 0.66%, 1.12% of the peak |
 | | $\sigma_{11}$, $\sigma_{22}$ at the centre element | 1.64%, 0.36% |
+| Stepped plate, CalculiX against plate theory | tip deflection | 0.02% |
 | Curved panel, curved Quad8 against S8R | displacement | within 0.2% |
-| Blade segment, Quad4 | tip flap, edge, twist | 0.5%, 0.4%, 0.6% |
-| Blade segment, curved Quad8 | tip flap, twist | 0.6%, 1.2% |
+| Blade segment (before SO-003), Quad4 | tip flap, edge, twist | 0.5%, 0.4%, 0.6% |
+| Blade segment (before SO-003), curved Quad8 | tip flap, twist | 0.6%, 1.2% |
 | | fibre stress in the suction cap | 5.7% of the peak |
 | Full blade, ULS | tip flap 337.3 mm against 339.2 mm | 0.6% |
 | | tip twist, fit to every node of the tip section | 0.5% |
 | | spar-cap fibre stress at the root | 0.4% |
-| Full blade, open tip (example 36), ULS | spar-box twist from its four corners, −0.4125° against −0.4030° | 2.3% |
+| Full blade, open tip (example 36), ULS | spar-box twist from its four corners, −0.4106° against −0.4053° | 1.3% |
 | Full blade, buckling | modes 1–4, load factor 1.585 against 1.570 for mode 1 | 0.9–1.0% (MAC ≥ 0.997) |
 
 ## Findings
@@ -53,11 +59,10 @@ expansion with reduced integration. The largest differences are local stresses, 
 depend on where each code samples them.
 
 CalculiX is stiffer in twist where the spar caps are offset from the skin: the spar-box
-twist of the 10 m blade is 2.3% lower in CalculiX, with or without the tip closure, and
-within 0.1% under pure torque once the caps are centred. CalculiX makes a rigid knot at
-every node where a web meets a cap, and offsets with knots deform too stiffly; about
-0.7% of the gap is the transverse shear that the native FSDT shells carry through the
-offset. Example 32's tip twist agrees within 0.5% only because it fits a rotation to
+twist of the 10 m blade is 1.3% lower in CalculiX (1.9% before SO-003 was fixed). CalculiX
+makes a rigid knot at every node where a web meets a cap, and offsets with knots deform too
+stiffly. About 0.4% of the gap is the transverse shear that the native FSDT shells carry
+through the offset. Example 32's tip twist agrees within 0.5% only because it fits a rotation to
 every node of the tip section, which the tip closure holds rigid
 ([bug log EX-002](../d/D6_bug_log.md#ex-002)).
 
@@ -65,7 +70,12 @@ every node of the tip section, which the tip closure holds rigid
 
 The comparison needs a local CalculiX; the tests that run it are skipped without one.
 CalculiX segfaults printing element results for composite shells with more than 13
-layers; the writer merges identical neighbouring plies to stay under it.
+layers; the writer merges identical neighbouring plies to stay under it. It also reserves
+too few nodes for a model whose sections change from element to element and differ in layer
+count, and stops with "increase nk_"; the writer then repeats section cards, which changes
+nothing but the room. CalculiX prints the displacement of an offset shell at the middle of
+its stack, not at the node surface, so motions along the span differ from the native
+solver's by the offset times the rotation.
 
 ## Recorded numbers
 

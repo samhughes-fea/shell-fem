@@ -65,6 +65,10 @@ Without `ccx` the script says so and stops. It takes about two minutes.
 
 ## Results
 
+These CalculiX results predate the plane-stress decks (bug log entry SO-003 in the D
+manual). With them the ply stresses agree much more closely; run the example to see its
+current numbers.
+
 | | native | CalculiX S8R | difference |
 |---|---|---|---|
 | Tip flapwise deflection, Quad4 mesh | 301.7 mm | 303.3 mm | 0.5% |
