@@ -212,7 +212,8 @@ sun = ThroughThicknessProfile.per_ply(temperature=[0.0, 5.0, 15.0, 40.0])  # fou
 loads = LoadCase("sun").set_hygrothermal(sun, element_ids=skin)
 ```
 
-The profile needs as many plies as the laminates it acts on, so set it per element group
+In the signatures, a `state` of type `ThroughThicknessState` is either of the two. The
+profile needs as many plies as the laminates it acts on, so set it per element group
 where the ply count changes. To combine it with a linear state, first write that state as
 `ThroughThicknessProfile.from_state(state, laminate)`.
 
