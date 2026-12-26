@@ -38,7 +38,7 @@ NACA 0024 segment at θ = 0°:
 |---|---|---|---|
 | EA [N] | 1.017e9 | 1.019e9 | 1.018e9 |
 | EI flap [N m²] | 1.151e7 | 1.177e7 | 1.150e7 |
-| EI edge [N m²] | 2.134e7 | 2.165e7 | 2.153e7 |
+| EI edge [N m²] | 2.131e7 | 2.165e7 | 2.153e7 |
 | GJ [N m²] | 1.899e6 | 1.891e6 | 1.128e6 |
 | Tension centre aft of the pitch axis | 49.8 mm | 50.2 mm | 50.0 mm |
 
@@ -77,6 +77,24 @@ NACA 0024 segment at θ = 0°:
   usable at 0.2 or 0.1 m, where the webs are two and three elements deep: on the same nodes it
   runs from 0.98 to 2.00 with the direction the quads are cut.
 
+## The medial trailing edge
+
+**Pressed into the room they have, the trailing edge's laminates count its material once.**
+A 1 m NACA 0024 section of one material, no webs, compared with the kernel's exact solid
+section (`section_solid_mesh`), skin elements about 10 mm wide:
+
+| Skin | Laminates | Area | Edgewise second moment |
+|---|---|---|---|
+| 3 mm | whole skins | +0.08% | +0.22% |
+| 3 mm | pressed | −0.05% | −0.16% |
+| 12 mm | whole skins | +0.53% | +1.51% |
+| 12 mm | pressed | 0.00% | −0.01% |
+
+The kernel ends the bond where the section is two plies thin, which leaves out a tip that
+shows only on the thin skin. `tests/test_blade_trailing_edge.py` holds the 12 mm case
+within 0.2% on 30 mm elements, and checks that each skin's plies are on their own face of
+the bond.
+
 ## Limits
 
 The flatback trailing edge, where PreComp counts material twice, is the largest source of difference on real blades. The
@@ -84,7 +102,8 @@ section properties come from a prismatic segment of each station, measured away 
 its ends.
 
 The tests: `tests/test_blade.py`, `tests/test_blade_loads.py`,
-`tests/test_blade_from_kernel_mesh.py`, `tests/test_isogeometric_multipatch.py`. The examples:
+`tests/test_blade_from_kernel_mesh.py`, `tests/test_blade_trailing_edge.py`,
+`tests/test_isogeometric_multipatch.py`. The examples:
 `examples/20_blade_beam_properties`, `examples/24_iea15mw_section_properties`,
 `examples/29_full_blade_loading`, `examples/34_isogeometric_blade`,
 `examples/48_blade_dkt_triangles`.

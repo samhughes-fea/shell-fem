@@ -68,7 +68,8 @@ def plies(glass, carbon, cap_angle=0.0):
 def laminates(glass, carbon, cap_angle=0.0):
     """The shell model's laminates, by the kernel's layer names: the caps sit on the skin."""
     skin, web, cap_ss, cap_ps = plies(glass, carbon, cap_angle)
-    return {"skin": skin, "web": web, "spar_cap_suction_surface": cap_ss, "spar_cap_pressure_surface": cap_ps}
+    return {"skin_suction_surface": skin, "skin_pressure_surface": skin, "shear_web_0": web, "shear_web_1": web,
+            "spar_cap_suction_surface": cap_ss, "spar_cap_pressure_surface": cap_ps}
 
 
 def thin_wall(glass, carbon, cap_angle=0.0):
@@ -96,10 +97,10 @@ def build(lams):
     (``beam_section_properties`` closes it with a rigid end rib)."""
     airfoil = Airfoil.naca4("0024")
     stations = [Station(0.0, CHORD, airfoil, pitch_axis=0.3), Station(LENGTH, CHORD, airfoil, pitch_axis=0.3)]
-    geo = BladeGeometry(stations, "2D-F-LC-0R", lams["skin"].thickness,
+    geo = BladeGeometry(stations, "2D-F-LC-0R", lams["skin_suction_surface"].thickness,
                         spar_cap_thickness=lams["spar_cap_suction_surface"].thickness,
-                        shear_web_thickness=lams["web"].thickness, web_positions=tuple(w.position for w in WEBS),
-                        pitch_axis=0.3, trailing_edge="pinch")
+                        shear_web_thickness=lams["shear_web_0"].thickness, web_positions=tuple(w.position for w in WEBS),
+                        pitch_axis=0.3)
     mesh = quadratic_shell_mesh(shell_mesh(geo, h=H, zs=list(np.linspace(0.0, LENGTH, N_SPAN + 1))), geo)
     return BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(lams, FSDTModel())
 

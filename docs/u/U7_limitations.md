@@ -7,10 +7,13 @@
   kinematics. Multi-point constraints (RBE2, RBE3, skew supports) stay linear, so they
   are exact only while the constrained nodes rotate little, and Tri6 locks as in linear
   analyses. Every other analysis is linear and small-deflection.
-- `rotating_modes` and `vibration_modes(prestress=)` vibrate the structure about the
-  shape of its mesh: the steady state adds its stresses, not its displacements, so a very
-  flexible blade that untwists under rotation is not followed. Shells only, on supports
-  that turn with the structure ([R12](../r/R12_free_vibration.md)).
+- `vibration_modes(prestress=)`, and `rotating_modes` by default, vibrate the structure
+  about the shape of its mesh: the steady state adds its stresses, not its displacements.
+  For a flexible structure that bends or untwists as it spins use
+  `rotating_modes(steady_state="nonlinear")`, which refuses hygrothermal loads. Bent
+  flat Quad8 and Tri6 are stiff on coarse meshes there (1.5% on 12 elements along a coned
+  strip); curved Quad8 is not. Shells only, on supports that turn with the structure
+  ([R12](../r/R12_free_vibration.md)).
 - There is no progressive damage or stiffness degradation: failure criteria report
   first-ply failure only.
 - Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use
@@ -65,6 +68,9 @@
   and is least accurate right at supports and free edges, where it falls back on the
   element shear force.
 - The Nastran adapter has not been run against a licensed Nastran install.
+- The isogeometric blades (`KernelBladeShell`, `KernelBladeReissnerMindlinShell`) make
+  patches of the skins and webs only, so on a medial trailing edge they leave the bond
+  out; mesh them from a blade with `trailing_edge="pinch"`.
 - The isogeometric Kirchhoff-Love patch has a dense stiffness per patch (joined patches
   go into one sparse system). Its projected membrane holds the thin hemisphere and roof
   on coarse spans, but the thin pinched cylinder still needs about 16 spans (0.64 at

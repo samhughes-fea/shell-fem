@@ -120,9 +120,11 @@ def main():
     root_cap = Laminate.from_angles(glass, [0.0] * (len(layup.plies) - 5), 1.0e-3)  # the UD plies at the root
     geo = BladeGeometry(stations, "2D-F-LC-0R", skin.thickness, spar_cap_thickness=root_cap.thickness,
                         shear_web_thickness=web.thickness, web_positions=tuple(w.position for w in WEBS),
-                        pitch_axis=0.35, trailing_edge="pinch")
+                        pitch_axis=0.35)
     mesh = quadratic_shell_mesh(shell_mesh(geo, h=H, zs=list(np.linspace(0.0, LENGTH, N_SPAN + 1))), geo)
-    blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build({"skin": skin, "web": web, "cap": root_cap}, FSDTModel())
+    laminates = {"skin_suction_surface": skin, "skin_pressure_surface": skin, "shear_web_0": web, "shear_web_1": web,
+                 "spar_cap_suction_surface": root_cap, "spar_cap_pressure_surface": root_cap}  # by the kernel's wall labels
+    blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(laminates, FSDTModel())
     mesh = blade.mesh
     # the ply book replaces the whole capped wall (its skin plies included). It is laid from
     # the outer mould line, which lies half a skin thickness outside the nodes.

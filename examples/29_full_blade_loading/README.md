@@ -12,7 +12,7 @@ it holds no private blade data:
 shell-fem meshes nothing itself. It takes the kernel's own shell mesh at h = 0.2 m, made
 curved and second order by the kernel (`kernel_mesh.quadratic_shell_mesh`, kernel
 decision 0021): 8-node quads and 6-node triangles whose mid-side nodes lie on the blade
-surface, 3129 elements and 53,916 DOFs. `BladeBuilder.from_shell_mesh` turns them into
+surface, 3144 elements and 54,102 DOFs. `BladeBuilder.from_shell_mesh` turns them into
 `quad8_curved` and `tri6` elements, which take the surface's two principal curvatures
 from their node positions (`tests/test_kernel_mesh_curvature.py` checks them against the
 kernel's k1 and k2). `blade(curved=False)` gives the kernel's linear mesh as flat
@@ -77,10 +77,10 @@ the rotation axis.
 
 | Case | Root Mx (kN m) | Root My (kN m) | Root Fz (kN) | Tip flap v (mm) | Tip edge u (mm) | Tip twist (°) | Equilibrium residual |
 |---|---|---|---|---|---|---|---|
-| aero | 76.81 | 7.68 | 0.00 | 251.3 | 11.7 | −0.270 | 9.5e-11 |
+| aero | 76.81 | 7.68 | 0.00 | 251.3 | 11.7 | −0.268 | 2.4e-10 |
 | gravity | 0.00 | 5.95 | 0.00 | −1.8 | −10.6 | 0.001 | 3.5e-11 |
 | rotation | 0.02 | 0.05 | −3.00 | 0.0 | 0.0 | −0.001 | 1.3e-12 |
-| ULS | 103.71 | 16.97 | −3.00 | 337.3 | 4.1 | −0.364 | 9.7e-11 |
+| ULS | 103.71 | 16.96 | −3.00 | 337.3 | 4.1 | −0.362 | 2.2e-10 |
 
 Root loads are the reactions of the clamped root nodes, as a resultant about the pitch
 axis at the root. The residual is the largest component of (applied load + root
@@ -97,8 +97,8 @@ warping; this is not checked.
 The ULS combination buckles at a load factor of 1.58. The mode sits in the suction-side
 skin and spar cap over the first 2 m, where the flapwise bending compression is
 largest and the panels between cap, webs and leading edge are widest. Example 30 puts the
-blade on refined ladders of both meshes. This curved mesh is within 0.1 % of the
-extrapolated buckling factor of its ladder (1.579). The earlier flat Quad4 mesh at h = 0.1 m (7534 elements,
+blade on refined ladders of both meshes. This curved mesh is within 0.5 % of the
+extrapolated buckling factor of its ladder (1.575). The earlier flat Quad4 mesh at h = 0.1 m (7534 elements,
 43,188 DOFs) gave 1.76, about 12 % high: flat facets are too stiff for the panel mode
 until they are much finer. The flat mesh also gave 1–2 % more tip deflection (342.7 mm
 at ULS).

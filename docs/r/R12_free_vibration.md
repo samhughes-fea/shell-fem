@@ -12,7 +12,8 @@ static solve would use.
    \mathbf M \mathbf T$ the mass reduced on the same constraints.
 2. Small vibration about a steady state found by a linear static solve. Its stresses
    enter through the geometric stiffness $\mathbf K_\sigma$ of [R7](R7_linear_buckling.md);
-   its displacements do not move the mesh.
+   its displacements do not move the mesh, except where §3 takes the steady state with
+   large displacements.
 3. Every element has a positive mass: shells through the density of their plies,
    layered solids through their plies' density on the three translations.
 
@@ -169,6 +170,33 @@ shaft whose first bending frequencies at rest are $\omega_1$ and $\omega_2$ in i
 
 which has an imaginary root, a divergence, for $\Omega$ between $\omega_1$ and $\omega_2$.
 
+**About the deformed shape.** (R12.6) holds the steady state's stresses, not its displacements
+$\bar{\mathbf u}$. Where the rotation bends or untwists the structure, take $\bar{\mathbf u}$ from
+the corotational equilibrium of [R8](R8_corotational.md) with the centrifugal load where the
+structure has moved to:
+
+\begin{equation*}
+\mathbf f_\text{int}(\bar{\mathbf u}) = \mathbf f_0
++ \Omega^2 \left( \mathbf f_1 + \mathbf S\, \bar{\mathbf u} \right) ,
+\tag{R12.10}
+\end{equation*}
+
+$\mathbf f_1$ being that load on the mesh at 1 rad/s and $\mathbf f_0$ the loads that do not
+depend on the speed. $\mathbf S \bar{\mathbf u}$ is exact, since the load is linear in the position.
+Small vibration about $\bar{\mathbf u}$ is (R12.6) with $\mathbf K + \mathbf K_\sigma$ replaced by the
+symmetrised tangent $\partial \mathbf f_\text{int} / \partial \mathbf u$ at $\bar{\mathbf u}$. The element
+matrices turn with the material: with $\mathbf R$ an element's best-fit rotation and
+$\mathbf L$ that rotation on each of its translation and rotation triplets,
+
+\begin{equation*}
+\mathbf M_e = \mathbf L\, \mathbf M_e^0\, \mathbf L^\mathsf{T} , \qquad
+\mathbf G_e(\mathbf a) = \mathbf L\, \mathbf G_e^0(\mathbf R^\mathsf{T} \mathbf a)\, \mathbf L^\mathsf{T} .
+\tag{R12.11}
+\end{equation*}
+
+$\mathbf S$ acts on translations alone and the areal density goes with the material, so it does not
+change.
+
 ## 4. Algorithm
 
 Assemble $\mathbf K$ and $\mathbf M$ (consistent or lumped), add the strip-heave added
@@ -186,6 +214,11 @@ nearest a shift $\sigma$ (0 by default) from those of its shift-inverted operato
 below 400 independent DOFs and by Arnoldi iteration above. Each application costs one solve with
 $\mathbf K_\Omega + i \sigma \Omega \mathbf G - \sigma^2 \mathbf M$, since the second block row of (R12.7) eliminates $\mathbf v$.
 
+With `steady_state="nonlinear"`: solve (R12.10) by Newton's method at each speed, starting
+from the last speed's solution and halving the step in $\Omega^2$ if it does not converge; then assemble
+the tangent and (R12.11) at that state and find the eigenvalues as above. Each speed costs a nonlinear
+solve and an assembly.
+
 ## 5. Implementation
 
 {py:func}`~shell_fem.vibration_modes`, returning {py:class}`~shell_fem.VibrationModes`;
@@ -193,7 +226,7 @@ the stages `AssembleMassMatrix` (with `matrix="lumped"` for (R12.3), `hrz_lumped
 `SolveVibrationEigenproblem` in `processing.vibration`. `vibration_modes(prestress=)` for
 (R12.5). {py:func}`~shell_fem.rotating_modes` and {py:func}`~shell_fem.campbell_diagram` for
 (R12.6) to (R12.8), returning {py:class}`~shell_fem.RotatingModes`; the stages
-`AssembleRotatingSystem` and `gyroscopic_eigenpairs` in `processing.vibration.rotating`, on the elements'
+`AssembleRotatingSystem`, `DeformedRotatingSystem` for (R12.10) and (R12.11), and `gyroscopic_eigenpairs` in `processing.vibration.rotating`, on the elements'
 `gyroscopic_matrix` and `spin_softening_matrix`.
 
 ## 6. Limits
@@ -201,9 +234,12 @@ the stages `AssembleMassMatrix` (with `matrix="lumped"` for (R12.3), `hrz_lumped
 No damping; the strip-heave added mass is a strip theory with no end or free-surface
 effects. Lumped mass drops the offset coupling of an unsymmetric laminate.
 
-The steady state is linear: the structure vibrates about the shape of its mesh. A thin
+By default the steady state is linear: the structure vibrates about the shape of its mesh. A thin
 plate set at an angle to the plane of rotation untwists enough to matter (V9), and so would a very
-flexible blade. The geometric stiffness is that of the membrane resultants only. The
+flexible blade: use `steady_state="nonlinear"` there. That one has the limits of
+[R8](R8_corotational.md): no hygrothermal loads, small strains within each element, and
+constraints that hold the nodes at zero. In the linear one the
+geometric stiffness is that of the membrane resultants only. In both the
 centrifugal load and the spin softening act at the reference surface, so the moment of a
 laminate offset is left out of both. A spinning model takes shells only, about one fixed axis
 through supports that turn with it: no shaft, bearings or stationary supports.

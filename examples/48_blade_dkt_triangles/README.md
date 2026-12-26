@@ -21,7 +21,8 @@ The reference is shell-fem's own curved Quad8 blade, which
 ## The model
 
 The blade is 10 m long, NACA 0030 to 0015, with a box spar of carbon caps and two glass
-webs, clamped at the root and open at the tip. Loads are Example 29's; ULS is 1.35 aero +
+webs, clamped at the root and open at the tip. Its skins run on to a pinched trailing edge,
+as in Example 36; Example 29 itself now has the kernel's medial one. Loads are Example 29's; ULS is 1.35 aero +
 1.1 gravity + 1.0 rotation. [Example 36](../36_blade_element_comparison/) runs it on DKQ
 quads. Here `triangulated` cuts every quad of the kernel's linear mesh in two and hands
 the result to the usual builder:
