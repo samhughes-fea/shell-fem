@@ -123,16 +123,14 @@ class StripHeaveAddedMass:
 def element_added_mass_matrix(element: ShellElement, model: StripHeaveAddedMass) -> np.ndarray:
     """Consistent ``M_a`` on local-normal translation from the labelled strip-heave density.
 
-    ``C_a[2, 2] = rho_A`` (local ``w`` only). ``M_a = T.T @ (∫ N^T C_a N dA) @ T``.
+    ``M_a = T.T @ (∫ rho_A n^T n dA) @ T`` with ``n`` the row that gives the translation
+    along the wall's normal, taken at each integration point on a curved element.
     """
-    d = element.dofs_per_node
-    C = np.zeros((d, d))
-    C[2, 2] = model.areal_density
     M = np.zeros((element.n_dof, element.n_dof))
     for xi, eta, w in element.stiffness_rule():
-        N, _ = element.shape_functions(xi, eta)
+        normal = element._field_rows(xi, eta)[0][2]
         _, detJ, _ = element.jacobian(xi, eta)
-        M += np.kron(np.outer(N, N), C) * (w * detJ)
+        M += np.outer(normal, normal) * (model.areal_density * w * detJ)
     M = 0.5 * (M + M.T)
     T = element.transformation
     return T.T @ M @ T
