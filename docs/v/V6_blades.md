@@ -47,9 +47,9 @@ NACA 0024 segment at θ = 0°:
 - **The curved elements match beam theory on the tube within 0.25%.** The flat Quad4
   mesh is 3–5% flexible in bending and torsion.
 - **Axial, flap and mass agree with PreComp on the IEA blade** to the mid-surface
-  correction of the wall length. Edge bending is low because the geometry kernel closes the
-  skins where their mid-surfaces meet, so the last part of the chord at the trailing edge is
-  not meshed.
+  correction of the wall length. Edge bending agrees outboard on the kernel's medial
+  trailing edge, and is low on the flatbacks, where PreComp counts its trailing-edge web
+  over skin material it also counts.
 - **Torsion and bend-twist coupling disagree with PreComp, and the shell model is the
   better of the two.** PreComp's GJ is 41% below both the shell model and thin-walled
   theory on the NACA segment, and low against the published GJ on the IEA blade too.
@@ -73,7 +73,7 @@ NACA 0024 segment at θ = 0°:
 
 ## Limits
 
-The trailing-edge closure is the largest source of difference on real blades. The
+The flatback trailing edge, where PreComp counts material twice, is the largest source of difference on real blades. The
 section properties come from a prismatic segment of each station, measured away from
 its ends.
 

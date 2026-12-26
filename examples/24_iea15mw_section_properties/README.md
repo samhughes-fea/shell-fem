@@ -46,7 +46,7 @@ output stays on your machine.
 | Mesh | The geometry kernel's curved 8-node mesh of the skin and web mid-surfaces (`quadratic_shell_mesh`), FSDT, 32 along the span, chordwise size 1.5% of the perimeter; the kernel's linear Quad4 mesh of the same partitions for the torsion comparison |
 | Skins | Each PreComp sector is a kernel sub-partition (a stepped band whose edges are mesh lines; boundaries within 0.3% of the chord of a partition end dropped); every skin element takes its sector's laminate, laid from the outer mould line inward as PreComp has it |
 | Webs | The kernel's webs at the PreComp web positions, between the skins' mid-surfaces |
-| Trailing edge | The kernel closes the skin mid-surfaces where they meet, so the flatback trailing-edge web is left out and the last part of the chord is not meshed (see Results) |
+| Trailing edge | The kernel's medial trailing edge (decision 0030): the profile keeps its blunt or flatback trailing edge, whose aft face is a `trailing_edge_closure` partition carrying PreComp's trailing-edge web laminate; where the section ends thinner than its plies, the `trailing_edge_bond` carries both sides' laminae pressed into its thickness |
 
 ```bash
 python examples/24_iea15mw_section_properties/iea15mw_section_properties.py
@@ -92,13 +92,15 @@ What the comparison shows, in words:
   takes each laminate's area as its mould-line length × thickness. The shell model,
   on the mid-surface, takes the mid-wall length, which is shorter by about π t
   around a closed section: a factor of 1 − t/2R on a tube.
-- **Edge bending: below PreComp, from the trailing edge.** The geometry kernel meshes the
-  skins on their mid-surfaces and closes them where they meet, so on a sharp trailing edge
-  the last part of the chord, where the skins are closer together than the skin is thick, is
-  not meshed. The glass trailing-edge reinforcement sits there, at the largest distance from
-  the tension centre, so edgewise stiffness loses most. At the flatback stations the kernel
-  also has no trailing-edge web, so the flatback is pinched shut. A trailing-edge closure
-  that keeps the full chord is a geometry kernel to-do.
+- **Edge bending: on PreComp's outboard, below it on the flatbacks, where PreComp counts
+  the trailing-edge web twice.** On the flatbacks PreComp runs its trailing-edge web over
+  the whole height of the aft face while both skins already fill most or all of that face,
+  so it counts the same material twice at the largest distance from the tension centre.
+  An area integral that counts each piece of material once lies between the shell model
+  and PreComp there, close to the shell model (anisotropic-section-model#436). Before the
+  medial trailing edge, this example also closed the outboard trailing edges by bringing
+  both surfaces together over the last 10% of the chord, which took most of the edgewise
+  gap there (bug log EX-004).
 - **Shear centre: follows the published data, not PreComp.** PreComp puts the shear centre
   on top of the tension centre at every station; the shell model puts it further forward,
   between the webs, as the published data does.
