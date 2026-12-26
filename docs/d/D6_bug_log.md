@@ -12,7 +12,7 @@ deleted. GitHub issues stays the live tracker.
 | [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Not a defect (#170) | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
 | [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
-| [SO-004](#so-004) | solvers | Curved shell elements give wrong natural frequencies when the laminate is offset | Fixed (#PRNUM) | [#194](https://github.com/samhughes-fea/shell-fem/issues/194) |
+| [SO-004](#so-004) | solvers | Curved shell elements give wrong natural frequencies when the laminate is offset | Fixed (#195) | [#194](https://github.com/samhughes-fea/shell-fem/issues/194) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -163,7 +163,7 @@ for the same reason, which is too small to see on a thin centred wall (the
 [V9](../v/V9_vibration.md) cylinder). The strip-heave added mass had the same fault: it
 acted along global z instead of along the normal.
 
-**Status:** Fixed (#PRNUM). The mass is built from the displacement field of the strain
+**Status:** Fixed (#195). The mass is built from the displacement field of the strain
 operators, u + z θ × d, in the frame of each integration point ([R12](../r/R12_free_vibration.md)).
 `test_frequencies_of_an_offset_curved_element_do_not_depend_on_its_attitude`,
 `test_an_offset_tube_has_the_rotary_inertia_of_its_wall` and
