@@ -44,6 +44,7 @@ from laminate_constitutive_model.laminate_kinematics import (
     generalized_hygrothermal,
 )
 from laminate_constitutive_model.laminate_mechanics import Laminate
+from shell_fem.pre_processing.element_library._vectors import cross3
 
 STANDARD_DOFS = 6
 WARPING_WARN_RATIO = 0.05
@@ -174,7 +175,7 @@ class ShellElement(ABC):
             edge = X[1] - X[0]
             e1 = edge - np.dot(edge, e3) * e3
         e1 /= np.linalg.norm(e1)
-        e2 = np.cross(e3, e1)
+        e2 = cross3(e3, e1)
         self.frame = np.vstack([e1, e2, e3])  # rows: local axes in global components
         local = (X - centre) @ self.frame.T
         self.local_xy = local[:, :2]
@@ -868,7 +869,7 @@ class Quad4ShellElement(ShellElement):
 
     def _normal_estimate(self):
         X = self.coordinates
-        return np.cross(X[2] - X[0], X[3] - X[1])
+        return cross3(X[2] - X[0], X[3] - X[1])
 
     def _covariant_shear_row(self, xi: float, eta: float, direction: int) -> np.ndarray:
         """Row of the covariant shear strain gamma_{xi z} (direction 0) or gamma_{eta z} (1)."""
@@ -942,7 +943,7 @@ class Tri3ShellElement(ShellElement):
 
     def _normal_estimate(self):
         X = self.coordinates
-        return np.cross(X[1] - X[0], X[2] - X[0])
+        return cross3(X[1] - X[0], X[2] - X[0])
 
     def _covariant_row(self, r: float, s: float, direction) -> np.ndarray:
         """Covariant shear strain row along natural direction 0 (r), 1 (s) or 'q' (s - r)."""
@@ -1029,7 +1030,7 @@ class Quad8ShellElement(ShellElement):
 
     def _normal_estimate(self):
         X = self.coordinates
-        return np.cross(X[2] - X[0], X[3] - X[1])
+        return cross3(X[2] - X[0], X[3] - X[1])
 
     def _gamma0_operator(self, xi, eta):
         return self.direct_shear_B(xi, eta)

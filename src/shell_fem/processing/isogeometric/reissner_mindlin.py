@@ -58,6 +58,7 @@ import numpy as np
 
 from laminate_constitutive_model.laminate_kinematics import FSDTModel
 from laminate_constitutive_model.laminate_mechanics import Laminate
+from shell_fem.pre_processing.element_library._vectors import cross3
 from shell_fem.processing.isogeometric.basis import BSplineBasis
 from shell_fem.processing.isogeometric.kirchhoff_love import AXES, EDGES, KirchhoffLovePatch, _Point
 
@@ -173,8 +174,8 @@ class ReissnerMindlinPatch(KirchhoffLovePatch):
         g, N = point.geometry, point.N
         a1, a2, a3, j, T, frame = self._frame(g)
         a = (a1, a2)
-        normal_rate = (np.cross(g["x_ss"], a2) + np.cross(a1, g["x_st"]),
-                       np.cross(g["x_st"], a2) + np.cross(a1, g["x_tt"]))
+        normal_rate = (cross3(g["x_ss"], a2) + cross3(a1, g["x_st"]),
+                       cross3(g["x_st"], a2) + cross3(a1, g["x_tt"]))
         a3_d = tuple((r - np.dot(r, a3) * a3) / j for r in normal_rate)  # a_3,s and a_3,t
         N0, dN = N[0][:, None], (N[1][:, None], N[2][:, None])
         nb = N.shape[1]
@@ -187,10 +188,10 @@ class ReissnerMindlinPatch(KirchhoffLovePatch):
         cov_b = []
         for al, be in ((0, 0), (1, 1), (0, 1)):
             u_part = 0.5 * (dN[be] * a3_d[al] + dN[al] * a3_d[be])
-            theta_part = 0.5 * (dN[be] * np.cross(a3, a[al]) + N0 * np.cross(a3_d[be], a[al])
-                                + dN[al] * np.cross(a3, a[be]) + N0 * np.cross(a3_d[al], a[be]))
+            theta_part = 0.5 * (dN[be] * cross3(a3, a[al]) + N0 * cross3(a3_d[be], a[al])
+                                + dN[al] * cross3(a3, a[be]) + N0 * cross3(a3_d[al], a[be]))
             cov_b.append(row(u_part, theta_part))
-        cov_s = np.vstack([row(dN[al] * a3, N0 * np.cross(a3, a[al])) for al in (0, 1)])
+        cov_s = np.vstack([row(dN[al] * a3, N0 * cross3(a3, a[al])) for al in (0, 1)])
         metric = np.array([[a1 @ a1, a1 @ a2], [a1 @ a2, a2 @ a2]])
         contra = np.linalg.solve(metric, np.vstack([a1, a2]))
         e1, e2 = frame[0], frame[1]
