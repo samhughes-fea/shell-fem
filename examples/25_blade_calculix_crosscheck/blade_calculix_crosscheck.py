@@ -66,9 +66,10 @@ WORK_DIR = Path(__file__).resolve().parent / "calculix_run"
 
 def build(options):
     # CalculiX expands each shell into a brick its laminate thick; the curved slivers
-    # where the kernel folds the skins together at the trailing edge are straightened
+    # where the kernel folds the skins together at the trailing edge are straightened (the pinched
+    # trailing edge this cross-check was made on; example 24 uses the medial one)
     blade = build_segment(ROOT, LENGTH, tip_chord=TIP["chord"], twist=(ROOT["twist_deg"], TIP["twist_deg"]),
-                          straighten_slivers=True, **options)
+                          straighten_slivers=True, trailing_edge="pinch", **options)
     rise = lambda q: (lambda x: q * (1.0 + 0.3 * x[2] / LENGTH))  # noqa: E731
     load = LoadCase("operating").add_body_load(GRAVITY)
     upper = [e for name, ids in blade.element_sets.items() if name.endswith("_ss") for e in ids]
