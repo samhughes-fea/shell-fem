@@ -9,6 +9,9 @@ mode and where it occurs. Per element it also keeps the governing ply, the ply w
 largest index. The stresses come from the same recoverer as ``ResultsExtractor``, with
 the generalised strains of each point computed once for all its plies.
 
+``named_ply_failure`` follows a ply by its name instead of its place in the laminate: the
+worst index of each named ply (see ``Layup``) over the whole mesh.
+
 ``failure_envelope`` takes the field of several load cases and keeps, per element and
 ply, the worst one and which case it came from.
 
@@ -23,11 +26,11 @@ from typing import Dict, Mapping, Optional, Sequence
 
 import numpy as np
 
-from laminate_constitutive_model import FailureCriterion
+from laminate_constitutive_model import NULL_STATE, FailureCriterion
 from shell_fem.pre_processing import LoadCase
 from shell_fem.processing.static.results.containers import SolutionResult
 from shell_fem.processing.static.results.results_extractor import ResultsExtractor
-from shell_fem.processing.static.results.stress_recovery import ExactStressRecoverer
+from shell_fem.processing.static.results.stress_recovery import ExactStressRecoverer, StressRecoverer
 
 DEFAULT_POSITIONS = ("bottom", "mid", "top")
 
@@ -155,6 +158,30 @@ def ply_failure_field(solution: SolutionResult, criterion: FailureCriterion, loa
                            n_plies, index, ratio, mode, location, zs)
 
 
+def named_ply_failure(solution: SolutionResult, criterion: FailureCriterion, load_case: Optional[LoadCase] = None,
+                      recoverer: Optional[StressRecoverer] = None) -> Dict[str, Dict[str, object]]:
+    """Highest failure index of each named ply over the shell elements (at the ply mid-planes).
+
+    Returns {ply name: {"index", "element", "strength_ratio", "mode"}}. The hygrothermal
+    states come from ``load_case`` (the solution's load case by default).
+    """
+    recoverer = recoverer or ExactStressRecoverer(solution.mesh.hygrothermal_engine)
+    load_case = load_case or solution.load_case
+    highest: Dict[str, float] = {}
+    worst: Dict[str, Dict[str, object]] = {}
+    for element in solution.mesh.shell_elements:
+        u = solution.element_displacements(element.element_id)
+        state = load_case.state_for(element.element_id) if load_case is not None else NULL_STATE
+        for point in recoverer.ply_midplane_states(element, u, state=state):
+            ply = element.laminate.plies[point.ply_index]
+            result = criterion.evaluate(point.material_stress_3d(), ply.material.strength)
+            if ply.name not in worst or result.index > highest[ply.name]:
+                highest[ply.name] = result.index
+                worst[ply.name] = {"index": float(result.index), "element": element.element_id,
+                                   "strength_ratio": float(result.strength_ratio), "mode": result.mode.value}
+    return worst
+
+
 @dataclass
 class FailureEnvelope:
     """The worst of several load cases per element and ply: ``field`` holds the values, ``case`` (n, P) the names."""
@@ -195,4 +222,5 @@ def failure_envelope(fields: Mapping[str, PlyFailureField]) -> FailureEnvelope:
     return FailureEnvelope(field, case)
 
 
-__all__ = ["DEFAULT_POSITIONS", "FailureEnvelope", "PlyFailureField", "failure_envelope", "ply_failure_field"]
+__all__ = ["DEFAULT_POSITIONS", "FailureEnvelope", "PlyFailureField", "failure_envelope", "named_ply_failure",
+           "ply_failure_field"]

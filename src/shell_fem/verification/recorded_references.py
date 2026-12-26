@@ -78,7 +78,7 @@ def recorded_displacements(record: Mapping[str, Any]) -> Dict[int, np.ndarray]:
 
 def recorded_profile(record: Mapping[str, Any], source: Optional[str] = "calculix"):
     """The recorded centre-element ply stresses as a ``ThicknessProfile`` in fibre axes."""
-    from shell_fem.verification.benchmark_stress import ThicknessProfile
+    from shell_fem.processing import ThicknessProfile
 
     data = record["profile"]
     values = np.column_stack([data[c] for c in PROFILE_COMPONENTS])

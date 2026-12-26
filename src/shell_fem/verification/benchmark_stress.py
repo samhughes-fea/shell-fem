@@ -7,36 +7,7 @@ from typing import Dict, Iterable, List, Mapping, Optional, Sequence
 
 import numpy as np
 
-
-@dataclass(frozen=True)
-class ThicknessProfile:
-    """Stress components sampled through the thickness at one in-plane location.
-
-    ``values`` has shape (n_points, n_components); ``z`` is measured from the mid-plane.
-    ``frame`` is 'global' (shell axes) or 'material' (fibre axes).
-    """
-
-    element_id: int
-    z: np.ndarray
-    values: np.ndarray
-    components: tuple
-    frame: str = "global"
-    source: str = ""
-
-    def __post_init__(self) -> None:
-        z = np.asarray(self.z, dtype=float).ravel()
-        values = np.asarray(self.values, dtype=float)
-        if values.ndim == 1:
-            values = values.reshape(-1, 1)
-        if values.shape != (z.size, len(self.components)):
-            raise ValueError(
-                f"values shape {values.shape} does not match {z.size} points x {len(self.components)} components"
-            )
-        object.__setattr__(self, "z", z)
-        object.__setattr__(self, "values", values)
-
-    def component(self, name: str) -> np.ndarray:
-        return self.values[:, self.components.index(name)]
+from shell_fem.processing import ThicknessProfile
 
 
 @dataclass(frozen=True)

@@ -73,7 +73,7 @@ It takes about two and a half minutes, most of it writing the ply-by-ply VTK fil
    more plies stop at once than allowed, and `ply_table(...)` gives the area and
    mass of each ply (163 kg of cap).
 
-4. **Results per ply.** After the solve, `layup.ply_failure(solution, TsaiWuCriterion())`
+4. **Results per ply.** After the solve, `named_ply_failure(solution, TsaiWuCriterion())`
    returns the highest index of each named ply and where it occurs.
 
 5. **Beam check.** `beam_reference` in the script treats the segment as a beam. At

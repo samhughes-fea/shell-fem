@@ -4,8 +4,8 @@
 with the internal force and consistent tangent of ``AssembleTangentSystem``
 (element-independent corotational shells: large displacements and rotations,
 small strains). ``GeometricNonlinearRunner`` steps the load; ``ArcLengthEquilibrium``
-takes one Crisfield arc-length step for ``ArcLengthRunner``. Follower pressure is not
-implemented; ``geometric_nonlinearity_scope`` lists the gap.
+takes one Crisfield arc-length step for ``ArcLengthRunner``. ``AssembleFollowerPressure``
+adds a pressure along the current normal; ``geometric_nonlinearity_scope`` lists what is missing.
 ``ModalImperfection`` seeds a geometric imperfection from linear buckling modes.
 """
 

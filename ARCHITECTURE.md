@@ -68,12 +68,9 @@ the directory imports them from there, not from the module behind it:
 `from shell_fem.pre_processing import FEAMesh`. Modules of one directory import each
 other directly. `tests/golden/doors.txt` lists what does not follow this yet.
 
-Two imports point up today. They are debts to remove, not patterns to copy:
-
-- `pre_processing.property_library.layup` imports `ExactStressRecoverer` from
-  `processing.static` inside a function.
-- `simulation_runner.backends` imports `ThicknessProfile` from
-  `verification.benchmark_stress`.
+One import points up today. It is a debt to remove, not a pattern to copy: the deprecated
+`Layup.ply_failure` imports `named_ply_failure` from `processing` inside the method, and
+goes in 0.4.0.
 
 `tests/test_import_boundary.py` checks the suite boundary only; it does not yet check
 these inner layers.

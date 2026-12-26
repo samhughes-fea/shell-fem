@@ -21,7 +21,7 @@ tool under the mesh surface, ``"top"`` for the opposite, ``"mid"`` for a symmetr
 taper.
 
 Ply names are carried into each element's plies, so results can be collected per
-named ply across the whole part (``Layup.ply_failure``).
+named ply across the whole part (``named_ply_failure`` of the static results).
 
 Fibre angles
 ------------
@@ -38,6 +38,7 @@ A ply's ``angle`` is measured from the element material axis unless the ply has 
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
 
@@ -282,32 +283,14 @@ class Layup:
         ]
 
     def ply_failure(self, solution, criterion, load_case=None, recoverer=None) -> Dict[str, dict]:
-        """Highest failure index of each named ply over the mesh (at the ply mid-planes).
-
-        Returns {ply name: {"index", "element", "strength_ratio", "mode"}}. The
-        hygrothermal states come from ``load_case`` (the solution's load case by default).
+        """Deprecated: ``named_ply_failure(solution, criterion)`` of
+        ``shell_fem.processing.static.results.ply_failure``, which returns the same. Goes in 0.4.0.
         """
-        from laminate_constitutive_model import NULL_STATE
-        from shell_fem.processing import ExactStressRecoverer
+        from shell_fem.processing import named_ply_failure
 
-        recoverer = recoverer or ExactStressRecoverer(solution.mesh.hygrothermal_engine)
-        load_case = load_case or solution.load_case
-        worst: Dict[str, dict] = {}
-        for element in _shells(solution.mesh):
-            u = solution.element_displacements(element.element_id)
-            state = load_case.state_for(element.element_id) if load_case is not None else NULL_STATE
-            for point in recoverer.ply_midplane_states(element, u, state=state):
-                ply = element.laminate.plies[point.ply_index]
-                result = criterion.evaluate(point.material_stress_3d(), ply.material.strength)
-                best = worst.get(ply.name)
-                if best is None or result.index > best["index"]:
-                    worst[ply.name] = {
-                        "index": float(result.index),
-                        "element": element.element_id,
-                        "strength_ratio": float(result.strength_ratio),
-                        "mode": result.mode.value,
-                    }
-        return worst
+        warnings.warn("Layup.ply_failure is now named_ply_failure in shell_fem.processing.static.results.ply_failure; "
+                      "the method goes in 0.4.0", DeprecationWarning, stacklevel=2)
+        return named_ply_failure(solution, criterion, load_case, recoverer)
 
 
 def _shells(mesh):

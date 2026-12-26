@@ -10,6 +10,7 @@ from shell_fem.processing.static.results.containers import (
     PlyPointField,
     SolidPointField,
     SolutionResult,
+    ThicknessProfile,
 )
 from shell_fem.processing.static.results.deflection import DeflectionProfile, deflection_profile
 from shell_fem.processing.static.results.equilibrium import EquilibriumStressRecoverer, InterfaceCheck
@@ -18,6 +19,7 @@ from shell_fem.processing.static.results.ply_failure import (
     FailureEnvelope,
     PlyFailureField,
     failure_envelope,
+    named_ply_failure,
     ply_failure_field,
 )
 from shell_fem.processing.static.results.results_extractor import (
@@ -52,10 +54,12 @@ __all__ = [
     "SolidPointField",
     "SolutionResult",
     "StressRecoverer",
+    "ThicknessProfile",
     "combine_solutions",
     "deflection_profile",
     "extrapolation_matrix",
     "failure_envelope",
+    "named_ply_failure",
     "outer_ply_stress_strain",
     "ply_failure_field",
     "ply_stack_stress_strain",

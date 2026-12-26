@@ -16,9 +16,9 @@ from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
-from shell_fem.verification import ThicknessProfile
 from laminate_constitutive_model import Laminate
 from shell_fem.pre_processing import BoundaryConditions, FEAMesh, LoadCase
+from shell_fem.processing import ThicknessProfile
 
 GLOBAL_COMPONENTS = ("sxx", "syy", "txy", "tyz", "txz")
 MATERIAL_COMPONENTS = ("s11", "s22", "t12", "t23", "t13")

@@ -2,9 +2,7 @@
 
     pre_processing  <-  processing  <-  simulation_runner  <-  post_processing / verification
 
-Each layer imports only the layers to its left (and itself). The one exception is
-``verification.benchmark_stress``, a dependency-free container (``ThicknessProfile``)
-that the solver backends use.
+Each layer imports only the layers to its left (and itself).
 """
 
 import ast
@@ -28,13 +26,13 @@ LAYERS = ["pre_processing", "processing", "simulation_runner", "post_processing"
 ALLOWED = {
     "pre_processing": {"pre_processing"},
     "processing": {"pre_processing", "processing"},
-    "simulation_runner": {"pre_processing", "processing", "simulation_runner", "verification"},
+    "simulation_runner": {"pre_processing", "processing", "simulation_runner"},
     "post_processing": {"pre_processing", "processing", "simulation_runner", "post_processing"},
     "verification": {"pre_processing", "processing", "simulation_runner", "verification"},
 }
 
-# Known exception: Layup.ply_failure reads a solved result (a lazy import inside the method).
-# It moves to processing/static/results with the per-ply failure field.
+# Known exception: the deprecated Layup.ply_failure calls named_ply_failure (a lazy import inside
+# the method). It goes in 0.4.0.
 EXCEPTIONS = {"pre_processing/property_library/layup.py imports shell_fem.processing"}
 
 
@@ -57,9 +55,9 @@ def test_layers_import_in_one_direction_only():
     assert wrong == []
 
 
-def test_benchmark_stress_imports_nothing_from_shell_fem():
-    path = ROOT / "verification" / "benchmark_stress.py"
-    assert [target for target, _ in _shell_fem_imports(path)] == []
+def test_thickness_profile_keeps_its_old_path():
+    old = importlib.import_module("shell_fem.verification.benchmark_stress")
+    assert old.ThicknessProfile is shell_fem.ThicknessProfile
 
 
 def test_top_level_has_only_the_package_entry_points():
