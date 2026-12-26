@@ -57,6 +57,7 @@ import numpy as np
 
 from laminate_constitutive_model.laminate_kinematics import integrate_abd
 from laminate_constitutive_model.laminate_mechanics import Laminate
+from shell_fem.pre_processing.element_library._vectors import cross3
 from shell_fem.processing.isogeometric.basis import BSplineBasis
 
 EDGES = ("s0", "s1", "t0", "t1")
@@ -167,14 +168,14 @@ class KirchhoffLovePatch:
 
     def _frame(self, g: Dict[str, np.ndarray]):
         a1, a2 = g["x_s"], g["x_t"]
-        n = np.cross(a1, a2)
+        n = cross3(a1, a2)
         j = float(np.linalg.norm(n))
         a3 = n / j
         e1 = self.material_axis - np.dot(self.material_axis, a3) * a3
         if np.linalg.norm(e1) < 1e-8 * max(np.linalg.norm(self.material_axis), 1e-300):
             e1 = a1 - np.dot(a1, a3) * a3
         e1 = e1 / np.linalg.norm(e1)
-        e2 = np.cross(a3, e1)
+        e2 = cross3(a3, e1)
         metric = np.array([[a1 @ a1, a1 @ a2], [a1 @ a2, a2 @ a2]])
         contra = np.linalg.solve(metric, np.vstack([a1, a2]))  # rows a^1, a^2
         c = np.array([[e1 @ contra[0], e1 @ contra[1]], [e2 @ contra[0], e2 @ contra[1]]])  # c[i, a] = e_i . a^a
@@ -195,7 +196,7 @@ class KirchhoffLovePatch:
         for key, idx in (("x_ss", 3), ("x_tt", 5), ("x_st", 4)):
             x_ab = g[key]
             w = x_ab - np.dot(x_ab, a3) * a3
-            rows.append((-(N[idx][:, None] * a3 + (d1 * np.cross(a2, w) + d2 * np.cross(w, a1)) / j)).ravel())
+            rows.append((-(N[idx][:, None] * a3 + (d1 * cross3(a2, w) + d2 * cross3(w, a1)) / j)).ravel())
         cov_b = np.vstack(rows)
         return T @ cov_m, T @ cov_b, j, frame
 
@@ -239,11 +240,11 @@ class KirchhoffLovePatch:
         """
         p = self._evaluate(s, t)
         a1, a2 = p.geometry["x_s"], p.geometry["x_t"]
-        n = np.cross(a1, a2)
+        n = cross3(a1, a2)
         a3 = n / np.linalg.norm(n)
         metric = np.array([[a1 @ a1, a1 @ a2], [a1 @ a2, a2 @ a2]])
         contra = np.linalg.solve(metric, np.vstack([a1, a2]))
-        m = np.cross(tau, a3)
+        m = cross3(tau, a3)
         c1, c2 = float(contra[0] @ m), float(contra[1] @ m)
         row = -((c1 * p.N[1] + c2 * p.N[2])[:, None] * a3[None, :]).ravel()
         across = 0 if abs(c1) * np.linalg.norm(a1) >= abs(c2) * np.linalg.norm(a2) else 1
@@ -358,7 +359,7 @@ class KirchhoffLovePatch:
         """A load per unit area: a global 3-vector, or a callable of the surface point x."""
         for s, t, w in self._quadrature():
             p = self._evaluate(s, t)
-            j = float(np.linalg.norm(np.cross(p.geometry["x_s"], p.geometry["x_t"])))
+            j = float(np.linalg.norm(cross3(p.geometry["x_s"], p.geometry["x_t"])))
             q = np.asarray(traction(p.geometry["x"]) if callable(traction) else traction, dtype=float)
             for k, cp in enumerate(p.ids):
                 self._F[self.dofs_per_control * cp: self.dofs_per_control * cp + 3] += p.N[0, k] * q * (w * j)
@@ -390,7 +391,7 @@ class KirchhoffLovePatch:
         """A pressure along the surface normal a_3 = x_s x x_t (positive along it)."""
         for s, t, w in self._quadrature():
             p = self._evaluate(s, t)
-            n = np.cross(p.geometry["x_s"], p.geometry["x_t"])  # |n| = j: the area element is included
+            n = cross3(p.geometry["x_s"], p.geometry["x_t"])  # |n| = j: the area element is included
             for k, cp in enumerate(p.ids):
                 self._F[self.dofs_per_control * cp: self.dofs_per_control * cp + 3] += p.N[0, k] * pressure * n * w
         return self
