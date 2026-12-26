@@ -5,7 +5,11 @@ does it at blade scale: a 20 m outboard segment of the IEA 15 MW published blade
 with its published layup, under an operating-type load. The same analysis model
 goes to both solvers, once meshed with Quad4 shells and once with curved Quad8.
 
-![Deflection, twist, spar-cap fibre stress and ply stresses through a sandwich panel, native against CalculiX](figures/blade_calculix_crosscheck.png)
+The results are computed from private blade data, so no number or figure is committed
+([G-0026](https://github.com/samhughes-fea/repository-guidelines/blob/main/decisions/G-0026-public-reference-designs-can-be-local.md)).
+The script prints the comparison and draws `figures/blade_calculix_crosscheck.png`
+(git-ignored). [Example 32](../32_full_blade_calculix/) shows the same check with its results
+on a blade defined in this repository.
 
 ## The model
 
@@ -65,49 +69,23 @@ Without `ccx` the script says so and stops. It takes about two minutes.
 
 ## Results
 
-These CalculiX results predate the plane-stress decks (bug log entry SO-003 in the D
-manual). With them the ply stresses agree much more closely; run the example to see its
-current numbers.
+The script prints, for both meshes, the tip deflections and twist and the ply stresses of the
+two solvers, and draws four panels:
 
-| | native | CalculiX S8R | difference |
-|---|---|---|---|
-| Tip flapwise deflection, Quad4 mesh | 301.7 mm | 303.3 mm | 0.5% |
-| Tip edgewise deflection, Quad4 mesh | −26.3 mm | −26.4 mm | 0.4% |
-| Tip twist, Quad4 mesh | 0.786° | 0.781° | 0.6% |
-| Tip flapwise deflection, curved Quad8 mesh | 300.8 mm | 302.5 mm | 0.6% |
-| Tip twist, curved Quad8 mesh | 0.827° | 0.817° | 1.2% |
-| Flapwise displacement, every node (Quad4 mesh) | | | max 0.8% of the peak |
-| Fibre stress in the suction cap at a quarter span | | | max 5.7% of the peak |
-| σ22 and τ12 in the sandwich panel at a quarter span | | | max 3.5% of the peak |
+- **Top left:** flapwise and edgewise deflection along the segment.
+- **Top right:** twist. The flap load acts away from the shear centre, so the segment twists;
+  the kink near the tip is where the tip forces go in on the web and skin nodes (the same
+  nodal forces in both solvers). The curved mesh is twice as coarse around the section.
+- **Bottom left:** fibre stress in the carbon of both caps.
+- **Bottom right:** ply stresses through the suction-side sandwich panel at a quarter span:
+  the glass faces carry the load and the foam core next to nothing.
 
-Runtimes on four busy cores: native 12 s, CalculiX 9 s for the Quad4 model (13,380 S8R
-nodes after promotion).
-
-The tip deflects 0.5% more in CalculiX than in the native solver. With the earlier
-station mesher's smoothed mid-surface (no offsets outside the blends, and a
-flatback web) the two were within 0.2%. On the kernel mesh every sector laminate is
-laid from the mould line and offset from the nodes, which CalculiX's brick expansion
-takes in 3D and the shell through its offset stiffness, so those offsets are the
-likely source of the rest.
-
-- **Top left:** flapwise and edgewise deflection along the segment; the two
-  solvers lie on top of each other for both meshes.
-- **Top right:** twist. The flap load acts away from the shear centre and the
-  segment twists by 0.8° over its length; the kink near the tip is where the tip
-  forces go in on the web and skin nodes (the same nodal forces in both solvers).
-  The curved Quad8 mesh twists 5% more than the Quad4 mesh in both solvers
-  (the curved mesh is twice as coarse around the section).
-- **Bottom left:** fibre stress in the carbon of both caps, about −90 MPa
-  (suction side, compression) and +90 MPa at the root, falling to zero at the tip.
-  The CalculiX values sit on the native curves.
-- **Bottom right:** ply stresses through the suction-side sandwich panel at a
-  quarter span: the glass faces carry the load and the foam core next to nothing.
-
-The remaining differences come from the two element formulations (FSDT shells
+On the kernel mesh every sector laminate is laid from the mould line and offset from the
+nodes, which CalculiX's brick expansion takes in 3D and the shell through its offset
+stiffness. The other differences come from the two element formulations (FSDT shells
 with a shear correction factor against 3D bricks with reduced integration) and
 from where the stresses are sampled. The transverse stress σ22 in the caps is
-small (about 3 MPa against 90 MPa along the fibres), so its relative error is
-large while the absolute error stays under 3 MPa.
+small beside the fibre stress, so its relative error is large.
 
 ## What the check found
 

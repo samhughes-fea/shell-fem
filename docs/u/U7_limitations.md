@@ -52,8 +52,7 @@
   shear warps the section. `beam_section_properties` uses the stiffness-weighted
   rotation (the one that does work with the bending moment). With Poisson's ratio it
   reads a few percent stiffer than thin-wall theory, as in Cowper's shear coefficient:
-  +7% on the glass root tube of the IEA 15 MW blade, where the published 6 × 6 sides
-  with thin-wall theory.
+  most on a tube of a high Poisson's ratio laminate, such as a blade root.
 - Equilibrium recovery assumes the hygrothermal state is constant within each element,
   and is least accurate right at supports and free edges, where it falls back on the
   element shear force.

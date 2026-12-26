@@ -84,7 +84,8 @@ The scripts also run straight from a clone without installing, because they add
 as `ccx` (`apt install calculix-ccx`) and skip themselves without it. Examples 24 and 25
 read the IEA 15 MW blade from the private blade data (clone it to
 `private_data/`, git-ignored, or set `PRIVATE_DATA_DIR`) and skip themselves
-without it; blade definitions are never committed here. Example 02
+without it; blade definitions, and the numbers and figures computed from them, are never
+committed here. Example 02
 adds a CalculiX overlay when `ccx` is present.
 
 ## Layout
