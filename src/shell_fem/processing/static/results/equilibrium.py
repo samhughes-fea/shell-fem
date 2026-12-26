@@ -35,9 +35,9 @@ from laminate_constitutive_model import (
     DelaminationOnsetCriterion,
     FailureCriterion,
     FailureResult,
+    HygrothermalState,
     NULL_STATE,
     strain_operators_at,
-    ThroughThicknessState,
 )
 from shell_fem.processing.static.results.containers import SolutionResult
 from shell_fem.processing.static.results.stress_recovery import ExactStressRecoverer, PointStressState, StressRecoverer
@@ -299,7 +299,7 @@ class EquilibriumStressRecoverer(StressRecoverer):
         z: float,
         xi: float = 0.0,
         eta: float = 0.0,
-        state: ThroughThicknessState = NULL_STATE,
+        state: HygrothermalState = NULL_STATE,
         side: str = "above",
     ) -> PointStressState:
         point = self.base.recover(element, u_elem, z, xi, eta, state, side)

@@ -24,7 +24,7 @@ from typing import List, Optional, Sequence, Tuple
 import numpy as np
 
 from shell_fem.pre_processing import ShellElement
-from laminate_constitutive_model import HygrothermalEngine, NULL_STATE, strain_operators_at, ThroughThicknessState
+from laminate_constitutive_model import HygrothermalEngine, HygrothermalState, NULL_STATE, strain_operators_at
 
 
 @dataclass(frozen=True)
@@ -69,7 +69,7 @@ class StressRecoverer(ABC):
         z: float,
         xi: float = 0.0,
         eta: float = 0.0,
-        state: ThroughThicknessState = NULL_STATE,
+        state: HygrothermalState = NULL_STATE,
         side: str = "above",
     ) -> PointStressState:
         """Stress state at height z (from the reference surface) and natural point (xi, eta)."""
@@ -94,7 +94,7 @@ class StressRecoverer(ABC):
         u_elem: np.ndarray,
         xi: Optional[float] = None,
         eta: Optional[float] = None,
-        state: ThroughThicknessState = NULL_STATE,
+        state: HygrothermalState = NULL_STATE,
         points_per_ply: int = 3,
     ) -> List[PointStressState]:
         """Profile at (xi, eta); the element centroid when omitted."""
@@ -112,7 +112,7 @@ class StressRecoverer(ABC):
         z_values: Sequence[float],
         xi: Optional[float] = None,
         eta: Optional[float] = None,
-        state: ThroughThicknessState = NULL_STATE,
+        state: HygrothermalState = NULL_STATE,
     ) -> List[PointStressState]:
         if xi is None or eta is None:
             xi, eta = element.NATURAL_CENTROID
@@ -124,7 +124,7 @@ class StressRecoverer(ABC):
         u_elem: np.ndarray,
         xi: Optional[float] = None,
         eta: Optional[float] = None,
-        state: ThroughThicknessState = NULL_STATE,
+        state: HygrothermalState = NULL_STATE,
     ) -> List[PointStressState]:
         return self.at_heights(element, u_elem, element.laminate.ply_midplanes(), xi, eta, state)
 
@@ -142,7 +142,7 @@ class ExactStressRecoverer(StressRecoverer):
         z: float,
         xi: float = 0.0,
         eta: float = 0.0,
-        state: ThroughThicknessState = NULL_STATE,
+        state: HygrothermalState = NULL_STATE,
         side: str = "above",
     ) -> PointStressState:
         e, s = element.strain_state(u_elem, xi, eta)
@@ -155,14 +155,14 @@ class ExactStressRecoverer(StressRecoverer):
         heights: Sequence[Tuple[float, str]],
         xi: float = 0.0,
         eta: float = 0.0,
-        state: ThroughThicknessState = NULL_STATE,
+        state: HygrothermalState = NULL_STATE,
     ) -> List[PointStressState]:
         """``recover`` at several (z, side) heights of one point, computing its strains once."""
         e, s = element.strain_state(u_elem, xi, eta)
         return [self.recover_from_strains(element, e, s, z, xi, eta, state, side) for z, side in heights]
 
     def recover_from_strains(self, element: ShellElement, e: np.ndarray, s: np.ndarray, z: float, xi: float,
-                             eta: float, state: ThroughThicknessState = NULL_STATE, side: str = "above") -> PointStressState:
+                             eta: float, state: HygrothermalState = NULL_STATE, side: str = "above") -> PointStressState:
         """Ply stresses at height z from the generalised strains e, s of ``element.strain_state``."""
         laminate = element.laminate
         k = laminate.ply_index_at(z, side)

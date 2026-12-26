@@ -40,10 +40,10 @@ from laminate_constitutive_model import (
     generalized_hygrothermal,
     GeneralizedSection,
     HygrothermalEngine,
+    HygrothermalState,
     KinematicModel,
     Laminate,
     SectionStiffness,
-    ThroughThicknessState,
 )
 from shell_fem.pre_processing.element_library._vectors import cross3
 
@@ -606,13 +606,13 @@ class ShellElement(ABC):
         return T.T @ (0.5 * (M + M.T)) @ T
 
     def membrane_prestress(self, u_elem: np.ndarray, xi: float, eta: float,
-                           state: Optional[ThroughThicknessState] = None) -> np.ndarray:
+                           state: Optional[HygrothermalState] = None) -> np.ndarray:
         """Membrane resultants [Nx, Ny, Nxy] at (xi, eta) of a solved displacement field (local axes)."""
         e, s = self.strain_state(u_elem, xi, eta)
         return self.section_resultants(e, s, state)[0]
 
     def geometric_stiffness_matrix(self, u_elem: Optional[np.ndarray] = None,
-                                   state: Optional[ThroughThicknessState] = None,
+                                   state: Optional[HygrothermalState] = None,
                                    resultants: Optional[Sequence[float]] = None) -> np.ndarray:
         """Geometric (initial stress) stiffness K_g in global DOFs.
 
@@ -645,13 +645,13 @@ class ShellElement(ABC):
         return T.T @ K @ T
 
     # --------------------------------------------------------------- loads
-    def hygrothermal_resultants(self, state: ThroughThicknessState) -> Tuple[np.ndarray, np.ndarray]:
+    def hygrothermal_resultants(self, state: HygrothermalState) -> Tuple[np.ndarray, np.ndarray]:
         return self._ht_engine.resultants(self._laminate, state)
 
-    def generalized_hygrothermal(self, state: ThroughThicknessState) -> np.ndarray:
+    def generalized_hygrothermal(self, state: HygrothermalState) -> np.ndarray:
         return generalized_hygrothermal(self._laminate, self.section.basis, state, self._ht_engine)
 
-    def hygrothermal_load_vector(self, state: ThroughThicknessState) -> np.ndarray:
+    def hygrothermal_load_vector(self, state: HygrothermalState) -> np.ndarray:
         """Environmental load F_ht = int B_e^T N_ht,gen dA (global DOFs)."""
         F = np.zeros(self.n_dof)
         if state.is_null:
@@ -813,7 +813,7 @@ class ShellElement(ABC):
         return e[:3], e[3:6], s[:2]
 
     def section_resultants(
-        self, e: np.ndarray, s: np.ndarray, state: Optional[ThroughThicknessState] = None
+        self, e: np.ndarray, s: np.ndarray, state: Optional[HygrothermalState] = None
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Mechanical N, M and Q from the generalised strains."""
         section = self.section

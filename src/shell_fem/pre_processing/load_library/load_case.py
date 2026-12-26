@@ -190,7 +190,7 @@ class LoadCase:
                                                       tuple(float(v) for v in axis), ids))
         return self
 
-    def set_hygrothermal(self, state: ThroughThicknessState,
+    def set_hygrothermal(self, state: HygrothermalState,
                          element_ids: Optional[Iterable[int]] = None) -> "LoadCase":
         """Temperature and moisture change of the elements, of all of them by default.
 
@@ -220,7 +220,7 @@ class LoadCase:
         p = self.pressure_on(element_id)
         return callable(p) or p != 0.0
 
-    def state_for(self, element_id: int) -> ThroughThicknessState:
+    def state_for(self, element_id: int) -> HygrothermalState:
         return self.element_hygrothermal.get(element_id, self.hygrothermal)
 
     def scaled(self, factor: float, scale_hygrothermal: bool = True) -> "LoadCase":
