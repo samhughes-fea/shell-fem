@@ -37,7 +37,8 @@ python examples/20_blade_beam_properties/blade_beam_properties.py
                        shear_web_thickness=web.thickness, web_positions=(0.18, 0.48), pitch_axis=0.3)
    mesh = quadratic_shell_mesh(shell_mesh(geo, h=0.06, zs=np.linspace(0, 12, 41)), geo)
    blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
-       {"skin": skin, "web": web, "spar_cap_suction_surface": cap(+theta),
+       {"skin_suction_surface": skin, "skin_pressure_surface": skin, "shear_web_0": web,
+        "shear_web_1": web, "spar_cap_suction_surface": cap(+theta),
         "spar_cap_pressure_surface": cap(-theta)}, FSDTModel())
    ```
 
@@ -89,7 +90,7 @@ At θ = 0 (all about the pitch axis, except EI edge about the tension centre):
 |---|---|---|---|
 | EA [N] | 1.017e9 | 1.019e9 | 1.018e9 |
 | EI flap [N m²] | 1.151e7 | 1.177e7 | 1.150e7 |
-| EI edge [N m²] | 2.134e7 | 2.165e7 | 2.153e7 |
+| EI edge [N m²] | 2.131e7 | 2.165e7 | 2.153e7 |
 | GJ [N m²] | 1.899e6 | 1.891e6 | 1.128e6 |
 | Tension centre aft of the pitch axis | 49.8 mm | 50.2 mm | 50.0 mm |
 

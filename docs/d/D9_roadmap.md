@@ -44,9 +44,6 @@ page says why.
   the verification functions, as the constitutive model does, so they cannot drift
   from the code.
 - **Close the open bug log entries** ([D6](D6_bug_log.md)).
-- **Examples bind laminates by wall label.** Examples 20, 21, 24, 29, 34 and 36 still
-  give `build` a laminate per wall kind, which is deprecated (#118) and removed in
-  0.4.0: move them to the kernel's wall labels or to `build_layered` with a ply book.
 
 ## Reference cases for the section model
 
@@ -90,9 +87,10 @@ Status: R1 to R8 done.
 
 ## Later
 
-- **Trailing-edge closure.** Mesh the last part of the chord that the kernel closes
-  today; it is the largest difference in edge bending against PreComp
-  ([V6](../v/V6_blades.md)).
+- **Trailing-edge closure.** The last part of the chord, which a pinched trailing edge
+  leaves out, is the largest difference in edge bending against PreComp
+  ([V6](../v/V6_blades.md)). The kernel's medial trailing edge meshes it, and blade models
+  now take it; the examples still ask for the pinched one.
 - **Doctests in the API pages**, once examples in the docstrings are short enough to
   run in CI.
 

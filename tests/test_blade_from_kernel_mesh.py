@@ -326,3 +326,34 @@ def test_a_ply_drop_between_stations_takes_one_stations_stack(layered, quadratic
         assert ply.angle == (0.0 if t > 0.006 else 30.0)
         seen.add(round(t, 6))
     assert seen == {0.008, 0.004}
+
+
+def test_build_takes_the_medial_trailing_edge_bond(laminates):
+    """Kernel decision 0030 (#160): on a medial trailing edge the bond's layers are the suction and the
+    pressure skin, pressed into the section's thickness. ``build`` scales both skins' laminates, ply by ply,
+    to the thickness the mesh gives the element, so the bond carries both skins' plies, the bottom skin turned
+    over, and is exactly as thick as the kernel's bond element."""
+    stations = [Station(0.0, 1.0, AIRFOIL, pitch_axis=0.3), Station(2.0, 1.0, AIRFOIL, pitch_axis=0.3)]
+    geo = BladeGeometry(stations, "2D-F-LC-0R", 0.003, pitch_axis=0.3, spar_cap_thickness=0.008,
+                        shear_web_thickness=0.002, web_positions=(0.18, 0.48), trailing_edge="medial")
+    sm = kernel_mesh.shell_mesh(geo, h=0.1)
+    bonds = [i for i, s in enumerate(sm.surface) if s == "trailing_edge_bond"]
+    assert bonds
+    blade = BladeBuilder.from_shell_mesh(sm, geo).build(by_label(sm, **laminates), FSDTModel())
+    by_id = {e.element_id: e for e in blade.mesh.shell_elements}
+    skin = laminates["skin"]
+    for i in bonds:
+        ids = blade.source_elements[i]
+        assert ids
+        # the element's own thickness, shared as the layers share the run's mean thickness
+        shares = np.asarray(sm.layer_thicknesses[i]) / sum(sm.layer_thicknesses[i])
+        assert len(sm.layers[i]) == 2 and "suction" in sm.layers[i][0] and "pressure" in sm.layers[i][1]
+        for eid in ids:
+            lam = by_id[eid].laminate
+            assert lam.thickness == pytest.approx(sm.thickness[i], rel=1e-12)
+            assert lam.thickness < 2 * skin.thickness  # pressed: the section is thinner than both skins
+            angles = [p.angle for p in skin.plies]
+            assert [p.angle for p in lam.plies] == [-a for a in reversed(angles)] + angles
+            for t, part in zip(shares * sm.thickness[i], (lam.plies[:len(angles)][::-1], lam.plies[len(angles):])):
+                assert sum(p.thickness for p in part) == pytest.approx(t, rel=1e-12)
+                assert [p.thickness / t for p in part] == pytest.approx([p.thickness / skin.thickness for p in skin.plies])

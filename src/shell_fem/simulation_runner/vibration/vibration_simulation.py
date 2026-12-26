@@ -69,7 +69,7 @@ def vibration_modes(
     to the caller.
 
     ``added_mass`` is off by default (structural ``M`` only). Pass a labelled
-    ``StripHeaveAddedMass`` (Newman 1977 / Theodorsen 1935 strip-heave) to add
+    ``StripHeaveAddedMass(areal_density=...)`` (Newman 1977 / Theodorsen 1935 strip-heave) to add
     consistent ``M_a`` on the local-normal translation of every shell.
 
     ``mass`` is ``"consistent"`` (the default) or ``"lumped"``, the diagonal

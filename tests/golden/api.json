@@ -1689,10 +1689,9 @@
  "shell_fem.StripHeaveAddedMass": {
   "kind": "class",
   "members": {
-   "areal_density": "",
    "mass_per_length": ""
   },
-  "signature": "(rho_fluid: 'float', chord: 'float', model: 'str' = 'strip_heave') -> None"
+  "signature": "(rho_fluid: 'Optional[float]' = None, chord: 'Optional[float]' = None, model: 'str' = 'strip_heave', areal_density: 'Optional[float]' = None) -> None"
  },
  "shell_fem.StructuralGlobalSolver": {
   "kind": "class",

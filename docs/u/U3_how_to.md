@@ -121,6 +121,12 @@ bcs = BoundaryConditions().clamp(blade.nodes("root"))
 - **Elements.** The kernel's linear mesh gives `quad4` and `tri3`, its curved mesh
   `quad8_curved` and `tri6`. Both keep the torsional stiffness of thick-walled
   sections, because the skins are meshed on their mid-surface ([U7](U7_limitations.md)).
+- **Trailing edge.** On the kernel's default trailing edge (`trailing_edge="medial"`) the two
+  skins end in one wall, the `trailing_edge_bond`. It needs no laminate of its own: both
+  skins' stacks are pressed into its thickness, every ply kept. Skins just ahead of it
+  that would overlap are pressed into the room they have, which needs the `geometry`
+  argument. `exclude=("trailing_edge_bond",)` leaves the bond out, and `build_pcomp` takes
+  a bond laminate of your own.
 - **Open segments.** `exclude=("tip_closure",)` leaves the kernel's tip closure out.
   Ribs, web ends and the tip closure otherwise come with the mesh, so a blade whose webs
   start and stop along the span needs no splitting.
@@ -289,7 +295,9 @@ See [Example 29](../../examples/29_full_blade_loading/) and
 `vibration_modes(mesh, bcs, n_modes=6)` gives natural frequencies and mass-normalised mode
 shapes, with generalised mass, rigid-body mass participation and per-element modal strain
 energy. `mass="lumped"` uses HRZ-lumped mass instead of the consistent default. An
-optional `StripHeaveAddedMass` adds strip-theory added mass for blades in water. See
+optional `StripHeaveAddedMass(areal_density=...)` adds strip-theory added mass for blades in
+water, in kg/m² on the shell normal: the added mass per unit span
+(`rho_fluid * pi * (chord/2)**2` for a flat plate) divided by the chord. See
 [Example 38](../../examples/38_free_vibration/) and [V9](../v/V9_vibration.md).
 
 `prestress=` takes a static solution of the same mesh and gives the modes about that

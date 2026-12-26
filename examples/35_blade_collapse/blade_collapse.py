@@ -206,8 +206,12 @@ def mesh_options(mesh: str, curved: bool = True) -> dict:
 
 
 def build(mesh: str):
-    """The blade on one of ``MESHES``."""
-    return blade(**mesh_options(mesh))
+    """The blade on one of ``MESHES``, its two skins run on to a common trailing edge.
+
+    The stored runs (five hours) and the CalculiX comparison are on this ``pinch`` edge;
+    the README gives the collapse load on Example 29's bonded one.
+    """
+    return blade(trailing_edge="pinch", **mesh_options(mesh))
 
 
 def run_native(mesh_name: str, amplitude: float, first_step: float = STEP):

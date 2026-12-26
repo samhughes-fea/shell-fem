@@ -61,9 +61,11 @@ def geometry():
 def laminates():
     library = create_default_library()
     glass, carbon = library.get("E-glass/epoxy"), library.get("T300/5208")
-    return {"skin": Laminate.from_angles(glass, [0, 45, -45, -45, 45, 0], 0.5e-3),
-            "web": Laminate.from_angles(glass, [45, -45, -45, 45], 0.5e-3),
-            "cap": Laminate.from_angles(carbon, [0] * 16, 0.5e-3)}
+    skin = Laminate.from_angles(glass, [0, 45, -45, -45, 45, 0], 0.5e-3)
+    web = Laminate.from_angles(glass, [45, -45, -45, 45], 0.5e-3)
+    cap = Laminate.from_angles(carbon, [0] * 16, 0.5e-3)
+    return {"skin_suction_surface": skin, "skin_pressure_surface": skin, "shear_web_0": web, "shear_web_1": web,
+            "spar_cap_suction_surface": cap, "spar_cap_pressure_surface": cap}
 
 
 def corners(geo, z):

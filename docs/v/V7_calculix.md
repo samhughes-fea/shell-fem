@@ -25,7 +25,7 @@ results.
 |---|---|---|
 | Plate (example 07) | 200 mm $[0/45/-45/90/0/90]$ T300/5208, simply supported; 10 × 10 Quad4 against S8R | 1 kPa and a 50 K cool-down |
 | Blade segment (example 25) | IEA 15 MW, r = 64.5 to 84.7 m; kernel Quad4 and curved Quad8 meshes | pressure, gravity, tip shear |
-| Full blade (example 32) | 10 m blade of example 29; 3129 curved Quad8 and Tri6, 53,916 DOF | aero, gravity, rotation, ULS; linear buckling |
+| Full blade (example 32) | 10 m blade of example 29; 3144 curved Quad8 and Tri6, 54,102 DOF | aero, gravity, rotation, ULS; linear buckling |
 | Stepped plate (`tests/test_kernels.py`) | 1 m by 0.5 m, 20 mm, one material with $\nu = 0.48$; elements alternating in thickness by 0 and 0.01% | tip force in cylindrical bending |
 
 ```{figure} ../../examples/32_full_blade_calculix/figures/full_blade_calculix.png
@@ -44,10 +44,10 @@ results.
 | Stepped plate, CalculiX against plate theory | tip deflection | 0.02% |
 | Curved panel, curved Quad8 against S8R | displacement | within 0.2% |
 | Full blade, ULS | tip flap 337.3 mm against 339.2 mm | 0.6% |
-| | tip twist, fit to every node of the tip section | 0.5% |
+| | tip twist, fit to every node of the tip section | 0.2% |
 | | spar-cap fibre stress at the root | 0.4% |
 | Full blade, open tip (example 36), ULS | spar-box twist from its four corners, −0.4106° against −0.4053° | 1.3% |
-| Full blade, buckling | modes 1–4, load factor 1.585 against 1.570 for mode 1 | 0.9–1.0% (MAC ≥ 0.997) |
+| Full blade, buckling | modes 1–4, load factor 1.582 against 1.569 for mode 1 | 0.7–0.8% (MAC ≥ 0.998) |
 
 ## Findings
 
@@ -63,7 +63,7 @@ CalculiX is stiffer in twist where the spar caps are offset from the skin: the s
 twist of the 10 m blade is 1.3% lower in CalculiX (1.9% before SO-003 was fixed). CalculiX
 makes a rigid knot at every node where a web meets a cap, and offsets with knots deform too
 stiffly. About 0.4% of the gap is the transverse shear that the native FSDT shells carry
-through the offset. Example 32's tip twist agrees within 0.5% only because it fits a rotation to
+through the offset. Example 32's tip twist agrees within 0.2% only because it fits a rotation to
 every node of the tip section, which the tip closure holds rigid
 ([bug log EX-002](../d/D6_bug_log.md#ex-002)).
 

@@ -64,6 +64,9 @@
   and is least accurate right at supports and free edges, where it falls back on the
   element shear force.
 - The Nastran adapter has not been run against a licensed Nastran install.
+- The isogeometric blades (`KernelBladeShell`, `KernelBladeReissnerMindlinShell`) make
+  patches of the skins and webs only, so on a medial trailing edge they leave the bond
+  out; mesh them from a blade with `trailing_edge="pinch"`.
 - The isogeometric Kirchhoff-Love patch has a dense stiffness per patch (joined patches
   go into one sparse system). Its projected membrane holds the thin hemisphere and roof
   on coarse spans, but the thin pinched cylinder still needs about 16 spans (0.64 at

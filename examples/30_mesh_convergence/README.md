@@ -25,11 +25,11 @@ zs=np.linspace(0, 10, 50k + 1))`), with k = 1.5ⁿ.
 
 | Quad4 k | h (m) | DOFs | run (s) | | Quad8 k | h (m) | DOFs | run (s) |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.105 | 8,928 | 28 | | 4/9 | 0.162 | 11,592 | 22 |
-| 3/2 | 0.081 | 15,120 | 46 | | 2/3 | 0.133 | 17,070 | 34 |
-| 9/4 | 0.061 | 26,568 | 77 | | 1 | 0.105 | 27,432 | 57 |
-| 27/8 | 0.044 | 52,212 | 148 | | 3/2 | 0.081 | 46,338 | 102 |
-| 81/16 | 0.031 | 108,600 | 356 | | 9/4 | 0.061 | 81,192 | 176 |
+| 1 | 0.105 | 8,922 | 28 | | 4/9 | 0.162 | 11,586 | 22 |
+| 3/2 | 0.081 | 15,120 | 46 | | 2/3 | 0.133 | 17,064 | 34 |
+| 9/4 | 0.061 | 27,246 | 77 | | 1 | 0.105 | 27,402 | 57 |
+| 27/8 | 0.044 | 53,232 | 148 | | 3/2 | 0.081 | 46,332 | 102 |
+| 81/16 | 0.031 | 110,130 | 356 | | 9/4 | 0.061 | 83,220 | 176 |
 
 h is the representative size (A/N)^½ from `processing.diagnostics.mesh_size`. The
 partition mesher rounds its chordwise counts per partition, so the ratios are not quite
@@ -49,31 +49,31 @@ results.gci("buckling").extrapolated, results.gci("buckling").gci, results.relia
 
 | Result | Quad4 finest | Quad4 extrapolated | Quad8 finest | Quad8 extrapolated | Quad8 spread over the ladder |
 |---|---|---|---|---|---|
-| tip flap deflection | 337.76 mm | not reliable | 337.19 mm | not reliable | 0.04 % |
-| tip edge deflection | 4.154 mm | not reliable | 4.101 mm | not reliable | 0.2 % |
-| tip twist | −0.3706° | not reliable | −0.3648° | not reliable | 0.7 % |
+| tip flap deflection | 337.75 mm | not reliable | 337.14 mm | not reliable | 0.03 % |
+| tip edge deflection | 4.119 mm | not reliable | 4.069 mm | not reliable | 0.9 % |
+| tip twist | −0.3691° | not reliable | −0.3621° | not reliable | 0.7 % |
 | root Mx | 103.71 kN m | not reliable | 103.71 kN m | not reliable | 0.04 % |
-| ULS buckling load factor | 1.622 | 1.597 (p 2.8, not reliable) | 1.580 | 1.579 (p 7.7, GCI 0.07 %) | — |
+| ULS buckling load factor | 1.622 | 1.597 (p 2.8, not reliable) | 1.576 | 1.575 (p 7.4, GCI 0.08 %) | — |
 
 "Not reliable" means no positive order fits the finest triple, or the two finest triples
 disagree on it by more than 30 %. For the Quad8 ladder that's because those results hardly
-change: the whole ladder, from 12k to 81k DOFs, lies within the spread in the last column,
+change: the whole ladder, from 12k to 83k DOFs, lies within the spread in the last column,
 which is the honest error bar. On the Quad4 ladder the deflections settle only on the two
 finest meshes, so the finest triple and the one before it disagree on the order.
 
 - **The buckling factor is the result to watch, and the curved mesh gets it cheaply.**
-  The flat Quad4 meshes approach the curved ladder's limit of 1.579 from far above: 20 %
-  high at h = 0.1 and still 2.7 % high on the finest (109k DOFs). The curved Quad8 is
-  within 4 % at 27k DOFs and 0.5 % at 46k. The panel mode needs several elements across
+  The flat Quad4 meshes approach the curved ladder's limit of 1.575 from far above: 21 %
+  high at h = 0.1 and still 3.0 % high on the finest (110k DOFs). The curved Quad8 is
+  within 4 % at 27k DOFs and 0.6 % at 46k. The panel mode needs several elements across
   each half-wave, and flat facets need many more of them.
 - **Both ladders now agree on the deflections.** With both on the partition mesher, the
-  finest Quad4 mesh is within 0.2 % of the curved ladder on tip flap deflection and 1.3 %
-  on the small ULS edge deflection (4.15 mm against 4.10 mm; it is a difference of
+  finest Quad4 mesh is within 0.2 % of the curved ladder on tip flap deflection and 1.2 %
+  on the small ULS edge deflection (4.12 mm against 4.07 mm; it is a difference of
   1.35 × aero, about +11.7 mm, and 1.1 × gravity, about −10.6 mm). The ruled-strip Quad4
   ladder used here before v0.9.9 converged to 7.11 mm instead, because many of its corners
   lay off the partition mid-lines (kernel decision 0021).
 - **Deflection and twist barely move on the curved mesh.** The tip flap deflection
-  changes by 0.04 % over the whole Quad8 ladder and the twist by 0.7 %.
+  changes by 0.03 % over the whole Quad8 ladder and the twist by 0.7 %.
 - **Root loads hardly depend on the mesh.** The root reactions balance the applied
   loads exactly, and those only change through how each mesh's span bays sample the
   spanwise distributions.
