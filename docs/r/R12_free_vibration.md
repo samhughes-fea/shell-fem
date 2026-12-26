@@ -199,7 +199,23 @@ the stages `AssembleMassMatrix` (with `matrix="lumped"` for (R12.3), `hrz_lumped
 ## 6. Limits
 
 No damping; the strip-heave added mass is a strip theory with no end or free-surface
-effects, one density on every shell, and 8/3 of a flat plate's added inertia in pitch (V9). Lumped mass drops the offset coupling of an unsymmetric laminate.
+effects. Lumped mass drops the offset coupling of an unsymmetric laminate.
+
+**One density cannot serve both heave and pitch.** With $b$ the half chord, unit heave of a flat
+plate gives the potential jump $2\sqrt{b^2 - x^2}$ and unit pitch rate gives $x\sqrt{b^2 - x^2}$, so the
+water's exact two-dimensional coefficients per unit span are $\rho\pi b^2$ and $\rho\pi b^4/8$. A mass
+$\mu(x)$ across the chord has the pitch inertia $\int \mu x^2\,\mathrm dx$:
+
+| Mass across the chord | Heave mass | Pitch inertia | Over the exact value |
+|---|---|---|---|
+| Even, $\mu = \rho\pi b/2$ (this model) | $\rho\pi b^2$ | $\rho\pi b^4/3$ | 8/3 |
+| As the heave pressure, $\mu = 2\rho\sqrt{b^2 - x^2}$ | $\rho\pi b^2$ | $\rho\pi b^4/4$ | 2 |
+
+Following the heave pressure is therefore not enough: twist needs a term of its own, or a pressure
+that couples the points of the chord. With the even density, 3/8 of it gives the exact pitch inertia, for the
+twisting modes only. Every shell carries the density, so a closed section, whose two skins share
+the water, takes half of it on each. A tapered blade would need a value per element. These limits are kept in
+[issue 220](https://github.com/samhughes-fea/shell-fem/issues/220); V9 measures them.
 
 The steady state is linear: the structure vibrates about the shape of its mesh. A thin
 plate set at an angle to the plane of rotation untwists enough to matter (V9), and so would a very

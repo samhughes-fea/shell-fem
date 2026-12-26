@@ -89,6 +89,9 @@ settle that remaining gap: the fluid here is ideal and the clamp rigid.
 - **A second run fixes twist.** `12 * plate_added_inertia_per_length(rho, c) / c**3` is the
   uniform density with the right pitch inertia, 3/8 of the first. Read the twisting modes from that
   run and the bending modes from the other.
+- **No simple spread does both.** Shaping the mass across the chord as the heave pressure,
+  √(1 − (x/b)²), keeps the heave mass but still has twice the pitch inertia
+  ([R12](../../docs/r/R12_free_vibration.md), section 6).
 
 These percentages are for steel, where the water weighs 4.2 times the plate. A lighter
 composite plate is more sensitive to the added mass, a thicker one less.
@@ -114,7 +117,7 @@ The 0.4 m × 0.2 m × 8 mm aluminium box of Example 46, 4 m long.
 
 - **One density for the whole mesh.** A blade whose chord changes along the span, or whose webs should
   carry none, cannot be given its own value per element. That is why a whole tidal
-  blade is not run here.
+  blade is not run here. The limits of the model are listed in [issue 220](https://github.com/samhughes-fea/shell-fem/issues/220).
 - Still, unbounded, ideal water: no free surface, flow, damping or neighbouring blades.
 - The box is compared with a beam under the same assumed added mass, not with a flow solution.
 
