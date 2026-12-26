@@ -18,6 +18,7 @@ mid-side nodes on the exact geometry, so the curved elements follow it.
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
@@ -189,7 +190,13 @@ def structured_mesh(
     return NamedMesh(mesh, sets, {"all": mesh.element_ids})
 
 
-_structured = structured_mesh  # the name before the door offered it; kept for code that still imports it
+def __getattr__(name: str):
+    """``_structured``, the private name of ``structured_mesh`` until 0.3.0 (removed in 0.4.0)."""
+    if name == "_structured":
+        warnings.warn("_structured is now shell_fem.structured_mesh; the old name goes in 0.4.0", DeprecationWarning,
+                      stacklevel=2)
+        return structured_mesh
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 @dataclass

@@ -157,12 +157,12 @@ def test_without_spin_the_modes_are_those_at_rest():
 
 def test_an_offset_wall_turns_the_same_in_every_attitude():
     """Coriolis with a laminate offset, on curved elements as on flat ones."""
-    from shell_fem.pre_processing.mesh_library.builders import _structured
+    from shell_fem import structured_mesh
 
     wall = WALL.with_offset(0.03)
 
     def frequencies(element, point, axis):
-        named = _structured(4, 2, point, wall, FSDTModel(), element, ("root", "tip", "a", "b"), {})
+        named = structured_mesh(4, 2, point, wall, FSDTModel(), element, ("root", "tip", "a", "b"), {})
         return rotating_modes(named.mesh, BoundaryConditions().clamp(named.nodes("root")), 80.0, axis=axis,
                               n_modes=4).angular_frequencies_rad_s
 

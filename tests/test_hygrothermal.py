@@ -83,7 +83,7 @@ ELLIPSE_A, ELLIPSE_B, ELLIPSE_L = 0.2, 0.1, 2.0
 
 def heated_ellipse(element, n_around=16, n_span=4, alpha=23e-6):
     """A free straight elliptical tube (2 to 1), aluminium-like wall 8 mm, as in reference case R4."""
-    from shell_fem.pre_processing.mesh_library.builders import _structured
+    from shell_fem import structured_mesh
     from shell_fem.verification.shell_benchmarks import isotropic_laminate
 
     lam = isotropic_laminate(70e9, 0.33, 0.008, alpha=alpha)
@@ -92,7 +92,7 @@ def heated_ellipse(element, n_around=16, n_span=4, alpha=23e-6):
         a = 2.0 * np.pi * s
         return np.array([ELLIPSE_A * np.cos(a), ELLIPSE_B * np.sin(a), ELLIPSE_L * z])
 
-    return _structured(n_around, n_span, point, lam, FSDTModel(), element, ("", "", "root", "tip"), {},
+    return structured_mesh(n_around, n_span, point, lam, FSDTModel(), element, ("", "", "root", "tip"), {},
                        periodic_u=True).mesh
 
 

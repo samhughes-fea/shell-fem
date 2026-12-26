@@ -22,3 +22,10 @@ def test_a_closed_tube_has_no_seam_and_named_ends():
     with pytest.raises(ValueError, match="at least 3"):
         structured_mesh(2, 3, point, isotropic_laminate(70e9, 0.3, 0.01), FSDTModel(), "quad4",
                         ("", "", "root", "tip"), periodic_u=True)
+
+
+def test_the_private_name_still_works_with_a_warning():
+    from shell_fem.pre_processing.mesh_library import builders
+
+    with pytest.warns(DeprecationWarning, match="shell_fem.structured_mesh"):
+        assert builders._structured is structured_mesh
