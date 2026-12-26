@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
 
-from shell_fem import CLPTModel
+from laminate_constitutive_model import CLPTModel
 
 from _shared.plotting import REFERENCE, SERIES, TEXT_SECONDARY, plt, save
 from shell_fem.verification.shell_benchmarks import PROBLEMS, SLENDERNESS, locking_sweep, twisted_beam

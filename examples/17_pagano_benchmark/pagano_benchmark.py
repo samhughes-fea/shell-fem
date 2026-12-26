@@ -19,21 +19,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 
 from _shared.plotting import MODEL_COLOURS, REFERENCE, TEXT_SECONDARY, plt, save, simply_supported
-from shell_fem import (
-    CLPTModel,
-    ElasticProperties3D,
-    EquilibriumStressRecoverer,
-    FSDTModel,
-    Laminate,
-    LayerwiseModel,
-    LoadCase,
-    MaterialCard,
-    PaganoPlate,
-    RectangularPlateBuilder,
-    RefinedZigZagModel,
-    StrengthProperties3D,
-    StructuralGlobalSolver,
-)
+from laminate_constitutive_model import (
+    CLPTModel, ElasticProperties3D, FSDTModel, Laminate, LayerwiseModel, MaterialCard, PaganoPlate,
+    RefinedZigZagModel, StrengthProperties3D)
+from shell_fem import EquilibriumStressRecoverer, LoadCase, RectangularPlateBuilder, StructuralGlobalSolver
 
 H, N = 0.01, 16
 RATIOS = [4, 6, 10, 20, 50, 100]

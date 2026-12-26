@@ -5,7 +5,8 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import CurvedQuad4ShellElement, FSDTModel
+from laminate_constitutive_model import FSDTModel
+from shell_fem import CurvedQuad4ShellElement
 from shell_fem.verification.shell_benchmarks import (
     isotropic_laminate,
     pinched_hemisphere,

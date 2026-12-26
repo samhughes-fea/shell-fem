@@ -5,8 +5,8 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import (DOF, BoundaryConditions, FEAMesh, FSDTModel, HashinCriterion, Laminate, LoadCase,
-                       MaximumStressCriterion, ResultsExtractor, StructuralGlobalSolver, TsaiWuCriterion)
+from laminate_constitutive_model import FSDTModel, HashinCriterion, Laminate, MaximumStressCriterion, TsaiWuCriterion
+from shell_fem import DOF, BoundaryConditions, FEAMesh, LoadCase, ResultsExtractor, StructuralGlobalSolver
 from shell_fem.pre_processing.load_library.blade_loads import add_sectional_force
 from shell_fem.processing.static.results.ply_failure import failure_envelope, ply_failure_field
 from shell_fem.simulation_runner.blade import BladeStaticRunner
@@ -66,7 +66,7 @@ def test_ply_failure_agrees_with_the_results_extractor(plate_bending, criterion)
 
 @pytest.fixture(scope="module")
 def plate_bending(request):
-    from shell_fem import create_default_library
+    from laminate_constitutive_model import create_default_library
 
     cfrp = create_default_library().get("T300/5208")
     lam = Laminate.from_angles(cfrp, [0, 90, 90, 0], 0.5e-3)
@@ -108,7 +108,7 @@ def test_blade_runner_reports_ply_failure_and_its_envelope():
 
 
 def _cfrp():
-    from shell_fem import create_default_library
+    from laminate_constitutive_model import create_default_library
 
     return create_default_library().get("T300/5208")
 

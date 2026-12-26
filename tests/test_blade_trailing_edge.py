@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from shell_fem import (BladeBuilder, BoundaryConditions, FSDTModel, Laminate, LoadCase, StructuralGlobalSolver,
-                       create_default_library)
+from laminate_constitutive_model import FSDTModel, Laminate, create_default_library
+from shell_fem import BladeBuilder, BoundaryConditions, LoadCase, StructuralGlobalSolver
 from shell_fem.pre_processing.load_library.blade_loads import add_sectional_force
 from shell_fem.pre_processing.mesh_library.blade_trailing_edge import pressed_bond_laminate, pressed_skin_laminate
 

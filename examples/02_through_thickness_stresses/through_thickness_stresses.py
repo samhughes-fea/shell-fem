@@ -28,21 +28,11 @@ import numpy as np
 
 from _shared.analytical import elasticity_3d_uniform
 from _shared.plotting import MODEL_COLOURS, REFERENCE, TEXT_SECONDARY, plt, save, simply_supported
+from laminate_constitutive_model import (
+    CLPTModel, FSDTModel, Laminate, LayerwiseModel, RefinedZigZagModel, create_default_library)
 from shell_fem import (
-    AnalysisModel,
-    CalculiXKernelAdapter,
-    CLPTModel,
-    EquilibriumStressRecoverer,
-    ExactStressRecoverer,
-    FEAMesh,
-    FSDTModel,
-    Laminate,
-    LayerwiseModel,
-    LoadCase,
-    RefinedZigZagModel,
-    StructuralGlobalSolver,
-    create_default_library,
-)
+    AnalysisModel, CalculiXKernelAdapter, EquilibriumStressRecoverer, ExactStressRecoverer, FEAMesh, LoadCase,
+    StructuralGlobalSolver)
 from laminate_constitutive_model.laminate_mechanics import shear_transformation
 
 A, RATIO, Q, N_ELEM = 0.1, 5, 1.0e5, 16

@@ -7,42 +7,14 @@ import numpy as np
 import pytest
 
 from conftest import navier_fsdt_centre, simply_supported
+from laminate_constitutive_model import (
+    ElasticProperties3D, FSDTModel, HygrothermalState, Laminate, MaterialCard, PaganoPlate, Ply, RefinedZigZagModel,
+    StrengthProperties3D, create_criterion)
 from shell_fem import (
-    DOF,
-    AngleField,
-    BoundaryConditions,
-    CalculiXDeckWriter,
-    CalculiXKernelAdapter,
-    NativePythonKernelAdapter,
-    AnalysisModel,
-    CylindricalPanelBuilder,
-    ElasticProperties3D,
-    FEAMesh,
-    FSDTModel,
-    HygrothermalState,
-    Laminate,
-    Layup,
-    LoadCase,
-    MaterialCard,
-    ModelChecker,
-    NastranDeckWriter,
-    PaganoPlate,
-    Ply,
-    PlyDefinition,
-    RectangularPlateBuilder,
-    ReferenceDirection,
-    RefinedZigZagModel,
-    ResultsExtractor,
-    StrengthProperties3D,
-    StructuralGlobalSolver,
-    TabulatedDrape,
-    UnsupportedFeatureError,
-    couple_shell_to_solid,
-    create_criterion,
-    solid_block,
-    write_pvd,
-    write_vtu,
-)
+    DOF, AngleField, BoundaryConditions, CalculiXDeckWriter, CalculiXKernelAdapter, NativePythonKernelAdapter,
+    AnalysisModel, CylindricalPanelBuilder, FEAMesh, Layup, LoadCase, ModelChecker, NastranDeckWriter, PlyDefinition,
+    RectangularPlateBuilder, ReferenceDirection, ResultsExtractor, StructuralGlobalSolver, TabulatedDrape,
+    UnsupportedFeatureError, couple_shell_to_solid, solid_block, write_pvd, write_vtu)
 
 
 def zero_modes(K, tol=1e-9):

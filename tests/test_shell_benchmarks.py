@@ -9,7 +9,8 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import FSDTModel, Quad4ShellElement, Quad8ShellElement
+from laminate_constitutive_model import FSDTModel
+from shell_fem import Quad4ShellElement, Quad8ShellElement
 from shell_fem.verification.shell_benchmarks import (
     PROBLEMS,
     isotropic_laminate,
@@ -46,7 +47,7 @@ def test_warped_flat_elements_move_rigidly_without_strain(element_class, X):
 
 
 def test_warping_correction_leaves_flat_elements_unchanged(cfrp):
-    from shell_fem import Laminate
+    from laminate_constitutive_model import Laminate
 
     lam = Laminate.from_angles(cfrp, [0, 45, -45, 90], 0.25e-3)
     X = np.array([[0.0, 0.0, 0.0], [0.11, 0.01, 0.0], [0.13, 0.12, 0.0], [-0.01, 0.09, 0.0]])

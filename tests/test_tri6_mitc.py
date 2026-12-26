@@ -3,7 +3,8 @@
 import numpy as np
 import pytest
 
-from shell_fem import FSDTModel, Tri6ShellElement
+from laminate_constitutive_model import FSDTModel
+from shell_fem import Tri6ShellElement
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 
 CURVED = np.array([[0.0, 0.0, 0.0], [1.2, 0.1, 0.05], [0.1, 1.0, 0.1],

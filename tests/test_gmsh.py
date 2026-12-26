@@ -5,20 +5,10 @@ import pytest
 
 pytest.importorskip("gmsh", exc_type=ImportError)
 
-from shell_fem import (  # noqa: E402
-    DOF,
-    BoundaryConditions,
-    CircularHole,
-    FSDTModel,
-    GmshMeshImporter,
-    GmshPlateBuilder,
-    GmshSession,
-    Laminate,
-    LoadCase,
-    ResultsExtractor,
-    StructuralGlobalSolver,
-    UnsupportedMeshError,
-)
+from laminate_constitutive_model import FSDTModel, Laminate
+from shell_fem import (
+    DOF, BoundaryConditions, CircularHole, GmshMeshImporter, GmshPlateBuilder, GmshSession, LoadCase,
+    ResultsExtractor, StructuralGlobalSolver, UnsupportedMeshError)
 
 
 def tension(gm, length, nx=1.0e5):

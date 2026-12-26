@@ -6,19 +6,8 @@ The expansion coefficients and resultants themselves are tested in laminate-cons
 import numpy as np
 import pytest
 
-from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    ExactStressRecoverer,
-    FEAMesh,
-    FSDTModel,
-    HygrothermalEngine,
-    HygrothermalState,
-    Laminate,
-    LoadCase,
-    StructuralGlobalSolver,
-    integrate_abd,
-)
+from laminate_constitutive_model import FSDTModel, HygrothermalEngine, HygrothermalState, Laminate, integrate_abd
+from shell_fem import DOF, BoundaryConditions, ExactStressRecoverer, FEAMesh, LoadCase, StructuralGlobalSolver
 
 
 def free_plate(laminate, n=4, a=0.1):

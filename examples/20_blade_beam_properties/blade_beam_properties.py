@@ -38,15 +38,8 @@ from _shared.thin_wall import Region, Web, thin_wall_stiffness
 from _shared.plotting import REFERENCE, SERIES, TEXT_SECONDARY, plt, save
 from implicit_geometry_kernel import BladeGeometry
 from implicit_geometry_kernel.mesh import quadratic_shell_mesh, shell_mesh
-from shell_fem import (
-    Airfoil,
-    BladeBuilder,
-    FSDTModel,
-    Laminate,
-    Station,
-    beam_section_properties,
-    create_default_library,
-)
+from laminate_constitutive_model import FSDTModel, Laminate, create_default_library
+from shell_fem import Airfoil, BladeBuilder, Station, beam_section_properties
 
 # 12 chords: the clamp's and the end rib's restraint of warping must die out before the
 # middle fifth, where the properties are measured. With off-axis caps that takes long:

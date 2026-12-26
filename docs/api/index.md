@@ -7,12 +7,12 @@ that defines them; the module paths of those names are not part of the public AP
 runner, blade loads, ply failure, section loads, mesh convergence and the benchmark
 problems) are documented by module path, which is how they are imported.
 
-The names `shell_fem` re-exports from
+Materials, plies and laminates, the kinematic theories, hygrothermal states, failure
+criteria and `PaganoPlate` belong to
 [laminate-constitutive-model](https://samhughes-fea.github.io/laminate-constitutive-model/)
-(materials, plies and laminates, the kinematic theories, hygrothermal states, failure
-criteria and `PaganoPlate`) and from
-[implicit-geometry-kernel](https://samhughes-fea.github.io/implicit-geometry-kernel/)
-(`Airfoil`, `Station`) are documented there.
+and are documented there, as `Airfoil` and `Station` are in
+[implicit-geometry-kernel](https://samhughes-fea.github.io/implicit-geometry-kernel/).
+`shell_fem` still passes both sets of names on, with a `DeprecationWarning`, until 0.4.0.
 
 ```{toctree}
 :maxdepth: 1

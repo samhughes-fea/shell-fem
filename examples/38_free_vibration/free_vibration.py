@@ -23,7 +23,8 @@ import numpy as np
 from matplotlib.ticker import NullFormatter
 
 from _shared.plotting import DIVERGING, REFERENCE, SERIES, plt, save
-from shell_fem import BoundaryConditions, DOF, FSDTModel, RectangularPlateBuilder, vibration_modes
+from laminate_constitutive_model import FSDTModel
+from shell_fem import BoundaryConditions, DOF, RectangularPlateBuilder, vibration_modes
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 from shell_fem.verification.vibration_benchmarks import LEISSA_CANTILEVER, PROBLEMS, plate_frequency
 

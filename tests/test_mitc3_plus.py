@@ -5,7 +5,8 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import FSDTModel, MITC3PlusShellElement
+from laminate_constitutive_model import FSDTModel
+from shell_fem import MITC3PlusShellElement
 from shell_fem.verification.shell_benchmarks import isotropic_laminate, locking_sweep
 
 FLAT = np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.2, 0.9, 0.0]])
@@ -43,7 +44,7 @@ def test_constant_membrane_strain_patch():
 
 
 def test_enriched_kinematics_are_refused(cfrp):
-    from shell_fem import Laminate, RefinedZigZagModel
+    from laminate_constitutive_model import Laminate, RefinedZigZagModel
 
     lam = Laminate.from_angles(cfrp, [0, 90, 0], 0.001)
     with pytest.raises(ValueError, match="classical"):

@@ -5,43 +5,15 @@ import numpy as np
 import pytest
 
 from conftest import navier_fsdt_centre, simply_supported
+from laminate_constitutive_model import (
+    DelaminationOnsetCriterion, ElasticProperties3D, FailureCriterion, FailureResult, FailureMode, FSDTModel,
+    CLPTModel, HygrothermalState, Laminate, LayerwiseModel, MaterialCard, PaganoPlate, RefinedZigZagModel,
+    StrengthProperties3D, TemperatureDependentMaterial, available_criteria, create_criterion, laminate_at_temperature,
+    register_criterion)
 from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    CalculiXDeckWriter,
-    AnalysisModel,
-    CylindricalDirection,
-    CylindricalPanelBuilder,
-    DelaminationOnsetCriterion,
-    ElasticProperties3D,
-    EquilibriumStressRecoverer,
-    FailureCriterion,
-    FailureResult,
-    FailureMode,
-    FEAMesh,
-    FixedDirection,
-    FSDTModel,
-    CLPTModel,
-    HygrothermalState,
-    Laminate,
-    LayerwiseModel,
-    LoadCase,
-    LoadCombination,
-    MaterialCard,
-    ModelChecker,
-    NastranDeckWriter,
-    PaganoPlate,
-    RectangularPlateBuilder,
-    RefinedZigZagModel,
-    StrengthProperties3D,
-    StructuralGlobalSolver,
-    TemperatureDependentMaterial,
-    apply_operating_temperature,
-    available_criteria,
-    create_criterion,
-    laminate_at_temperature,
-    register_criterion,
-)
+    DOF, BoundaryConditions, CalculiXDeckWriter, AnalysisModel, CylindricalDirection, CylindricalPanelBuilder,
+    EquilibriumStressRecoverer, FEAMesh, FixedDirection, LoadCase, LoadCombination, ModelChecker, NastranDeckWriter,
+    RectangularPlateBuilder, StructuralGlobalSolver, apply_operating_temperature)
 from shell_fem import structured_mesh
 
 ELEMENTS = ("quad4", "tri3", "quad8")

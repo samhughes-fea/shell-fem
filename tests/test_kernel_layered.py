@@ -3,7 +3,8 @@
 import numpy as np
 import pytest
 
-from shell_fem import BladeBuilder, FSDTModel, Laminate, create_default_library
+from laminate_constitutive_model import FSDTModel, Laminate, create_default_library
+from shell_fem import BladeBuilder
 from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
 
 kernel_mesh = pytest.importorskip("implicit_geometry_kernel.mesh")

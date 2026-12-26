@@ -8,13 +8,8 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from shell_fem import (  # noqa: E402
-    DOF,
-    BoundaryConditions,
-    EnrichedDOF,
-    FEAMesh,
-    create_default_library,
-)
+from laminate_constitutive_model import create_default_library
+from shell_fem import DOF, BoundaryConditions, EnrichedDOF, FEAMesh
 
 
 SLOW = frozenset(

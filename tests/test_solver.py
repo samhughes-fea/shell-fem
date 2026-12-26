@@ -2,22 +2,11 @@ import numpy as np
 import pytest
 
 from conftest import navier_clpt_centre, navier_fsdt_centre, simply_supported
+from laminate_constitutive_model import (
+    CLPTModel, FSDTModel, Laminate, LayerwiseModel, RefinedZigZagModel, integrate_abd)
 from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    CLPTModel,
-    DenseLinearSolver,
-    FEAMesh,
-    FSDTModel,
-    GlobalAssembler,
-    Laminate,
-    LayerwiseModel,
-    LoadCase,
-    RefinedZigZagModel,
-    SingularStiffnessError,
-    StructuralGlobalSolver,
-    integrate_abd,
-)
+    DOF, BoundaryConditions, DenseLinearSolver, FEAMesh, GlobalAssembler, LoadCase, SingularStiffnessError,
+    StructuralGlobalSolver)
 
 A = 0.2
 Q = 1.0e4

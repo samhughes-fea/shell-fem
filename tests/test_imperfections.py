@@ -3,15 +3,9 @@
 import numpy as np
 import pytest
 
+from laminate_constitutive_model import FSDTModel
 from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    FSDTModel,
-    GeometricNonlinearRunner,
-    LinearBucklingRunner,
-    LoadCase,
-    ModalImperfection,
-)
+    DOF, BoundaryConditions, GeometricNonlinearRunner, LinearBucklingRunner, LoadCase, ModalImperfection)
 from shell_fem.pre_processing.mesh_library.builders import CylindricalPanelBuilder, RectangularPlateBuilder
 from shell_fem.processing.nonlinear import perturbed_mesh
 from shell_fem.processing.nonlinear.rotations import rotation_matrix

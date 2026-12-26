@@ -5,25 +5,11 @@ import pytest
 
 from _kernel_labels import by_label
 
+from laminate_constitutive_model import FSDTModel, Laminate, Ply
 from shell_fem import (
-    DOF,
-    Airfoil,
-    BladeBuilder,
-    BoundaryConditions,
-    CalculiXDeckWriter,
-    AnalysisModel,
-    CylindricalPanelBuilder,
-    FSDTModel,
-    Laminate,
-    LoadCase,
-    Ply,
-    Station,
-    StructuralGlobalSolver,
-    add_reference_node,
-    beam_section_properties,
-    distributing_link,
-    rigid_link,
-)
+    DOF, Airfoil, BladeBuilder, BoundaryConditions, CalculiXDeckWriter, AnalysisModel, CylindricalPanelBuilder,
+    LoadCase, Station, StructuralGlobalSolver, add_reference_node, beam_section_properties, distributing_link,
+    rigid_link)
 
 import implicit_geometry_kernel.mesh as kernel_mesh
 from implicit_geometry_kernel import BladeGeometry

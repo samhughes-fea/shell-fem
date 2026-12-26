@@ -10,22 +10,12 @@ import numpy as np
 import pytest
 
 from conftest import simply_supported
+from laminate_constitutive_model import (
+    ElasticProperties3D, FSDTModel, HygrothermalProperties, Laminate, MaterialCard, Ply, RefinedZigZagModel,
+    StrengthProperties3D)
 from shell_fem import (
-    ElasticProperties3D,
-    EquilibriumStressRecoverer,
-    ExactStressRecoverer,
-    FEAMesh,
-    FSDTModel,
-    HygrothermalProperties,
-    Laminate,
-    LoadCase,
-    MaterialCard,
-    Ply,
-    RefinedZigZagModel,
-    StrengthProperties3D,
-    StructuralGlobalSolver,
-    ply_stack_stress_strain,
-)
+    EquilibriumStressRecoverer, ExactStressRecoverer, FEAMesh, LoadCase, StructuralGlobalSolver,
+    ply_stack_stress_strain)
 
 A, Q, N_ELEM = 0.2, 1.0e4, 6
 SKIN_T, CORE_T = 0.5e-3, 8.0e-3

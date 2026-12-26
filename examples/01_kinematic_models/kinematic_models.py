@@ -18,18 +18,9 @@ import numpy as np
 
 from _shared.analytical import navier_clpt_centre, navier_fsdt_centre
 from _shared.plotting import MODEL_COLOURS, REFERENCE, TEXT_SECONDARY, plt, save, simply_supported
-from shell_fem import (
-    CLPTModel,
-    FEAMesh,
-    FSDTModel,
-    Laminate,
-    LayerwiseModel,
-    LoadCase,
-    RefinedZigZagModel,
-    StructuralGlobalSolver,
-    create_default_library,
-    integrate_abd,
-)
+from laminate_constitutive_model import (
+    CLPTModel, FSDTModel, Laminate, LayerwiseModel, RefinedZigZagModel, create_default_library, integrate_abd)
+from shell_fem import FEAMesh, LoadCase, StructuralGlobalSolver
 
 A, Q, N_ELEM = 0.2, 1.0e4, 12
 RATIOS = np.array([4, 5, 6, 8, 10, 15, 20, 30, 50, 100])

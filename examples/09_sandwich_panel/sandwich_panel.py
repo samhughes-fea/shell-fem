@@ -19,24 +19,10 @@ import numpy as np
 
 from _shared.analytical import navier_fsdt_centre
 from _shared.plotting import MODEL_COLOURS, REFERENCE, TEXT_SECONDARY, plt, save, simply_supported
-from shell_fem import (
-    CLPTModel,
-    ElasticProperties3D,
-    ExactStressRecoverer,
-    FEAMesh,
-    FSDTModel,
-    HygrothermalProperties,
-    Laminate,
-    LayerwiseModel,
-    LoadCase,
-    MaterialCard,
-    Ply,
-    RefinedZigZagModel,
-    StrengthProperties3D,
-    StructuralGlobalSolver,
-    create_default_library,
-    integrate_abd,
-)
+from laminate_constitutive_model import (
+    CLPTModel, ElasticProperties3D, FSDTModel, HygrothermalProperties, Laminate, LayerwiseModel, MaterialCard, Ply,
+    RefinedZigZagModel, StrengthProperties3D, create_default_library, integrate_abd)
+from shell_fem import ExactStressRecoverer, FEAMesh, LoadCase, StructuralGlobalSolver
 
 A, Q, N_ELEM, PLY_T = 0.4, 1.0e4, 12, 0.25e-3
 CORES = np.array([5, 10, 15, 20, 30, 40, 60]) * 1e-3

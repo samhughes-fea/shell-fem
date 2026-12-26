@@ -26,8 +26,8 @@ from scipy.linalg import eigh
 
 from _shared.plotting import REFERENCE, SERIES, plt, save
 from bem import plate_added_inertia_per_length, plate_added_mass_per_length
-from shell_fem import (BoundaryConditions, DOF, FSDTModel, RectangularPlateBuilder, StripHeaveAddedMass,
-                       vibration_modes)
+from laminate_constitutive_model import FSDTModel
+from shell_fem import BoundaryConditions, DOF, RectangularPlateBuilder, StripHeaveAddedMass, vibration_modes
 from shell_fem.verification.rotating_benchmarks import r8_box
 from shell_fem.verification.section_reference_cases import BOX, RHO as RHO_BOX, BoxSection
 from shell_fem.verification.shell_benchmarks import isotropic_laminate

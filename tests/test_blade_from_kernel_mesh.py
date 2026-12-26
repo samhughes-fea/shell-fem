@@ -5,7 +5,8 @@ import pytest
 
 from _kernel_labels import by_label
 
-from shell_fem import BladeBuilder, FSDTModel, Laminate, beam_section_properties, create_default_library
+from laminate_constitutive_model import FSDTModel, Laminate, create_default_library
+from shell_fem import BladeBuilder, beam_section_properties
 from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
 
 kernel_mesh = pytest.importorskip("implicit_geometry_kernel.mesh")
@@ -145,7 +146,8 @@ def test_rib_and_tip_zero_degree_axis_is_the_kernels(ribbed):
 
 
 def test_kirchhoff_takes_the_linear_mesh_as_discrete_kirchhoff_elements(laminates):
-    from shell_fem import CLPTModel, DKQShellElement, DKTShellElement
+    from laminate_constitutive_model import CLPTModel
+    from shell_fem import DKQShellElement, DKTShellElement
 
     geo = _geometry("2D-F-LC-0R")
     sm = kernel_mesh.shell_mesh(geo, h=0.25)

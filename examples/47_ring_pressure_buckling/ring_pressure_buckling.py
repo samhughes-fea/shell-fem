@@ -27,8 +27,10 @@ import numpy as np
 from scipy.integrate import solve_bvp
 
 from _shared.plotting import REFERENCE, SERIES, plt, save
-from shell_fem import (DOF, ArcLengthRunner, BoundaryConditions, CLPTModel, CylindricalPanelBuilder, FSDTModel,
-                       LinearBucklingRunner, LoadCase, ModalImperfection)
+from laminate_constitutive_model import CLPTModel, FSDTModel
+from shell_fem import (
+    DOF, ArcLengthRunner, BoundaryConditions, CylindricalPanelBuilder, LinearBucklingRunner, LoadCase,
+    ModalImperfection)
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 
 HERE = Path(__file__).resolve().parent

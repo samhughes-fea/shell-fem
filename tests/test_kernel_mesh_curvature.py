@@ -15,7 +15,8 @@ import pytest
 from _kernel_labels import by_label
 
 import implicit_geometry_kernel.mesh as kernel_mesh
-from shell_fem import BladeBuilder, FSDTModel, Laminate
+from laminate_constitutive_model import FSDTModel, Laminate
+from shell_fem import BladeBuilder
 
 pytestmark = pytest.mark.skipif(not hasattr(kernel_mesh, "quadratic_shell_mesh"),
                                 reason="needs a kernel with quadratic_shell_mesh (kernel decision 0021)")

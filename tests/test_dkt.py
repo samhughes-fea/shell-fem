@@ -6,20 +6,9 @@ import numpy as np
 import pytest
 
 from conftest import navier_clpt_centre, simply_supported
-from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    CLPTModel,
-    DKTShellElement,
-    ExactStressRecoverer,
-    FSDTModel,
-    HygrothermalEngine,
-    HygrothermalState,
-    Laminate,
-    LoadCase,
-    StructuralGlobalSolver,
-    integrate_abd,
-)
+from laminate_constitutive_model import (
+    CLPTModel, FSDTModel, HygrothermalEngine, HygrothermalState, Laminate, integrate_abd)
+from shell_fem import DOF, BoundaryConditions, DKTShellElement, ExactStressRecoverer, LoadCase, StructuralGlobalSolver
 from shell_fem.pre_processing.mesh_library.builders import RectangularPlateBuilder
 from shell_fem.verification.shell_benchmarks import isotropic_laminate, locking_sweep, pinched_hemisphere
 

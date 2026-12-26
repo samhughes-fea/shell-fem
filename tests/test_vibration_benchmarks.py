@@ -9,8 +9,9 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import (BoundaryConditions, CylindricalPanelBuilder, FSDTModel, RectangularPlateBuilder,
-                       RefinedZigZagModel, StripHeaveAddedMass, vibration_modes)
+from laminate_constitutive_model import FSDTModel, RefinedZigZagModel
+from shell_fem import (
+    BoundaryConditions, CylindricalPanelBuilder, RectangularPlateBuilder, StripHeaveAddedMass, vibration_modes)
 from shell_fem.processing.vibration import (AssembleAddedMassMatrix, AssembleMassMatrix, hrz_lumped, lumped_mass_matrix,
                                             rigid_body_displacements)
 from shell_fem.verification.shell_benchmarks import isotropic_laminate

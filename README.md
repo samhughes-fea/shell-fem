@@ -14,7 +14,7 @@ composite structures, blades above all (wind and tidal turbine blades, helicopte
 and aircraft wings: sandwich and monolithic skins, spar caps and shear webs), from thin
 plates to thick laminates. The ply and laminate behaviour it builds on is
 [laminate-constitutive-model](https://github.com/samhughes-fea/laminate-constitutive-model),
-whose public names are re-exported here, and blade geometry and meshes come from
+and its names are imported from there; blade geometry and meshes come from
 [implicit-geometry-kernel](https://github.com/samhughes-fea/implicit-geometry-kernel).
 
 - Flat, curved, discrete-Kirchhoff (DKT, DKQ) and isogeometric Kirchhoff-Love shells,
@@ -67,11 +67,8 @@ stresses and a failure index through one element. The [tutorial](https://samhugh
 walks through it.
 
 ```python
-from shell_fem import (
-    DOF, BoundaryConditions, ExactStressRecoverer, FEAMesh, FSDTModel,
-    HashinCriterion, HygrothermalState, Laminate, LoadCase,
-    StructuralGlobalSolver, create_default_library,
-)
+from laminate_constitutive_model import FSDTModel, HashinCriterion, HygrothermalState, Laminate, create_default_library
+from shell_fem import DOF, BoundaryConditions, ExactStressRecoverer, FEAMesh, LoadCase, StructuralGlobalSolver
 
 card = create_default_library().get("T300/5208")
 laminate = Laminate.from_angles(card, [0, 45, -45, 90], ply_thickness=0.25e-3)

@@ -65,7 +65,7 @@ def opensg_differences():
     except ImportError:
         print("OpenSG is not installed: the flat element check (V10) is skipped")
         return {}
-    from shell_fem import FSDTModel, Laminate, create_default_library
+    from laminate_constitutive_model import FSDTModel, Laminate, create_default_library
     from shell_fem.pre_processing.element_library.shell import DEFAULT_ELEMENTS
 
     laminate = Laminate.from_angles(create_default_library().get("T300/5208"), [0, 45, -45, 90, 0, 30], 0.002)

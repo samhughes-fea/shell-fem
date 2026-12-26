@@ -42,8 +42,8 @@ from _shared.plotting import SERIES, TEXT_SECONDARY, plt, save
 from full_blade_calculix import carbon_fibre_stress
 from full_blade_loading import ULS, load_cases
 from isogeometric_blade import box_motion, corners, geometry, laminates
-from shell_fem import (AnalysisModel, BladeBuilder, CalculiXKernelAdapter, CLPTModel, FSDTModel, LoadCase,
-                       NativePythonKernelAdapter)
+from laminate_constitutive_model import CLPTModel, FSDTModel
+from shell_fem import AnalysisModel, BladeBuilder, CalculiXKernelAdapter, LoadCase, NativePythonKernelAdapter
 from shell_fem.pre_processing.load_library.blade_loads import clamp_root, span_bays
 from shell_fem.processing.isogeometric import KernelBladeShell
 

@@ -23,20 +23,10 @@ import numpy as np
 from matplotlib.collections import PolyCollection
 
 from _shared.plotting import REFERENCE, SEQUENTIAL, SERIES, TEXT_SECONDARY, plt, save
+from laminate_constitutive_model import FSDTModel, Laminate, create_default_library, integrate_abd
 from shell_fem import (
-    DOF,
-    BoundaryConditions,
-    CircularHole,
-    FSDTModel,
-    GmshMeshImporter,
-    GmshPlateBuilder,
-    Laminate,
-    LoadCase,
-    ResultsExtractor,
-    StructuralGlobalSolver,
-    create_default_library,
-    integrate_abd,
-)
+    DOF, BoundaryConditions, CircularHole, GmshMeshImporter, GmshPlateBuilder, LoadCase, ResultsExtractor,
+    StructuralGlobalSolver)
 
 L, W, R, PLY_T, NX = 0.3, 0.15, 0.005, 0.125e-3, 1.0e5
 LAMINATES = {

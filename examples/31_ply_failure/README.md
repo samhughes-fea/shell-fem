@@ -11,7 +11,7 @@ shell mesh (h = 0.2 m, 3144 elements) under aero, gravity and rotation, and ULS 
 ## How it is computed
 
 ```python
-from shell_fem import TsaiWuCriterion
+from laminate_constitutive_model import TsaiWuCriterion
 from shell_fem.simulation_runner.blade import BladeStaticRunner
 
 results = BladeStaticRunner(blade, load_cases(blade), [ULS],

@@ -5,7 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from shell_fem import CurvedQuad8ShellElement, FSDTModel, Laminate
+from laminate_constitutive_model import FSDTModel, Laminate
+from shell_fem import CurvedQuad8ShellElement
 from shell_fem.pre_processing.element_library._vectors import cross3
 from shell_fem.processing.isogeometric.basis import BSplineBasis
 

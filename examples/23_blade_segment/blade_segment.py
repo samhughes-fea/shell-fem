@@ -36,28 +36,12 @@ from _shared.kernel_blade import mould_line_assignments, side
 from _shared.plotting import REFERENCE, SERIES, TEXT_SECONDARY, plt, save
 from implicit_geometry_kernel import BladeGeometry
 from implicit_geometry_kernel.mesh import quadratic_shell_mesh, shell_mesh
+from laminate_constitutive_model import (
+    ElasticProperties3D, FSDTModel, HygrothermalProperties, Laminate, MaterialCard, Ply, StrengthProperties3D,
+    TsaiWuCriterion, create_default_library)
 from shell_fem import (
-    Airfoil,
-    BladeBuilder,
-    BoundaryConditions,
-    ElasticProperties3D,
-    ExactStressRecoverer,
-    FSDTModel,
-    HygrothermalProperties,
-    Laminate,
-    LoadCase,
-    MaterialCard,
-    Ply,
-    Station,
-    StrengthProperties3D,
-    StructuralGlobalSolver,
-    TsaiWuCriterion,
-    add_reference_node,
-    beam_section_properties,
-    create_default_library,
-    distributing_link,
-    write_vtu,
-)
+    Airfoil, BladeBuilder, BoundaryConditions, ExactStressRecoverer, LoadCase, Station, StructuralGlobalSolver,
+    add_reference_node, beam_section_properties, distributing_link, write_vtu)
 
 CHORD, LENGTH, N_SPAN, PITCH = 1.5, 8.0, 24, 0.3
 H = 0.08  # element size round the section [m]

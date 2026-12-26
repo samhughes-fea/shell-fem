@@ -67,13 +67,14 @@ can be mixed in one mesh where their edges conform (a quadratic edge meets a qua
 edge).
 
 ```{testsetup} u8
-from shell_fem import Laminate, create_default_library
+from laminate_constitutive_model import Laminate, create_default_library
 
 laminate = Laminate.from_angles(create_default_library().get("T300/5208"), [0, 45, -45, 90], ply_thickness=0.25e-3)
 ```
 
 ```{testcode} u8
-from shell_fem import CLPTModel, FSDTModel, RectangularPlateBuilder
+from laminate_constitutive_model import CLPTModel, FSDTModel
+from shell_fem import RectangularPlateBuilder
 
 mesh = RectangularPlateBuilder(0.4, 0.2, 20, 10, element="quad4_curved").build(laminate, FSDTModel())
 kl = RectangularPlateBuilder(0.4, 0.2, 20, 10, element="quad4_dkq").build(laminate, CLPTModel())

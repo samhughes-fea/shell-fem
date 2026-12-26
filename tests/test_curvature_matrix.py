@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from shell_fem import CLPTModel
+from laminate_constitutive_model import CLPTModel
 from shell_fem.verification import curvature_matrix as cm
 from shell_fem.verification.shell_benchmarks import (LOCKING_PROBLEMS, hyperboloid, isotropic_laminate,
                                                    navier_plate_centre, simply_supported_plate)

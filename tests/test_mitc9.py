@@ -5,7 +5,8 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import FSDTModel, MITC9Quad8ShellElement, MITC9ShellElement, Tri6ShellElement
+from laminate_constitutive_model import FSDTModel
+from shell_fem import MITC9Quad8ShellElement, MITC9ShellElement, Tri6ShellElement
 from shell_fem.verification.shell_benchmarks import isotropic_laminate, locking_sweep
 
 LAMINATE = isotropic_laminate(1e7, 0.3, 0.05)

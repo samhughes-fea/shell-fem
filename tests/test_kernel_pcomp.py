@@ -6,19 +6,10 @@ import pytest
 from _kernel_labels import by_label
 
 from implicit_geometry_kernel.mesh import ShellMesh
+from laminate_constitutive_model import FSDTModel, Laminate
 from shell_fem import (
-    AnalysisModel,
-    BladeBuilder,
-    BoundaryConditions,
-    DOF,
-    FSDTModel,
-    Laminate,
-    LoadCase,
-    NastranDeckWriter,
-    NastranFieldFormatter,
-    PcompAssignment,
-    solve_kernel_pcomp,
-)
+    AnalysisModel, BladeBuilder, BoundaryConditions, DOF, LoadCase, NastranDeckWriter, NastranFieldFormatter,
+    PcompAssignment, solve_kernel_pcomp)
 from laminate_constitutive_model.laminate_mechanics import Ply
 
 

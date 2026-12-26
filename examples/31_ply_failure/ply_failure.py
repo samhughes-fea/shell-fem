@@ -20,7 +20,7 @@ import numpy as np
 
 from _shared.plotting import SEQUENTIAL, SERIES, TEXT_SECONDARY, plt, save
 from full_blade_loading import ULS, blade, load_cases
-from shell_fem import TsaiWuCriterion
+from laminate_constitutive_model import TsaiWuCriterion
 from shell_fem.post_processing.plots import section_fringe, surface_fringe
 from shell_fem.simulation_runner.blade import BladeStaticRunner
 

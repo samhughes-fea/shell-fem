@@ -10,7 +10,7 @@ import warnings
 import numpy as np
 import pytest
 
-from shell_fem import FSDTModel, Laminate
+from laminate_constitutive_model import FSDTModel, Laminate
 from shell_fem.pre_processing.element_library.shell import DEFAULT_ELEMENTS
 from shell_fem.verification.opensg_elements import wall_law
 

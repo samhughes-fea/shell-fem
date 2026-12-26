@@ -32,7 +32,8 @@ import numpy as np
 from _shared.plotting import DIVERGING, SERIES, TEXT_SECONDARY, plt, save
 from implicit_geometry_kernel import Airfoil, BladeGeometry, Station
 import implicit_geometry_kernel.mesh as kernel_mesh
-from shell_fem import BladeBuilder, FSDTModel, Laminate, LoadCase, LoadCombination, create_default_library
+from laminate_constitutive_model import FSDTModel, Laminate, create_default_library
+from shell_fem import BladeBuilder, LoadCase, LoadCombination
 from shell_fem.pre_processing.load_library.blade_loads import (add_sectional_force, add_sectional_torque,
                                                                spanwise)
 from shell_fem.simulation_runner.blade import BladeStaticRunner
