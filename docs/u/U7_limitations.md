@@ -71,6 +71,8 @@
 - Equilibrium recovery assumes the hygrothermal state is constant within each element,
   and is least accurate right at supports and free edges, where it falls back on the
   element shear force.
+- A temperature per ply (`ThroughThicknessProfile`) is a load of the native linear solvers
+  only: the CalculiX and Nastran decks refuse it.
 - The Nastran adapter has not been run against a licensed Nastran install.
 - The isogeometric blades (`KernelBladeShell`, `KernelBladeReissnerMindlinShell`) make
   patches of the skins and webs only, so on a medial trailing edge they leave the bond

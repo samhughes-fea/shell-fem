@@ -55,6 +55,8 @@ theory, not the element. Equilibrium recovery is least accurate at supports and 
 | Equilibrium-recovered $\sigma_z$ and interlaminar shear | 3% and 4% relative (`tests/test_gap_closure.py`) |
 | Layered Hex8 and Hex20 against Pagano | 1.5% on deflection, 3% on stress (`tests/test_generality.py`) |
 | Free thermal warping | $10^{-6}$ relative on strains and curvatures (`tests/test_hygrothermal.py`) |
+| Two layers of one metal, the top one heated | $10^{-6}$ relative on the curvature $3\alpha\Delta T/(2h)$ and the face and interface stresses (`tests/test_per_ply_temperature.py`) |
+| A polynomial temperature, moisture and eigenstrain per ply, unsymmetric laminate | $10^{-5}$ of the largest stress against laminate theory (`tests/test_per_ply_temperature.py`) |
 | First-ply failure | the failing ply and load against classical laminate theory (`tests/test_ply_failure.py`) |
 
 The example: `examples/17_pagano_benchmark`.

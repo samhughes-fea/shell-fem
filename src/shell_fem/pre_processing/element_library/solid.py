@@ -43,7 +43,9 @@ from laminate_constitutive_model import (
     Laminate,
     NULL_STATE,
     rotate_stiffness_3d,
+    strain_rotation_3d,
     stress_rotation_3d,
+    ThroughThicknessState,
 )
 
 STANDARD_DOFS = 6
@@ -306,15 +308,21 @@ class LayeredSolidElement:
     def local_stiffness_matrix(self) -> np.ndarray:
         return self.stiffness_matrix()
 
-    def _free_strain_local(self, k: int, zeta: float, state: HygrothermalState) -> np.ndarray:
+    def _free_strain_local(self, k: int, zeta: float, state: ThroughThicknessState) -> np.ndarray:
         if state.is_null:
             return np.zeros(6)
         ply = self._laminate.plies[k]
+        if not isinstance(state, HygrothermalState):  # polynomials in the ply's own coordinate
+            z_b, z_t = self._laminate.ply_bounds()[k]
+            at = (2.0 * self._z_in_laminate(zeta) - z_b - z_t) / (z_t - z_b)
+            dT, dC, eigen = (at ** np.arange(len(c)) @ c for c in state.ply_polynomials(self._laminate, k))
+            free = self._ht_engine.material_free_strain(self._ht_engine.properties_of(ply), dT, dC) + eigen
+            return np.linalg.solve(strain_rotation_3d(ply.angle), free)
         origin = self._laminate.mid_plane if self.gradient_origin is None else self.gradient_origin
         return self._ht_engine.global_free_strain_3d(ply, state, self._z_in_laminate(zeta), origin)
 
     def strain_at(self, u_elem: np.ndarray, xi: float, eta: float, zeta: float,
-                  state: HygrothermalState = NULL_STATE) -> Tuple[np.ndarray, np.ndarray]:
+                  state: ThroughThicknessState = NULL_STATE) -> Tuple[np.ndarray, np.ndarray]:
         """(local-frame total strain, frame) at a point, including the incompatible modes.
 
         The incompatible-mode amplitudes are recovered from the nodal displacements and,
@@ -332,7 +340,7 @@ class LayeredSolidElement:
             eps = eps + G @ alpha
         return eps, F
 
-    def _incompatible_load(self, state: HygrothermalState) -> np.ndarray:
+    def _incompatible_load(self, state: ThroughThicknessState) -> np.ndarray:
         f_a = 0.0
         for xi, eta, zeta, w, k in self.integration_points():
             B, Fr, detJ = self.strain_B(xi, eta, zeta)
@@ -341,7 +349,7 @@ class LayeredSolidElement:
         return f_a
 
     # --------------------------------------------------------------- loads
-    def hygrothermal_load_vector(self, state: HygrothermalState) -> np.ndarray:
+    def hygrothermal_load_vector(self, state: ThroughThicknessState) -> np.ndarray:
         """F = int B^T C eps_free dV (with the incompatible modes condensed consistently)."""
         F = np.zeros(self.n_dof)
         if state.is_null:
@@ -394,7 +402,7 @@ class LayeredSolidElement:
 
     # ------------------------------------------------------------- results
     def stress_at(
-        self, u_elem: np.ndarray, xi: float, eta: float, zeta: float, state: HygrothermalState = NULL_STATE
+        self, u_elem: np.ndarray, xi: float, eta: float, zeta: float, state: ThroughThicknessState = NULL_STATE
     ) -> SolidPoint:
         k = self.ply_at(zeta)
         eps, F = self.strain_at(u_elem, xi, eta, zeta, state)

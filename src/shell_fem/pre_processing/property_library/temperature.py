@@ -10,7 +10,26 @@ from __future__ import annotations
 
 from typing import Mapping
 
-from laminate_constitutive_model import TemperatureDependentMaterial, laminate_at_temperature
+import numpy as np
+
+from laminate_constitutive_model import (
+    HygrothermalState,
+    Laminate,
+    TemperatureDependentMaterial,
+    ThroughThicknessState,
+    laminate_at_temperature,
+)
+
+
+def _mean_temperature(state: ThroughThicknessState, laminate: Laminate) -> float:
+    """Mean temperature change through the thickness [K]."""
+    if isinstance(state, HygrothermalState):
+        return float(state.delta_temperature)
+    total = 0.0
+    for k, ply in enumerate(laminate.plies):
+        even = np.asarray(state.ply_polynomials(laminate, k)[0])[::2]  # odd powers of zeta average to zero
+        total += ply.thickness * float(np.sum(even / (2.0 * np.arange(len(even)) + 1.0)))
+    return total / laminate.thickness
 
 
 def apply_operating_temperature(mesh, load_case, tables: Mapping[str, TemperatureDependentMaterial],
@@ -18,9 +37,9 @@ def apply_operating_temperature(mesh, load_case, tables: Mapping[str, Temperatur
     """Set each element's laminate to its plies' properties at the element's operating temperature.
 
     The operating temperature of an element is ``reference_temperature`` plus the mean
-    temperature change of its hygrothermal state in ``load_case``
-    (``load_case.state_for(element_id).delta_temperature``). A through-thickness
-    gradient uses its mean: one property set per element. Plies whose material is not
+    temperature change through the thickness of its hygrothermal state in ``load_case``
+    (``load_case.state_for(element_id)``). A gradient or a per-ply profile uses its
+    mean: one property set per element. Plies whose material is not
     in ``tables`` (matched by name, without a ``[T=...]`` suffix) keep their card, so
     calling this again re-evaluates from the cards already set. The mesh is changed in
     place.
@@ -33,7 +52,7 @@ def apply_operating_temperature(mesh, load_case, tables: Mapping[str, Temperatur
     """
     reference = float(reference_temperature)
     for element in list(mesh.elements):
-        temperature = reference + float(load_case.state_for(element.element_id).delta_temperature)
+        temperature = reference + _mean_temperature(load_case.state_for(element.element_id), element.laminate)
         mesh.set_element_laminate(element.element_id, laminate_at_temperature(element.laminate, tables, temperature))
 
 

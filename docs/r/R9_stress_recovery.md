@@ -9,7 +9,9 @@ and normal stresses, which the shell kinematics leave out or make discontinuous.
 ## 2. Definitions and assumptions
 
 1. $\mathbf e$ and $\mathbf s$ are the generalised strains of (R1.4) at a sampling point.
-2. $\boldsymbol\varepsilon^{ht}(z)$ is the free hygrothermal strain of the ply at $z$.
+2. $\boldsymbol\varepsilon^{ht}(z)$ is the free hygrothermal strain of the ply at $z$, from a
+   state linear through the laminate or from a polynomial in each ply (temperature,
+   moisture and eigenstrain).
 3. **Assumption.** For equilibrium recovery, the hygrothermal state is constant within
    each element.
 
@@ -72,7 +74,8 @@ back on the element shear force, and ignores hygrothermal gradients within an el
 
 ## 7. Verification
 
-Against Pagano's exact solution: [V2](../v/V2_plates.md).
+Against Pagano's exact solution, and against a hand solution for a temperature per ply:
+[V2](../v/V2_plates.md).
 
 ## 8. References
 

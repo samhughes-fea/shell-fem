@@ -185,7 +185,7 @@ A `LoadCase` collects any mix of loads; its methods chain:
 | `add_traction(t, element_ids=None)` | a surface traction vector |
 | `add_body_load(acceleration, element_ids=None)` | gravity or any uniform acceleration |
 | `add_centrifugal(omega, origin, axis)` | rotation about an axis |
-| `set_hygrothermal(state, element_ids=None)` | temperature and moisture change |
+| `set_hygrothermal(state, element_ids=None)` | temperature and moisture change, linear through the wall or with values of its own in each ply |
 
 ```python
 from shell_fem import LoadCase, LoadCombination
@@ -199,6 +199,22 @@ uls = LoadCombination("ULS", {"dead": 1.35, "wind": 1.5, "tip": 1.0})
 Positive pressure acts along the element normal (counter-clockwise node order).
 `LoadCombination` factors and sums named cases; a solve with several cases factorises the
 stiffness once. See [Example 19](../../examples/19_load_combinations/).
+
+A `HygrothermalState` varies linearly through the wall. To give each ply its own
+temperature, moisture or eigenstrain (cure shrinkage, for example), pass the constitutive
+model's `ThroughThicknessProfile`, listed from the bottom ply up. The stresses, the failure
+indices and the buckling prestress follow it:
+
+```python
+from laminate_constitutive_model import ThroughThicknessProfile
+
+sun = ThroughThicknessProfile.per_ply(temperature=[0.0, 5.0, 15.0, 40.0])  # four plies
+loads = LoadCase("sun").set_hygrothermal(sun, element_ids=skin)
+```
+
+The profile needs as many plies as the laminates it acts on, so set it per element group
+where the ply count changes. To combine it with a linear state, first write that state as
+`ThroughThicknessProfile.from_state(state, laminate)`.
 
 ## Load a blade along its span
 

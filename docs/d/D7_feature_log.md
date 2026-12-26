@@ -52,6 +52,7 @@ pull request.
 | FD-042 | Vibration about a prestress and in a spinning frame (`vibration_modes(prestress=)`, `rotating_modes`, `campbell_diagram`), and reference case R8 for the section model | [R12](../r/R12_free_vibration.md) | [V9](../v/V9_vibration.md), [V12](../v/V12_section_reference_cases.md) | #208 | Unreleased |
 | FD-043 | Blade models on the kernel's medial trailing edge: the bond and the skins ahead of it are pressed into the room there is | [R3](../r/R3_curved_shells.md) | [V6](../v/V6_blades.md) | #212 | Unreleased |
 | FD-044 | Spinning structures about the shape the rotation gives them (`steady_state="nonlinear"` of `rotating_modes` and `campbell_diagram`) | [R12](../r/R12_free_vibration.md) | [V9](../v/V9_vibration.md) | #213 | Unreleased |
+| FD-045 | Stresses, ply failure and load combinations with a temperature, moisture or eigenstrain per ply (`ThroughThicknessProfile`) | [R9](../r/R9_stress_recovery.md) | [V2](../v/V2_plates.md) | #229 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under

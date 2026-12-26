@@ -13,6 +13,20 @@ from shell_fem.processing import GlobalAssembler
 from .base import UnsupportedFeatureError
 
 
+def _linear_states(load_case: LoadCase, mesh: FEAMesh) -> Dict[int, HygrothermalState]:
+    """Each element's state; a per-ply profile has no card in these decks, unless it is null."""
+    states: Dict[int, HygrothermalState] = {}
+    for e in mesh.element_ids:
+        state = load_case.state_for(e)
+        if state.is_null:
+            state = HygrothermalState()
+        if not isinstance(state, HygrothermalState):
+            raise UnsupportedFeatureError("The external solver decks do not support a temperature, moisture or "
+                                          "eigenstrain per ply; use the native backend")
+        states[e] = state
+    return states
+
+
 def equivalent_thermal_load(load_case: LoadCase, mesh: FEAMesh) -> Tuple[float, Optional[HygrothermalState]]:
     """Return (temperature load, state) for decks that only support uniform thermal loads.
 
@@ -20,8 +34,7 @@ def equivalent_thermal_load(load_case: LoadCase, mesh: FEAMesh) -> Tuple[float, 
     alpha_eq = alpha + beta dC / dT (or alpha_eq = beta dC with a unit temperature
     load when dT = 0), which reproduces the free strain exactly for uniform states.
     """
-    states = {load_case.state_for(e) for e in mesh.element_ids}
-    states.discard(HygrothermalState())
+    states = {s for s in _linear_states(load_case, mesh).values() if s != HygrothermalState()}
     if not states:
         return 0.0, None
     if len(states) > 1:
@@ -41,7 +54,7 @@ def element_temperature_field(load_case: LoadCase, mesh: FEAMesh) -> Optional[Di
     element (it would need a different equivalent expansion coefficient per element),
     so moisture with varying states raises ``UnsupportedFeatureError``.
     """
-    states = {e: load_case.state_for(e) for e in mesh.element_ids}
+    states = _linear_states(load_case, mesh)
     if all(s.is_null for s in states.values()):
         return None
     if any(s.delta_moisture != 0.0 or s.moisture_gradient != 0.0 for s in states.values()):

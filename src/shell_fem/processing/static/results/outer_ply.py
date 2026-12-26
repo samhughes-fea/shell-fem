@@ -83,7 +83,7 @@ def _outer_ply_stress_strain(solution: SolutionResult,
         for face, ply_index, z in faces:
             ply = element.laminate.plies[ply_index]
             eps = eps0 + z * kappa
-            eps_ht = np.zeros(3) if state.is_null else engine.global_free_strain(ply, state, z, element.laminate.offset)
+            eps_ht = np.zeros(3) if state.is_null else engine.free_strain_in_ply(element.laminate, ply_index, state, z)
             eps_m = eps - eps_ht
             sigma = ply.Q_bar @ eps_m
             for key, value in zip(

@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Callable, Dict, Iterable, List, Mapping, Optio
 
 import numpy as np
 
-from laminate_constitutive_model import HygrothermalState, NULL_STATE
+from laminate_constitutive_model import HygrothermalState, NULL_STATE, ThroughThicknessState
 
 if TYPE_CHECKING:
     from shell_fem.pre_processing.element_library import ShellElement
@@ -100,6 +100,18 @@ def _scale_pressure(p: PressureLike, factor: float) -> PressureLike:
     return p * factor
 
 
+def _add_states(a: ThroughThicknessState, b: ThroughThicknessState) -> ThroughThicknessState:
+    """The sum of two states; a null one takes any kind, two others must be of one kind."""
+    if a.is_null:
+        return b
+    if b.is_null:
+        return a
+    if isinstance(a, HygrothermalState) == isinstance(b, HygrothermalState):
+        return a + b
+    raise ValueError("a HygrothermalState and a per-ply profile cannot be added without the laminate; "
+                     "write the first as ThroughThicknessProfile.from_state(state, laminate)")
+
+
 class LoadCase:
     """Nodal loads, pressures, line loads, body loads and hygrothermal states for one analysis."""
 
@@ -112,8 +124,8 @@ class LoadCase:
         self.body_loads: List[BodyLoad] = []
         self.tractions: List[SurfaceTraction] = []
         self.centrifugal_loads: List[CentrifugalLoad] = []
-        self.hygrothermal: HygrothermalState = NULL_STATE
-        self.element_hygrothermal: Dict[int, HygrothermalState] = {}
+        self.hygrothermal: ThroughThicknessState = NULL_STATE
+        self.element_hygrothermal: Dict[int, ThroughThicknessState] = {}
 
     def add_nodal_load(self, node_id: int, dof: int, value: float) -> "LoadCase":
         key = (int(node_id), int(dof))
@@ -178,7 +190,16 @@ class LoadCase:
                                                       tuple(float(v) for v in axis), ids))
         return self
 
-    def set_hygrothermal(self, state: HygrothermalState, element_ids: Optional[Iterable[int]] = None) -> "LoadCase":
+    def set_hygrothermal(self, state: ThroughThicknessState,
+                         element_ids: Optional[Iterable[int]] = None) -> "LoadCase":
+        """Temperature and moisture change of the elements, of all of them by default.
+
+        A ``HygrothermalState`` varies linearly through the laminate. A
+        ``ThroughThicknessProfile`` gives each ply its own temperature, moisture and
+        eigenstrain; its elements' laminates need as many plies as it has. Setting a state
+        replaces the one set before; the states of combined load cases add
+        (``LoadCase.combine``).
+        """
         if element_ids is None:
             self.hygrothermal = state
         else:
@@ -199,7 +220,7 @@ class LoadCase:
         p = self.pressure_on(element_id)
         return callable(p) or p != 0.0
 
-    def state_for(self, element_id: int) -> HygrothermalState:
+    def state_for(self, element_id: int) -> ThroughThicknessState:
         return self.element_hygrothermal.get(element_id, self.hygrothermal)
 
     def scaled(self, factor: float, scale_hygrothermal: bool = True) -> "LoadCase":
@@ -220,7 +241,7 @@ class LoadCase:
     def combine(cls, terms: Sequence[Tuple["LoadCase", float]], name: str = "combination") -> "LoadCase":
         """Linear combination sum(factor_i * case_i), hygrothermal states included."""
         out = cls(name)
-        element_states: Dict[int, HygrothermalState] = {}
+        element_states: Dict[int, ThroughThicknessState] = {}
         ids = set()
         for case, _ in terms:
             ids |= set(case.element_hygrothermal)
@@ -235,9 +256,9 @@ class LoadCase:
             out.body_loads += s.body_loads
             out.tractions += s.tractions
             out.centrifugal_loads += s.centrifugal_loads
-            out.hygrothermal = out.hygrothermal + s.hygrothermal
+            out.hygrothermal = _add_states(out.hygrothermal, s.hygrothermal)
             for e in ids:
-                element_states[e] = element_states.get(e, NULL_STATE) + s.state_for(e)
+                element_states[e] = _add_states(element_states.get(e, NULL_STATE), s.state_for(e))
         for e in ids:
             out.element_hygrothermal[e] = element_states[e]
         return out

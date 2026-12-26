@@ -35,7 +35,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from laminate_constitutive_model import FailureCriterion, HygrothermalState
+from laminate_constitutive_model import FailureCriterion, ThroughThicknessState
 from shell_fem.pre_processing import LoadCase, ShellElement
 from shell_fem.processing.static.results.containers import (
     PLY_POSITIONS, ElementField, FormulationField, GaussPointField, GlobalTotals, NodalField,
@@ -85,7 +85,7 @@ class ResultsExtractor:
     def _shell_ids(self) -> List[int]:
         return [e.element_id for e in self.mesh.shell_elements]
 
-    def _state(self, element: ShellElement) -> HygrothermalState:
+    def _state(self, element: ShellElement) -> ThroughThicknessState:
         return self.load_case.state_for(element.element_id)
 
     @staticmethod
