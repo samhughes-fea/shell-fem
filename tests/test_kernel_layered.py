@@ -84,13 +84,12 @@ def test_layer_extents_reach_the_element_and_keep_its_outer_face(geo, materials)
         pytest.skip("outer face needs a kernel with the BG-091 cap-offset fix (after 0.9.11)")
 
 
-def test_one_call_per_distinct_layers_and_centroid(geo, materials):
+def test_one_call_per_distinct_layers_and_station(geo, materials):
     sm = kernel_mesh.shell_mesh(geo, h=0.3)
     calls = []
     BladeBuilder.from_shell_mesh(sm, geo).build_layered(_book(materials, calls), FSDTModel())
     assert len(calls) == len(set(calls)) < len(sm.elements)
-    z = {round(float(np.mean(np.asarray(sm.nodes)[list(c), 2])), 12) for c in sm.elements}
-    assert {round(c[2], 12) for c in calls} <= z
+    assert {c[2] for c in calls} <= set(sm.owner_z)
 
 
 def test_errors(geo, materials):

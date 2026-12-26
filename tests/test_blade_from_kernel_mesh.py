@@ -285,3 +285,44 @@ def test_wall_zero_degree_axis_is_the_span_axis_on_a_straight_blade(laminates):
     b = BladeBuilder.from_shell_mesh(sm, geo, material_axis=(0.0, 0.0, 1.0)).build(by_label(sm, **laminates), FSDTModel())
     for ea, eb in zip(a.mesh.shell_elements, b.mesh.shell_elements):
         assert np.array_equal(ea.frame, eb.frame)
+
+
+@pytest.mark.parametrize("quadratic", [False, True])
+@pytest.mark.parametrize("layered", [False, True])
+def test_a_ply_drop_between_stations_takes_one_stations_stack(layered, quadratic):
+    # The cap steps from 8 to 4 mm at mid-bay, between the stations at 1.6 and 2.4 m, and
+    # turns from 0 to 30 degrees with it: the step in angle has no thickness check to stop it.
+    def cap_ply(z):
+        return (0.008, 0.0) if z < 2.0 else (0.004, 30.0)
+
+    lib = create_default_library()
+    glass, carbon = lib.get("E-glass/epoxy"), lib.get("T300/5208")
+    stations = [Station(z, 1.0, AIRFOIL, pitch_axis=0.3) for z in (0.0, 4.0)]
+    geo = BladeGeometry(stations, "2D-F-LC-0R", 0.003, pitch_axis=0.3, spar_cap_thickness=lambda z: cap_ply(z)[0],
+                        shear_web_thickness=0.002, web_positions=(0.18, 0.48), trailing_edge="pinch")
+    linear = kernel_mesh.shell_mesh(geo, h=0.3, zs=np.linspace(0.0, 4.0, 6))
+    sm = kernel_mesh.quadratic_shell_mesh(linear, geo) if quadratic else linear
+
+    def cap(z):
+        t, angle = cap_ply(z)
+        return Laminate.from_angles(carbon, [angle], t)
+
+    skin, web = Laminate.from_angles(glass, [0], 0.003), Laminate.from_angles(glass, [45], 0.002)
+
+    def laminate_for(keys, thicknesses, z):
+        parts = [cap(z) if "cap" in k else web if "web" in k else skin for k in keys]
+        return Laminate([p for part in parts for p in part.plies])
+
+    builder = BladeBuilder.from_shell_mesh(sm, geo)
+    blade = (builder.build_layered(laminate_for, FSDTModel()) if layered
+             else builder.build(by_label(sm, skin=skin, web=web, cap=cap), FSDTModel()))
+    seen = set()
+    for i, eids in enumerate(blade.source_elements):
+        if len(linear.layers[i]) < 2 or linear.surface[i] != "skin":
+            continue
+        t = linear.layer_thicknesses[i][0]
+        ply = blade.mesh.element(eids[0]).laminate.plies[0]
+        assert ply.thickness == pytest.approx(t, rel=1e-9)
+        assert ply.angle == (0.0 if t > 0.006 else 30.0)
+        seen.add(round(t, 6))
+    assert seen == {0.008, 0.004}
