@@ -69,6 +69,10 @@ _SPAN_AXIS = (0.0, 0.0, 1.0)
 _FLAT = ("rib", "tip_closure")
 
 
+#: the kernel mesh surface of the trailing-edge bond (kernel decision 0030)
+BOND = "trailing_edge_bond"
+
+
 def _keys(surface: str, label: str, position: int, n_layers: int) -> Tuple[str, ...]:
     if surface == "tip_closure":
         return ("tip_closure", "skin")
@@ -162,7 +166,15 @@ class KernelMeshBladeBuilder:
             raise ValueError("kirchhoff=True takes the kernel's linear shell mesh, not its curved second-order mesh")
 
     def build(self, laminates, kinematics: KinematicModel, thickness_tol: float = 0.01, **element_options):
-        """The ``BladeMesh``. ``laminates`` maps labels, regions or kinds to laminates (or functions of z)."""
+        """The ``BladeMesh``. ``laminates`` maps labels, regions or kinds to laminates (or functions of z).
+
+        Each element's layers take the laminates of their labels, which must be as thick
+        as the layers within ``thickness_tol`` (a fraction; webs are not checked). The
+        trailing-edge bond of a medial trailing edge (kernel decision 0030, surface
+        ``"trailing_edge_bond"``) is the exception: its layers are the two sides' skin
+        layers, suction side first, pressed into the section's thickness there, so each
+        layer's laminate is scaled ply by ply to the layer's thickness the mesh gives.
+        """
         sm = self.shell_mesh
 
         by_kind: Dict[str, None] = {}
@@ -187,6 +199,8 @@ class KernelMeshBladeBuilder:
 
         def laminate_for(i: int, z: float) -> Laminate:
             surface, layers = sm.surface[i], tuple(sm.layers[i])
+            if surface == BOND:
+                return bond_laminate(layers, tuple(sm.layer_thicknesses[i]), z)
             parts = []
             for k, (label, t) in enumerate(zip(layers, sm.layer_thicknesses[i])):
                 lam = laminate_of(_keys(surface, label, k, len(layers)), z)
@@ -202,6 +216,23 @@ class KernelMeshBladeBuilder:
                 stacks[key] = Laminate([ply for p in parts for ply in p.plies], "+".join(p.name for p in parts),
                                        offset=offset)
             return stacks[key]
+
+        bonds: Dict[Tuple, Laminate] = {}
+
+        def bond_laminate(layers: Tuple[str, ...], thicknesses: Tuple[float, ...], z: float) -> Laminate:
+            # The trailing-edge bond (kernel decision 0030) is both sides' skin stacks pressed
+            # into the section's thickness there: the kernel lists the suction stack's layers,
+            # then the pressure stack's, each layer scaled so that they sum to the bond's
+            # thickness. Each layer's laminate is scaled to its layer's thickness the same way.
+            plies = []
+            for label, t in zip(layers, thicknesses):
+                lam = laminate_of(_keys("skin", label, len(layers) - 1, len(layers)), z)
+                scale = t / lam.thickness
+                plies += [Ply(p.material, p.thickness * scale, p.angle, name=p.name) for p in lam.plies]
+            key = (layers, tuple(round(t, 15) for t in thicknesses), z)
+            if key not in bonds:
+                bonds[key] = Laminate(plies, BOND)
+            return bonds[key]
 
         mid_planes = self._mid_planes()
         caps = [sm.surface[i] == "skin" and len(sm.layers[i]) > 1 for i in range(len(sm.elements))]

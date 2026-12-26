@@ -326,3 +326,33 @@ def test_a_ply_drop_between_stations_takes_one_stations_stack(layered, quadratic
         assert ply.angle == (0.0 if t > 0.006 else 30.0)
         seen.add(round(t, 6))
     assert seen == {0.008, 0.004}
+
+
+def test_build_takes_the_medial_trailing_edge_bond(laminates):
+    """Kernel decision 0030 (#160): on a medial trailing edge the bond's layers are the suction and the
+    pressure skin, pressed into the section's thickness. ``build`` scales each layer's laminate, ply by ply,
+    to the layer thickness the mesh gives, so the bond carries both skins' plies, suction side first,
+    and is exactly as thick as the kernel's bond element."""
+    stations = [Station(0.0, 1.0, AIRFOIL, pitch_axis=0.3), Station(2.0, 1.0, AIRFOIL, pitch_axis=0.3)]
+    geo = BladeGeometry(stations, "2D-F-LC-0R", 0.003, pitch_axis=0.3, spar_cap_thickness=0.008,
+                        shear_web_thickness=0.002, web_positions=(0.18, 0.48), trailing_edge="medial")
+    sm = kernel_mesh.shell_mesh(geo, h=0.1)
+    bonds = [i for i, s in enumerate(sm.surface) if s == "trailing_edge_bond"]
+    assert bonds
+    blade = BladeBuilder.from_shell_mesh(sm, geo).build(by_label(sm, **laminates), FSDTModel())
+    by_id = {e.element_id: e for e in blade.mesh.shell_elements}
+    skin = laminates["skin"]
+    for i in bonds:
+        ids = blade.source_elements[i]
+        assert ids
+        thicknesses = sm.layer_thicknesses[i]
+        assert len(sm.layers[i]) == 2 and "suction" in sm.layers[i][0] and "pressure" in sm.layers[i][1]
+        for eid in ids:
+            lam = by_id[eid].laminate
+            assert lam.thickness == pytest.approx(sum(thicknesses), rel=1e-12)
+            assert lam.thickness < 2 * skin.thickness  # pressed: the section is thinner than both skins
+            assert [p.angle for p in lam.plies] == [p.angle for p in skin.plies] * 2
+            for k, t in enumerate(thicknesses):
+                part = lam.plies[k * len(skin.plies):(k + 1) * len(skin.plies)]
+                assert sum(p.thickness for p in part) == pytest.approx(t, rel=1e-12)
+                assert [p.thickness / t for p in part] == pytest.approx([p.thickness / skin.thickness for p in skin.plies])
