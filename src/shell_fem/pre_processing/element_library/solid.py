@@ -322,7 +322,7 @@ class LayeredSolidElement:
         return self._ht_engine.global_free_strain_3d(ply, state, self._z_in_laminate(zeta), origin)
 
     def strain_at(self, u_elem: np.ndarray, xi: float, eta: float, zeta: float,
-                  state: HygrothermalState = NULL_STATE) -> Tuple[np.ndarray, np.ndarray]:
+                  state: ThroughThicknessState = NULL_STATE) -> Tuple[np.ndarray, np.ndarray]:
         """(local-frame total strain, frame) at a point, including the incompatible modes.
 
         The incompatible-mode amplitudes are recovered from the nodal displacements and,
@@ -349,7 +349,7 @@ class LayeredSolidElement:
         return f_a
 
     # --------------------------------------------------------------- loads
-    def hygrothermal_load_vector(self, state: HygrothermalState) -> np.ndarray:
+    def hygrothermal_load_vector(self, state: ThroughThicknessState) -> np.ndarray:
         """F = int B^T C eps_free dV (with the incompatible modes condensed consistently)."""
         F = np.zeros(self.n_dof)
         if state.is_null:
@@ -402,7 +402,7 @@ class LayeredSolidElement:
 
     # ------------------------------------------------------------- results
     def stress_at(
-        self, u_elem: np.ndarray, xi: float, eta: float, zeta: float, state: HygrothermalState = NULL_STATE
+        self, u_elem: np.ndarray, xi: float, eta: float, zeta: float, state: ThroughThicknessState = NULL_STATE
     ) -> SolidPoint:
         k = self.ply_at(zeta)
         eps, F = self.strain_at(u_elem, xi, eta, zeta, state)
