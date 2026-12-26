@@ -39,6 +39,11 @@ returns is offset by the mesh eccentricity. Where the kernel reports fibre angle
 ``laminate_for(keys, thicknesses, z, angles=)``. A ply book binds there; shell-fem
 never imports one.
 
+At a medial trailing edge (the kernel's default) both of them press the two skins' stacks
+into the ``trailing_edge_bond`` and into the room the skins have ahead of it; the bond
+needs no laminate of its own (``blade_trailing_edge``). The skins ahead of it are pressed
+only where the builder has the ``geometry``.
+
 ``build_pcomp`` skips that lookup. It takes one :class:`PcompAssignment` per kernel
 element: the plies already chosen for that partition, bottom to top, and
 ``offset = eccentricity / thickness`` of the full stack. The nodes stay where the
@@ -62,6 +67,8 @@ import numpy as np
 
 from laminate_constitutive_model.laminate_kinematics import KinematicModel
 from laminate_constitutive_model.laminate_mechanics import Laminate, Ply
+
+from shell_fem.pre_processing.mesh_library.blade_trailing_edge import with_trailing_edge
 
 #: kernel surfaces flat in a plane of constant z (the kernel's rib and tip closure)
 #: The span axis: the 0-degree reference where the kernel gives no axis tangent.
@@ -184,6 +191,7 @@ class KernelMeshBladeBuilder:
             return lam
 
         stacks: Dict[Tuple, Laminate] = {}
+        kept: List[List[Laminate]] = []
 
         def laminate_for(i: int, z: float) -> Laminate:
             surface, layers = sm.surface[i], tuple(sm.layers[i])
@@ -201,11 +209,13 @@ class KernelMeshBladeBuilder:
             if key not in stacks:
                 stacks[key] = Laminate([ply for p in parts for ply in p.plies], "+".join(p.name for p in parts),
                                        offset=offset)
+                kept.append(parts)  # a laminate made on the fly keeps its id while the key uses it
             return stacks[key]
 
         mid_planes = self._mid_planes()
         caps = [sm.surface[i] == "skin" and len(sm.layers[i]) > 1 for i in range(len(sm.elements))]
-        blade = self._assemble(laminate_for, kinematics, caps, None, element_options)
+        laminate_at = with_trailing_edge(sm, self.geometry, laminate_for, self.exclude)
+        blade = self._assemble(laminate_at, kinematics, caps, None, element_options)
         if by_kind:
             import warnings
 
@@ -284,7 +294,8 @@ class KernelMeshBladeBuilder:
 
         mid_planes = self._mid_planes()
         caps = [sm.surface[i] == "skin" and mid_planes[i] != 0.0 for i in range(len(sm.elements))]
-        return self._assemble(laminate_at, kinematics, caps, None, element_options)
+        return self._assemble(with_trailing_edge(sm, self.geometry, laminate_at, self.exclude), kinematics, caps, None,
+                              element_options)
 
     def _mid_planes(self) -> np.ndarray:
         """Where each element's stack mid-plane lies along its normal, from the kernel's layer intervals.

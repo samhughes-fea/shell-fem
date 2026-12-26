@@ -153,6 +153,13 @@ Newton with corotational shells on five large-rotation benchmarks.
 Every element against Leissa's plate frequencies, a Navier laminate and a Sanders cylinder, consistent and lumped mass.
 :::
 
+:::{grid-item-card} 47 · Ring buckling under external pressure
+:link: https://github.com/samhughes-fea/shell-fem/tree/main/examples/47_ring_pressure_buckling
+:img-top: ../../examples/47_ring_pressure_buckling/figures/ring_pressure_buckling.png
+
+A ring under follower and dead pressure against closed forms, and after buckling against the elastica.
+:::
+
 :::{grid-item-card} 49 · Vibration in water
 :link: https://github.com/samhughes-fea/shell-fem/tree/main/examples/49_vibration_in_water
 :img-top: ../../examples/49_vibration_in_water/figures/vibration_in_water.png
@@ -227,6 +234,13 @@ The Tsai-Wu index of every ply of the blade under every load case.
 :img-top: ../../examples/35_blade_collapse/figures/blade_collapse.png
 
 The blade under ULS past linear buckling to collapse, converged on a web-refined mesh ladder, and against CalculiX.
+:::
+
+:::{grid-item-card} 48 · A whole blade on DKT triangles
+:link: https://github.com/samhughes-fea/shell-fem/tree/main/examples/48_blade_dkt_triangles
+:img-top: ../../examples/48_blade_dkt_triangles/figures/blade_dkt_triangles.png
+
+The blade on flat Kirchhoff-Love triangles against curved Quad8: what agrees, and why buckling needs care.
 :::
 
 ::::

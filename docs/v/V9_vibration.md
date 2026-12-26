@@ -77,14 +77,17 @@ outside its tolerance fails the build:
 | Slender strip turning about its root, flapping and lagging | tension stiffening, softening | Euler-Bernoulli beam by Ritz, equal to {cite:t}`wright1982` |
 | Strip under a dead axial force | prestress from any load | the same beam |
 | Square plate at 0° and 45° to the plane of rotation | the same on a plate | CalculiX 2.21, S8R on the same nodes |
+| Flexible strip coned 30° out of the plane of rotation, which straightens it | modes about the deformed shape | inextensible beam with unlimited rotations, by Ritz and Newton |
+| Plate five times thinner at 45°, which untwists | the same on a plate | CalculiX with `NLGEOM` |
 | Cylinder clamped at one end, spinning about its axis | Coriolis on a shell with every edge effect | CalculiX, `*COMPLEX FREQUENCY, CORIOLIS` |
 | Box spinning about its long axis (R8) | whirl, divergence, stability above the critical speeds | (R12.9) |
 
 ```{figure} ../../examples/46_spinning_structures/figures/spinning_structures.png
 :width: 100%
 
-**Figure V9.2.** The ring against its closed form, the strip against the beam, the
-cylinder against CalculiX and the R8 box against (R12.9). Drawn by
+**Figure V9.2.** The ring against its closed form, the strip against the beam, the coned
+strip and the thin plate about the mesh and about the deformed shape, the cylinder
+against CalculiX and the R8 box against (R12.9). Drawn by
 `examples/46_spinning_structures`.
 ```
 
@@ -95,14 +98,18 @@ cylinder against CalculiX and the R8 box against (R12.9). Drawn by
 | Cylinder over CalculiX | 0.33% at rest, 0.32% at 200 rad/s |
 | Plate at 0° over CalculiX | 1.4% at rest, 1.3% at the highest speed |
 | Plate at 45° over CalculiX | 1.4% at rest; 2.1% on its twisting mode at the highest speed |
+| Coned strip about its deformed shape, first two modes | 0.04% up to ΩL²√(ρA/EI) = 8 (22% about the mesh) |
+| Thin plate at 45° about its deformed shape, five modes | 1.3% at rest, 1.5% at the highest speed (47% about the mesh) |
 | R8 box, first two modes | 0.2% up to half the first critical speed; growth rate within 3.1% between them |
 
 - **The spin terms add no error of their own.** Where the shell and its reference differ
   at rest, through the mesh or the clamp, the ratio stays the same as the speed rises.
-- **The steady state's shape is not followed.** At 45° the centrifugal load untwists the plate.
-  CalculiX vibrates it about the untwisted shape and shell-fem about the mesh, which is
-  the 2.1% above. A plate five times thinner moves by about twice its thickness at the same
-  dimensionless speed, and its twisting mode reads 8.7 against CalculiX's 10.3.
+- **A flexible structure needs the deformed shape.** At 45° the centrifugal load untwists the
+  plate. CalculiX vibrates it about the untwisted shape and shell-fem, by default, about the
+  mesh, which is the 2.1% above. A plate five times thinner moves by about twice its
+  thickness at the same dimensionless speed, and its twisting mode reads 16% low; with
+  `steady_state="nonlinear"` ((R12.10), (R12.11)) it is within 0.5% there, and every mode keeps
+  about the gap it has at rest up to three times that speed.
 - **A buckled state is refused.** `vibration_modes(prestress=)` goes to zero at the
   linear buckling load of [R7](../r/R7_linear_buckling.md) and raises past it.
 

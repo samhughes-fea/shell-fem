@@ -147,7 +147,7 @@ def thick_tube_gj(t_over_r, element, radius=1.0):
     if element == "quad8_curved":
         mesh = quadratic_shell_mesh(mesh, geo)
     blade = BladeBuilder.from_shell_mesh(mesh, geo, exclude=("tip_closure",)).build(
-        {"skin": Laminate([Ply(card, t, 0.0)])}, FSDTModel())
+        Laminate([Ply(card, t, 0.0)]), FSDTModel())
     props = beam_section_properties(blade)
     r_mid = radius - 0.5 * t
     return (1.0 / np.linalg.inv(props.stiffness)[3, 3]) / (steel["G12"] * 2 * np.pi * r_mid**3 * t)

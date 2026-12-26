@@ -122,6 +122,9 @@ Linear buckling, the Newton solver with corotational shells, and natural frequen
 .. autoclass:: shell_fem.processing.nonlinear.operations.NewtonIncrement
    :members:
 
+.. autoclass:: shell_fem.processing.nonlinear.operations.FollowerLoad
+   :members:
+
 ```
 
 ## Vibration
@@ -148,6 +151,9 @@ Linear buckling, the Newton solver with corotational shells, and natural frequen
    :members:
 
 .. autoclass:: shell_fem.processing.vibration.rotating.AssembleRotatingSystem
+   :members:
+
+.. autoclass:: shell_fem.processing.vibration.rotating.DeformedRotatingSystem
    :members:
 
 .. autofunction:: shell_fem.processing.vibration.rotating.gyroscopic_eigenpairs

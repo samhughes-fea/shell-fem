@@ -121,6 +121,12 @@ bcs = BoundaryConditions().clamp(blade.nodes("root"))
 - **Elements.** The kernel's linear mesh gives `quad4` and `tri3`, its curved mesh
   `quad8_curved` and `tri6`. Both keep the torsional stiffness of thick-walled
   sections, because the skins are meshed on their mid-surface ([U7](U7_limitations.md)).
+- **Trailing edge.** On the kernel's default trailing edge (`trailing_edge="medial"`) the two
+  skins end in one wall, the `trailing_edge_bond`. It needs no laminate of its own: both
+  skins' stacks are pressed into its thickness, every ply kept. Skins just ahead of it
+  that would overlap are pressed into the room they have, which needs the `geometry`
+  argument. `exclude=("trailing_edge_bond",)` leaves the bond out, and `build_pcomp` takes
+  a bond laminate of your own.
 - **Open segments.** `exclude=("tip_closure",)` leaves the kernel's tip closure out.
   Ribs, web ends and the tip closure otherwise come with the mesh, so a blade whose webs
   start and stop along the span needs no splitting.
@@ -315,7 +321,18 @@ diagram.growth_rates          # positive: that mode is unstable
 Loads that do not depend on the speed go in `load_case=`. `coriolis=False` leaves Coriolis
 out. A structure with no supports, such as a free ring, has rigid motions: give
 `static_bcs=` just enough supports to hold it in the static solve, and a `shift=` (rad/s)
-near the modes you want, so that the search does not start at the rigid ones. See
+near the modes you want, so that the search does not start at the rigid ones.
+
+By default the structure vibrates about the shape of its mesh. If the rotation bends or
+untwists it by more than a fraction of its thickness, vibrate it about the shape it
+takes instead; prefer curved Quad8, which stays accurate when it bends:
+
+```python
+spinning = rotating_modes(mesh, bcs, omega=1.0, axis=(0, 1, 0), n_modes=6, steady_state="nonlinear")
+spinning.steady_displacements   # the shape the modes are about
+```
+
+See
 [Example 46](../../examples/46_spinning_structures/) and [R12](../r/R12_free_vibration.md).
 
 ## Study mesh convergence

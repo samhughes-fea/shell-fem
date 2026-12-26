@@ -25,6 +25,7 @@ from shell_fem import (
     Ply,
     Station,
 )
+from shell_fem.pre_processing.mesh_library.blade_trailing_edge import bond_sides, pressed_bond_laminate
 from laminate_constitutive_model.laminate_materials import MaterialCard
 from laminate_constitutive_model.laminate_materials_3d import ElasticProperties3D, StrengthProperties3D
 
@@ -158,17 +159,10 @@ def _straighten_slivers(mesh, assignments):
                 nodes[m] = 0.5 * (corners[k] + corners[(k + 1) % 4])
 
 
-def _bond_laminate(st, xc, h):
-    """The trailing-edge bond at chord fraction ``xc``: both sides' sector laminae, suction
-    side then pressure side, each ply scaled so the stack is the bond's thickness ``h``
-    (the kernel's own rule for the bond's layers, decision 0030)."""
-    def sector(side):
-        loc = np.asarray(st[side]["loc"], float)
-        return st[side]["laminae"][int(np.clip(np.searchsorted(loc, xc, side="right") - 1, 0, len(loc) - 2))]
-    plies = [(m, t, a) for m, t, a in reversed(sector("lower")) if t > 0.0]  # inside the bond: pressure side first
-    plies += [(m, t, a) for m, t, a in sector("upper") if t > 0.0]
-    scale = h / sum(t for _, t, _ in plies)
-    return Laminate([Ply(CARDS[m], t * scale, a) for m, t, a in plies])
+def _bond_skin(st, side, xc):
+    """The laminate of side ``"upper"`` or ``"lower"`` at chord fraction ``xc``."""
+    loc = np.asarray(st[side]["loc"], float)
+    return laminate(st[side]["laminae"][int(np.clip(np.searchsorted(loc, xc, side="right") - 1, 0, len(loc) - 2))])
 
 
 def build_segment(st, length, n_span, h_perimeter, element="quad8_curved", tip_chord=None, twist=(0.0, 0.0),
@@ -224,6 +218,7 @@ def build_segment(st, length, n_span, h_perimeter, element="quad8_curved", tip_c
     linear = shell_mesh(geo, h=h_perimeter * perimeter * chord, zs=zs, method="partition", sub_partitions=bands)
     band = assign_sub_partitions(linear, geo, bands).band
     mesh = quadratic_shell_mesh(linear, geo) if element == "quad8_curved" else linear
+    bond = bond_sides(linear)  # the skin element on each side of every trailing-edge bond element
     te, le = _chord_line(list(geo.section_at(0.0).shell_graph().loop))
     closure = laminate(te_web[0]) if te_web else laminate(st["upper"]["laminae"][-1])
 
@@ -232,7 +227,9 @@ def build_segment(st, length, n_span, h_perimeter, element="quad8_curved", tip_c
             return closure
         if mesh.partition[i] == BOND:
             centre = np.asarray(mesh.nodes)[list(mesh.elements[i][:4])].mean(axis=0)[:2]
-            return _bond_laminate(st, float(_chord_fraction(centre, te, le)), float(mesh.thickness[i]))
+            xc = float(_chord_fraction(centre, te, le))
+            top, bottom = (_bond_skin(st, band[j].split("|")[1], xc) for j in bond[i])
+            return pressed_bond_laminate(top, bottom, float(mesh.thickness[i]))
         if mesh.surface[i] == "web":
             return web_lams[int(mesh.partition[i].rsplit("_", 1)[1])]
         if mesh.surface[i] == "skin":

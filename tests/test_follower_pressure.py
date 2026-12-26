@@ -92,6 +92,19 @@ def test_ring_under_external_follower_pressure_buckles_at_three_EI_over_R_cubed(
     assert linear > 1.05
 
 
+def test_dead_pressure_buckling_depends_on_how_the_ring_is_held():
+    """4 EI / R^3 with symmetry on a quarter, 36/11 held at three points: a dead pressure works in a rotation."""
+    R, h, E = 1.0, 0.01, 1.0e6
+    load = LoadCase().add_pressure(-E * h**3 / 12.0 / R**3)
+    whole = LinearBucklingRunner(*_ring("quad8_curved", 24, R, h, E), load).execute().get_results()
+    assert whole.critical_load_factor == pytest.approx(36.0 / 11.0, rel=2e-3)
+    quarter = CylindricalPanelBuilder(R, 0.05, 1, 6, 0.0, 90.0).build_named(isotropic_laminate(E, 0.0, h), FSDTModel())
+    bcs = BoundaryConditions().fix(quarter.mesh.node_ids, [DOF.UX, DOF.RY, DOF.RZ])
+    bcs.fix(quarter.nodes("phi0"), [DOF.UZ, DOF.RX]).fix(quarter.nodes("phi1"), [DOF.UY, DOF.RX])
+    held = LinearBucklingRunner(quarter.mesh, bcs, load).execute().get_results()
+    assert held.critical_load_factor == pytest.approx(4.0, rel=2e-3)
+
+
 @pytest.mark.parametrize("element, n", [("quad8_curved", 16), ("quad4", 48)])
 def test_pressurised_cylinder_matches_the_membrane_closed_form(element, n):
     """Hoop stretch s = r / R of a ring under internal pressure, x = p R / (E h), at 2% strain.

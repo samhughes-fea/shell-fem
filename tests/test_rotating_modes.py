@@ -6,10 +6,12 @@ import numpy as np
 import pytest
 
 import shell_fem.processing.vibration.rotating as rotating
-from shell_fem import (BoundaryConditions, CylindricalPanelBuilder, FSDTModel, LoadCase, RectangularPlateBuilder,
-                       StructuralGlobalSolver, campbell_diagram, linear_buckling, rotating_modes, solid_block,
+from shell_fem import (DOF, BoundaryConditions, CylindricalPanelBuilder, FSDTModel, HygrothermalState, LoadCase,
+                       RectangularPlateBuilder, StructuralGlobalSolver, campbell_diagram, linear_buckling, rotating_modes, solid_block,
                        vibration_modes)
 from shell_fem.processing.eigenpairs import negative_eigenvalues
+from shell_fem.processing.nonlinear import NewtonEquilibrium, NonlinearConvergenceError
+from shell_fem.processing.nonlinear.rotations import rotation_matrix
 from shell_fem.processing.static.operations.linear_solvers import SingularStiffnessError
 from shell_fem.processing.vibration import gyroscopic_eigenpairs, rigid_body_displacements
 from shell_fem.verification import rotating_benchmarks as rb
@@ -190,3 +192,90 @@ def test_inputs_that_cannot_be_run_are_refused():
         rotating_modes(named.mesh, bcs, 1.0, coriolis=False, shift=1.0)
     with pytest.raises(ValueError, match="plane"):
         rb.rotating_beam_parameters(1.0, "edge")
+
+
+# ---------------------------------------------------------------- about the deformed shape
+@pytest.mark.parametrize("element, n", [("quad8_curved", 6), ("quad4", 24), ("tri6", 24), ("quad8", 24)])
+def test_coned_strip_straightens_as_the_inextensible_beam_does(element, n):
+    """30 degrees out of the plane of rotation, the tip moves 0.41 L: frequencies and deflection of the beam."""
+    expected, tip = rb.coned_beam_parameters(8.0, 30.0)
+    computed, moved = rb.coned_strip(8.0, element=element, n=n)
+    assert computed == pytest.approx(expected, rel=2.5e-3)
+    assert moved == pytest.approx(tip, rel=1e-3)
+    assert tip == pytest.approx(-0.4061, abs=1e-4)
+    linear, _ = rb.coned_strip(8.0, steady_state="linear")
+    assert linear[0] < 0.8 * expected[0]
+
+
+def test_coned_beam_reduces_to_the_flat_rotating_beam():
+    for speed in (0.0, 4.0):
+        expected = rb.rotating_beam_parameters(speed, "flap", count=2)
+        assert rb.coned_beam_parameters(speed, 0.0)[0] == pytest.approx(expected, rel=1e-6)
+
+
+def test_thin_plate_untwists_as_in_calculix():
+    """A 5 mm plate at 45 degrees; CalculiX 2.21 NLGEOM on the same nodes (Example 46). It is 1.3% high at rest too."""
+    diagram = rb.rotating_plate([4.0, 2.0, 2.0], 45.0, thickness=0.005, steady_state="nonlinear")
+    computed = diagram.angular_frequencies_rad_s * rb.plate_time_scale(0.005)
+    assert computed[0] == pytest.approx([4.792, 15.821, 22.535, 31.538, 39.341], rel=0.015)
+    assert computed[1] == pytest.approx([3.915, 10.347, 22.543, 27.674, 32.966], rel=0.015)
+    assert np.array_equal(diagram[1].frequencies_hz, diagram[2].frequencies_hz)
+    assert diagram.spin_rates[0] == 2.0 * diagram.spin_rates[1]
+
+
+@pytest.mark.parametrize("omega", [0.0, 400.0])
+def test_a_free_ring_is_the_same_about_its_grown_shape(omega):
+    named, free, steady = rb.ring_model()
+    options = dict(axis=(1.0, 0.0, 0.0), n_modes=8, static_bcs=steady, shift=300.0)
+    linear = rotating_modes(named.mesh, free, omega, **options)
+    grown = rotating_modes(named.mesh, free, omega, steady_state="nonlinear", **options)
+    assert grown.angular_frequencies_rad_s == pytest.approx(linear.angular_frequencies_rad_s, rel=2e-3, abs=0.5)
+    assert grown.growth_rates == pytest.approx(0.0, abs=1e-9)
+    assert grown.steady_displacements == pytest.approx(linear.steady_displacements, abs=1e-6)
+
+
+@pytest.mark.parametrize("element", ["quad8_curved", "quad4", "tri6"])
+@pytest.mark.parametrize("mass", ["consistent", "lumped"])
+def test_matrices_turn_with_the_structure(element, mass):
+    """A model turned as a rigid body has the matrices of one built in the turned position, laminate offset included."""
+    offset = isotropic_laminate(70e9, 0.3, 0.02, density=2700.0).with_offset(0.03)
+    named, bcs = _strip(element, 2, offset)
+    Q = rotation_matrix(np.array([0.7, -1.1, 0.4]))
+    axis, origin = np.array([0.0, 0.6, 0.8]), (0.0, 0.0, 0.0)
+    model = rotating.DeformedRotatingSystem(named.mesh, bcs, axis, origin, mass=mass)
+    model.state.u[:] = model.state.X @ Q.T - model.state.X
+    model.state.R[:] = Q
+    turned = model.system()
+    there = rotating.DeformedRotatingSystem(named.mesh, bcs, Q.T @ axis, origin, mass=mass).system()
+    n = named.mesh.n_dof // 3
+    L = np.kron(np.eye(n), Q)
+    for name in ("stiffness", "mass", "gyroscopic", "spin_softening"):
+        expected = L @ getattr(there, name).toarray() @ L.T
+        assert np.allclose(getattr(turned, name).toarray(), expected, atol=1e-7 * np.abs(expected).max()), name
+
+
+def test_steady_loads_and_the_order_of_speeds():
+    named, bcs = _strip()
+    pull = LoadCase("pull").add_line_load(named.nodes("right"), (5.0e4, 0.0, 0.0))
+    linear, moved = (campbell_diagram(named.mesh, bcs, [60.0, 0.0], axis=(0.0, 0.0, 1.0), n_modes=3, load_case=pull,
+                                      steady_state=state) for state in ("linear", "nonlinear"))
+    assert moved.angular_frequencies_rad_s == pytest.approx(linear.angular_frequencies_rad_s, rel=2e-3)
+    for a, b in zip(linear, moved):
+        assert b.steady_displacements == pytest.approx(a.steady_displacements, rel=1e-2, abs=1e-8)
+    assert moved[0].steady_displacements.max() > moved[1].steady_displacements.max() > 0.0
+
+
+def test_deformed_steady_state_says_what_it_cannot_do():
+    named, bcs = _strip()
+    with pytest.raises(ValueError, match="steady_state"):
+        rotating_modes(named.mesh, bcs, 1.0, steady_state="exact")
+    with pytest.raises(NotImplementedError, match="hygrothermal"):
+        rotating_modes(named.mesh, bcs, 1.0, load_case=LoadCase().set_hygrothermal(HygrothermalState(10.0)),
+                       steady_state="nonlinear")
+    pushed = BoundaryConditions().clamp(named.nodes("left")).fix(named.nodes("right"), [DOF.UX], 1e-3)
+    with pytest.raises(ValueError, match="homogeneous"):
+        rotating_modes(named.mesh, pushed, 1.0, steady_state="nonlinear")
+    model = rotating.DeformedRotatingSystem(named.mesh, bcs, (0.0, 0.7, 0.7), (0.0, 0.0, 0.0),
+                                            newton=NewtonEquilibrium(max_iterations=1), min_increment=0.2)
+    with pytest.raises(NonlinearConvergenceError, match="steady state"):
+        model.advance(100.0)

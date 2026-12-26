@@ -8,6 +8,10 @@ motion about the steady state obeys
 with K_sigma0 the geometric stiffness of the steady loads, K_sigma1 that of the
 centrifugal load at 1 rad/s, S the spin softening and G the Coriolis matrix. All five
 matrices are assembled once and serve every spin speed.
+
+``DeformedRotatingSystem`` does the same about a steady state of large displacements: the
+centrifugal load acts where the structure has moved to, the stiffness is the tangent
+there, and the mass and Coriolis matrices turn with each element.
 """
 
 from __future__ import annotations
@@ -17,14 +21,22 @@ from typing import Any, Optional, Sequence, Tuple
 
 import numpy as np
 
+from shell_fem.pre_processing.containers.boundary_conditions import BoundaryConditions
 from shell_fem.pre_processing.containers.mesh import FEAMesh
 from shell_fem.pre_processing.element_library.shell import ShellElement
+from shell_fem.pre_processing.load_library.load_case import LoadCase
 from shell_fem.processing.buckling.geometric import AssembleGeometricStiffness
 from shell_fem.processing.eigenpairs import DENSE_LIMIT, _require_modes, negative_eigenvalues
-from shell_fem.processing.static.operations.assembly import GlobalAssembler
+from shell_fem.processing.nonlinear.corotational import best_fit_rotation
+from shell_fem.processing.nonlinear.operations import (AssembleTangentSystem, NewtonEquilibrium,
+                                                       NonlinearConvergenceError, NonlinearState)
+from shell_fem.processing.nonlinear.scope import GeometricNonlinearityNotImplemented
+from shell_fem.processing.static.operations.assembly import AssembleLoadVector, GlobalAssembler
+from shell_fem.processing.static.operations.constraints import ConstraintEliminator
 from shell_fem.processing.static.operations.linear_solvers import (HAVE_SCIPY, SingularStiffnessError, SparseLinearSolver, _sp,
                                                                  _spla, splu_stiffness)
 from shell_fem.processing.static.results.containers import SolutionResult
+from shell_fem.processing.vibration.operations import MASS_MATRICES, lumped_mass_matrix
 
 #: A growth rate below this fraction of the frequency counts as none: round-off on the
 #: repeated roots of a free body, and far less than any structure's damping.
@@ -74,6 +86,120 @@ class AssembleRotatingSystem:
             stiffness=K, centrifugal_stiffness=geometric.run(centrifugal).K_g,
             spin_softening=scatter(self.mesh, lambda e: e.spin_softening_matrix(self.axis)),
             gyroscopic=scatter(self.mesh, lambda e: e.gyroscopic_matrix(self.axis)), mass=M)
+
+
+class _CentrifugalGrowth:
+    """The part of the centrifugal load that grows with the displacement, Omega^2 S u, as a follower load."""
+
+    active = True
+
+    def __init__(self, softening):
+        self.softening, self.factor = softening, 0.0
+
+    def run(self, state: NonlinearState, tangent: bool = True) -> Tuple[np.ndarray, Any]:
+        u = np.zeros(self.softening.shape[0])
+        u[state.dofs[:, :3]] = state.u
+        return self.factor * (self.softening @ u), (self.factor * self.softening if tangent else None)
+
+
+class DeformedRotatingSystem:
+    """Stage: the matrices of a spinning mesh about its steady state of large displacements.
+
+    ``advance(omega)`` brings the structure to equilibrium at a spin rate by Newton's
+    method, starting from where the last call left it, under the dead loads of
+    ``load_case`` and the centrifugal load at the current position,
+
+        f_c = Omega^2 (f_1 + S u),
+
+    f_1 being the load of the undeformed mesh at 1 rad/s. The increment is cut in half
+    when Newton does not converge, down to ``min_increment`` of the way. ``system`` then
+    gives K = K_T(u), the symmetric part of the corotational tangent, and the element
+    mass and Coriolis matrices turned by each element's rotation R:
+
+        M = L M_0 L^T,   G(a) = L G_0(R^T a) L^T,   L = diag(R, R, ...).
+
+    Shells of FSDT, CLPT or condensed kinematics; no hygrothermal state.
+    """
+
+    def __init__(self, mesh: FEAMesh, bcs: BoundaryConditions, axis: Sequence[float], origin: Sequence[float],
+                 load_case: Optional[LoadCase] = None, static_bcs: Optional[BoundaryConditions] = None,
+                 mass: str = "consistent", newton: Optional[NewtonEquilibrium] = None,
+                 min_increment: float = 1.0e-3):
+        if mass not in MASS_MATRICES:
+            raise ValueError(f"mass matrix must be one of {MASS_MATRICES}, got {mass!r}")
+        if load_case is not None and any(not s.is_null for s in (load_case.hygrothermal,
+                                                                 *load_case.element_hygrothermal.values())):
+            raise GeometricNonlinearityNotImplemented(
+                "a steady state with large displacements takes no hygrothermal state yet; use steady_state='linear'")
+        self.mesh, self.newton, self.min_increment = mesh, newton or NewtonEquilibrium(), float(min_increment)
+        self.axis = np.asarray(axis, dtype=float) / np.linalg.norm(axis)
+        self._tangent = AssembleTangentSystem(mesh, static_bcs if static_bcs is not None else bcs)
+        self._vibration_tangent = self._tangent if static_bcs is None else AssembleTangentSystem(mesh, bcs)
+        self._assembler = GlobalAssembler()
+        load = AssembleLoadVector(mesh)
+        self._unit_spin = load.run(LoadCase("unit spin").add_centrifugal(1.0, origin=origin, axis=axis))
+        self._steady = load.run(load_case) if load_case is not None else np.zeros(mesh.n_dof)
+        self.spin_softening = self._assembler.scatter_element_matrices(
+            mesh, lambda e: e.spin_softening_matrix(tuple(self.axis)))
+        self._growth = _CentrifugalGrowth(self.spin_softening)
+        self._T, g = ConstraintEliminator().build(mesh, static_bcs if static_bcs is not None else bcs)
+        if np.any(np.abs(g) > 1e-12):
+            raise ValueError("a spinning model needs homogeneous constraints (prescribed values of zero)")
+        self._g = np.zeros(mesh.n_dof)
+        self._mass = {e.element_id: lumped_mass_matrix(e) if mass == "lumped" else e.mass_matrix()
+                      for e in mesh.elements}
+        self._coriolis = {e.element_id: np.array([e.gyroscopic_matrix(a) for a in np.eye(3).tolist()]) for e in mesh.elements}
+        self.state = NonlinearState.undeformed(mesh)
+        self._at = np.zeros(2)  # fraction of the steady load, speed squared
+
+    def advance(self, omega: float) -> int:
+        """Equilibrium at ``omega`` (rad/s); returns the Newton iterations taken."""
+        start, end = self._at, np.array([1.0, float(omega) ** 2])
+        done, step, iterations = 0.0, 1.0, 0
+        while done < 1.0:
+            step = min(step, 1.0 - done)
+            target = end if done + step == 1.0 else start + (done + step) * (end - start)
+            F = target[0] * self._steady + target[1] * self._unit_spin
+            trial = self.state.copy()
+            self._growth.factor = float(target[1])
+            if np.any(F):
+                outcome = self.newton.run(self._tangent, trial, self._T, F, self._g, 0.0, 1.0, self._growth)
+                iterations += outcome.iterations
+                if not outcome.converged:
+                    step *= 0.5
+                    if step < self.min_increment:
+                        raise NonlinearConvergenceError(
+                            f"no steady state found at {omega:g} rad/s beyond {np.sqrt(target[1]):g} rad/s: the "
+                            "structure may lose its stability there")
+                    continue
+            else:  # nothing loads the structure: back to the mesh
+                trial = NonlinearState.undeformed(self.mesh)
+            self.state, self._at = trial, target
+            done += step
+            step *= 1.5
+        return iterations
+
+    def system(self) -> RotatingSystem:
+        """The matrices about the state ``advance`` found; its ``stiffness_at`` is for that speed only."""
+        _, K = self._vibration_tangent.run(self.state)
+        row = {n: i for i, n in enumerate(self.mesh.node_ids)}
+        turned = {}
+        for e in self.mesh.elements:
+            nodes = [row[n] for n in e.node_ids]
+            X, x = self.state.X[nodes], self.state.x[nodes]
+            turned[e.element_id] = best_fit_rotation(X - X.mean(axis=0), x - x.mean(axis=0))
+
+        def turn(e, matrix):
+            L = np.kron(np.eye(matrix.shape[0] // 3), turned[e.element_id])
+            return L @ matrix @ L.T
+
+        scatter = self._assembler.scatter_element_matrices
+        return RotatingSystem(
+            stiffness=0.5 * (K + K.T), centrifugal_stiffness=0.0 * self.spin_softening,
+            spin_softening=self.spin_softening,
+            gyroscopic=scatter(self.mesh, lambda e: turn(e, np.tensordot(
+                turned[e.element_id].T @ self.axis, self._coriolis[e.element_id], axes=1))),
+            mass=scatter(self.mesh, lambda e: turn(e, self._mass[e.element_id])))
 
 
 def gyroscopic_eigenpairs(K, M, G, n_modes: int, shift: float = 0.0) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:

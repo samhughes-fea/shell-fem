@@ -42,22 +42,27 @@ CASES = ("aero", "gravity", "rotation", "ULS")
 COLOURS = dict(zip(CASES, (SERIES[0], SERIES[1], SERIES[2], SERIES[7])))
 
 
-def blade(h: float = 0.2, *, curved: bool = True, **mesh_options):
+def blade(h: float = 0.2, *, curved: bool = True, trailing_edge: str = "medial", **mesh_options):
     """The blade on the kernel's shell mesh at edge length ``h``, with any other kernel mesh options (``zs=``, ...).
 
     ``curved`` (the default) takes the kernel's curved second-order mesh of it, as
     ``quad8_curved`` and ``tri6`` elements; ``curved=False`` the linear mesh, as
     flat ``quad4`` and ``tri3`` facets.
+    ``trailing_edge`` is the kernel's: ``medial`` (its default) joins the two skins in a
+    bond, ``pinch`` runs both on to a common edge.
     """
     stations = [Station(0.0, 1.0, Airfoil.naca4("0030"), pitch_axis=0.3, twist=10.0),
                 Station(L, 0.4, Airfoil.naca4("0015"), pitch_axis=0.3, twist=0.0)]
     geometry = BladeGeometry(stations, "2D-F-LC-0R", 0.003, pitch_axis=0.3, spar_cap_thickness=0.008,
-                             shear_web_thickness=0.002, web_positions=(0.18, 0.48), trailing_edge="pinch")
+                             shear_web_thickness=0.002, web_positions=(0.18, 0.48), trailing_edge=trailing_edge)
     library = create_default_library()
     glass, carbon = library.get("E-glass/epoxy"), library.get("T300/5208")
-    laminates = {"skin": Laminate.from_angles(glass, [0, 45, -45, -45, 45, 0], 0.5e-3),
-                 "web": Laminate.from_angles(glass, [45, -45, -45, 45], 0.5e-3),
-                 "cap": Laminate.from_angles(carbon, [0] * 16, 0.5e-3)}
+    skin = Laminate.from_angles(glass, [0, 45, -45, -45, 45, 0], 0.5e-3)
+    web = Laminate.from_angles(glass, [45, -45, -45, 45], 0.5e-3)
+    cap = Laminate.from_angles(carbon, [0] * 16, 0.5e-3)
+    laminates = {"skin_suction_surface": skin, "skin_pressure_surface": skin, "tip_closure": skin,
+                 "spar_cap_suction_surface": cap, "spar_cap_pressure_surface": cap,
+                 "shear_web_0": web, "shear_web_1": web}
     mesh = kernel_mesh.shell_mesh(geometry, h=h, **mesh_options)
     if curved:
         mesh = kernel_mesh.quadratic_shell_mesh(mesh, geometry)

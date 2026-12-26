@@ -43,6 +43,7 @@ SLOW = {
     "43_section_reference_hygrothermal",
     "45_fibre_rule_tube",
     "46_spinning_structures",
+    "48_blade_dkt_triangles",
 }
 
 # Too long for any CI job, so CI (EXAMPLES_LANE set) never runs them: the collapse study takes
@@ -54,7 +55,7 @@ BY_HAND = {"35_blade_collapse"}
 RUN_TIMES = {
     "08": 390, "15": 65, "17": 135, "18": 865, "20": 205, "21": 315, "23": 130, "27": 635, "28": 215, "29": 110,
     "30": 910, "31": 170, "32": 240, "33": 225, "34": 325, "36": 465, "38": 395, "39": 4185, "40": 165, "41": 575,
-    "42": 100, "43": 240, "45": 530, "46": 400, "49": 60,
+    "42": 100, "43": 240, "45": 530, "46": 400, "47": 60, "48": 2400, "49": 60,
 }
 SLOW_TIME, QUICK_TIME = 150, 10
 
