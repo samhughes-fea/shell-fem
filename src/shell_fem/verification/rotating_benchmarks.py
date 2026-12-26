@@ -11,11 +11,15 @@ prestress, and sets the frequencies beside a reference:
   flapping out of the plane of rotation or in it, optionally pulled at its tip. The
   reference (``rotating_beam_parameters``) is a converged Ritz solution of the
   Euler-Bernoulli beam (the rotating values are those of Wright et al. 1982).
+- ``coned_strip``: the strip set at an angle to the plane of rotation, so flexible that the
+  rotation straightens it towards that plane. The reference (``coned_beam_parameters``) is an
+  inextensible beam with unlimited rotations, solved on its own by Ritz and Newton.
 - ``spinning_box``: the R1 box, longer, spinning about its own long axis; the first two
   modes against two coupled oscillators at the box's frequencies at rest
   (``whirl_frequencies``), including the speeds between them, where it diverges.
-- ``rotating_plate``: the square cantilever plate of ``vibration_benchmarks``, thick enough
-  to stay flat, turning about an axis through its root. Its reference is CalculiX (Example 46).
+- ``rotating_plate``: the square cantilever plate of ``vibration_benchmarks``,
+  turning about an axis through its root: thick enough to stay flat, or thin (``thickness=``),
+  when it untwists towards the plane of rotation. Its reference is CalculiX (Example 46).
 
 ``box_blade_modes`` and ``box_under_tension`` are the rest of roadmap case R8: the box
 turning like a blade and the box under a dead axial load, for the section model to compare with.
@@ -182,18 +186,83 @@ def rotating_strip(speed: float, plane: str = "flap", element: str = "quad8", n:
             rotating_beam_parameters(speed, plane, tension, 2))
 
 
+def coned_beam_parameters(speed: float, cone_angle: float, count: int = 2, terms: int = 12) -> Tuple[np.ndarray, float]:
+    """(frequencies w L^2 sqrt(rho A / EI), tip deflection / L) of a coned beam turning about its root.
+
+    The beam starts at ``cone_angle`` (degrees) to the plane of rotation and moves only in the
+    plane that holds the axis. It is inextensible, with bending strain theta', theta(s) being
+    its slope from the undeformed line. With r the distance from the axis, the steady state
+    makes 1/2 int theta'^2 - speed^2/2 int r^2 stationary, and small motion about it has the
+    kinetic energy of x' and z'. theta is s times Legendre polynomials; Newton raises the speed
+    in ten steps. The deflection is across the undeformed line.
+    """
+    points, weights = np.polynomial.legendre.leggauss(terms + 12)
+    s, w = 0.5 * (points + 1.0), 0.5 * weights
+    legendre = np.polynomial.Legendre
+    integral = np.array([legendre.basis(k, domain=[0.0, 1.0]).integ(lbnd=0.0)(s) for k in range(s.size)]).T
+    norm = np.array([legendre.basis(k, domain=[0.0, 1.0])(s) * w * (2 * k + 1) for k in range(s.size)])
+    from_root = integral @ norm  # values at the points -> their integral from 0 to each point
+    shapes = [np.polynomial.Polynomial([0.0, 1.0]) * legendre.basis(k, domain=[0.0, 1.0]).convert(
+        kind=np.polynomial.Polynomial) for k in range(terms)]
+    phi, dphi = np.array([p(s) for p in shapes]), np.array([p.deriv()(s) for p in shapes])
+    bending, cone = (dphi * w) @ dphi.T, np.radians(cone_angle)
+
+    def state(q, omega):
+        theta = q @ phi
+        x, z = from_root @ np.cos(theta), from_root @ np.sin(theta)
+        x_q, z_q = -(phi * np.sin(theta)) @ from_root.T, (phi * np.cos(theta)) @ from_root.T
+        r, r_q = np.cos(cone) * x - np.sin(cone) * z, np.cos(cone) * x_q - np.sin(cone) * z_q
+        outboard = (r * w) @ from_root  # the integral of r from each point to the tip, times the weight
+        r_qq = (phi * (outboard * (np.sin(cone) * np.sin(theta) - np.cos(cone) * np.cos(theta)))) @ phi.T
+        gradient = bending @ q - omega ** 2 * r_q @ (w * r)
+        hessian = bending - omega ** 2 * ((r_q * w) @ r_q.T + r_qq)
+        return gradient, hessian, (x_q * w) @ x_q.T + (z_q * w) @ z_q.T, float(w @ np.sin(theta))
+
+    q = np.zeros(terms)
+    for omega in np.linspace(0.0, speed, 11):
+        for _ in range(50):
+            gradient, hessian, _, _ = state(q, omega)
+            dq = np.linalg.solve(hessian, gradient)
+            q = q - dq
+            if np.max(np.abs(dq)) < 1e-12:
+                break
+    _, hessian, M, tip = state(q, speed)
+    L = np.linalg.cholesky(M)
+    A = np.linalg.solve(L, np.linalg.solve(L, hessian).T)
+    return np.sqrt(np.linalg.eigvalsh(0.5 * (A + A.T))[:count]), tip
+
+
+def coned_strip(speed: float, cone_angle: float = 30.0, steady_state: str = "nonlinear",
+                element: str = "quad8_curved", n: int = 12) -> Tuple[np.ndarray, float]:
+    """(first two flap parameters, tip deflection / L) of the strip coned out of the plane of rotation.
+
+    Held in the plane of its length and the axis, where Coriolis does nothing, as in
+    ``coned_beam_parameters``. The flat Quad8 and the Tri6 need more elements than the curved
+    Quad8 here: once bent, their membrane locks a little (1.2% at 12 elements, 0.1% at 24).
+    """
+    named, bcs, scale = _strip(element, n)
+    bcs.fix(named.mesh.node_ids, [DOF.UY, DOF.RX, DOF.RZ])
+    cone = np.radians(cone_angle)
+    modes = rotating_modes(named.mesh, bcs, speed / scale, axis=(float(np.sin(cone)), 0.0, float(np.cos(cone))),
+                           n_modes=2, steady_state=steady_state)
+    assert modes.steady_displacements is not None
+    tip = [modes.steady_displacements[named.mesh.dof_index(k, DOF.UZ)] for k in named.nodes("right")]
+    return modes.angular_frequencies_rad_s * scale, float(np.mean(tip)) / STRIP["length"]
+
+
 # ---------------------------------------------------------------- the rotating plate
-def plate_time_scale() -> float:
+def plate_time_scale(thickness: Optional[float] = None) -> float:
     """sqrt(rho h a^4 / D) of the plate (s): frequencies and speeds times it are dimensionless."""
-    a, h = PLATE["side"], PLATE["thickness"]
+    a, h = PLATE["side"], PLATE["thickness"] if thickness is None else thickness
     return float(np.sqrt(12.0 * RHO_AL * (1.0 - NU_AL ** 2) / E_AL) * a ** 2 / h)
 
 
-def plate_model(element: str = "quad8", n: int = 8) -> Tuple[NamedMesh, BoundaryConditions]:
+def plate_model(element: str = "quad8", n: int = 8, thickness: Optional[float] = None
+                ) -> Tuple[NamedMesh, BoundaryConditions]:
     """The square plate in the plane z = 0, clamped along x = 0."""
-    a = PLATE["side"]
+    a, h = PLATE["side"], PLATE["thickness"] if thickness is None else thickness
     named = RectangularPlateBuilder(a, a, n, n, origin=(0.0, -a / 2.0, 0.0), element=element).build_named(
-        isotropic_laminate(E_AL, NU_AL, PLATE["thickness"], density=RHO_AL), FSDTModel())
+        isotropic_laminate(E_AL, NU_AL, h, density=RHO_AL), FSDTModel())
     return named, BoundaryConditions().clamp(named.nodes("left"))
 
 
@@ -204,11 +273,12 @@ def plate_axis(setting_angle: float) -> Tuple[float, float, float]:
 
 
 def rotating_plate(speeds: Sequence[float], setting_angle: float = 0.0, element: str = "quad8", n: int = 8,
-                   n_modes: int = 5) -> CampbellDiagram:
+                   n_modes: int = 5, thickness: Optional[float] = None, steady_state: str = "linear"
+                   ) -> CampbellDiagram:
     """Campbell diagram of the plate at dimensionless ``speeds`` Omega sqrt(rho h a^4 / D)."""
-    named, bcs = plate_model(element, n)
-    return campbell_diagram(named.mesh, bcs, [float(s) / plate_time_scale() for s in speeds],
-                            axis=plate_axis(setting_angle), n_modes=n_modes)
+    named, bcs = plate_model(element, n, thickness)
+    return campbell_diagram(named.mesh, bcs, [float(s) / plate_time_scale(thickness) for s in speeds],
+                            axis=plate_axis(setting_angle), n_modes=n_modes, steady_state=steady_state)
 
 
 # ---------------------------------------------------------------- R8: the box
@@ -252,6 +322,6 @@ def box_under_tension(force: float, element: str = "quad8", n: int = 2, n_modes:
 
 
 __all__ = ["BOX_LENGTH", "PLATE", "RING", "STRIP", "box_blade_modes", "box_under_tension",
-           "bryan_frequencies", "plate_axis", "plate_model", "plate_time_scale", "r8_box", "ring_frequencies",
+           "bryan_frequencies", "coned_beam_parameters", "coned_strip", "plate_axis", "plate_model", "plate_time_scale", "r8_box", "ring_frequencies",
            "ring_model", "rotating_beam_parameters", "rotating_plate", "rotating_strip", "spinning_box",
            "spinning_ring", "whirl_frequencies"]

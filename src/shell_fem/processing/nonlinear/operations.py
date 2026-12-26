@@ -18,7 +18,7 @@ which acts along the current normal and adds its load stiffness to the tangent.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List, Optional
+from typing import Any, List, Optional, Protocol, Tuple
 
 import numpy as np
 
@@ -165,6 +165,15 @@ def _solve(K_r, r: np.ndarray) -> np.ndarray:
         raise SingularStiffnessError("the tangent stiffness is singular (a limit point, or a mechanism)") from exc
 
 
+class FollowerLoad(Protocol):
+    """A load that moves with the structure, at unit load factor."""
+
+    active: bool
+
+    def run(self, state: NonlinearState, tangent: bool = True) -> Tuple[np.ndarray, Any]:
+        """The load vector at ``state`` and, with ``tangent``, its derivative (None if not asked for)."""
+
+
 @dataclass
 class NewtonIncrement:
     """Outcome of one load increment."""
@@ -191,11 +200,11 @@ class NewtonEquilibrium:
         self.max_iterations = int(max_iterations)
 
     def run(self, system: AssembleTangentSystem, state: NonlinearState, T, F: np.ndarray, g: np.ndarray,
-            lam: float, d_lam: float, follower: Optional["AssembleFollowerPressure"] = None) -> NewtonIncrement:
+            lam: float, d_lam: float, follower: Optional[FollowerLoad] = None) -> NewtonIncrement:
         """Advance ``state`` (modified in place) from load factor ``lam`` to ``lam + d_lam``.
 
-        ``follower`` adds a pressure along the current normal: ``lambda f_p(u)`` joins the
-        load and ``-lambda K_p`` the tangent.
+        ``follower`` adds a load that moves with the structure, such as a pressure along
+        the current normal: ``lambda f_p(u)`` joins the load and ``-lambda K_p`` the tangent.
         """
         lam_end = lam + d_lam
         dg = d_lam * g
@@ -232,7 +241,7 @@ class NewtonEquilibrium:
         return NewtonIncrement(norms[-1] <= max(self.tolerance, system.force_noise / ref), self.max_iterations, norms)
 
 
-def _with_follower(F: np.ndarray, K, follower: Optional["AssembleFollowerPressure"], state: "NonlinearState",
+def _with_follower(F: np.ndarray, K, follower: Optional[FollowerLoad], state: "NonlinearState",
                    lam: float):
     """(lambda (F + f_p), K - lambda K_p); without a follower, (lambda F, K)."""
     if follower is None or not follower.active:

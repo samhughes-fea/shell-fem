@@ -318,7 +318,18 @@ diagram.growth_rates          # positive: that mode is unstable
 Loads that do not depend on the speed go in `load_case=`. `coriolis=False` leaves Coriolis
 out. A structure with no supports, such as a free ring, has rigid motions: give
 `static_bcs=` just enough supports to hold it in the static solve, and a `shift=` (rad/s)
-near the modes you want, so that the search does not start at the rigid ones. See
+near the modes you want, so that the search does not start at the rigid ones.
+
+By default the structure vibrates about the shape of its mesh. If the rotation bends or
+untwists it by more than a fraction of its thickness, vibrate it about the shape it
+takes instead; prefer curved Quad8, which stays accurate when it bends:
+
+```python
+spinning = rotating_modes(mesh, bcs, omega=1.0, axis=(0, 1, 0), n_modes=6, steady_state="nonlinear")
+spinning.steady_displacements   # the shape the modes are about
+```
+
+See
 [Example 46](../../examples/46_spinning_structures/) and [R12](../r/R12_free_vibration.md).
 
 ## Study mesh convergence

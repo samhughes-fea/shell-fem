@@ -5,7 +5,10 @@ The problems live in ``shell_fem.verification.rotating_benchmarks``:
 * a thin ring spinning about its axis: each pair of bending waves splits into a forward
   and a backward one, against the closed form (Bryan's split);
 * a slender strip turning about its root, flapping and lagging, against the rotating beam;
-* a square cantilever plate at two setting angles, against CalculiX;
+* a flexible strip coned out of the plane of rotation, which straightens it: modes about the
+  mesh and about the deformed shape, against a beam with unlimited rotations;
+* a square cantilever plate at two setting angles, against CalculiX, and a thin one that
+  untwists as it spins, again about the mesh and about the deformed shape;
 * a cylinder clamped at one end spinning about its axis, against CalculiX;
 * R8, a 4 m aluminium box: spinning about its long axis, through the speeds at which it
   diverges; turning like a blade; and at rest under an axial load. Two meshes.
@@ -39,6 +42,9 @@ RING_SPEEDS = (0.0, 100.0, 200.0, 300.0, 400.0)
 STRIP_SPEEDS = (0.0, 2.0, 4.0, 6.0, 8.0, 12.0)
 PLATE_SPEEDS = (0.0, 1.0, 2.0)
 PLATE_ANGLES = (0.0, 45.0)
+CONE_ANGLE, CONED_SPEEDS = 30.0, (0.0, 2.0, 4.0, 6.0, 8.0)
+THIN, THIN_SPEEDS = 0.005, (0.0, 1.0, 2.0, 3.0, 4.0, 6.0)
+STEADY_STATES = ("linear", "nonlinear")
 CYLINDER = dict(radius=0.5, length=1.0, thickness=0.02)
 CYLINDER_SPEEDS = (0.0, 100.0, 200.0)
 BOX_FORCES = (-4.0e5, 0.0, 4.0e5)
@@ -112,6 +118,15 @@ def solve(saved):
                                        reference=[r.tolist() for _, r in runs])
         print("strip", plane, ": worst error", max(np.abs(c / r - 1.0).max() for c, r in runs))
 
+    reference = [rb.coned_beam_parameters(s, CONE_ANGLE) for s in CONED_SPEEDS]
+    results["coned"] = dict(angle=CONE_ANGLE, speeds=CONED_SPEEDS, reference=[f.tolist() for f, _ in reference],
+                            tip_reference=[t for _, t in reference])
+    for state in STEADY_STATES:
+        runs = [rb.coned_strip(s, CONE_ANGLE, state) for s in CONED_SPEEDS]
+        results["coned"][state] = dict(computed=[f.tolist() for f, _ in runs], tip=[t for _, t in runs])
+        print(f"coned strip, {state} steady state: worst error",
+              max(np.abs(f / r - 1.0).max() for (f, _), (r, _) in zip(runs, reference)))
+
     results["plate"] = {}
     named, _ = rb.plate_model()
     for angle in PLATE_ANGLES:
@@ -122,6 +137,15 @@ def solve(saved):
                else saved["plate"][f"{angle:g}"]["calculix"])
         results["plate"][f"{angle:g}"] = dict(speeds=PLATE_SPEEDS, computed=ours.tolist(), calculix=ccx)
         print(f"plate at {angle:g} deg over CalculiX:\n", np.round(ours / np.array(ccx), 4))
+
+    named, scale = rb.plate_model(thickness=THIN)[0], rb.plate_time_scale(THIN)
+    ccx = ([[f * scale for f in calculix(named.mesh, named.nodes("left"), THIN, s / scale, rb.plate_axis(45.0), 5)]
+            for s in THIN_SPEEDS] if has_ccx else saved["thin_plate"]["calculix"])
+    results["thin_plate"] = dict(thickness=THIN, angle=45.0, speeds=THIN_SPEEDS, calculix=ccx)
+    for state in STEADY_STATES:
+        ours = rb.rotating_plate(THIN_SPEEDS, 45.0, thickness=THIN, steady_state=state).angular_frequencies_rad_s * scale
+        results["thin_plate"][state] = ours.tolist()
+        print(f"thin plate at 45 deg over CalculiX, {state} steady state:\n", np.round(ours / np.array(ccx), 4))
 
     named, bcs = cylinder_model()
     diagram = campbell_diagram(named.mesh, bcs, CYLINDER_SPEEDS, axis=(1.0, 0.0, 0.0), n_modes=6)
@@ -155,7 +179,7 @@ def solve(saved):
 
 
 def figure(results):
-    fig, axes = plt.subplots(2, 2, figsize=(12.0, 9.0))
+    fig, axes = plt.subplots(3, 2, figsize=(12.0, 13.5))
 
     ax, ring = axes[0, 0], results["ring"]
     fine = np.linspace(0.0, RING_SPEEDS[-1], 81)
@@ -184,7 +208,27 @@ def figure(results):
            title="Rotating strip: shell (markers), beam (lines)")
     ax.legend(fontsize=8)
 
-    ax, c = axes[1, 0], results["cylinder"]
+    ax, c = axes[1, 0], results["coned"]
+    fine = np.linspace(0.0, CONED_SPEEDS[-1], 41)
+    exact = np.array([rb.coned_beam_parameters(s, c["angle"])[0] for s in fine])
+    ax.plot(fine, exact[:, 0], "-", color=REFERENCE, lw=1.2, label="beam, unlimited rotations")
+    for i, (state, name) in enumerate(zip(STEADY_STATES, ("about the mesh", "about the deformed shape"))):
+        ax.plot(c["speeds"], np.array(c[state]["computed"])[:, 0], "^o"[i], color=SERIES[1 - i], label=name)
+    ax.set(xlabel=r"spin rate $\Omega L^2 \sqrt{\rho A / EI}$", ylabel=r"frequency $\omega L^2 \sqrt{\rho A / EI}$",
+           title="Strip coned by 30°: first flap mode")
+    ax.legend(fontsize=8)
+
+    ax, p = axes[1, 1], results["thin_plate"]
+    ax.plot(p["speeds"], np.array(p["calculix"])[:, :3], "s", color=REFERENCE, mfc="none", ms=9)
+    for i, state in enumerate(STEADY_STATES):
+        ax.plot(p["speeds"], np.array(p[state])[:, :3], "^o"[i], color=SERIES[1 - i], ms=5)
+        ax.plot([], [], "^o"[i], color=SERIES[1 - i], label=("about the mesh", "about the deformed shape")[i])
+    ax.plot([], [], "s", color=REFERENCE, mfc="none", ms=9, label="CalculiX, NLGEOM")
+    ax.set(xlabel=r"spin rate $\Omega a^2 \sqrt{\rho h / D}$", ylabel=r"frequency $\omega a^2 \sqrt{\rho h / D}$",
+           title="Thin plate at 45°: first three modes")
+    ax.legend(fontsize=8)
+
+    ax, c = axes[2, 0], results["cylinder"]
     ax.plot(c["speeds"], np.array(c["calculix"]), "s", color=REFERENCE, mfc="none", ms=9)
     ax.plot(c["speeds"], np.array(c["frequencies"]), "o", color=SERIES[0], ms=4)
     ax.plot([], [], "o", color=SERIES[0], ms=4, label="shell-fem")
@@ -193,7 +237,7 @@ def figure(results):
            title="Clamped cylinder: first six modes against CalculiX")
     ax.legend(fontsize=8)
 
-    ax, box = axes[1, 1], results["box"]["meshes"]["2"]
+    ax, box = axes[2, 1], results["box"]["meshes"]["2"]
     s = box["spinning"]
     first, second = s["frequencies"][0][:2]
     fine = np.linspace(0.0, s["speeds"][-1], 301)

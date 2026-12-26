@@ -20,6 +20,7 @@ from shell_fem.processing.nonlinear.imperfections import Imperfection, ModalImpe
 from shell_fem.processing.nonlinear.operations import (
     AssembleFollowerPressure,
     AssembleTangentSystem,
+    FollowerLoad,
     NewtonEquilibrium,
     NewtonIncrement,
     NonlinearConvergenceError,
@@ -40,6 +41,7 @@ __all__ = [
     "GeometricNonlinearityNotImplemented",
     "GeometricNonlinearityScope",
     "Imperfection",
+    "FollowerLoad",
     "ModalImperfection",
     "NewtonEquilibrium",
     "NewtonIncrement",
