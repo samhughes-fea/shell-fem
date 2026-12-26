@@ -84,7 +84,7 @@ subpackage's level.
 |---|---|
 | `tests.yml` | the shared test workflow: lint and typecheck; pytest in parallel on Python 3.11 (3.12 nightly), with one maths thread per worker; the wheel alone; the examples in 6 shards. A pull request leaves out the tests marked `slow` (most are listed in `tests/slow_tests.txt`) and the examples in `SLOW` of `examples/run_all.py`; `main`, the nightly run and the label `full-ci` run everything but Example 35 (`BY_HAND`: about 5 hours) |
 | `benchmarks.yml` | the solver benchmark CLI, from the editable install and from the wheel |
-| `docs.yml` | the Sphinx build with warnings as errors and a docstring coverage floor; a link check; publishing to GitHub Pages from `main` |
+| `docs.yml` | the Sphinx build with warnings as errors and a docstring coverage floor; the committed tables of `docs/v/measured/` against the ones the build writes; a link check; publishing to GitHub Pages from `main` |
 | `pr-title.yml`, `label-sync.yml` | the Conventional Commit title; the shared labels |
 | `release.yml` | tags and releases the squash commit of a release pull request |
 | `codeql.yml` | code scanning |

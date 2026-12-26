@@ -46,6 +46,7 @@ from typing import TYPE_CHECKING, Callable, Dict, Optional, Tuple
 
 import numpy as np
 
+from shell_fem.pre_processing.element_library._vectors import cross3
 from shell_fem.pre_processing.element_library.shell import (
     Quad4ShellElement,
     ShellElement,
@@ -68,6 +69,8 @@ class CurvedShellElement(ShellElement):
     """Base of the curved shells: point-wise frames and global-rotation kinematics."""
 
     CURVED = True
+    _keep_rows = False
+    """True while the stiffness is formed: its loops ask for the same points several times."""
 
     def _check_order(self, order):
         return order
@@ -80,12 +83,12 @@ class CurvedShellElement(ShellElement):
         if np.linalg.norm(e1) < 1e-8 * max(np.linalg.norm(reference), 1e-300):
             e1 = fallback - np.dot(fallback, e3) * e3
         e1 = e1 / np.linalg.norm(e1)
-        return np.vstack([e1, np.cross(e3, e1), e3])
+        return np.vstack([e1, cross3(e3, e1), e3])
 
     def _surface(self, xi: float, eta: float):
         N, dN = self.shape_functions(xi, eta)
         a = dN @ self.coordinates  # covariant base vectors a_xi, a_eta
-        return N, dN, a, np.cross(a[0], a[1])
+        return N, dN, a, cross3(a[0], a[1])
 
     def _build_local_frame(self) -> None:
         self._points: Dict[Tuple[float, float], dict] = {}
@@ -173,30 +176,34 @@ class CurvedShellElement(ShellElement):
     def _standard_rows(self, xi: float, eta: float) -> np.ndarray:
         """9 x 6n rows on the standard DOFs: membrane (3), bending (3), shear [yz, xz] (2), drilling (1)."""
         p = self._point(xi, eta)
+        kept = p.get("rows")
+        if kept is not None:
+            return kept
         N, dNdx, d, dd = p["N"], p["dNdx"], p["d"], p["dd"]
         e1, e2, e3 = p["frame"]
         n = self.N_NODES
-        B = np.zeros((9, 6 * n))
-        for i in range(n):
-            u, t = slice(6 * i, 6 * i + 3), slice(6 * i + 3, 6 * i + 6)
-            gx, gy = dNdx[0, i], dNdx[1, i]
-            M = -_skew(self.directors[i])  # theta_i x d_i = M theta_i
-            e1M, e2M = e1 @ M, e2 @ M
-            B[0, u] = gx * e1
-            B[1, u] = gy * e2
-            B[2, u] = gy * e1 + gx * e2
-            B[3, t] = gx * e1M
-            B[3, u] = gx * dd[0]
-            B[4, t] = gy * e2M
-            B[4, u] = gy * dd[1]
-            B[5, t] = gy * e1M + gx * e2M
-            B[5, u] = gx * dd[1] + gy * dd[0]
-            B[6, u] = gy * d
-            B[6, t] = N[i] * e2M
-            B[7, u] = gx * d
-            B[7, t] = N[i] * e1M
-            B[8, t] = N[i] * e3
-            B[8, u] = -0.5 * (gx * e2 - gy * e1)
+        # theta_i x d_i . e = theta_i . (d_i x e): the rows of all nodes at once
+        e1M, e2M = self.directors @ _skew(e1), self.directors @ _skew(e2)
+        gx, gy, Ni = dNdx[0][:, None], dNdx[1][:, None], N[:, None]
+        gx_e1, gy_e1, gx_e2, gy_e2 = gx * e1, gy * e1, gx * e2, gy * e2
+        rows = np.zeros((9, n, 6))  # [row, node, (u, theta)]
+        u, t = rows[:, :, :3], rows[:, :, 3:]
+        u[0] = gx_e1
+        u[1] = gy_e2
+        u[2] = gy_e1 + gx_e2
+        u[3] = gx * dd[0]
+        t[3] = gx * e1M
+        u[4] = gy * dd[1]
+        t[4] = gy * e2M
+        u[5] = gx * dd[1] + gy * dd[0]
+        t[5] = gy * e1M + gx * e2M
+        u[6] = gy * d
+        t[6] = Ni * e2M
+        u[7] = gx * d
+        t[7] = Ni * e1M
+        u[8] = -0.5 * (gx_e2 - gy_e1)
+        t[8] = Ni * e3
+        B = rows.reshape(9, 6 * n)
         # The director terms see w,b = u,b - E_cb e_c, the displacement gradient without
         # its membrane stretch E (module docstring, SO-002).
         bb = dd @ np.vstack([e1, e2]).T  # bb[a, c] = d,a . e_c
@@ -207,6 +214,9 @@ class CurvedShellElement(ShellElement):
         B[5] -= (bb[0, 0] + bb[1, 1]) * E12 + bb[0, 1] * E22 + bb[1, 0] * E11
         B[6] -= tc[0] * E12 + tc[1] * E22
         B[7] -= tc[0] * E11 + tc[1] * E12
+        if self._keep_rows:
+            B.setflags(write=False)
+            p["rows"] = B
         return B
 
     def _enrichment_projection(self, xi: float, eta: float) -> np.ndarray:
@@ -257,6 +267,15 @@ class CurvedShellElement(ShellElement):
     def local_stiffness_matrix(self) -> np.ndarray:
         if self._K_local is not None:
             return self._K_local
+        self._keep_rows = True
+        try:
+            return self._form_stiffness()
+        finally:
+            self._keep_rows = False
+            for point in self._points.values():
+                point.pop("rows", None)  # not worth its memory once the stiffness is stored
+
+    def _form_stiffness(self) -> np.ndarray:
         K = super().local_stiffness_matrix().copy()
         full, reduced = self.stiffness_rule(), self.membrane_rule()
         if reduced != full:
@@ -321,7 +340,7 @@ class CurvedShellElement(ShellElement):
         d = self.dofs_per_node
         for xi, eta, w in self.load_rule():
             p_ = self._point(xi, eta)
-            m = self._laminate.offset * np.cross(p_["frame"][2], f)
+            m = self._laminate.offset * cross3(p_["frame"][2], f)
             dA = p_["detJ"] * w
             for i in range(self.N_NODES):
                 F[d * i : d * i + 3] += p_["N"][i] * f * dA
@@ -1005,8 +1024,8 @@ class MITC3PlusShellElement(CurvedShellElement):
         d, dd = p["d"], p["dd"]
         B = np.zeros((9, 2))
         for k, axis in enumerate(self._bubble_axes()):
-            b = np.cross(axis, d)  # beta = f4 (axis x d)
-            db = [np.cross(axis, dd[0]), np.cross(axis, dd[1])]
+            b = cross3(axis, d)  # beta = f4 (axis x d)
+            db = [cross3(axis, dd[0]), cross3(axis, dd[1])]
             B[3, k] = grad[0] * (e1 @ b) + f * (e1 @ db[0])
             B[4, k] = grad[1] * (e2 @ b) + f * (e2 @ db[1])
             B[5, k] = grad[1] * (e1 @ b) + grad[0] * (e2 @ b) + f * (e1 @ db[1] + e2 @ db[0])

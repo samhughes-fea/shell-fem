@@ -11,4 +11,4 @@
 | DKT | Kirchhoff-Love | 8, 16, 32 | — | **yes**: 0.999 (0.998) | no: 0.864 (0.676) | **yes**: 0.991 (0.956) |
 | DKQ | Kirchhoff-Love | 8, 16, 32 | — | **yes**: 1.000 (1.001) | **yes**: 1.010 (0.864) | **yes**: 1.007 (1.007) |
 | Isogeometric KL, p = 3 | Kirchhoff-Love | 8, 16, 32 spans | — | **yes**: 1.000 (1.000) | **yes**: 0.986 (0.895) | **yes**: 1.000 (0.991) |
-| Isogeometric RM, p = 3 | Reissner-Mindlin | 8, 16, 32 spans | — | **yes**: 1.000 (1.000) | **yes**: 1.006 (0.965) | **yes**: 0.999 (0.998) |
+| Isogeometric RM, p = 3 | Reissner-Mindlin | 8, 16, 32 spans | — | **yes**: 1.000 (1.000) | **yes**: 1.006 (0.965) | **yes**: 0.994 (0.994) |
