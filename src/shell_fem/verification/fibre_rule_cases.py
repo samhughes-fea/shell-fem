@@ -74,7 +74,9 @@ def _extents(rule: bool, tape: bool):
     if not tape:
         return []
     fibre = GeodesicFrom(math.radians(TAPE["angle"]), z0=TAPE["z0"], n_tows=_GEODESIC_TOWS) if rule else None
-    return [LayerExtent("tape", HOST, TAPE["window"], TAPE["thickness"], TAPE["span"], position=1, fibre=fibre)]
+    # an element under a layer extent carries the extents' layers alone, so the wall is one too
+    return [LayerExtent("wall", HOST, (0.0, 1.0), TUBE["wall"], position=0),
+            LayerExtent("tape", HOST, TAPE["window"], TAPE["thickness"], TAPE["span"], position=1, fibre=fibre)]
 
 
 def ply_book():
