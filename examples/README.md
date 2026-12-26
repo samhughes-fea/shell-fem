@@ -65,9 +65,10 @@ and how to read the results.
 | 46 | [Spinning structures](46_spinning_structures/) | Reference case R8 for the section model, and the checks of the spinning-frame modes: a spinning ring against the closed form, a rotating strip against beam theory, a coned strip and a thin plate about the shape the rotation gives them, a plate and a cylinder against CalculiX, and a box spinning about its long axis, turning like a blade and under an axial load | `rotating_modes`, `campbell_diagram`, `vibration_modes(prestress=...)` |
 | 47 | [Ring buckling under external pressure](47_ring_pressure_buckling/) | A thin ring under follower and dead pressure on six elements against the closed forms (3, 4 and, held at three points, 36/11 EI/R³), then the path after buckling to contact against the elastica | `ArcLengthRunner(pressure="follower")`, `ModalImperfection` |
 | 48 | [A whole blade on DKT triangles](48_blade_dkt_triangles/) | The Example 29 blade on `tri3_dkt` against curved Quad8 and DKQ: tip motion, frequencies and buckling on three meshes, and how the direction of the cuts changes shear buckling | `BladeBuilder.from_shell_mesh(kirchhoff=True)`, `CLPTModel` |
+| 49 | [Vibration in water](49_vibration_in_water/) | The strip added mass on cantilever plates against measured frequencies and a potential-flow solution for spans of 1 to 10 chords, in bending and twist, and how to spread it over a closed box | `vibration_modes(added_mass=...)`, `StripHeaveAddedMass(areal_density=...)` |
 
 Examples 01–27 are linear static analyses. Example 28 is linear buckling, example 33
-geometrically nonlinear statics, example 38 free vibration, example 39 a matrix of
+geometrically nonlinear statics, examples 38 and 49 free vibration in air and in water, example 39 a matrix of
 linear static benchmarks, examples 40 to 45 reference cases for the section model and example 46
 vibration of spinning and prestressed structures. Each one compares its results with a
 reference: a closed-form or series solution, exact 3D elasticity, laminate or

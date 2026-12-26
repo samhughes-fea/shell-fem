@@ -11,12 +11,13 @@ squash commit. Nobody pushes or moves a tag by hand.
 
 ## Dependencies
 
-shell-fem depends on two suite packages, pinned by tag in `requirements/`:
+shell-fem depends on two suite packages, and Example 49 on a third, pinned by tag in `requirements/`:
 
 | Package | Pin file | Used for |
 |---|---|---|
 | implicit-geometry-kernel | `requirements/geometry.txt` | blade geometry, the curved shell mesh, exact surface normals and curvature |
 | laminate-constitutive-model | `requirements/suite.txt` | plies, laminates, section models, failure |
+| bem | `requirements/suite.txt` | examples only: the added mass coefficient of Example 49 |
 
 Release those first, then bump the pins here (and the floors in `pyproject.toml`) in
 the pull request that needs them. The kernel's consumer check installs

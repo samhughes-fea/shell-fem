@@ -160,6 +160,13 @@ Every element against Leissa's plate frequencies, a Navier laminate and a Sander
 A ring under follower and dead pressure against closed forms, and after buckling against the elastica.
 :::
 
+:::{grid-item-card} 49 · Vibration in water
+:link: https://github.com/samhughes-fea/shell-fem/tree/main/examples/49_vibration_in_water
+:img-top: ../../examples/49_vibration_in_water/figures/vibration_in_water.png
+
+The strip added mass against measured plates and potential flow, in bending and twist, and on a closed box.
+:::
+
 ::::
 
 ## Blades

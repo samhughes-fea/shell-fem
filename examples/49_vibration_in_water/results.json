@@ -1,0 +1,236 @@
+{
+ "example": "49_vibration_in_water",
+ "units": "Hz, kg, m",
+ "areal_density": 159.59291,
+ "areal_density_pitch": 59.84734,
+ "plate_areal_density": 37.8972,
+ "rigid_plate": [
+  {
+   "aspect_ratio": 5,
+   "gracey": 0.8926,
+   "heave": 0.89692,
+   "pitch": 0.97034
+  },
+  {
+   "aspect_ratio": 10,
+   "gracey": 0.9463,
+   "heave": 0.94789,
+   "pitch": 0.98901
+  },
+  {
+   "aspect_ratio": 20,
+   "gracey": 0.97315,
+   "heave": 0.97402,
+   "pitch": 0.99837
+  }
+ ],
+ "square_plate": {
+  "air_hz": [
+   100.4248,
+   244.41306,
+   614.03385,
+   782.60339,
+   887.57511
+  ],
+  "strip_hz": [
+   43.99576,
+   107.0974,
+   269.16148,
+   343.14718,
+   389.11687
+  ],
+  "flow_hz": [
+   58.65926,
+   164.73484,
+   391.59463,
+   552.47946,
+   624.9019
+  ],
+  "fu_price_hz": [
+   57.56835,
+   158.21505,
+   395.14601,
+   551.48128,
+   617.58697
+  ],
+  "measured_water_hz": [
+   51.4,
+   154.0,
+   355.0,
+   534.0,
+   585.0
+  ],
+  "measured_water_scaled_hz": [
+   51.38073,
+   153.98554,
+   354.96565,
+   534.01496,
+   585.00407
+  ],
+  "measured_air_hz": [
+   99.5,
+   243.0,
+   610.0,
+   782.0,
+   887.0
+  ],
+  "measured_air_scaled_hz": [
+   96.33887,
+   241.08214,
+   591.03504,
+   781.98964,
+   866.0316
+  ],
+  "flow_fine_mesh_hz": [
+   58.65012,
+   164.69467,
+   391.53627,
+   552.59203,
+   624.93302
+  ],
+  "flow_other_lattices_hz": [
+   58.62788,
+   164.53296,
+   391.56217,
+   552.02772,
+   624.41719
+  ]
+ },
+ "aspect_ratio": [
+  {
+   "aspect_ratio": 1,
+   "flow": {
+    "bending_1": 58.65926,
+    "bending_2": 391.59463,
+    "twist_1": 164.73484
+   },
+   "air": {
+    "bending_1": 100.4248,
+    "bending_2": 614.03385,
+    "twist_1": 244.41306
+   },
+   "strip": {
+    "bending_1": 43.99576,
+    "bending_2": 269.16148,
+    "twist_1": 107.0974
+   },
+   "strip_pitch": {
+    "bending_1": 62.53567,
+    "bending_2": 382.53317,
+    "twist_1": 152.22129
+   }
+  },
+  {
+   "aspect_ratio": 2,
+   "flow": {
+    "bending_1": 12.97349,
+    "bending_2": 85.16436,
+    "twist_1": 68.54282
+   },
+   "air": {
+    "bending_1": 24.88472,
+    "bending_2": 154.98556,
+    "twist_1": 106.36938
+   },
+   "strip": {
+    "bending_1": 10.90118,
+    "bending_2": 67.90327,
+    "twist_1": 46.60713
+   },
+   "strip_pitch": {
+    "bending_1": 15.49521,
+    "bending_2": 96.51626,
+    "twist_1": 66.24504
+   }
+  },
+  {
+   "aspect_ratio": 3,
+   "flow": {
+    "bending_1": 5.45547,
+    "bending_2": 35.33739,
+    "twist_1": 42.89839
+   },
+   "air": {
+    "bending_1": 10.99629,
+    "bending_2": 68.68635,
+    "twist_1": 67.4993
+   },
+   "strip": {
+    "bending_1": 4.81705,
+    "bending_2": 30.09066,
+    "twist_1": 29.57549
+   },
+   "strip_pitch": {
+    "bending_1": 6.8471,
+    "bending_2": 42.77113,
+    "twist_1": 42.03719
+   }
+  },
+  {
+   "aspect_ratio": 5,
+   "flow": {
+    "bending_1": 1.86465,
+    "bending_2": 11.91024,
+    "twist_1": 24.5302
+   },
+   "air": {
+    "bending_1": 3.93393,
+    "bending_2": 24.62237,
+    "twist_1": 38.9835
+   },
+   "strip": {
+    "bending_1": 1.72329,
+    "bending_2": 10.78628,
+    "twist_1": 17.08095
+   },
+   "strip_pitch": {
+    "bending_1": 2.44954,
+    "bending_2": 15.33188,
+    "twist_1": 24.27807
+   }
+  },
+  {
+   "aspect_ratio": 10,
+   "flow": {
+    "bending_1": 0.44627,
+    "bending_2": 2.81767,
+    "twist_1": 11.85922
+   },
+   "air": {
+    "bending_1": 0.97788,
+    "bending_2": 6.1263,
+    "twist_1": 18.97277
+   },
+   "strip": {
+    "bending_1": 0.42837,
+    "bending_2": 2.68369,
+    "twist_1": 8.31307
+   },
+   "strip_pitch": {
+    "bending_1": 0.60889,
+    "bending_2": 3.81468,
+    "twist_1": 11.81581
+   }
+  }
+ ],
+ "box": {
+  "mass_per_length": 25.92,
+  "added_mass_per_length": 125.66371,
+  "air_hz": {
+   "flap": 15.51391,
+   "edge": 26.14627
+  },
+  "beam_hz": {
+   "flap": 6.41524,
+   "edge": 26.14627
+  },
+  "over_chord_hz": {
+   "flap": 4.74103,
+   "edge": 10.82467
+  },
+  "over_both_skins_hz": {
+   "flap": 6.41223,
+   "edge": 14.14512
+  }
+ }
+}
