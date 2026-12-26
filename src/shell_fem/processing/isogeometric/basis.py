@@ -8,7 +8,7 @@ slopes. The algorithm is Piegl and Tiller's A2.3.
 
 from __future__ import annotations
 
-from typing import Tuple
+from typing import Dict, Tuple
 
 import numpy as np
 
@@ -26,6 +26,7 @@ class BSplineBasis:
         inner = np.linspace(0.0, 1.0, self.spans + 1)
         self.knots = np.concatenate([np.zeros(self.degree), inner, np.ones(self.degree)])
         self.breaks = inner
+        self._values: Dict[Tuple[float, int], Tuple[int, np.ndarray]] = {}
 
     @property
     def size(self) -> int:
@@ -43,7 +44,17 @@ class BSplineBasis:
 
     def evaluate(self, u: float, derivatives: int = 2) -> Tuple[int, np.ndarray]:
         """``(first, values)``: the p + 1 non-zero functions start at index ``first``;
-        ``values[k]`` holds their k-th derivatives, k = 0 .. ``derivatives``."""
+        ``values[k]`` holds their k-th derivatives, k = 0 .. ``derivatives``. The array is
+        read-only: a tensor-product quadrature asks for each parameter once per line, so
+        the values are kept."""
+        key = (float(u), int(derivatives))
+        kept = self._values.get(key)
+        if kept is None:
+            kept = self._values[key] = self._evaluate_new(u, derivatives)
+            kept[1].setflags(write=False)
+        return kept
+
+    def _evaluate_new(self, u: float, derivatives: int) -> Tuple[int, np.ndarray]:
         p, U = self.degree, self.knots
         k = self.span(u)
         ndu = np.zeros((p + 1, p + 1))
