@@ -1,6 +1,6 @@
 # Linear statics
 
-The stages of a linear static solve, their system states, the linear solvers and the runners that sequence them [R6].
+The runners of a linear static solve, its assembly and constraints, and the linear solvers [R6].
 
 ## Runners
 
@@ -38,85 +38,22 @@ The stages of a linear static solve, their system states, the linear solvers and
    :members:
 ```
 
-## Stages
+## Assembly, constraints and combinations
 
 ```{eval-rst}
 .. currentmodule:: shell_fem
-
-.. autoclass:: AssembleGlobalSystem
-   :members:
-
-.. autoclass:: AssembleLoadVector
-   :members:
 
 .. autoclass:: GlobalAssembler
    :members:
 
-```
-
-```{eval-rst}
-.. currentmodule:: shell_fem
-
-.. autoclass:: ConstrainGlobalSystem
-   :members:
-
 .. autoclass:: ConstraintEliminator
-   :members:
-
-```
-
-```{eval-rst}
-.. currentmodule:: shell_fem
-
-.. autoclass:: ReduceConstrainedSystem
-   :members:
-
-```
-
-```{eval-rst}
-.. currentmodule:: shell_fem
-
-.. autoclass:: SolveReducedSystem
-   :members:
-
-```
-
-```{eval-rst}
-.. currentmodule:: shell_fem
-
-.. autoclass:: ReconstructGlobalField
-   :members:
-
-```
-
-```{eval-rst}
-.. currentmodule:: shell_fem
-
-.. autoclass:: ComputePrimaryResults
    :members:
 
 .. autofunction:: combine_solutions
 
 ```
 
-## System states and linear solvers
-
-```{eval-rst}
-.. currentmodule:: shell_fem
-
-.. autoclass:: ConstrainedSystem
-   :members:
-
-.. autoclass:: FactorisedSystem
-   :members:
-
-.. autoclass:: GlobalSystem
-   :members:
-
-.. autoclass:: ReducedSystem
-   :members:
-
-```
+## Linear solvers
 
 ```{eval-rst}
 .. currentmodule:: shell_fem

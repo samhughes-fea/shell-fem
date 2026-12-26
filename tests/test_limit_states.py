@@ -8,8 +8,9 @@ import pytest
 from conftest import simply_supported
 from laminate_constitutive_model import CLPTModel, Laminate, integrate_abd
 from shell_fem import (
-    DOF, AssembleGlobalSystem, BoundaryConditions, ExactStressRecoverer, FEAMesh, LoadCase, StructuralGlobalSolver,
-    deflection_profile, linear_buckling, outer_ply_stress_strain, vibration_modes)
+    DOF, BoundaryConditions, ExactStressRecoverer, FEAMesh, LoadCase, StructuralGlobalSolver, deflection_profile,
+    linear_buckling, outer_ply_stress_strain, vibration_modes)
+from shell_fem.processing import AssembleGlobalSystem
 from shell_fem.processing import eigenpairs
 from shell_fem.processing.vibration.operations import AssembleMassMatrix, rigid_body_displacements
 

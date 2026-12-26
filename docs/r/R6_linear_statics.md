@@ -45,6 +45,8 @@ follow from the full field,
 
 ## 4. Algorithm
 
+The stage classes are internal; `LinearStaticRunner` runs them.
+
 | Stage | Step |
 |---|---|
 | `AssembleGlobalSystem` | element stiffness and springs into $\mathbf K$ |

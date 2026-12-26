@@ -14,9 +14,9 @@ import pytest
 from conftest import simply_supported
 from laminate_constitutive_model import FSDTModel, Laminate
 from shell_fem import (
-    AssembleFollowerPressure, DOF, FEAMesh, GeometricNonlinearRunner, GeometricNonlinearityScope,
-    LinearBucklingRunner, LinearStaticRunner, LoadCase, NewtonEquilibrium, geometric_nonlinearity_scope,
+    DOF, FEAMesh, GeometricNonlinearRunner, LinearBucklingRunner, LinearStaticRunner, LoadCase, NewtonEquilibrium,
     linear_buckling)
+from shell_fem.processing import AssembleFollowerPressure, GeometricNonlinearityScope, geometric_nonlinearity_scope
 from shell_fem.pre_processing.element_library.shell import ShellElement
 
 
