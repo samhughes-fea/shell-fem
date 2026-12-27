@@ -93,12 +93,22 @@ bcs = BoundaryConditions().clamp(blade.nodes("root"))
     gives poor web curvature.
 
 !!! warning
-    Check tip twist and web buckling on a finer mesh. From kernel 0.9.18 the same `h` gives fewer
-    elements, and the webs have skewed ones where the element count along them changes. On a
-    10 m blade with an open tip, twist at h = 0.2 m is 1.7% above its value at h = 0.05 m
-    ([Example 34](../../examples/34_isogeometric_blade/)). With flat DKQ or DKT elements at h = 0.2 m the lowest
-    buckling factor can be a false web mode ([Example 48](../../examples/48_blade_dkt_triangles/)).
-    Tip deflection, cap stress and skin buckling on curved Quad8 hold within 1%.
+    Tip twist and web buckling need care on a coarse mesh. From kernel 0.9.18 `h` is the edge length
+    the mesher aims for; before, it placed edges of about half that on many blades. The webs also have skewed
+    elements where the element count along them changes. On a 10 m blade with an open tip at h = 0.2 m, twist is
+    1.7% above its value at h = 0.05 m ([Example 34](../../examples/34_isogeometric_blade/)), and flat
+    DKQ or DKT elements can give a false web mode as the lowest buckling factor
+    ([Example 48](../../examples/48_blade_dkt_triangles/)). Tip deflection, cap stress and skin buckling
+    on curved Quad8 hold within 1%.
+
+    Two remedies:
+
+    - **Keep one element count along the span**, which leaves the webs' quads square:
+      `column_shell_mesh(geo, h=h, counts="span")` from `implicit_geometry_kernel.mesh` (0.9.18)
+      in place of `shell_mesh(geo, h=h)`. On that blade at h = 0.2 m it takes 3% more elements, gives the twist
+      within 0.3% of the fine mesh and has no false web mode. At h = 0.1 m it takes 12% more elements.
+    - **Halve `h`** for about the element density of earlier kernels. The skewed web elements stay,
+      so check the result on a second mesh.
 
 - **Geometry.** z is the span, x the chord (leading to trailing edge) and y the
   thickness, with the pitch axis at x = 0. Skin nodes lie on the skin mid-surface,
