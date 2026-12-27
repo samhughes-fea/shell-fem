@@ -4,9 +4,26 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-27
 
-- **CI and the examples use implicit-geometry-kernel 0.9.18.** At the same `h` its `shell_mesh` gives fewer elements (Example 29's blade: 3046, was 3144), so deflections, cap stresses and buckling factors of the curved blades move by under 0.6%. Two results move more: the spar-box twist of Example 34's open blade at h = 0.2 m (+1.7%; the old value returns at h = 0.05 m), and the web buckling factors of flat DKQ and DKT blades on coarse meshes (Example 48), which can now be false low modes. Check twist and web buckling on a finer mesh (U3). The pages of the blade examples and V6, V7, V8 and V12 give the new numbers; Example 35's stored collapse runs are still from the older kernel. Its geodesic tows cross from one wall partition into the next. Kernels from 0.9.15 still work. The label sync moves to guidelines b823667 (#237, closes #236).
+**In short**
+
+- Blades are built on the geometry kernel's shell mesh, with its medial trailing edge and its laminate axes, and take laminates per wall label or from a ply book.
+- New shell elements: curved Quad4, MITC4+, MITC3+, MITC9, the thin-plate DKT and DKQ, and isogeometric Kirchhoff-Love and Reissner-Mindlin patches.
+- New analyses: linear buckling, large displacements with arc-length and follower pressure, vibration, prestressed and spinning modes, and mesh convergence with the GCI.
+- Each ply can have its own temperature, moisture change and eigenstrain.
+- Reference cases R1 to R8 for section models, and comparisons with CalculiX and OpenSG.
+
+**When you upgrade from 0.2.0**
+
+- Needs laminate-constitutive-model 0.14.0, and implicit-geometry-kernel 0.9.15 or later for blades (`blade` extra). CI runs on kernel 0.9.18.
+- Removed: the flat `shell_fem.laminate_*` and `shell_fem.kernels` paths, `BladeBuilder.from_geometry`, the station mesher, `processing.buckling.operations` and progressive damage.
+- Deprecated until 0.4.0: laminate_constitutive_model's names taken from `shell_fem`, laminates by wall kind, `StripHeaveAddedMass(rho_fluid, chord)`, `Layup.ply_failure` and the rest of `docs/conventions/DEPRECATED.md`.
+- Results that changed because of a fix are marked "Golden change" below.
+
+**All changes**
+
+- **CI and the examples use implicit-geometry-kernel 0.9.18.** At the same `h` its `shell_mesh` gives fewer elements (Example 29's blade: 3046, was 3144), so deflections, cap stresses and buckling factors of the curved blades move by under 0.6%. Two results move more: the spar-box twist of Example 34's open blade at h = 0.2 m (+1.7%; the old value returns at h = 0.05 m), and the web buckling factors of flat DKQ and DKT blades on coarse meshes (Example 48), which can now be false low modes. For twist and web buckling use `column_shell_mesh(geo, h=h, counts="span")` or a finer mesh (U3). The pages of the blade examples and V6, V7, V8 and V12 give the new numbers; Example 35's stored collapse runs are still from the older kernel. Its geodesic tows cross from one wall partition into the next. Kernels from 0.9.15 still work. The label sync moves to guidelines b823667 (#237, closes #236).
 - **Internal solve steps leave the public list before 0.3.0.** 24 names that no release has carried are no longer offered by `shell_fem`: the static, buckling and nonlinear solve steps and the states between them (`AssembleGlobalSystem`, `ReducedSystem`, `AssembleTangentSystem` and the like), the added-mass assembly, `geometric_nonlinearity_scope` with its type, three text constants, and `strip_heave_added_mass_per_length` and `strip_heave_areal_density`. `shell_fem.processing.nonlinear` no longer offers five of them either. The runners are the way in: `LinearStaticRunner`, `LinearBucklingRunner`, `GeometricNonlinearRunner`, `ArcLengthRunner`. Nothing in 0.2.0 goes and no result changes (#235, closes #233).
 - **Two imports no longer point the wrong way between layers.** `named_ply_failure(solution, criterion)` in `processing.static.results.ply_failure` gives the worst failure index of each named ply over the mesh. **Deprecated**, removed in 0.4.0: `Layup.ply_failure`, which returns the same through it. `ThicknessProfile` moves from `verification` to the static results, so the solver backends import nothing from `verification`; `shell_fem.ThicknessProfile` and its old path still work. No result changes (#234, closes #232).
 - The type hints of the `state` parameters say what they take since #229: `ThroughThicknessState`, the constitutive model's type for a `HygrothermalState` and a per-ply `ThroughThicknessProfile`. No behaviour changes. The API check moves to guidelines b823667, which lets a parameter's type hint change without a label (#231, closes #230).
