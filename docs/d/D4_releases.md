@@ -29,4 +29,4 @@ the pull request that needs them. The kernel's consumer check installs
 |---|---|---|
 | 0.1.0 | 2026-11-05 | the package split from the earlier monorepo |
 | 0.2.0 | 2026-11-11 | the process-step layout |
-| Unreleased | | kernel meshes, curved elements, DKT/DKQ, the isogeometric patch, buckling, nonlinear statics, GCI ([D7](D7_feature_log.md)) |
+| 0.3.0 | 2026-12-27 | kernel blade meshes, curved, MITC, DKT/DKQ and isogeometric shells, buckling, nonlinear statics, vibration of spinning structures, a state per ply, reference cases R1 to R8 ([D7](D7_feature_log.md)) |

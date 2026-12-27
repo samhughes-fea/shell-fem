@@ -44,7 +44,7 @@ Cite the repository and the version you used. `CITATION.cff` in the repository r
 holds the same record, and GitHub's "Cite this repository" button reads it:
 
 > Hughes, S. shell-fem: layered shell and solid finite elements for composite
-> structures, version 0.2.0. <https://github.com/samhughes-fea/shell-fem>
+> structures, version 0.3.0. <https://github.com/samhughes-fea/shell-fem>
 
 ## Licence
 

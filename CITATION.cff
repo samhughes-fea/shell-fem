@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Hughes
     given-names: Sam
-version: 0.2.0
-date-released: 2026-11-11
+version: 0.3.0
+date-released: 2026-12-27
 license: MIT
 repository-code: "https://github.com/samhughes-fea/shell-fem"
 url: "https://samhughes-fea.github.io/shell-fem/"

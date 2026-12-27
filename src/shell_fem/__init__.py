@@ -215,7 +215,7 @@ from shell_fem.post_processing import (
     write_vtu,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 import importlib as _importlib
 import warnings as _warnings
