@@ -87,6 +87,13 @@ Tip motion of the spar box: the mean of its four corners, and their rigid twist.
   offset, a Mindlin-Reissner element or the Reissner-Mindlin splines is the better
   torsion model.
 
+- **On kernel v0.9.18 the reference mesh at h = 0.2 m twists 1.7% more** (0.458° on
+  50,292 DOFs). The table was run on an earlier kernel. The new mesh has fewer columns inboard and
+  changes their number along the webs through skewed quads. It settles on the same
+  answer when refined: 0.456° at h = 0.1 m, 0.453° at 0.07 m and 0.451° at 0.05 m. The
+  flap and edge deflections and every spline result are unchanged. Compare twist on
+  h = 0.05 m there.
+
 ## Limits
 
 - One laminate per partition: no ply drops along the span.

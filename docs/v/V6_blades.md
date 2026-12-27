@@ -77,6 +77,10 @@ NACA 0024 segment at θ = 0°:
   usable at 0.2 or 0.1 m, where the webs are two and three elements deep: on the same nodes it
   runs from 0.98 to 2.00 with the direction the quads are cut.
 
+The figures of examples 34, 36 and 48 above are from kernels before 0.9.18. Kernel 0.9.18's
+meshes are smaller at the same h, and their twist at h = 0.2 m is up to 1.7% higher (0.451° at
+h = 0.05 m, as before). Each example's page gives its results on 0.9.18.
+
 ## The medial trailing edge
 
 **Pressed into the room they have, the trailing edge's laminates count its material once.**

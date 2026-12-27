@@ -112,7 +112,9 @@ def _sector_bands(geo, st):
     """The PreComp sectors as kernel sub-partitions: one band per sector piece on each skin partition.
 
     A band's window is in the partition's normalised arc length; its edges become mesh lines
-    (the partition mesher), so no element straddles two sectors. Band names carry the
+    (the partition mesher). An edge closer to another line than a tenth of the local element
+    edge is meshed on that line, and an element takes the whole laminate of the sector its
+    centre lies in. Band names carry the
     surface and the sector index: ``"<partition>|upper|<k>|<n>"``.
     """
     runs = list(geo.section_at(0.0).shell_graph().loop)

@@ -98,6 +98,13 @@ What the numbers show:
 - **None of these meshes settles the web's own factor.** On the finest it is still rising on
   DKT (2.08), while DKQ comes from above (2.45 at h = 0.1 m). It is above the skin's.
 
+**On kernel v0.9.18** the meshes are smaller at the same h (16,416, 22,020 and 55,416 DOFs)
+and change their element count along the webs through skewed elements. Flap stays within
+0.5 % of Quad8 on DKT, and twist within 1.3 % at h = 0.2 m, 2.4 % at 0.1 m and 0.1 % at
+0.05 m. The web factors on coarse meshes are worse: DKQ at h = 0.2 m now has a false web
+mode at 1.553, below its skin mode at 1.790, and DKT runs from 0.63 to 1.65 there. At
+h = 0.05 m DKT gives 1.745, a skin mode, close to the table. The advice below holds.
+
 **In practice:** use DKT for flap, twist and the lowest frequencies of a thin blade
 when the mesh has to be triangles. For buckling prefer `quad8_curved` or `tri6`. If it
 must be DKT, put at least 8 elements across every panel in shear, look at where the mode

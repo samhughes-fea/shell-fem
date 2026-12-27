@@ -105,6 +105,8 @@ clamps the root anyway.
 
 ## Limits
 
+- The stored results come from geometry kernels before v0.9.18, whose meshes at the same h are
+  finer (54,132 DOFs on Example 29's mesh). They have not been rerun on v0.9.18.
 - The blade here keeps the pinched trailing edge (`blade(trailing_edge="pinch")`), on which
   the stored runs and the CalculiX comparison were made; Example 29 now uses the kernel's
   medial one. One run on the medial edge (Example 29's mesh, 0.5 t, first step 0.25)

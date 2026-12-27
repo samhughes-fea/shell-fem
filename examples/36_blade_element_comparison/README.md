@@ -64,6 +64,13 @@ Run on geometry kernel v0.9.17, whose curved mesh has 51,948 DOFs; the figure is
 earlier kernel's mesh of 53,760, with the CalculiX decks as they were before
 [SO-003](../../docs/d/D6_bug_log.md#so-003).
 
+On kernel v0.9.18 the meshes are smaller at the same h: 50,292 DOFs for Quad8 and
+CalculiX, 22,020 and 55,416 for DKQ. Under ULS, Quad8 reads 337.2 mm, 4.13 mm and −0.4126° (twist
++0.5%), with buckling factors 1.579 and 1.593. CalculiX stays 0.6% above in flap and
+0.9% below in twist, and its first factor is 1.567. DKQ's flap and twist stay within 0.8% of Quad8;
+its first buckling factor is 1.786 at h = 0.1 m and 1.687 at 0.05 m, higher than in the table
+because the meshes are coarser.
+
 Times include building the model and every load case, on one core.
 
 ## Findings
