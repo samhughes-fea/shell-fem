@@ -69,7 +69,8 @@ Cone, on 704, 1,760 and 3,520 elements (13,200 to 63,888 DOF):
 - **The answers are converged** to 0.01%, and the coupled twist to its 0.02% spread.
   The kernel's `h` does not refine the mesh monotonically, so the case uses three
   meshes that do refine, and it measures them by mean element size.
-- **Limit:** the tape stays inside one partition and inside the band its tows sweep,
-  because the kernel's geodesic tows do not yet cross partitions.
+- **Limit:** the tape stays inside one partition and inside the band its tows sweep.
+  Since kernel 0.9.18 the tows also cross from one partition into the next, up to a fold of
+  30 degrees or a web's foot; this example does not use that.
 
 [V12](../../docs/v/V12_section_reference_cases.md) has the method and limits.

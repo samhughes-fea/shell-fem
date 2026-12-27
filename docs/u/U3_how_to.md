@@ -92,6 +92,14 @@ bcs = BoundaryConditions().clamp(blade.nodes("root"))
     `quadratic_shell_mesh`. The curved mesh built on the older ruled-strip linear mesh
     gives poor web curvature.
 
+!!! warning
+    Check tip twist and web buckling on a finer mesh. From kernel 0.9.18 the same `h` gives fewer
+    elements, and the webs have skewed ones where the element count along them changes. On a
+    10 m blade with an open tip, twist at h = 0.2 m is 1.7% above its value at h = 0.05 m
+    ([Example 34](../../examples/34_isogeometric_blade/)). With flat DKQ or DKT elements at h = 0.2 m the lowest
+    buckling factor can be a false web mode ([Example 48](../../examples/48_blade_dkt_triangles/)).
+    Tip deflection, cap stress and skin buckling on curved Quad8 hold within 1%.
+
 - **Geometry.** z is the span, x the chord (leading to trailing edge) and y the
   thickness, with the pitch axis at x = 0. Skin nodes lie on the skin mid-surface,
   half the skin thickness inside the outer mould line.

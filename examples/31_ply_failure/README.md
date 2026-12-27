@@ -3,7 +3,7 @@
 The Tsai-Wu failure index of every ply of a full blade, under every load case, mapped
 over the blade surface. The blade and loads are those of
 [Example 29](../29_full_blade_loading/): a 10 m NACA blade on the kernel's curved Quad8
-shell mesh (h = 0.2 m, 3144 elements) under aero, gravity and rotation, and ULS = 1.35 aero +
+shell mesh (h = 0.2 m, 3046 elements) under aero, gravity and rotation, and ULS = 1.35 aero +
 1.1 gravity + 1.0 rotation.
 
 ![Governing Tsai-Wu index over the suction and pressure sides as span-chord maps; the section through the worst point away from the root, with skins, caps and webs coloured by index; the worst index of each region in every span bay; and how often each ply governs](figures/ply_failure.png)
@@ -43,7 +43,7 @@ Both need matplotlib (`pip install shell-fem[plots]`).
 
 | Case | Max index | Strength ratio | Ply | Where |
 |---|---|---|---|---|
-| aero | 0.088 | 8.3 | 3 | pressure skin at the root |
+| aero | 0.088 | 8.2 | 3 | pressure skin at the root |
 | gravity | 0.024 | 28.9 | 4 | pressure skin at the root |
 | rotation | 0.0006 | 1104 | 3 | skin at the root |
 | ULS | 0.128 | 5.8 | 3 | pressure skin at the root |
@@ -54,8 +54,8 @@ Worst index by region over all cases (every governing case is ULS):
 |---|---|---|---|---|
 | pressure skin | 0.128 | 5.8 | 3 | 0.02 |
 | pressure cap | 0.121 | 6.1 | 19 | 0.02 |
-| suction skin | 0.121 | 6.1 | 0 | 4.38 |
-| webs | 0.104 | 7.2 | 3 | 5.72 |
+| suction skin | 0.121 | 6.1 | 0 | 4.32 |
+| webs | 0.102 | 7.1 | 3 | 0.02 |
 | suction cap | 0.057 | 11.2 | 21 | 0.82 |
 
 - **The largest indices sit at the clamp.** The rigid root stops the section warping

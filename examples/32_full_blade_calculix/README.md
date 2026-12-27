@@ -13,7 +13,7 @@ segment; this one covers the whole blade on the kernel's curved mesh, and buckli
 | Item | Value |
 |---|---|
 | Blade | Example 29: 10 m, NACA 0030 to 0015, chord 1.0 m to 0.4 m, twist 10° to 0, box spar (carbon caps, two glass webs) and a tip closure |
-| Mesh | The geometry kernel's curved second-order mesh at h = 0.2 m: 3144 curved Quad8 and Tri6 elements, 9017 nodes, 54,102 DOFs |
+| Mesh | The geometry kernel's curved second-order mesh at h = 0.2 m: 3046 curved Quad8 and Tri6 elements, 8733 nodes, 52,398 DOFs |
 | Support | Root clamped |
 | Loads | aero (flapwise force, edgewise drag, nose-down pitching moment per unit span), gravity (edgewise), rotation (2 rad/s), and ULS = 1.35 aero + 1.1 gravity + 1.0 rotation as one load case |
 | CalculiX | The same mesh node for node, as S8R and S6 composite shells, which CalculiX expands into C3D20R and C3D15 bricks with the plies inside |
@@ -50,10 +50,10 @@ of the node translations.
 
 | Case | Tip flap, native / CalculiX (mm) | Tip edge (mm) | Tip twist (°) | Flapwise, every node |
 |---|---|---|---|---|
-| aero | 251.3 / 252.7 (−0.6%) | 11.67 / 11.75 (−0.7%) | −0.268 / −0.268 (0.2%) | 0.6% |
+| aero | 251.4 / 252.8 (−0.6%) | 11.67 / 11.75 (−0.7%) | −0.268 / −0.266 (0.5%) | 0.6% |
 | gravity | −1.82 / −1.82 | −10.59 / −10.59 (0.0%) | 0.001 / 0.001 | 0.2% |
-| rotation | −0.01 / −0.01 | −0.01 / −0.01 | ~0 | 1.7% |
-| ULS | 337.3 / 339.2 (−0.6%) | 4.10 / 4.20 (−2.6%) | −0.362 / −0.361 (0.2%) | 0.6% |
+| rotation | −0.01 / −0.01 | −0.01 / −0.01 | ~0 | 1.9% |
+| ULS | 337.3 / 339.2 (−0.6%) | 4.09 / 4.20 (−2.6%) | −0.361 / −0.359 (0.6%) | 0.6% |
 
 The flapwise node error is the largest difference in any node's flapwise translation,
 over its peak. Rotation alone barely moves the blade (centrifugal force along the span,
@@ -63,10 +63,10 @@ over its peak. Rotation alone barely moves the blade (centrifugal force along th
 |---|---|---|---|
 | Spar-cap fibre stress at the root, suction / pressure (MPa) | −140.3 / 135.1 | −140.9 / 135.3 | 0.4% / 0.2% |
 | Largest difference along either cap | | | 0.4% of the peak |
-| Buckling factor, mode 1 | 1.582 | 1.569 | 0.8% (MAC 0.999) |
-| Buckling factor, mode 2 | 1.595 | 1.583 | 0.8% (MAC 0.998) |
-| Buckling factor, mode 3 | 1.734 | 1.722 | 0.7% (MAC 0.998) |
-| Buckling factor, mode 4 | 1.753 | 1.741 | 0.7% (MAC 0.998) |
+| Buckling factor, mode 1 | 1.579 | 1.567 | 0.8% (MAC 0.999) |
+| Buckling factor, mode 2 | 1.593 | 1.581 | 0.8% (MAC 0.999) |
+| Buckling factor, mode 3 | 1.733 | 1.721 | 0.7% (MAC 0.998) |
+| Buckling factor, mode 4 | 1.752 | 1.740 | 0.7% (MAC 0.998) |
 
 The two solvers agree within 1% in flapwise deflection, twist, cap stress and every
 buckling factor, and find the same modes: the suction-side spar cap buckles between

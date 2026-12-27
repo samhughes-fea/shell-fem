@@ -501,9 +501,10 @@ size 0.120, 0.076 and 0.054 m). Convergence is the grid convergence index of
 
 ### Limits
 
-The tape covers a band inside one partition, because the kernel's geodesic tows do
-not yet cross into the next partition (kernel decision 0051), and its elements must
-lie inside the band the tows sweep. A full wound wall needs that kernel work. The 0°
+The tape covers a band inside one partition, and its elements must lie inside the band the
+tows sweep. Since kernel 0.9.18 the geodesic tows cross into the next partition, up to a
+fold of 30° or a web's foot (kernel decision 0051), so a wound wall can be built, but no
+case here checks one. The 0°
 axis is the kernel's E `e1`, the projected +z, which on this straight tube is the
 meridian (kernel decision 0044 concerns bent axes). Linear statics only.
 

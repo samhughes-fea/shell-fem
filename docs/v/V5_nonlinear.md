@@ -126,6 +126,9 @@ from a first-mode imperfection, on curved Quad8/Tri6 meshes:
 | web ladder w9 (webs 9 deep) | 103,626 | 1.280 | |
 | extrapolated from the web ladder (GCI 0.12%) | | 1.278 | |
 
+These runs are on geometry kernels before 0.9.18, whose meshes at the same h are finer. They
+have not been repeated on 0.9.18.
+
 The blade collapses by buckling of the shear webs at 1.1 to 1.6 m span. Tip deflections
 agree with CalculiX within 2% up to 1.2 × ULS. The k ladder refines the whole blade
 but leaves the webs 2, 3 and 4 elements deep, and its two finest meshes differ by 4.6%

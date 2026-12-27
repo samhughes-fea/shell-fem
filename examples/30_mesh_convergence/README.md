@@ -11,8 +11,9 @@ convergence index (GCI) of Celik et al. (2008), *J. Fluids Eng.* 130(7), 078001.
 
 The GCI assumes every element shrinks by the same ratio from one mesh to the next. The
 kernel's edge-length option `shell_mesh(geometry, h=...)` doesn't refine that way on its
-own: span bays may fall anywhere in [h/2, h], and on this blade h = 0.1 gives 156 span
-stations and h = 0.07 gives 144. So each ladder fixes its span stations.
+own: rows are added wherever the blade needs one and element counts round the section snap.
+On this blade (kernel v0.9.18) h = 0.2 gives 3046 elements on 101 span stations, and h = 0.15
+only 2177 on 68. So each ladder fixes its span stations.
 
 Both ladders use the kernel's partition mesher (its only shell mesher since v0.9.9, when
 the ruled-strip mesher that sized by counts was removed). Level k has 50k span bays and an
@@ -25,16 +26,16 @@ zs=np.linspace(0, 10, 50k + 1))`), with k = 1.5ⁿ.
 
 | Quad4 k | h (m) | DOFs | run (s) | | Quad8 k | h (m) | DOFs | run (s) |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0.105 | 8,922 | 28 | | 4/9 | 0.162 | 11,586 | 22 |
-| 3/2 | 0.081 | 15,120 | 46 | | 2/3 | 0.133 | 17,064 | 34 |
-| 9/4 | 0.061 | 27,246 | 77 | | 1 | 0.105 | 27,402 | 57 |
-| 27/8 | 0.044 | 53,232 | 148 | | 3/2 | 0.081 | 46,332 | 102 |
-| 81/16 | 0.031 | 110,130 | 356 | | 9/4 | 0.061 | 83,220 | 176 |
+| 1 | 0.107 | 8,652 | 26 | | 4/9 | 0.162 | 11,586 | 20 |
+| 3/2 | 0.085 | 13,794 | 42 | | 2/3 | 0.133 | 17,064 | 27 |
+| 9/4 | 0.065 | 23,454 | 74 | | 1 | 0.107 | 26,562 | 65 |
+| 27/8 | 0.049 | 42,966 | 198 | | 3/2 | 0.085 | 42,282 | 87 |
+| 81/16 | 0.035 | 83,070 | 587 | | 9/4 | 0.065 | 71,682 | 216 |
 
 h is the representative size (A/N)^½ from `processing.diagnostics.mesh_size`. The
 partition mesher rounds its chordwise counts per partition, so the ratios are not quite
-1.5: 1.30, 1.32, 1.39 and 1.43 on the Quad4 ladder and 1.21, 1.27, 1.30 and 1.32 on the
-Quad8 one, at or above the 1.3 that Celik et al. recommend except for the two coarsest Quad8 steps.
+1.5: 1.26, 1.30, 1.35 and 1.38 on the Quad4 ladder and 1.21, 1.25, 1.26 and 1.30 on the
+Quad8 one, where Celik et al. recommend at least 1.3. The meshes are kernel v0.9.18's.
 
 ```python
 from shell_fem.simulation_runner.convergence import blade_convergence_study
@@ -49,31 +50,31 @@ results.gci("buckling").extrapolated, results.gci("buckling").gci, results.relia
 
 | Result | Quad4 finest | Quad4 extrapolated | Quad8 finest | Quad8 extrapolated | Quad8 spread over the ladder |
 |---|---|---|---|---|---|
-| tip flap deflection | 337.75 mm | not reliable | 337.14 mm | not reliable | 0.03 % |
-| tip edge deflection | 4.119 mm | not reliable | 4.069 mm | not reliable | 0.9 % |
-| tip twist | −0.3691° | not reliable | −0.3621° | not reliable | 0.7 % |
+| tip flap deflection | 338.03 mm | not reliable | 337.31 mm | not reliable | 0.05 % |
+| tip edge deflection | 4.154 mm | not reliable | 4.066 mm | not reliable | 0.9 % |
+| tip twist | −0.3707° | not reliable | −0.3617° | not reliable | 0.6 % |
 | root Mx | 103.71 kN m | not reliable | 103.71 kN m | not reliable | 0.04 % |
-| ULS buckling load factor | 1.622 | 1.597 (p 2.8, not reliable) | 1.576 | 1.575 (p 7.4, GCI 0.08 %) | — |
+| ULS buckling load factor | 1.622 | 1.598 (p 3.1, not reliable) | 1.577 | 1.576 (p 7.7, GCI 0.09 %) | — |
 
 "Not reliable" means no positive order fits the finest triple, or the two finest triples
 disagree on it by more than 30 %. For the Quad8 ladder that's because those results hardly
-change: the whole ladder, from 12k to 83k DOFs, lies within the spread in the last column,
+change: the whole ladder, from 12k to 72k DOFs, lies within the spread in the last column,
 which is the honest error bar. On the Quad4 ladder the deflections settle only on the two
 finest meshes, so the finest triple and the one before it disagree on the order.
 
 - **The buckling factor is the result to watch, and the curved mesh gets it cheaply.**
-  The flat Quad4 meshes approach the curved ladder's limit of 1.575 from far above: 21 %
-  high at h = 0.1 and still 3.0 % high on the finest (110k DOFs). The curved Quad8 is
-  within 4 % at 27k DOFs and 0.6 % at 46k. The panel mode needs several elements across
+  The flat Quad4 meshes approach the curved ladder's limit of 1.576 from far above: 21 %
+  high at h = 0.1 and still 3.0 % high on the finest (83k DOFs). The curved Quad8 is
+  within 4 % at 27k DOFs and 0.6 % at 42k. The panel mode needs several elements across
   each half-wave, and flat facets need many more of them.
 - **Both ladders now agree on the deflections.** With both on the partition mesher, the
-  finest Quad4 mesh is within 0.2 % of the curved ladder on tip flap deflection and 1.2 %
-  on the small ULS edge deflection (4.12 mm against 4.07 mm; it is a difference of
+  finest Quad4 mesh is within 0.3 % of the curved ladder on tip flap deflection and 2.2 %
+  on the small ULS edge deflection (4.15 mm against 4.07 mm; it is a difference of
   1.35 × aero, about +11.7 mm, and 1.1 × gravity, about −10.6 mm). The ruled-strip Quad4
   ladder used here before v0.9.9 converged to 7.11 mm instead, because many of its corners
   lay off the partition mid-lines (kernel decision 0021).
 - **Deflection and twist barely move on the curved mesh.** The tip flap deflection
-  changes by 0.03 % over the whole Quad8 ladder and the twist by 0.7 %.
+  changes by 0.05 % over the whole Quad8 ladder and the twist by 0.6 %.
 - **Root loads hardly depend on the mesh.** The root reactions balance the applied
   loads exactly, and those only change through how each mesh's span bays sample the
   spanwise distributions.

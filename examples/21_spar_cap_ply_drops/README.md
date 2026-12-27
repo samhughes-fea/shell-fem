@@ -69,7 +69,7 @@ It takes about two and a half minutes, most of it writing the ply-by-ply VTK fil
    offset, not by moving nodes.
 
 3. **Checking the schedule.** `layup.drops(...)` lists every element edge where a
-   ply stops (192 here, both caps), `check_drops(max_per_step=2)` flags edges where
+   ply stops (160 here, both caps), `check_drops(max_per_step=2)` flags edges where
    more plies stop at once than allowed, and `ply_table(...)` gives the area and
    mass of each ply (163 kg of cap).
 
@@ -92,12 +92,12 @@ It takes about two and a half minutes, most of it writing the ply-by-ply VTK fil
 
 | | Shell model | Thin-walled beam |
 |---|---|---|
-| Tip flap deflection | 402.7 mm | 406.3 mm |
+| Tip flap deflection | 402.2 mm | 406.3 mm |
 | Cap strain at z = 1.0 m | −882 µε | −887 µε |
 | Cap strain at z = 4.5 m | −814 µε | −818 µε |
 | Cap strain at z = 8.5 m | −205 µε | −205 µε |
 
-The shell model and the beam agree within 0.9% in deflection and 0.6% in cap strain.
+The shell model and the beam agree within 1.0% in deflection and 0.6% in cap strain.
 The pressure acts on the pressure-side skin and not on the millimetre-wide strip of bonded
 trailing edge behind it, which takes 0.15% off the shell's load.
 
