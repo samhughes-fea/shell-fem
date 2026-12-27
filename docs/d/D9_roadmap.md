@@ -71,9 +71,8 @@ callback that exists today:
 - **R6:** a laminate per element from a ply book point binding. Boundary settled on
   18 Dec (kernel decision 0051, plybook decision 0004): the kernel evaluates a ply
   book's fibre rules into `layer_angles`, `build_layered` passes them on as `angles=`
-  (done here), and plybook binds them (its P9). Left: plybook's `angles=`, a kernel
-  release with the rules, then the R6 case. R6 is built ([V12](../v/V12_section_reference_cases.md),
-  Example 45): a tube with a geodesic tape, running in CI on kernel v0.9.16.
+  (done here), and plybook binds them (its P9). R6 is built ([V12](../v/V12_section_reference_cases.md),
+  Example 45): a tube with a geodesic tape, running in CI.
 - **R7:** the general material of laminate-constitutive-model (done; the pin is at
   0.14.0).
 
