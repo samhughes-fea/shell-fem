@@ -207,6 +207,14 @@ def test_the_edge_mode_of_a_closed_box_falls_as_a_beams_does():
     assert found[1][1] == pytest.approx(found[0][1] / np.sqrt(2.0), rel=5e-3)        # edge
 
 
+def test_normals_may_follow_a_twist_past_a_right_angle():
+    """Only neighbours are compared, so a normal far along the blade may oppose the first (PR-003)."""
+    turn = np.linspace(0.0, 2.5, 6)
+    normal = np.column_stack([np.cos(turn), np.sin(turn), 0.0 * turn])
+    points = np.column_stack([np.zeros((6, 2)), np.arange(6.0)])
+    assert SectionAddedMass(points, normal, np.eye(6)).normal == pytest.approx(normal)
+
+
 def test_strip_theory_as_matrices_matches_the_strip_model_and_leaves_the_edge_mode(aluminium):
     """Diagonal matrices of the strip coefficient bend a slender strip as StripHeaveAddedMass does; dense and sparse agree."""
     length, chord, h, n = 1.0, 0.1, 0.004, 40
@@ -241,6 +249,7 @@ def test_the_sparse_and_the_dense_solve_agree_with_section_added_mass(monkeypatc
     ({"midchord": np.zeros(3)}, "two finite points"),
     ({"normal": (0.0, 0.0, 2.0)}, "along the span"),
     ({"normal": (0.0, 1.0)}, "one direction"),
+    ({"normal": [(0.0, 1.0, 0.0), (0.0, -1.0, 0.0)]}, "opposite sides"),
     ({"heave_kg": np.eye(3)}, "one row and column"),
     ({"heave_kg": np.array([[1.0, 0.5], [0.0, 1.0]])}, "symmetric"),
     ({"pitch_kg_m2": -np.eye(2)}, "negative kinetic energy"),
