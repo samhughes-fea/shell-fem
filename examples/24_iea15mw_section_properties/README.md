@@ -118,7 +118,8 @@ thick closed sections on flat and curved shells alike: on the thick tube the Qua
 mesh is within 0.5% of the exact GJ at every thickness up to t/R = 0.06, and curved
 Quad8 within 0.15%. (Flat facets with the skin left on the outer surface and offset
 inward lose up to 35% of it, which is why a mould-line mesh is not offered; see the
-Limitations in the package README.)
+Limitations in the package README.) Walls thicker than the kernel's skin are still offset from the nodes here, so GJ is
+somewhat low, most on flat Quad4 ([bug log SO-006](../../docs/d/D6_bug_log.md#so-006)).
 
 ## Things to try
 

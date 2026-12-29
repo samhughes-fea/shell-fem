@@ -50,9 +50,14 @@
   soft in torsion, and 14.6% with `FSDTModel("equilibrium")`, against 0.5% and 0.6% on the
   mid-planes. **Refining the mesh does not show this: it moves the answer further away** (4.9% at h = 0.5 m, 6.9% at
   12.5 mm). No element avoids it: Kirchhoff-Love elements are still 4.1% low. A spar cap stacked inside the skin
-  costs 1 to 4% ([bug log SO-006](../d/D6_bug_log.md#so-006)).
-- Flat facets make this worse on curved walls, because every fold is a corner. With laminates offset from the
-  reference surface they under-predict the torsional stiffness of thick-walled closed sections: GJ of a tube is about 7% low at t/R = 0.02,
+  costs 1 to 4% ([bug log SO-006](../d/D6_bug_log.md#so-006)). Published blade models with offset nodes
+  show errors of 36% in torsional stiffness {cite:p}`forcier2022` and about 20% in twist {cite:p}`noevercastelos2022`.
+- **Smooth curved skins are not exempt: with straight-edged elements every fold is a small corner.** A sandwich ellipse with
+  its nodes on the outer face is 7 to 18% too soft in torsion on flat Quad4 and 16 to 21% with
+  `FSDTModel("equilibrium")`; the default factor 5/6 hides part of the loss. The answer also depends on the drilling factor there.
+  Put the nodes on the mid-plane, or on a smooth skin give `quad4_curved` or `quad4_mitc4p` one normal per node
+  (`directors=`), which is within 2%. Curved Quad8 loses 0.2 to 11%, depending on the mesh.
+- With laminates offset from the reference surface, flat facets under-predict the torsional stiffness of thick-walled closed sections: GJ of a tube is about 7% low at t/R = 0.02,
   22% low at 0.04 and 35% low at 0.06 with the skin on its outer surface, and refining
   the mesh does not help. Bending and axial stiffness are not affected, and curved Quad8
   is within 2–3%. The geometry kernel therefore meshes skins on their mid-surface, which

@@ -15,7 +15,7 @@ deleted. GitHub issues stays the live tracker.
 | [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
 | [SO-004](#so-004) | solvers | Curved shell elements give wrong natural frequencies when the laminate is offset | Fixed (#195) | [#194](https://github.com/samhughes-fea/shell-fem/issues/194) |
 | [SO-005](#so-005) | solvers | Reference case R6 leaves the glass wall out under the tape | Fixed (#199) | [#198](https://github.com/samhughes-fea/shell-fem/issues/198) |
-| [SO-006](#so-006) | solvers | Laminates offset from the nodes make closed sections too soft in torsion where walls meet, and refining makes it worse | Open: known limit, put the nodes on the mid-planes | [#248](https://github.com/samhughes-fea/shell-fem/issues/248) |
+| [SO-006](#so-006) | solvers | Laminates offset from the nodes make closed sections too soft in torsion, at corners and on smooth skins of straight-edged elements, and refining makes it worse | Open: known limit, put the nodes on the mid-planes | [#248](https://github.com/samhughes-fea/shell-fem/issues/248) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -239,7 +239,7 @@ and figure are regenerated: the cone extends 284.1 µm (301.9 before) and its co
 soft in torsion. Refining the mesh makes it softer, so a mesh study settles on the wrong answer.
 
 **Affected versions:** all, up to 0.3.0 and `main`. It comes from the shell model, not from a coding
-error, so every shell element has it. The drilling factor does not matter between 1e-6 and 1e-2.
+error, so every shell element has it at a corner.
 
 **Effect on results:** GJ of a three-cell box, 2.0 by 0.5 m, webs at ±0.35 m, with 3 mm skins on a foam core,
 against the solid section (Saint-Venant warping, converged to 0.02%):
@@ -254,11 +254,33 @@ With the 40 mm core and FSDT the error is −4.9% at h = 0.5 m and −6.0% at 0.
 too: a glass box of 2.0 by 0.5 m, 20 mm thick, loses 3.5% against its mid-plane mesh. The same overlap makes the
 wall area too large, by 3.8% in mass and axial stiffness for the 40 mm core.
 
-A spar cap stacked inside a skin whose nodes are on the skin's mid-surface has a milder form. On box
+*Smooth skins of straight-edged elements.* Every fold between two flat elements is a small corner. An ellipse
+of 2.0 by 0.5 m with the same skins and nodes equally spaced on the outer face, against its solid section:
+
+| Elements round | 32 | 64 | 128 |
+|---|---|---|---|
+| 20 mm core, flat Quad4, factor 5/6 | −7.0% | −9.1% | −12.3% |
+| 20 mm core, flat Quad4, `"equilibrium"` | −16.5% | −16.3% | −16.3% |
+| 40 mm core, flat Quad4, factor 5/6 | −12.7% | −15.5% | −17.6% |
+| 40 mm core, flat Quad4, `"equilibrium"` | −20.5% | −19.9% | −19.7% |
+| 40 mm core, DKQ (Kirchhoff-Love) | −5.4% | −4.1% | −3.8% |
+| 40 mm core, curved Quad8 with either factor | −4.6 to −10.6% | −3.5 to −7.2% | −1.9 to −2.5% |
+| 40 mm core, `quad4_curved` with shared `directors=`, either factor | −1.7 to −2.0% | −0.9% | −0.7% |
+| 40 mm core, flat Quad4 on the mid-plane, either factor | −1.8 to −2.1% | −0.7 to −0.8% | −0.5% |
+
+- The factor 5/6 hides part of the loss on a sandwich: it makes the core's shear far too stiff, and a coarse mesh hides more.
+- On folds the drilling factor matters. The 20 mm core with `"equilibrium"` and 64 elements loses 48% at a factor of 1e-6, 28% at 1e-4,
+  16% at the default 1e-3 and 8% at 1e-2. On the box it changes under 0.1 points between 1e-6 and 1e-2. No value is right for both.
+- Curved Quad8 depends on how well neighbours agree on the normal at their shared node: 0.2% on the 20 mm core with nodes
+  equally spaced in the ellipse's parameter, 1 to 8% with nodes equally spaced along its length.
+
+*Spar caps.* A spar cap stacked inside a skin whose nodes are on the skin's mid-surface has a milder form. On box
 sections of the proportions of Example 29's blade (3 mm skin, 8 mm cap) GJ is 1.2% low at the root, 1.9% at mid-span and
 3.9% at the tip under FSDT, and 0.7%, 1.3% and 2.9% under Kirchhoff-Love. The twist of that blade in Examples 29 to 32, 34
 to 36 and 48 is therefore likely 1 to 4% high; the blade itself has no solid reference. Examples 20, 21, 23, 24 and 25
-also offset their walls. Reference cases R1 to R5 and R8 do not twist an offset wall; R6 has a 1 mm offset under its
+also offset their walls. The most exposed are the flat Quad4 models of Examples 24 and 25, with offset sandwich panels
+on curved skins (their stored data is not in this repository), and Example 30's Quad4 ladder, whose tip twist ends 2.5% above curved
+Quad8's. Reference cases R1 to R5 and R8 do not twist an offset wall; R6 has a 1 mm offset under its
 tape on a smooth tube, which was not measured.
 
 **Reproduce:** `tests/test_offset_corner_torsion.py`.
@@ -272,10 +294,17 @@ tape on a smooth tube, which was not measured.
   Mindlin-Reissner wall can then turn beside the corner, over a length √(D₆₆/S) (S the transverse shear stiffness),
   which adds e²/√(D₆₆ S) of flexibility per wall end. That length is 7 to 23 mm here, so only a fine mesh shows
   all of it, and it grows as S falls. Kirchhoff-Love elements tie the rotation to the edge and do not
-  have it. Flat facets on a curved wall have it at every fold, which is why a faceted tube is so soft
+  have it. Flat facets have it at every fold, where only the drilling stiffness resists. There it outweighs the
+  overlap; on the box the overlap is the larger. It is also why a faceted tube is so soft
   ([U7](../u/U7_limitations.md)).
 
-**Status:** Open. The remedy is to put the nodes on the wall mid-planes. Tying the corner rotations to the edge removes the relief
+**Published:** {cite:t}`forcier2022` report a 36% error in the torsional stiffness of a blade section from a 3D model of 8-node shells
+with offset nodes, so quadratic elements are no cure by themselves. {cite:t}`noevercastelos2022` find deviations of about 20% in
+the twist of a tested 20 m blade, mostly overestimated, and name the offset nodes as a possible cause.
+
+**Status:** Open. The remedy is to put the nodes on the wall mid-planes. On a smooth skin, one normal per node shared by the
+elements (`directors=` of `quad4_curved`, `quad4_mitc4p` and `tri3_mitc3p`) also cures it. It does not help where walls
+really meet at an angle, and `BladeBuilder.from_shell_mesh` does not offer it. Tying the corner rotations to the edge removes the relief
 (FSDT then gives the Kirchhoff-Love values) but not the overlap, so it is not offered. The geometry
 kernel's blade meshes have their skins on the mid-surface; only stacks thicker than the skin are offset there.
 
