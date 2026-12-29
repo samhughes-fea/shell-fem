@@ -137,7 +137,12 @@ flow, and a closed box against a beam. Drawn by `examples/49_vibration_in_water`
 | 10 | −4.0% | −4.8% | −29.9% | −0.4% |
 
 - **Against the measurements** the strip model reads 14 to 36% low on the square plate's five
-  modes; potential flow reads 3 to 14% high.
+  modes; potential flow reads 3 to 14% high. The added mass model is the whole shortfall: against
+  potential flow it is 25 to 38% low, from the missing flow along the span and round the tip in bending and from the
+  even spread across the chord in twist and chordwise bending.
+- **On a plate five chords long** (tests quoted by {cite:t}`yildizdag2019`) potential flow is within 2.3% of the
+  measured drop from air to water in all five modes. On the square plate 3 to 13% is left, which the
+  mesh and a wall at the clamp do not explain; Example 49 gives the split for each mode.
 - **Twist is wrong at every length.** The uniform density has 8/3 of the water's pitch
   inertia. Three eighths of it gives the twisting modes, in a run of their own.
 - **On a closed section every wall carries the density.** Half the plate's value gives the box's

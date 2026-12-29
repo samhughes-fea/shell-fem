@@ -41,7 +41,7 @@ to a plate of 37.9 kg/m². The longer plates keep the chord and the thickness.
 
 | Reference | What it is |
 |---|---|
-| Measured | Lindholm, Kana, Chu and Abramson (1965), five modes in water |
+| Measured | Lindholm, Kana, Chu and Abramson (1965), five modes in air and in water of the square plate and of one five chords long |
 | Fu and Price (1987) | Their computed frequencies of the same plate in water |
 | Potential flow | `flow_added_mass` in the script: doublet panels on the plate in unbounded ideal fluid, acting on the plate's modes in air |
 | Beam | For the box: a beam that carries m_a in flap and none along the chord |
@@ -49,7 +49,8 @@ to a plate of 37.9 kg/m². The longer plates keep the chord and the thickness.
 **The published numbers are second-hand.** The 1965 and 1987 papers are not open, so the values come
 from papers that quote them: Wu et al. (2009) for the tests, Monterrubio and Krysl (2012) for the tests
 and for Fu and Price. The two agree on the tests in water to 0.1%. They disagree by up to 3% on the
-tests in air, so `results.json` keeps both and nothing here is judged against them.
+tests in air, so `results.json` keeps both, and the split below gives a range where they differ. The tests on
+the longer plate come from Yildizdag et al. (2019).
 
 **The potential flow is checked first.** For rigid plates 5, 10 and 20 chords long its added mass is
 within 0.5% of Gracey's (1941) formula, 1 − 0.537 c / L of the strip value, and its pitch
@@ -70,8 +71,45 @@ and other panel lattices move the frequencies below by at most 0.1%.
 
 The strip model divides every frequency by the same number, 2.28. The real water weighs less on
 the higher modes, because it flows between parts of the plate that move in opposite directions. Both potential-flow
-solutions agree to about 4% and lie 3 to 14% above the measurements. This example does not
-settle that remaining gap: the fluid here is ideal and the clamp rigid.
+solutions agree to about 4% and lie 3 to 14% above the measurements.
+
+### Where the gap to the measurements comes from
+
+Strip over measured is the product of four ratios, computed for each mode (`gap` in `results.json`):
+
+| Square plate, mode | Strip / measured | Even spread across the chord | No flow along the span | Computed / measured in air | What is left |
+|---|---|---|---|---|---|
+| 1, first bending | 0.86 | 1.00 | 0.75 | 1.01 to 1.04 | 1.10 to 1.13 |
+| 2, first twist | 0.70 | 0.71 | 0.92 | 1.01 | 1.05 to 1.06 |
+| 3, second bending | 0.76 | 0.98 | 0.70 | 1.01 to 1.04 | 1.06 to 1.10 |
+| 4, chordwise bending | 0.64 | 0.65 | 0.95 | 1.00 | 1.03 |
+| 5, second twist | 0.67 | 0.71 | 0.87 | 1.00 to 1.02 | 1.04 to 1.07 |
+
+| Five chords long, mode | Strip / measured | Even spread across the chord | No flow along the span | Computed / measured in air | What is left |
+|---|---|---|---|---|---|
+| 1, first bending | 0.97 | 1.00 | 0.92 | 1.02 | 1.02 |
+| 2, second bending | 0.94 | 1.00 | 0.91 | 1.02 | 1.02 |
+| 3, first twist | 0.71 | 0.70 | 0.99 | 1.00 | 1.02 |
+| 4, third bending | 0.90 | 1.00 | 0.87 | 1.01 | 1.02 |
+| 5, second twist | 0.69 | 0.71 | 0.98 | 0.99 | 1.02 |
+
+The third column is the strip model over strips that carry the exact two-dimensional pressure; the
+fourth is those strips over the three-dimensional flow.
+
+- **The added mass model is the whole shortfall.** It takes 25 to 38% off the square plate. In bending the
+  missing part is the flow along the span and round the tip; in twist and chordwise bending it is mostly
+  the even spread, which is too heavy where the plate's two halves move in opposite directions.
+- **On the square plate the other causes push the other way** and hide part of it. The plate is up to 4% too stiff in air.
+  A plate 4.2 mm longer, as a clamp that gives a little would make it, matches one paper's five frequencies in air
+  within 1.2%; the other paper's need no correction. The clamp is thus a possible cause, not a proven one.
+- **The mesh is not a cause.** 12 × 12 elements move the frequencies in air and in the potential flow by less
+  than 0.1%.
+- **About 2% is left on the long plate, the same in all five modes**, which 5 to 6% more added mass would
+  close. The potential flow, and with it the comparison of the longer plates below, is confirmed to that.
+- **3 to 13% is left on the square plate, and is not explained.** It would take 14 to 42% more water than an ideal
+  fluid moves. A rigid wall at the clamp gives at most 3%, and a free surface acts the other way.
+  The 1965 paper itself needed an empirical factor for aspect and thickness ratio, so settling this needs its
+  own tables and description of the tank.
 
 ### Longer plates, strip against potential flow
 
@@ -128,13 +166,15 @@ The 0.4 m × 0.2 m × 8 mm aluminium box of Example 46, 4 m long.
 - Raise `THICKNESS` until the strip error in first bending at span / chord 5 falls below 5%.
 
 References: U. S. Lindholm, D. D. Kana, W.-H. Chu and H. N. Abramson, "Elastic vibration
-characteristics of cantilever plates in water", *J. Ship Res.* 9 (1965) 11–22; Y. Fu and W. G. Price,
+characteristics of cantilever plates in water", *J. Ship Res.* 9(2) (1965) 11–36; Y. Fu and W. G. Price,
 "Interactions between a partially or totally immersed vibrating cantilever plate and the
 surrounding fluid", *J. Sound Vib.* 118 (1987) 495–513; W. Gracey, "The additional-mass effect
 of plates as determined by experiments", NACA Report 707 (1941); Z. Wu, X. Ma, P. N. Brett and
 J. Xu, "Vibration analysis of submerged rectangular microplates with distributed mass loading",
 *Proc. R. Soc. A* 465 (2009); L. E. Monterrubio and P. Krysl, "Efficient calculation of the added mass
-matrix for vibration analysis of submerged structures" (2012); J. N. Newman, *Marine
+matrix for vibration analysis of submerged structures" (2012); M. E. Yildizdag, I. T. Ardic, M. Demirtas and A. Ergin,
+"Hydroelastic vibration analysis of plates partially submerged in fluid with an isogeometric FE-BE approach",
+*Ocean Eng.* 172 (2019) 316–329; J. N. Newman, *Marine
 Hydrodynamics*, MIT Press (1977).
 
 Run it with `python examples/49_vibration_in_water/vibration_in_water.py` (about 40 seconds;
