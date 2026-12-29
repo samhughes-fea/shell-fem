@@ -27,6 +27,8 @@ from shell_fem.processing.nonlinear.operations import (
     NewtonIncrement,
     NonlinearConvergenceError,
     NonlinearState,
+    with_follower as with_follower,
+    without_pressure as without_pressure,
 )
 from shell_fem.processing.nonlinear.scope import (
     GeometricNonlinearityNotImplemented,

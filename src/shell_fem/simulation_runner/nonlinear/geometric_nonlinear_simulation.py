@@ -33,8 +33,9 @@ from shell_fem.processing import (
     NewtonEquilibrium,
     NonlinearConvergenceError,
     NonlinearState,
+    with_follower,
+    without_pressure,
 )
-from shell_fem.processing.nonlinear.operations import _with_follower, without_pressure
 from shell_fem.processing import AssembleLoadVector, ConstraintEliminator, GeometricNonlinearityNotImplemented, stage
 
 
@@ -211,7 +212,7 @@ class GeometricNonlinearRunner:
                     state = trial
                     lam = target if abs(lam + d_lam - target) <= 1e-12 else lam + d_lam
                     f, _ = system.run(state, tangent=False)
-                    applied, _ = _with_follower(F, None, follower, state, lam)
+                    applied, _ = with_follower(F, None, follower, state, lam)
                     steps.append(NonlinearStep(lam, state.displacements(mesh.n_dof), f - applied,
                                                outcome.iterations, outcome.residual_norms, state.x,
                                                state.R.copy()))
