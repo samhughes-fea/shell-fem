@@ -314,9 +314,13 @@ def __getattr__(name: str):
         )
         return getattr(_importlib.import_module("laminate_constitutive_model"), name)
     if name in ("Airfoil", "Station"):
-        from shell_fem.pre_processing.mesh_library import blade as _blade
-
-        return getattr(_blade, name)
+        _warnings.warn(
+            f"shell_fem's {name} is implicit_geometry_kernel.{name}; import it from "
+            "implicit_geometry_kernel. The re-export is removed in shell-fem 0.4.0.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        return getattr(_importlib.import_module("implicit_geometry_kernel"), name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 

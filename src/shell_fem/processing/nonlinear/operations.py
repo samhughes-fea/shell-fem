@@ -213,7 +213,7 @@ class NewtonEquilibrium:
         norms: List[float] = []
         for iteration in range(1, self.max_iterations + 1):
             f, K = system.run(state)
-            F_target, K = _with_follower(F, K, follower, state, lam_end)
+            F_target, K = with_follower(F, K, follower, state, lam_end)
             r = np.asarray(T.T @ (F_target - f)).ravel()
             if iteration == 1 and np.any(dg):
                 r -= np.asarray(T.T @ (K @ dg)).ravel()
@@ -236,15 +236,15 @@ class NewtonEquilibrium:
                 return NewtonIncrement(False, iteration, norms)
             state.apply(dU)
         f, _ = system.run(state, tangent=False)
-        F_target, _ = _with_follower(F, None, follower, state, lam_end)
+        F_target, _ = with_follower(F, None, follower, state, lam_end)
         r = np.asarray(T.T @ (F_target - f)).ravel()
         ref = max(np.linalg.norm(T.T @ F_target), np.linalg.norm(f), 1e-300)
         norms.append(float(np.linalg.norm(r) / ref))
         return NewtonIncrement(norms[-1] <= max(self.tolerance, system.force_noise / ref), self.max_iterations, norms)
 
 
-def _with_follower(F: np.ndarray, K, follower: Optional[FollowerLoad], state: "NonlinearState",
-                   lam: float):
+def with_follower(F: np.ndarray, K, follower: Optional[FollowerLoad], state: "NonlinearState",
+                  lam: float) -> Tuple[np.ndarray, Any]:
     """(lambda (F + f_p), K - lambda K_p); without a follower, (lambda F, K)."""
     if follower is None or not follower.active:
         return lam * F, K

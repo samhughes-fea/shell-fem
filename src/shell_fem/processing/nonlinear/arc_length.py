@@ -42,7 +42,7 @@ from shell_fem.processing.nonlinear.operations import (
     AssembleFollowerPressure,
     AssembleTangentSystem,
     NonlinearState,
-    _with_follower,
+    with_follower,
 )
 from shell_fem.processing.static import HAVE_SCIPY, splu_stiffness
 
@@ -133,7 +133,7 @@ class ArcLengthEquilibrium:
         pressure along the current normal to the reference load."""
         if factor is None or K is None:
             _, K = system.run(state)
-            _, K = _with_follower(F, K, follower, state, lam)
+            _, K = with_follower(F, K, follower, state, lam)
             factor = factor_tangent(T.T @ K @ T)
         p = self._load_vector(T, F, g, K, follower, state)
         dq_F = factor.solve(p)
@@ -147,7 +147,7 @@ class ArcLengthEquilibrium:
         norms: List[float] = []
         for iteration in range(1, self.max_iterations + 1):
             f, K = system.run(state)
-            F_now, K = _with_follower(F, K, follower, state, lam + d_lam)
+            F_now, K = with_follower(F, K, follower, state, lam + d_lam)
             r = np.asarray(T.T @ (F_now - f)).ravel()
             ref = max(float(np.linalg.norm(T.T @ F_now)), float(np.linalg.norm(f)), 1e-300)
             norms.append(float(np.linalg.norm(r) / ref))
@@ -171,7 +171,7 @@ class ArcLengthEquilibrium:
             d_lam += dd_lam
             state.apply(np.asarray(T @ dq).ravel() + dd_lam * g)
         f, _ = system.run(state, tangent=False)
-        F_now, _ = _with_follower(F, None, follower, state, lam + d_lam)
+        F_now, _ = with_follower(F, None, follower, state, lam + d_lam)
         r = np.asarray(T.T @ (F_now - f)).ravel()
         ref = max(float(np.linalg.norm(T.T @ F_now)), float(np.linalg.norm(f)), 1e-300)
         norms.append(float(np.linalg.norm(r) / ref))
