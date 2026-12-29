@@ -67,8 +67,8 @@ Tip motion of the spar box: the mean of its four corners, and their rigid twist.
   at h = 0.1 m. This confirms the diagnosis below by a second route.
 - **The Kirchhoff-Love twist is 1.5% lower** than Quad8's (0.444° against 0.451°). Both sides are
   converged: splines at 40 spans along give 0.4435°, degree 4 0.4426°, the standard
-  membrane 0.4453°, and Quad8 at h = 0.1 m 0.4506°. The gap is the transverse shear that
-  FSDT carries and Kirchhoff-Love leaves out, acting through the spar caps' offset (the
+  membrane 0.4453°, and Quad8 at h = 0.1 m 0.4506°. The gap is the transverse shear
+  flexibility of FSDT, acting through the spar caps' offset (the
   11 mm cap-and-skin stack sits 4 mm inside the skin mid-surface). It is not the seams: a
   four-patch tube and a kinked box beam match beam theory and Quad8 in torsion within
   0.1%. Isolating runs (torsion case, the 20-span splines against Quad8 at h = 0.2 m):
@@ -83,9 +83,10 @@ Tip motion of the spar box: the mean of its four corners, and their rigid twist.
   Stiffening the transverse shear moves Quad8 by 1.3% and leaves the splines unchanged,
   which is 1.3 points of the 1.6-point gap. With the caps centred, the gap is 0.14%.
   The offset itself moves the twist by 5% in both models alike, so it is modelled
-  consistently. The rest (0.3% or less) is discretisation. Where the caps are thick and
-  offset, a Mindlin-Reissner element or the Reissner-Mindlin splines is the better
-  torsion model.
+  consistently. The rest (0.3% or less) is discretisation. A solid section
+  of these proportions sides with Kirchhoff-Love: FSDT walls relax where the offset caps meet the webs, and
+  the solid does not. Both read too soft in torsion, FSDT by about 1 to 4% and Kirchhoff-Love by 1 to 3%
+  ([bug log SO-006](../../docs/d/D6_bug_log.md#so-006)).
 
 - **On kernel v0.9.18 the reference mesh at h = 0.2 m twists 1.7% more** (0.458° on
   50,292 DOFs). The table was run on an earlier kernel. The new mesh has fewer columns inboard and

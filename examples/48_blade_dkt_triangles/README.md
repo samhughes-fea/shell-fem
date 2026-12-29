@@ -120,7 +120,7 @@ A missing point means no such mode among the 30 searched.
 ## Limits
 
 - **The reference is another mesh of the same package**, with transverse shear (FSDT), which
-  the Kirchhoff-Love elements leave out. Example 36 puts that at up to 0.4 % of the twist
+  the Kirchhoff-Love elements leave out. Example 36 puts the difference at up to 0.4 % of the twist
   and compares the reference with CalculiX.
 - **A mode is sorted by where it peaks.** Where skin and web buckle together the sorting is
   arbitrary; the alternating mesh's skin value at h = 0.1 m (2.348) is out of line with the

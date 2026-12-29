@@ -192,6 +192,13 @@ book.
 distance d below the mid-plane (d = h/2: reference on the bottom face); z is then
 measured from that surface ([U4](U4_conventions.md)).
 
+:::{warning}
+In a closed section that twists, do not put the nodes on the outer face and offset the laminates. The section
+comes out too soft where walls meet, by 3 to 7% on sandwich boxes and up to 15% with
+`FSDTModel("equilibrium")`, and **a finer mesh makes it worse**. Put the nodes on the wall mid-planes
+([U7](U7_limitations.md), [bug log SO-006](../d/D6_bug_log.md#so-006)).
+:::
+
 ## Apply loads
 
 A `LoadCase` collects any mix of loads; its methods chain:

@@ -78,9 +78,8 @@ Times include building the model and every load case, on one core.
 - **The Kirchhoff-Love models agree with Quad8 within 1% in flap and twist.** The spline
   blade matches the flap and edge deflection to 0.1% with 17 times fewer DOFs, and runs
   in a third of the time.
-- **Twist is up to 0.4% lower in Kirchhoff-Love.** This is the transverse shear that
-  FSDT carries through the 4 mm offset of the spar-cap stack and Kirchhoff-Love leaves
-  out (the tip-twist study of plan v2 B1, [PR 87](https://github.com/samhughes-fea/shell-fem/pull/87)): with the cap offset set to zero, or
+- **Twist is up to 0.4% lower in Kirchhoff-Love.** FSDT is too soft where the
+  spar-cap stack, offset by 4 mm, meets the webs ([bug log SO-006](../../docs/d/D6_bug_log.md#so-006); see also the tip-twist study of plan v2 B1, [PR 87](https://github.com/samhughes-fea/shell-fem/pull/87)): with the cap offset set to zero, or
   the transverse shear moduli raised a hundredfold, the spline blade and Quad8 agree
   within 0.3%.
 - **CalculiX reads the twist 1.3% lower than Quad8 because of the cap offset, not the
@@ -88,7 +87,7 @@ Times include building the model and every load case, on one core.
   agreement of [Example 32](../32_full_blade_calculix/) is a fit to every node of the tip
   section, which the closure holds rigid. CalculiX makes every node where a web meets a
   cap a rigid knot, and offsets with knots deform too stiffly (bug log entry EX-002 in the
-  D manual). The gap was 1.9% on this mesh until the decks were put in plane stress, which
+  D manual). Quad8 is too soft there (SO-006), so part of the gap is on its side. The gap was 1.9% on this mesh until the decks were put in plane stress, which
   stops the knots from also stiffening the wall through its thickness (entry SO-003).
 - **Flat DKQ converges from above in edge bending** (+7.8% and +2.9% at 0.1 m and
   0.05 m on a 4 mm tip motion, a small quantity in the ULS case), as flat facets do on

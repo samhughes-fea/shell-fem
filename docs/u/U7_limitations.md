@@ -45,8 +45,14 @@
   across a panel in shear, or use DKQ, `tri6` or `quad8_curved`.
 - Tri3 is markedly stiffer than Quad4 on the same mesh; use it to fill regions that
   cannot take quads.
-- Flat facets with laminates offset from the reference surface under-predict the torsional
-  stiffness of thick-walled closed sections: GJ of a tube is about 7% low at t/R = 0.02,
+- **Put the nodes on the wall mid-planes wherever walls meet in a closed section that twists.** With the
+  nodes on the outer face and the laminates offset inward, a sandwich box with a 40 mm core is 6.9% too
+  soft in torsion, and 14.6% with `FSDTModel("equilibrium")`, against 0.5% and 0.6% on the
+  mid-planes. **Refining the mesh does not show this: it moves the answer further away** (4.9% at h = 0.5 m, 6.9% at
+  12.5 mm). No element avoids it: Kirchhoff-Love elements are still 4.1% low. A spar cap stacked inside the skin
+  costs 1 to 4% ([bug log SO-006](../d/D6_bug_log.md#so-006)).
+- Flat facets make this worse on curved walls, because every fold is a corner. With laminates offset from the
+  reference surface they under-predict the torsional stiffness of thick-walled closed sections: GJ of a tube is about 7% low at t/R = 0.02,
   22% low at 0.04 and 35% low at 0.06 with the skin on its outer surface, and refining
   the mesh does not help. Bending and axial stiffness are not affected, and curved Quad8
   is within 2–3%. The geometry kernel therefore meshes skins on their mid-surface, which
@@ -88,9 +94,9 @@
   8 × 8, R/t = 1000). Joined patches need matching splines along each seam, and
   `KernelBladeShell` takes one laminate per partition (no ply drops along the span), no
   ribs and no tip closure. Its tip twist on the Example 29 blade is 1.4% below the
-  curved Quad8 mesh: Kirchhoff-Love has no transverse shear, and the thick spar caps,
-  offset from the skin mid-surface, make that shear matter in torsion (0.14% with the
-  caps centred; [Example 34](../../examples/34_isogeometric_blade/)). The Reissner-Mindlin
+  curved Quad8 mesh (0.14% with the caps centred;
+  [Example 34](../../examples/34_isogeometric_blade/)): FSDT walls relax where the offset caps meet the
+  webs, which a solid section does not ([bug log SO-006](../d/D6_bug_log.md#so-006)). The Reissner-Mindlin
   blade, `KernelBladeReissnerMindlinShell`, is within 0.3% there; its patch stiffnesses
   are dense too, and with six unknowns a control point it takes longer (about two and a
   half minutes for 10,074 DOFs).
