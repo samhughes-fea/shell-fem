@@ -365,7 +365,12 @@ station: with 0 the pitch inertia is a thin plate's, 13% too heavy at 24% thick 
 A thick section also moves water along its chord, which lowers the edgewise frequencies. Pass it as `edgewise_kg_m`, in kg per
 metre of span, one value or one per point; it is left out by default. bem's `edgewise_added_mass_per_length` gives it from the
 section's outline; call it once per point where the section changes. An ellipse has the thickness ratio squared of a plate's
-heave value. It acts from the first point to the last, so take the points close to both ends. Both bem functions are on its
+heave value. It acts from the first point to the last, so take the points close to both ends: points that
+stop 5% of the span short at each end lose 16 to 19% of its energy in the first two bending shapes. With points as close to the
+ends as bem's, 48 of them are within 0.4%, 24 within 1.4% and 12 up to 5% low.
+
+On a twisted blade give one normal per point, all to the same side of the chord. One normal for a blade with 40 degrees of twist puts the
+edgewise energy in first bending up to 40% out, either way. Both bem functions are on its
 main branch, not in a release yet (0.3.0 has neither). See also
 [Example 38](../../examples/38_free_vibration/) and [V9](../v/V9_vibration.md).
 
