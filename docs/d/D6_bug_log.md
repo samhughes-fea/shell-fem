@@ -17,6 +17,7 @@ deleted. GitHub issues stays the live tracker.
 | [SO-005](#so-005) | solvers | Reference case R6 leaves the glass wall out under the tape | Fixed (#199) | [#198](https://github.com/samhughes-fea/shell-fem/issues/198) |
 | [SO-006](#so-006) | solvers | Laminates offset from the nodes make closed sections too soft in torsion, at corners and on smooth skins of straight-edged elements, and refining makes it worse | Open: known limit, put the nodes on the mid-planes | [#248](https://github.com/samhughes-fea/shell-fem/issues/248) |
 | [SO-007](#so-007) | solvers | The singularity test solves models that can still move as a rigid body or a mechanism, and can refuse a sound mesh with very short elements | Fixed (#254) | [#252](https://github.com/samhughes-fea/shell-fem/issues/252) |
+| [SO-008](#so-008) | solvers | The grid convergence index gives a wrong observed order, or raises, when the coarse refinement ratio is above about the square of the fine one | Open | [#256](https://github.com/samhughes-fea/shell-fem/issues/256) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -367,6 +368,50 @@ spinning modes use it. The factors and the solution are unchanged.
 
 **Not changed:** how a sound model is solved. A model that relied on the fault, held at too few points under a load in
 balance, now raises: hold its six rigid-body motions.
+
+### SO-008
+
+**Symptom:** `grid_convergence_index` gives a wrong observed order, extrapolated value and GCI, or raises
+`ValueError: math domain error`, when the coarse refinement ratio r32 is above about the square of the fine one, r21².
+
+**Affected versions:** 0.3.0 and `main`, since #29. `MeshConvergenceStudy` and `blade_convergence_study` use the
+same function. 0.1.0 and 0.2.0 have no GCI.
+
+**Effect on results:** on exact data φ = 1 + 0.01 hᵖ:
+
+| r21, r32 | True p | p given | True GCI | GCI given |
+|---|---|---|---|---|
+| 1.3, 2 | 2 | 3.71 | 1.24% | 0.52% |
+| 1.3, 2 | 3 | 0.12 | 1.24% | 47% |
+| 1.2, 3 | 2 | raises | 1.24% | raises |
+
+The GCI can come out too small, which is the unsafe side. `in_asymptotic_range` is false in both wrong rows, but not
+always. In 30,000 random exact cases (r21 from 1.1 to 2.5, r32 from 1.1 to 4, p from 0.5 to 5) every order was right
+where r32 is below r21². With r32 between r21² and r21³, 61% were wrong, 6% of those without that flag, and 2% raised;
+above r21³ all raised.
+
+No stored result is affected. Every stored GCI has ln r32 / ln r21 of 1.32 or less (the fault needs about 2): Example 30
+0.84 to 1.10, Example 40 1.00 and Example 45 1.32. Examples 35 and 38 have equal ratios and their own formulas.
+
+**Reproduce:**
+
+```python
+from shell_fem.processing.diagnostics import grid_convergence_index
+
+h = [1.0, 1.3, 2.6]
+grid_convergence_index(h, [1.0 + 0.01 * x**2 for x in h]).order  # 3.71, not 2.00
+```
+
+**Cause:** p is found by the fixed-point iteration that {cite:t}`celik2008` suggest ([R11](../r/R11_grid_convergence.md)).
+Its slope at the root grows with ln r32 / ln r21 and passes 1 at a value between 2 and 3 that depends on p. Above that the
+iteration moves away from the root. After 200 steps the function returns the last value without checking that it settled,
+or the order has grown until a power overflows.
+
+**Status:** Open. Until it is fixed, keep the two ratios close, with r32 below r21². The planned fix takes the calculation
+from the separate gci package, which finds the root by bisection, once that is released; `mesh_size` and the public names
+stay here. That package also gives no order where no positive one fits the three values, where this function gives one that
+`in_asymptotic_range` rejects. One stored value would change for that reason: Example 45's coupled twist, which does not
+converge monotonically (order 7.0, GCI 0.002%), would have neither.
 
 ## Packaging (PK)
 
