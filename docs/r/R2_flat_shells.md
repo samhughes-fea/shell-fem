@@ -85,8 +85,8 @@ The facets approximate a curved surface by planes: on curved shells use
 [R3](R3_curved_shells.md). Tri3 and the flat Quad8 lock on thin curved shells, and Tri3
 is markedly stiffer than Quad4 on the same mesh. Quad4 is 26–31% too flexible on the
 twisted beam, an effect of its drilling term on warped facets. With an offset laminate,
-flat facets under-predict the torsion stiffness of thick closed sections
-([U7](../u/U7_limitations.md)).
+flat facets under-predict the torsion stiffness of thick closed sections, and any element
+does where walls meet at an angle ([U7](../u/U7_limitations.md)).
 
 ## 7. Verification
 

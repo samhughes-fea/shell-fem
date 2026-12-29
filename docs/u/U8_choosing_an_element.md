@@ -27,7 +27,7 @@ classes plug in through `ElementRegistry`.
 | `iga3`, ... | `KirchhoffLovePatch` | Kirchhoff-Love, isogeometric | – | exact surface | no (projected membrane) | one smooth patch, exact geometry, thin shells | [R5](../r/R5_isogeometric.md) | [V3](../v/V3_shell_obstacle_course.md), [V11](../v/V11_curvature_matrix.md) |
 | `iga3_rm`, ... | `ReissnerMindlinPatch` | Mindlin-Reissner, isogeometric | – | exact surface | no (projected shear and membrane; hemisphere 0.99 at 8 × 8, R/t = 1000) | one smooth patch with transverse shear: thick or sandwich walls, exact geometry | [R5](../r/R5_isogeometric.md) | [R5 §7](../r/R5_isogeometric.md), [V11](../v/V11_curvature_matrix.md) |
 | – | `KirchhoffLoveShell`, `KernelBladeShell` | Kirchhoff-Love, isogeometric, joined patches | – | exact surface | no (projected membrane) | a blade or other multi-surface thin shell with few DOFs: one patch per kernel partition | [R5](../r/R5_isogeometric.md) | [V6](../v/V6_blades.md) |
-| – | `ReissnerMindlinShell`, `KernelBladeReissnerMindlinShell` | Mindlin-Reissner, isogeometric, joined patches | – | exact surface | no (projected shear and membrane) | a blade with thick or offset spar caps, where transverse shear matters in torsion; seams need no penalty | [R5](../r/R5_isogeometric.md) | [V6](../v/V6_blades.md) |
+| – | `ReissnerMindlinShell`, `KernelBladeReissnerMindlinShell` | Mindlin-Reissner, isogeometric, joined patches | – | exact surface | no (projected shear and membrane) | a blade with thick or sandwich walls; seams need no penalty | [R5](../r/R5_isogeometric.md) | [V6](../v/V6_blades.md) |
 
 The isogeometric patch is a separate model, not a mesh element: the shell benchmarks
 accept its names, but the mesh builders do not.
@@ -56,8 +56,8 @@ same on a mesh along the lines of curvature, and locks on warped quads). Flat fa
    smooth surface with exact geometry, the isogeometric patch; for a whole blade,
    `KernelBladeShell`, which joins one patch per kernel partition (about 3,000 DOFs
    against 54,000 for curved Quad8, with the same bending deflection). Its torsion is
-   1.4% stiffer where thick spar caps sit off the skin mid-surface, because it has no
-   transverse shear.
+   1.4% stiffer where thick spar caps sit off the skin mid-surface, and closer to a solid section there
+   ([bug log SO-006](../d/D6_bug_log.md#so-006)).
 4. **Penalty CLPT on a Mindlin-Reissner element** (`CLPTModel()` on `quad4` and the
    others) is a shear penalty, not a Kirchhoff-Love element: it holds up on `quad4`
    only. Use FSDT on curved shells, or a Kirchhoff-Love element.

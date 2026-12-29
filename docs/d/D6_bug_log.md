@@ -15,6 +15,7 @@ deleted. GitHub issues stays the live tracker.
 | [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
 | [SO-004](#so-004) | solvers | Curved shell elements give wrong natural frequencies when the laminate is offset | Fixed (#195) | [#194](https://github.com/samhughes-fea/shell-fem/issues/194) |
 | [SO-005](#so-005) | solvers | Reference case R6 leaves the glass wall out under the tape | Fixed (#199) | [#198](https://github.com/samhughes-fea/shell-fem/issues/198) |
+| [SO-006](#so-006) | solvers | Laminates offset from the nodes make closed sections too soft in torsion where walls meet, and refining makes it worse | Open: known limit, put the nodes on the mid-planes | [#248](https://github.com/samhughes-fea/shell-fem/issues/248) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -232,6 +233,52 @@ cover it, not its host's wall, and the case passed only the tape.
 and figure are regenerated: the cone extends 284.1 µm (301.9 before) and its coupled twist is
 57.0 µrad (151.1 before).
 
+### SO-006
+
+**Symptom:** a closed section with its nodes on the outer face and its laminates offset inward is too
+soft in torsion. Refining the mesh makes it softer, so a mesh study settles on the wrong answer.
+
+**Affected versions:** all, up to 0.3.0 and `main`. It comes from the shell model, not from a coding
+error, so every shell element has it. The drilling factor does not matter between 1e-6 and 1e-2.
+
+**Effect on results:** GJ of a three-cell box, 2.0 by 0.5 m, webs at ±0.35 m, with 3 mm skins on a foam core,
+against the solid section (Saint-Venant warping, converged to 0.02%):
+
+| Core | Outer face, FSDT, h = 12.5 mm | Same, `FSDTModel("equilibrium")` | Outer face, Kirchhoff-Love | Mid-plane, FSDT |
+|---|---|---|---|---|
+| 10 mm | −2.9% | −10.4% | −1.5% | −0.2% |
+| 20 mm | −4.4% | −12.3% | −2.3% | −0.3% |
+| 40 mm | −6.9% | −14.6% | −4.1% | −0.5% |
+
+With the 40 mm core and FSDT the error is −4.9% at h = 0.5 m and −6.0% at 0.1 m. Walls without a core have it
+too: a glass box of 2.0 by 0.5 m, 20 mm thick, loses 3.5% against its mid-plane mesh. The same overlap makes the
+wall area too large, by 3.8% in mass and axial stiffness for the 40 mm core.
+
+A spar cap stacked inside a skin whose nodes are on the skin's mid-surface has a milder form. On box
+sections of the proportions of Example 29's blade (3 mm skin, 8 mm cap) GJ is 1.2% low at the root, 1.9% at mid-span and
+3.9% at the tip under FSDT, and 0.7%, 1.3% and 2.9% under Kirchhoff-Love. The twist of that blade in Examples 29 to 32, 34
+to 36 and 48 is therefore likely 1 to 4% high; the blade itself has no solid reference. Examples 20, 21, 23, 24 and 25
+also offset their walls. Reference cases R1 to R5 and R8 do not twist an offset wall; R6 has a 1 mm offset under its
+tape on a smooth tube, which was not measured.
+
+**Reproduce:** `tests/test_offset_corner_torsion.py`.
+
+**Cause:** two effects, which a closed form reproduces on the single-cell box within 0.5% of GJ.
+
+- *Overlap.* Each laminate runs on to the corner node, past the point where the mid-planes meet. With the offset e the
+  shear flow goes 2e too far at each right-angled corner. All elements have this, on any mesh.
+- *Relief.* The shear flow q acts at e from the nodes and carries the twisting moment q e. At a corner this moment
+  points along another axis in each wall, and the node has only the drilling stiffness to balance it. A
+  Mindlin-Reissner wall can then turn beside the corner, over a length √(D₆₆/S) (S the transverse shear stiffness),
+  which adds e²/√(D₆₆ S) of flexibility per wall end. That length is 7 to 23 mm here, so only a fine mesh shows
+  all of it, and it grows as S falls. Kirchhoff-Love elements tie the rotation to the edge and do not
+  have it. Flat facets on a curved wall have it at every fold, which is why a faceted tube is so soft
+  ([U7](../u/U7_limitations.md)).
+
+**Status:** Open. The remedy is to put the nodes on the wall mid-planes. Tying the corner rotations to the edge removes the relief
+(FSDT then gives the Kirchhoff-Love values) but not the overlap, so it is not offered. The geometry
+kernel's blade meshes have their skins on the mid-surface; only stacks thicker than the skin are offset there.
+
 ## Packaging (PK)
 
 ### PK-001
@@ -307,6 +354,8 @@ the open tip caused it.
 **Status:** Fixed (#103). The example and [V7](../v/V7_calculix.md) now give the cause.
 No solver code changes, so there is no failing test: the evidence above is the check.
 Part of the gap was [SO-003](#so-003): with that fixed it is 1.3%, from 1.9% on the same mesh.
+Later, [SO-006](#so-006) showed that the FSDT share is an error of the shell, not real shear, and
+that the shell is too soft on such sections, so more of the gap may be on its side.
 
 ### EX-003
 

@@ -62,8 +62,8 @@ depend on where each code samples them.
 CalculiX is stiffer in twist where the spar caps are offset from the skin: the spar-box
 twist of the 10 m blade is 1.3% lower in CalculiX (1.9% before SO-003 was fixed). CalculiX
 makes a rigid knot at every node where a web meets a cap, and offsets with knots deform too
-stiffly. About 0.4% of the gap is the transverse shear that the native FSDT shells carry
-through the offset. Example 32's tip twist agrees within 0.6% only because it fits a rotation to
+stiffly. About 0.4% of the gap is on the native side: its FSDT shells are too soft where
+offset caps meet webs, and more of the gap may be ([bug log SO-006](../d/D6_bug_log.md#so-006)). Example 32's tip twist agrees within 0.6% only because it fits a rotation to
 every node of the tip section, which the tip closure holds rigid
 ([bug log EX-002](../d/D6_bug_log.md#ex-002)).
 

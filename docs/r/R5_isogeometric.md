@@ -181,8 +181,8 @@ patches: a plate split in two, a four-patch tube (bending and torsion against be
 a kinked box against Bredt and a T-junction's rigid modes in
 `tests/test_isogeometric_multipatch.py`; the blade against the curved Quad8 mesh in
 [Example 34](../../examples/34_isogeometric_blade/): tip deflection within 0.1%, twist 1.4%
-stiffer, which is the transverse shear Kirchhoff-Love leaves out, acting through the
-offset spar caps. With the caps centred the gap is 0.14%, and with the transverse
+stiffer, because FSDT walls relax where the offset spar caps meet the webs
+([bug log SO-006](../d/D6_bug_log.md#so-006)). With the caps centred the gap is 0.14%, and with the transverse
 shear stiffened 100 times in the Quad8 model it is 0.3%.
 
 The Reissner-Mindlin patch (`"iga3_rm"`): six exact rigid-body modes on a doubly curved

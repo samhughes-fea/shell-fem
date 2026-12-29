@@ -1,0 +1,194 @@
+"""Torsion of closed sections whose laminates are offset from the nodes, against a solid section (bug log SO-006).
+
+A slice one element long, free to warp, gives the shell's GJ. The reference is the
+Saint-Venant warping problem of the solid cross-section on quadratic elements, within
+0.1% of its converged value. The numbers record a known limit: they are too low.
+"""
+
+import numpy as np
+import pytest
+
+from laminate_constitutive_model import CLPTModel, FSDTModel, Laminate
+
+from shell_fem import BoundaryConditions, FEAMesh
+from shell_fem.processing.static import ConstraintEliminator, GlobalAssembler
+from shell_fem.verification.shell_benchmarks import isotropic_laminate
+
+sparse = pytest.importorskip("scipy.sparse")
+splu = pytest.importorskip("scipy.sparse.linalg").splu
+
+
+# ------------------------------------------------------------------ the solid section
+def _grid(breaks, h=0.04):
+    """Two cells across every layer; long gaps graded towards both ends."""
+    breaks = np.unique(np.round(breaks, 12))
+    points = [breaks[:1]]
+    for a, b in zip(breaks[:-1], breaks[1:]):
+        if b - a < 0.05:
+            points.append(np.linspace(a, b, 3)[1:])
+        else:
+            s = np.linspace(-1.0, 1.0, max(8, int((b - a) / h)) + 1)
+            points.append((a + (b - a) * (np.tanh(2.2 * s) / np.tanh(2.2) + 1.0) / 2.0)[1:])
+    return np.concatenate(points)
+
+
+def solid_gj(x_breaks, y_breaks, shear_modulus):
+    """GJ of the section with G = ``shear_modulus(x, y)`` (zero outside it)."""
+    X, Y = _grid(x_breaks), _grid(y_breaks)
+    i, j = (a.ravel() for a in np.meshgrid(np.arange(X.size - 1), np.arange(Y.size - 1), indexing="ij"))
+    cx, cy = 0.5 * (X[i] + X[i + 1]), 0.5 * (Y[j] + Y[j + 1])
+    G = shear_modulus(cx, cy)
+    i, j, cx, cy, G = (a[G > 0.0] for a in (i, j, cx, cy, G))
+    hx, hy = X[i + 1] - X[i], Y[j + 1] - Y[j]
+    columns = 2 * Y.size - 1
+    dofs = np.stack([(2 * i + a) * columns + 2 * j + b for a in range(3) for b in range(3)], axis=1)
+    used, dofs = np.unique(dofs, return_inverse=True)
+    dofs = dofs.reshape(-1, 9)
+    points, weights = np.polynomial.legendre.leggauss(3)
+    K, F, polar = np.zeros((G.size, 9, 9)), np.zeros((G.size, 9)), 0.0
+    for a, wa in zip(points, weights):
+        for b, wb in zip(points, weights):
+            Na, Nb = (np.array([s * (s - 1) / 2, 1 - s * s, s * (s + 1) / 2]) for s in (a, b))
+            Da, Db = (np.array([s - 0.5, -2 * s, s + 0.5]) for s in (a, b))
+            Bx, By = np.outer(2 / hx, np.kron(Da, Nb)), np.outer(2 / hy, np.kron(Na, Db))
+            x, y, c = cx + a * hx / 2, cy + b * hy / 2, G * hx * hy / 4 * wa * wb
+            K += np.einsum("e,ei,ej->eij", c, Bx, Bx) + np.einsum("e,ei,ej->eij", c, By, By)
+            F += (c * y)[:, None] * Bx - (c * x)[:, None] * By
+            polar += np.sum(c * (x * x + y * y))
+    n = used.size
+    A = sparse.csc_matrix((K.ravel(), (np.repeat(dofs, 9, axis=1).ravel(), np.tile(dofs, 9).ravel())), shape=(n, n))
+    f = np.bincount(dofs.ravel(), F.ravel(), n)
+    return polar - f[1:] @ splu(A[1:, 1:]).solve(f[1:])
+
+
+# ------------------------------------------------------------------ the shell slice
+def slice_gj(walls, h, element="quad4", kinematics=None, dz=0.05):
+    """GJ of straight ``walls`` (start, end, laminate, normal) under unit twist rate, free to warp."""
+    mesh, ids = FEAMesh(), {}
+
+    def node(p, z):
+        key = (round(p[0], 9), round(p[1], 9), z)
+        if key not in ids:
+            ids[key] = len(ids) + 1
+            mesh.add_node(ids[key], key)
+        return ids[key]
+
+    count = 0
+    for start, end, laminate, normal in walls:
+        start, end = np.array(start, float), np.array(end, float)
+        points = np.linspace(start, end, int(np.ceil(np.linalg.norm(end - start) / h - 1e-9)) + 1)
+        for u, v in zip(points[:-1], points[1:]):
+            d = v - u
+            if d[1] * normal[0] - d[0] * normal[1] < 0.0:        # the element normal is d x e_z
+                u, v = v, u
+            count += 1
+            mesh.add_element(count, [node(u, 0.0), node(v, 0.0), node(v, dz), node(u, dz)], laminate,
+                             kinematics or FSDTModel(), element, material_axis=(0.0, 0.0, 1.0))
+    bcs = BoundaryConditions()
+    ends = [(x, y, ids[x, y, 0.0], ids[x, y, dz]) for x, y, z in ids if z == 0.0]
+    for x, y, low, high in ends:                                  # the far end repeats the near one, turned by dz
+        for dof, turn in enumerate((-dz * y, dz * x, 0.0, 0.0, 0.0, dz)):
+            bcs.add_constraint((high, dof), [((low, dof), 1.0)], turn)
+    x0, y0, first, _ = ends[0]
+    other = next(low for x, y, low, _ in ends if y == y0 and x != x0)
+    bcs.fix([first], [0, 1, 2]).fix([other], [1])
+    K = GlobalAssembler().assemble_stiffness(mesh, bcs)
+    T, g = ConstraintEliminator().build(mesh, bcs)
+    U = T @ splu((T.T @ K @ T).tocsc()).solve(-(T.T @ (K @ g))) + g
+    return float(U @ (K @ U)) / dz
+
+
+def _ply(E, nu, t):
+    return isotropic_laminate(E, nu, t).plies[0]
+
+
+# ------------------------------------------------------------------ three-cell sandwich box
+WIDTH, HEIGHT, WEB = 2.0, 0.5, 0.35
+FACE, CORE = (22.0e9, 0.25), (140.0e6, 0.32)
+SKIN, WEB_SKIN, WEB_CORE = 3.0e-3, 2.0e-3, 20.0e-3
+
+
+def _sandwich(face, core, offset=0.0):
+    return Laminate([_ply(*FACE, face), _ply(*CORE, core), _ply(*FACE, face)], "sandwich", offset=offset)
+
+
+def sandwich_box(core, depth):
+    """Walls of the box with its nodes ``depth`` (fraction of the wall) inside the outer face."""
+    t = core + 2 * SKIN
+    a, b = WIDTH / 2 - depth * t, HEIGHT / 2 - depth * t
+    wall, web = _sandwich(SKIN, core, (0.5 - depth) * t), _sandwich(WEB_SKIN, WEB_CORE)
+    xs = (-a, -WEB, WEB, a)
+    walls = [((p, s * b), (q, s * b), wall, (0, -s)) for p, q in zip(xs[:-1], xs[1:]) for s in (-1, 1)]
+    walls += [((s * a, -b), (s * a, b), wall, (-s, 0)) for s in (-1, 1)]
+    return walls + [((s * WEB, -b), (s * WEB, b), web, (1, 0)) for s in (-1, 1)]
+
+
+@pytest.fixture(scope="module")
+def solid_box():
+    core, (Gf, Gc) = 0.040, (E / (2 * (1 + nu)) for E, nu in (FACE, CORE))
+    layers = (0.0, SKIN, SKIN + core, 2 * SKIN + core)
+
+    def G(x, y):
+        depth, web = np.minimum(WIDTH / 2 - abs(x), HEIGHT / 2 - abs(y)), abs(abs(x) - WEB)
+        inside = np.where(web < WEB_CORE / 2, Gc, np.where(web < WEB_CORE / 2 + WEB_SKIN, Gf, 0.0))
+        return np.select([depth < d for d in layers[1:]], [Gf, Gc, Gf], inside)
+
+    webs = [WEB + s * d for s in (-1, 1) for d in (WEB_CORE / 2, WEB_CORE / 2 + WEB_SKIN)]
+    return solid_gj([s * v for s in (-1, 1) for v in [WIDTH / 2 - d for d in layers] + webs],
+                    [s * (HEIGHT / 2 - d) for s in (-1, 1) for d in layers], G)
+
+
+def test_the_solid_section_has_the_gj_of_a_square_bar():
+    a = 0.1
+    assert solid_gj([-a / 2, a / 2], [-a / 2, a / 2], lambda x, y: np.ones(x.size)) == pytest.approx(0.140577 * a ** 4, rel=5e-4)  # eight cells across
+
+
+def test_mid_plane_nodes_give_the_solid_sections_torsion_stiffness(solid_box):
+    """The remedy for SO-006: within 0.7%, on a coarse or a fine mesh, with either shear stiffness."""
+    for h in (0.25, 0.025):
+        for shear in (5.0 / 6.0, "equilibrium"):
+            ratio = slice_gj(sandwich_box(0.040, 0.5), h, kinematics=FSDTModel(shear)) / solid_box
+            assert 0.993 < ratio < 1.0
+
+
+@pytest.mark.parametrize("h, element, kinematics, error", [
+    (0.5, "quad4", FSDTModel(), -0.049),
+    (0.1, "quad4", FSDTModel(), -0.060),
+    (0.025, "quad4", FSDTModel(), -0.068),                        # refining makes it worse
+    (0.025, "quad4", FSDTModel("equilibrium"), -0.146),
+    (0.25, "quad4_dkq", CLPTModel(), -0.041),                     # no transverse shear: the overlap alone, on any mesh
+    (0.025, "quad4_dkq", CLPTModel(), -0.041),
+])
+def test_outer_face_nodes_are_too_soft_in_torsion(solid_box, h, element, kinematics, error):
+    ratio = slice_gj(sandwich_box(0.040, 0.0), h, element, kinematics) / solid_box
+    assert ratio - 1.0 == pytest.approx(error, abs=0.002)
+
+
+# ------------------------------------------------------------------ box spar with caps inside the skin
+def test_caps_stacked_inside_the_skin_soften_torsion_and_more_so_with_transverse_shear():
+    """Nodes on the skin mid-surface: the solid section sides with Kirchhoff-Love, not with FSDT."""
+    width, height, web_x, skin, cap, web = 0.7, 0.15, 0.105, 3e-3, 8e-3, 2e-3
+    Gs, Gc, Gw, nu = 8.5e9, 7.0e9, 11.0e9, 0.3
+
+    def G(x, y):
+        d, dy, ax = np.minimum(width / 2 - abs(x), height / 2 - abs(y)), height / 2 - abs(y), abs(x)
+        return np.select([d < skin, abs(ax - web_x) < web / 2, (ax < web_x) & (dy < skin + cap)], [Gs, Gw, Gc], 0.0)
+
+    solid = solid_gj([s * v for s in (-1, 1) for v in (width / 2 - skin, width / 2, web_x - web / 2, web_x + web / 2)],
+                     [s * (height / 2 - d) for s in (-1, 1) for d in (0.0, skin, skin + cap)], G)
+
+    def ply(modulus, t):
+        return _ply(2 * modulus * (1 + nu), nu, t)
+
+    a, b = (width - skin) / 2, (height - skin) / 2
+    plain, webs = Laminate([ply(Gs, skin)], "skin"), Laminate([ply(Gw, web)], "web")
+    capped = Laminate([ply(Gs, skin), ply(Gc, cap)], "capped", offset=cap / 2)   # inward normals
+    xs = (-a, -web_x, web_x, a)
+    walls = [((p, s * b), (q, s * b), lam, (0, -s))
+             for p, q, lam in zip(xs[:-1], xs[1:], (plain, capped, plain)) for s in (-1, 1)]
+    walls += [((s * a, -b), (s * a, b), plain, (-s, 0)) for s in (-1, 1)]
+    walls += [((s * web_x, -b), (s * web_x, b), webs, (1, 0)) for s in (-1, 1)]
+    fsdt = slice_gj(walls, 0.004, dz=0.02) / solid - 1.0
+    kirchhoff = slice_gj(walls, 0.004, "quad4_dkq", CLPTModel(), dz=0.02) / solid - 1.0
+    assert fsdt == pytest.approx(-0.019, abs=0.001)
+    assert kirchhoff == pytest.approx(-0.013, abs=0.001)

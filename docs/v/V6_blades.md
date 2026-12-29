@@ -56,17 +56,18 @@ NACA 0024 segment at θ = 0°:
   The coupling from off-axis caps agrees with thin-walled theory within 3–5%.
 - **The joined spline blade (`KernelBladeShell`, Example 34) matches the curved Quad8
   blade within 0.1% in flap and edge bending with about 3,000 DOFs against 54,000.**
-  Its tip twist is 1.4% stiffer. The difference is the transverse shear that the
-  Kirchhoff-Love shell leaves out, acting through the thick spar caps stacked inside
-  the skin: with the caps centred on the skin the two agree within 0.14%. The
-  Reissner-Mindlin spline blade (`KernelBladeReissnerMindlinShell`), which carries that
-  shear, twists within 0.3% of the Quad8 blade (0.4493° against 0.4506°, 10,074 DOFs)
+  Its tip twist is 1.4% stiffer. The difference comes from the thick spar caps stacked inside
+  the skin: with the caps centred on the skin the two agree within 0.14%. FSDT walls relax
+  where the offset caps meet the webs. A solid section does not, and is stiffer than both
+  ([bug log SO-006](../d/D6_bug_log.md#so-006)). The
+  Reissner-Mindlin spline blade (`KernelBladeReissnerMindlinShell`), which relaxes the
+  same way, twists within 0.3% of the Quad8 blade (0.4493° against 0.4506°, 10,074 DOFs)
   and bends within 0.03%.
 
 - **Kirchhoff-Love blades agree with the curved Quad8 within 1%** in flap and twist
   under the Example 29 loads (example 36): the spline blade within 0.1% in flap with 3,105
   DOFs against 53,760, flat DKQ within 0.3% at h = 0.05 m. Twist is 0.5–0.8% lower in
-  Kirchhoff-Love, the transverse shear FSDT carries through the offset cap stack. Cap
+  Kirchhoff-Love, because FSDT is too soft at the offset cap stack (SO-006). Cap
   fibre stress agrees within 3%. Flat DKQ overstates the ULS buckling factor and falls toward
   Quad8's 1.585 as the mesh is refined: 1.67 at h = 0.05 m, 1.631 at 0.025 m and
   264,660 DOFs, 2.9% above.
