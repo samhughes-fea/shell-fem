@@ -291,7 +291,7 @@ def _factor(K, M, G, shift: float):
         except RuntimeError as exc:
             raise SingularStiffnessError(_SINGULAR) from exc
         try:
-            SparseLinearSolver()._check_relative_pivots(K, lu)
+            SparseLinearSolver()._check_regular(K, lu.solve)
         except SingularStiffnessError as exc:
             raise SingularStiffnessError(_SINGULAR) from exc
 
