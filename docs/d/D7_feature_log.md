@@ -53,6 +53,7 @@ pull request.
 | FD-043 | Blade models on the kernel's medial trailing edge: the bond and the skins ahead of it are pressed into the room there is | [R3](../r/R3_curved_shells.md) | [V6](../v/V6_blades.md) | #212 | 0.3.0 |
 | FD-044 | Spinning structures about the shape the rotation gives them (`steady_state="nonlinear"` of `rotating_modes` and `campbell_diagram`) | [R12](../r/R12_free_vibration.md) | [V9](../v/V9_vibration.md) | #213 | 0.3.0 |
 | FD-045 | Stresses, ply failure and load combinations with a temperature, moisture or eigenstrain per ply (`ThroughThicknessProfile`) | [R9](../r/R9_stress_recovery.md) | [V2](../v/V2_plates.md) | #229 | 0.3.0 |
+| FD-046 | Added mass in water as matrices along the span, on the heave and pitch of whole sections (`SectionAddedMass`) | [R12](../r/R12_free_vibration.md) | [V9](../v/V9_vibration.md) | #243 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under

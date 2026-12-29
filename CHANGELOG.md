@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- **`vibration_modes` can take the added mass of a whole blade, as matrices along its span.** `SectionAddedMass` puts a flow solution's heave and pitch matrices on the motion of whole sections, so one run gives bending and twist, a closed section carries the water once, and side walls and webs carry none. On Example 49's plates it is within 0.7% of potential flow in the first two bending modes and first twist, where the strip model is 4 to 35% low. For smooth outlines at least five chords long. An option: no default and no earlier result changes (#243, closes #242).
 - **Example 49 says why the strip added mass reads 14 to 36% below the measured plate in water.** It splits the gap for each mode: the added mass model accounts for all of it, the frequencies in air and what is left push the other way. Tests on a plate five chords long are added, where potential flow is within 2.3% of the measured drop from air to water; on the square plate 3 to 13% stays unexplained. The page numbers of Lindholm et al. (1965) are corrected. No earlier result changes (#241, closes #240).
 
 ## [0.3.0] - 2026-12-27

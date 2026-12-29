@@ -2,6 +2,7 @@
 
 Default vibration is unchanged. The hook attaches only when a StripHeaveAddedMass
 is passed; it takes the mass per area, or (deprecated) the plate formula's density and chord.
+SectionAddedMass puts a flow solution's matrices on the heave and pitch of whole sections.
 """
 
 import warnings
@@ -12,12 +13,13 @@ import pytest
 from conftest import simply_supported
 from laminate_constitutive_model import FSDTModel, Laminate
 from shell_fem import (
-    BoundaryConditions, DOF, FEAMesh, RectangularPlateBuilder, StripHeaveAddedMass, solid_block, vibration_modes)
+    BoundaryConditions, DOF, FEAMesh, RectangularPlateBuilder, SectionAddedMass, StripHeaveAddedMass, solid_block, vibration_modes)
 from shell_fem.pre_processing import (
-    STRIP_HEAVE_FORMULA, STRIP_HEAVE_SOURCE, element_added_mass_matrix, strip_heave_added_mass_per_length,
-    strip_heave_areal_density)
-from shell_fem.processing import AssembleAddedMassMatrix
-from shell_fem.processing.vibration import AssembleMassMatrix
+    STRIP_HEAVE_FORMULA, STRIP_HEAVE_SOURCE, element_added_mass_matrix, section_motion_rows,
+    strip_heave_added_mass_per_length, strip_heave_areal_density)
+from shell_fem.processing import AssembleAddedMassMatrix, add_section_added_mass, eigenpairs
+from shell_fem.processing.static import scipy_sparse
+from shell_fem.processing.vibration import AssembleMassMatrix, rigid_body_displacements
 from shell_fem.verification.rotating_benchmarks import BOX_LENGTH, r8_box
 from shell_fem.verification.section_reference_cases import BOX
 
@@ -136,3 +138,90 @@ def test_both_skins_of_a_closed_box_carry_the_added_mass():
         u = np.zeros(mesh.n_dof)
         u[dofs[:, axis]] = 1.0
         assert float(u @ (Ma @ u)) == pytest.approx(2.0 * density * wall * BOX_LENGTH, rel=1e-9)
+
+
+# ---------------------------------------------------------------- on whole sections
+def _box_sections(heave, pitch=None, n=9, offset=(0.0, 0.0), turn=0.0):
+    """Points along the box's span, off its axis by ``offset``, with the chord turned by ``turn`` from x."""
+    z = np.linspace(0.1, BOX_LENGTH - 0.1, n)
+    points = np.column_stack([np.full(n, offset[0]), np.full(n, offset[1]), z])
+    return SectionAddedMass(points, (-np.sin(turn), np.cos(turn), 0.0), heave, pitch)
+
+
+@pytest.mark.parametrize("element", ["quad4", "quad8", "quad8_curved", "tri3", "tri6"])
+def test_a_rigid_motion_of_a_closed_section_is_read_exactly(element):
+    """Any walls, element or chord line: w is the motion of the mid-chord point along the normal, q the rotation."""
+    mesh = r8_box(element, 2)[0].mesh
+    offset, turn = (0.03, -0.02), 0.3
+    heave, pitch = section_motion_rows(mesh, _box_sections(np.eye(9), offset=offset, turn=turn))
+    rigid = rigid_body_displacements(mesh)
+    moves, spin = np.array([0.2, 0.7, 0.4]), 0.01
+    u = rigid[:, :3] @ moves + rigid[:, 5] * spin        # spin about z, through the origin
+    normal = np.array([-np.sin(turn), np.cos(turn)])
+    at_point = moves[:2] + spin * np.array([-offset[1], offset[0]])
+    assert heave @ u == pytest.approx(np.full(9, at_point @ normal), rel=1e-9)
+    assert pitch @ u == pytest.approx(np.full(9, spin), rel=1e-9)
+
+
+def test_a_closed_section_carries_the_water_once_and_none_edgewise():
+    """The matrices act once on the box in heave and pitch; its side walls add nothing along the chord."""
+    mesh = r8_box("quad8", 2)[0].mesh
+    heave, pitch = np.diag(np.arange(1.0, 10.0)), 0.01 * np.eye(9)
+    base = scipy_sparse.csr_matrix((mesh.n_dof, mesh.n_dof))
+    water = add_section_added_mass(mesh, base, _box_sections(heave, pitch))
+    energy = np.einsum("ij,ij->j", rigid_body_displacements(mesh), water @ rigid_body_displacements(mesh))
+    assert energy[1] == pytest.approx(heave.sum(), rel=1e-9)
+    assert energy[5] == pytest.approx(pitch.sum(), rel=1e-9)
+    assert abs(energy[0]) + abs(energy[2]) < 1e-12 * heave.sum()
+
+
+def test_strip_theory_as_matrices_matches_the_strip_model_and_leaves_the_edge_mode(aluminium):
+    """Diagonal matrices of the strip coefficient bend a slender strip as StripHeaveAddedMass does; dense and sparse agree."""
+    length, chord, h, n = 1.0, 0.1, 0.004, 40
+    named = RectangularPlateBuilder(length, chord, 10, 2, element="quad8").build_named(
+        Laminate.from_angles(aluminium, [0.0], h), FSDTModel())
+    bcs = BoundaryConditions().fix(named.mesh.node_ids, [DOF.UX, DOF.UY, DOF.RZ]).clamp(named.nodes("left"))
+    water = 1000.0 * np.pi * chord ** 2 / 4.0
+    x = (np.arange(n) + 0.5) * length / n
+    points = np.column_stack([x, np.full(n, chord / 2.0), np.zeros(n)])
+    model = SectionAddedMass(points, (0.0, 0.0, 1.0), np.eye(n) * water * length / n,
+                             np.eye(n) * water * chord ** 2 / 12.0 * length / n)
+    strip = vibration_modes(named.mesh, bcs, n_modes=4, added_mass=StripHeaveAddedMass(areal_density=water / chord))
+    whole = vibration_modes(named.mesh, bcs, n_modes=4, added_mass=model)
+    assert whole.frequencies_hz == pytest.approx(strip.frequencies_hz, rel=5e-3)
+    assert whole.generalised_mass == pytest.approx(np.ones(4), rel=1e-9)
+
+
+def test_the_sparse_and_the_dense_solve_agree_with_section_added_mass(monkeypatch):
+    blade, bcs = r8_box("quad4", 1)
+    model = _box_sections(200.0 * np.eye(9), 2.0 * np.eye(9))
+    found = []
+    for limit in (0, 10 ** 6):
+        monkeypatch.setattr(eigenpairs, "DENSE_LIMIT", limit)
+        found.append(vibration_modes(blade.mesh, bcs, n_modes=4, added_mass=model).frequencies_hz)
+    assert found[0] == pytest.approx(found[1], rel=1e-8)
+    air = vibration_modes(blade.mesh, bcs, n_modes=4).frequencies_hz
+    assert np.any(found[0] < 0.9 * air)
+
+
+@pytest.mark.parametrize("change, match", [
+    ({"midchord": np.zeros((2, 3))}, "advance along the span"),
+    ({"midchord": np.zeros(3)}, "two finite points"),
+    ({"normal": (0.0, 0.0, 2.0)}, "along the span"),
+    ({"normal": (0.0, 1.0)}, "one direction"),
+    ({"heave_kg": np.eye(3)}, "one row and column"),
+    ({"heave_kg": np.array([[1.0, 0.5], [0.0, 1.0]])}, "symmetric"),
+    ({"pitch_kg_m2": -np.eye(2)}, "negative kinetic energy"),
+])
+def test_unusable_section_added_mass_is_refused(change, match):
+    good = {"midchord": np.array([[0.0, 0.0, 0.0], [0.0, 0.0, 1.0]]), "normal": (0.0, 1.0, 0.0), "heave_kg": np.eye(2)}
+    SectionAddedMass(**good)
+    with pytest.raises(ValueError, match=match):
+        SectionAddedMass(**{**good, **change})
+
+
+def test_a_point_off_the_mesh_is_refused():
+    mesh = r8_box("quad4", 1)[0].mesh
+    model = SectionAddedMass([[0.0, 0.0, 1.0], [0.0, 0.0, BOX_LENGTH + 1.0]], (0.0, 1.0, 0.0), np.eye(2))
+    with pytest.raises(ValueError, match="no shell crosses the section at midchord point 1"):
+        section_motion_rows(mesh, model)

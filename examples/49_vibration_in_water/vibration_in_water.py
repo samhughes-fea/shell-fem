@@ -11,6 +11,9 @@ of bem's ``plate_added_mass_per_length`` over the chord, against
   against the two-dimensional pitch inertia;
 - a beam carrying the same added mass, for a closed box.
 
+``SectionAddedMass`` then puts that flow on whole sections, as matrices along the span, and one run
+gives bending, twist and the box.
+
 Writes figures/vibration_in_water.png and results.json; ``--replot`` redraws from results.json.
 """
 
@@ -22,14 +25,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import numpy as np
+from numpy.polynomial.chebyshev import chebvander
 from scipy.interpolate import RectBivariateSpline
 from scipy.linalg import eigh
 
 from _shared.plotting import REFERENCE, SERIES, plt, save
 from bem import plate_added_inertia_per_length, plate_added_mass_per_length
 from laminate_constitutive_model import FSDTModel
-from shell_fem import BoundaryConditions, DOF, RectangularPlateBuilder, StripHeaveAddedMass, vibration_modes
-from shell_fem.verification.rotating_benchmarks import r8_box
+from shell_fem import BoundaryConditions, DOF, RectangularPlateBuilder, SectionAddedMass, StripHeaveAddedMass, vibration_modes
+from shell_fem.verification.rotating_benchmarks import BOX_LENGTH, r8_box
 from shell_fem.verification.section_reference_cases import BOX, RHO as RHO_BOX, BoxSection
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 
@@ -52,6 +56,7 @@ LONG_AIR, LONG_WATER = np.array([3.84, 24.20, 39.10, 68.10, 121.00]), np.array([
 ASPECT_RATIOS = (1, 2, 3, 5, 10)
 N_CHORD = 8          # Quad8 across the chord
 LATTICES = (12, 24)  # panels across the chord, extrapolated to zero panel size
+N_ROWS = 10          # points along the span where the added mass matrices act
 N_BASIS = 14         # modes in air that span the modes in water
 
 
@@ -59,13 +64,14 @@ def to_hz(scaled):
     return np.asarray(scaled) / (2.0 * np.pi) * 10.0 / CHORD
 
 
-def plate_modes(length, n_chord=N_CHORD, areal_density=None, n_modes=N_BASIS):
-    """Modes of the cantilever plate (x along the span, clamped at x = 0), dry or with the strip added mass."""
+def plate_modes(length, n_chord=N_CHORD, areal_density=None, n_modes=N_BASIS, added=None):
+    """Modes of the cantilever plate (x along the span, clamped at x = 0), dry or with an added mass."""
     n_span = min(n_chord * round(length / CHORD), 5 * n_chord)
     named = RectangularPlateBuilder(length, CHORD, n_span, n_chord, element="quad8").build_named(
         isotropic_laminate(E, NU, THICKNESS, density=RHO), FSDTModel())
     bcs = BoundaryConditions().fix(named.mesh.node_ids, [DOF.UX, DOF.UY, DOF.RZ]).clamp(named.nodes("left"))
-    added = None if areal_density is None else StripHeaveAddedMass(areal_density=areal_density)
+    if areal_density is not None:
+        added = StripHeaveAddedMass(areal_density=areal_density)
     return named.mesh, vibration_modes(named.mesh, bcs, n_modes, added_mass=added)
 
 
@@ -118,6 +124,21 @@ def flow_added_mass(length, chord, shapes, lattices=LATTICES, spanwise_flow=True
     return fine + (fine - coarse) * lattices[0] / (lattices[1] - lattices[0])
 
 
+def flow_on_sections(length, chord, origin, axis, normal):
+    """The potential flow of a flat plate as matrices between points along its mid-chord line.
+
+    The motion between the points is the polynomial through them. bem's ``finite_plate_added_mass`` gives such matrices.
+    """
+    span = 0.5 * length * (1.0 - np.cos(np.pi * (np.arange(N_ROWS) + 0.5) / N_ROWS))
+
+    def shapes(x, y):
+        rows = chebvander(2.0 * x / length - 1.0, N_ROWS - 1) @ np.linalg.inv(chebvander(2.0 * span / length - 1.0, N_ROWS - 1))
+        return np.hstack([rows, rows * (y - chord / 2.0)[:, None]])
+
+    m = flow_added_mass(length, chord, shapes)
+    return SectionAddedMass(np.asarray(origin) + np.outer(span, axis), normal, m[:N_ROWS, :N_ROWS], m[N_ROWS:, N_ROWS:])
+
+
 def flow_modes(mesh, dry, length, n_chord=N_CHORD, lattices=LATTICES):
     """Frequencies (Hz) in the potential flow and each mode's make-up from the modes in air."""
     added = flow_added_mass(length, CHORD, deflections(mesh, dry, length, n_chord), lattices)
@@ -149,9 +170,11 @@ def square_plate(heave):
     """Lindholm's plate; the last entries repeat the potential flow on a finer mesh and on other lattices."""
     mesh, dry = plate_modes(CHORD)
     fine_mesh, fine = plate_modes(CHORD, 12)
+    water = flow_on_sections(CHORD, CHORD, (0.0, CHORD / 2.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0))
     return dict(
         air_hz=dry.frequencies_hz[:5], strip_hz=plate_modes(CHORD, areal_density=heave)[1].frequencies_hz[:5],
-        flow_hz=flow_modes(mesh, dry, CHORD)[0][:5], fu_price_hz=to_hz(SCALED_FU_PRICE_WATER),
+        flow_hz=flow_modes(mesh, dry, CHORD)[0][:5], sections_hz=plate_modes(CHORD, added=water)[1].frequencies_hz[:5],
+        fu_price_hz=to_hz(SCALED_FU_PRICE_WATER),
         measured_water_hz=LINDHOLM_WATER, measured_water_scaled_hz=to_hz(SCALED_LINDHOLM_WATER),
         measured_air_hz=LINDHOLM_AIR, measured_air_scaled_hz=to_hz(SCALED_LINDHOLM_AIR),
         flow_fine_mesh_hz=flow_modes(fine_mesh, fine, CHORD, 12)[0][:5],
@@ -188,7 +211,7 @@ def gap_split(heave):
 
 
 def aspect_ratio_study(heave, pitch):
-    """First two bending modes and the first twisting mode, strip against potential flow."""
+    """First two bending modes and the first twisting mode, the added mass models against potential flow."""
     rows = []
     for ratio in ASPECT_RATIOS:
         length = ratio * CHORD
@@ -198,6 +221,9 @@ def aspect_ratio_study(heave, pitch):
         for name, density in (("strip", heave), ("strip_pitch", pitch)):
             _, wet = plate_modes(length, areal_density=density)
             found[name] = (wet.frequencies_hz, twisting(mesh, wet.modes))
+        water = flow_on_sections(length, CHORD, (0.0, CHORD / 2.0, 0.0), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0))
+        _, wet = plate_modes(length, added=water)
+        found["sections"] = (wet.frequencies_hz, twisting(mesh, wet.modes))
         row = dict(aspect_ratio=ratio)
         for name, (f, twist) in found.items():
             row[name] = dict(bending_1=f[~twist][0], bending_2=f[~twist][1], twist_1=f[twist][0])
@@ -216,8 +242,9 @@ def closed_box():
     m = RHO_BOX * BoxSection(BOX["width"], BOX["height"], BOX["thickness"]).area
     m_a = plate_added_mass_per_length(RHO_WATER, BOX["width"])
 
-    def first_modes(density):
-        added = None if density is None else StripHeaveAddedMass(areal_density=density)
+    def first_modes(density=None, added=None):
+        if density is not None:
+            added = StripHeaveAddedMass(areal_density=density)
         modes = vibration_modes(blade.mesh, bcs, 4, added_mass=added)
         # flap moves along y, edge along x: the sum over the nodes picks the beam's mode, not the walls' own
         along = np.abs([modes.modes[xyz_dofs[:, k]].sum(axis=0) for k in (0, 1)])
@@ -225,10 +252,16 @@ def closed_box():
         edge = int(np.flatnonzero(along[0] > along[1])[0])
         return dict(flap=modes.frequencies_hz[flap], edge=modes.frequencies_hz[edge])
 
-    dry = first_modes(None)
+    dry = first_modes()
+    water = flow_on_sections(BOX_LENGTH, BOX["width"], (0.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 1.0, 0.0))
+    # the same water on a beam: the flow's kinetic energy in the first bending shape of a cantilever
+    x, k = water.midchord[:, 2] / BOX_LENGTH, 1.875104
+    w = np.cosh(k * x) - np.cos(k * x) - 0.734096 * (np.sinh(k * x) - np.sin(k * x))
+    flow_mass = w @ water.heave_kg @ w             # the shape's own mass is m * length: its mean square is 1
     return dict(mass_per_length=m, added_mass_per_length=m_a, air_hz=dry,
                 beam_hz=dict(flap=dry["flap"] * np.sqrt(m / (m + m_a)), edge=dry["edge"]),
-                over_chord_hz=first_modes(m_a / BOX["width"]), over_both_skins_hz=first_modes(m_a / (2.0 * BOX["width"])))
+                beam_in_flow_hz=dict(flap=dry["flap"] * np.sqrt(m * BOX_LENGTH / (m * BOX_LENGTH + flow_mass)), edge=dry["edge"]),
+                sections_hz=first_modes(added=water), over_chord_hz=first_modes(m_a / BOX["width"]), over_both_skins_hz=first_modes(m_a / (2.0 * BOX["width"])))
 
 
 def solve():
@@ -256,7 +289,9 @@ def report(r):
         print(f"span / chord {row['aspect_ratio']:>2}: " + "  ".join(
             f"{mode} {row['strip'][mode] / row['flow'][mode] - 1:+.1%}" for mode in ("bending_1", "bending_2", "twist_1"))
             + f"  twist_1 with the pitch density {row['strip_pitch']['twist_1'] / row['flow']['twist_1'] - 1:+.1%}")
-    for name in ("air_hz", "beam_hz", "over_chord_hz", "over_both_skins_hz"):
+        print(f"{'on whole sections':>20}: " + "  ".join(
+            f"{mode} {row['sections'][mode] / row['flow'][mode] - 1:+.1%}" for mode in ("bending_1", "bending_2", "twist_1")))
+    for name in ("air_hz", "beam_hz", "over_chord_hz", "over_both_skins_hz", "beam_in_flow_hz", "sections_hz"):
         print(f"box {name:<20} flap {r['box'][name]['flap']:.2f}  edge {r['box'][name]['edge']:.2f}")
 
 

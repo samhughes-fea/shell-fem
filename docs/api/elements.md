@@ -175,6 +175,9 @@ Shell elements of both formulations (Kirchhoff-Love and Mindlin-Reissner), the i
 ```{eval-rst}
 .. currentmodule:: shell_fem
 
+.. autoclass:: SectionAddedMass
+   :members:
+
 .. autoclass:: StripHeaveAddedMass
    :members:
 

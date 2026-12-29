@@ -149,11 +149,24 @@ flow, and a closed box against a beam. Drawn by `examples/49_vibration_in_water`
   flap frequency within 0.2% of a beam with the same added mass; the full value reads
   26% low. The side walls still add mass edgewise, which no single density avoids.
 
+`SectionAddedMass` puts the potential flow itself on whole sections, as matrices along the span ((R12.12)). One
+run then gives bending and twist, against the same flow acting on the plate's modes:
+
+| Span / chord | First bending | Second bending | First twist |
+|---|---|---|---|
+| 1 | +0.2% | −0.7% | +0.2% |
+| 5 | 0.0% | −0.1% | 0.0% |
+| 10 | 0.0% | 0.0% | 0.0% |
+
+- **The closed box carries the water once.** Its flap frequency is within 0.1% of a beam in the same flow, and
+  its edge frequency is the one in air.
+- **Modes that bend across the chord read high:** 14% on the square plate's fourth mode and 23% on its fifth.
+
 ## Limits
 
 There is no damping. The plates of the first part are
 thin, so a thick-plate (Mindlin) reference is not tested here. The water is ideal, still and
-unbounded, and no whole blade is checked in it.
+unbounded, and no whole blade is checked in it. The flow is that of a flat plate, on the box too.
 
 The tests: `tests/test_vibration_benchmarks.py`, `tests/test_rotating_modes.py`,
 `tests/test_added_mass.py`. The examples: `examples/38_free_vibration`,

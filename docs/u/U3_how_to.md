@@ -345,7 +345,20 @@ water, in kg/m² on the shell normal: the added mass per unit span
 (`rho_fluid * pi * (chord/2)**2` for a flat plate) divided by the chord. Every shell carries
 it, so halve it on a closed section, whose two skins share it. It suits the bending of slender
 plates; twist needs 3/8 of it
-([Example 49](../../examples/49_vibration_in_water/)). See also
+([Example 49](../../examples/49_vibration_in_water/)).
+
+For bending and twist in one run, or a chord that changes along the span, pass a flow solution's matrices on
+whole sections instead. shell-fem does not compute them. They act once on a closed section, and not at all along the chord:
+
+```python
+water = SectionAddedMass(midchord=points,           # (n, 3), along the span
+                         normal=(0.0, 1.0, 0.0),    # normal to the chord; one per point on a twisted blade
+                         heave_kg=heave, pitch_kg_m2=pitch)   # (n, n) each
+vibration_modes(mesh, bcs, added_mass=water)
+```
+
+Use them on smooth outlines at least five chords long. The pitch matrix has to suit the section's
+thickness: a flat plate's is too large for a thick one. Without `pitch_kg_m2` twist reads high. See also
 [Example 38](../../examples/38_free_vibration/) and [V9](../v/V9_vibration.md).
 
 `prestress=` takes a static solution of the same mesh and gives the modes about that
