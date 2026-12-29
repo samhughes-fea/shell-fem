@@ -86,7 +86,9 @@ finest meshes, so the finest triple and the one before it disagree on the order.
 ## Is the procedure right?
 
 `grid_convergence_index` recovers the order and the limit of φ = φ₀ + C hᵖ exactly, for
-uniform and non-uniform refinement ratios (`tests/test_mesh_convergence.py`). On a tube
+uniform and mildly non-uniform refinement ratios (`tests/test_mesh_convergence.py`), but not
+when the coarse ratio is above about the square of the fine one ([bug log
+SO-008](../../docs/d/D6_bug_log.md#so-008)); the ladders here are well inside that. On a tube
 under a uniform torque per span (Quad4, four meshes from 64 to 676 elements), the
 extrapolated tip twist is within 0.07 % of beam theory, mL²/(2GJ), and the GCI band of
 the finest mesh contains it:
