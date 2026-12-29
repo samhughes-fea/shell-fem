@@ -4,7 +4,8 @@
 of bem's ``plate_added_mass_per_length`` over the chord, against
 
 - Lindholm, Kana, Chu and Abramson's (1965) measured frequencies of a square steel
-  cantilever in water, and Fu and Price's (1987) computed ones;
+  cantilever and one five chords long, in air and in water, and Fu and Price's (1987)
+  computed ones;
 - a potential-flow solution of the same plates (``flow_added_mass``) for
   aspect ratios 1 to 10, itself checked against Gracey's (1941) formula for a rigid plate and
   against the two-dimensional pitch inertia;
@@ -45,6 +46,9 @@ LINDHOLM_AIR = np.array([99.5, 243.0, 610.0, 782.0, 887.0])
 SCALED_LINDHOLM_WATER = np.array([6.56, 19.66, 45.32, 68.18, 74.69])
 SCALED_LINDHOLM_AIR = np.array([12.30, 30.78, 75.46, 99.84, 110.57])
 SCALED_FU_PRICE_WATER = np.array([7.35, 20.20, 50.45, 70.41, 78.85])
+# Their plate five chords long, same chord and thickness: in air and fully under water,
+# as quoted by Yildizdag et al. (2019). The fifth mode is the second twist.
+LONG_AIR, LONG_WATER = np.array([3.84, 24.20, 39.10, 68.10, 121.00]), np.array([1.78, 11.50, 24.20, 33.50, 75.26])
 ASPECT_RATIOS = (1, 2, 3, 5, 10)
 N_CHORD = 8          # Quad8 across the chord
 LATTICES = (12, 24)  # panels across the chord, extrapolated to zero panel size
@@ -76,22 +80,36 @@ def deflections(mesh, modes, length, n_chord=N_CHORD):
     return lambda px, py: np.stack([s.ev(px, py) for s in splines], axis=1)
 
 
-def flow_added_mass(length, chord, shapes, lattices=LATTICES):
+def panel_velocity(x, y, px, py):
+    """Normal velocity at the points (px, py) from a unit jump on each panel of the lattice x, y."""
+    u, v = x[None, :, None] - px[:, None, None], y[None, None, :] - py[:, None, None]
+    corner = -np.sqrt(u ** 2 + v ** 2) / (u * v)
+    return -np.diff(np.diff(corner, axis=1), axis=2).reshape(px.size, -1) / (4.0 * np.pi)
+
+
+def flow_added_mass(length, chord, shapes, lattices=LATTICES, spanwise_flow=True, root_wall=False):
     """Added mass matrix of the thin plate moving as ``shapes(x, y)`` in unbounded ideal fluid.
 
     Constant-strength doublet panels, bunched at the edges: the normal velocity at each
     panel's centre is the finite-part integral of -jump / (4 pi r^3), and the jumps that give each shape's
     velocity carry its kinetic energy. The error is proportional to the panel size, so two
-    lattices are extrapolated to zero.
+    lattices are extrapolated to zero. ``spanwise_flow=False`` keeps the water of each chordwise strip in
+    its own plane: strip theory with the exact two-dimensional pressure in place of an even mass.
+    ``root_wall`` adds a rigid wall across the root, as a large clamp would be, by its mirror image.
     """
     masses = []
     for n in lattices:
         nx = int(n * min(max(length / chord, 1.0), 3.0))
         x, y = (0.5 * s * (1.0 - np.cos(np.linspace(0.0, np.pi, m + 1))) for s, m in ((length, nx), (chord, n)))
         px, py = (g.ravel() for g in np.meshgrid(0.5 * (x[1:] + x[:-1]), 0.5 * (y[1:] + y[:-1]), indexing="ij"))
-        u, v = x[None, :, None] - px[:, None, None], y[None, None, :] - py[:, None, None]
-        corner = -np.sqrt(u ** 2 + v ** 2) / (u * v)
-        velocity = -np.diff(np.diff(corner, axis=1), axis=2).reshape(px.size, -1) / (4.0 * np.pi)
+        if spanwise_flow:
+            velocity = panel_velocity(x, y, px, py)
+            if root_wall:
+                image = panel_velocity(-x[::-1], y, px, py).reshape(px.size, nx, n)
+                velocity = velocity + image[:, ::-1].reshape(px.size, -1)
+        else:
+            strip = np.diff(1.0 / (y[None, :] - 0.5 * (y[1:] + y[:-1])[:, None]), axis=1) / (2.0 * np.pi)
+            velocity = np.kron(np.eye(nx), strip)
         w = shapes(px, py)
         jump = np.linalg.solve(velocity, w)
         mass = RHO_WATER * w.T @ (np.outer(np.diff(x), np.diff(y)).ravel()[:, None] * jump)
@@ -138,6 +156,35 @@ def square_plate(heave):
         measured_air_hz=LINDHOLM_AIR, measured_air_scaled_hz=to_hz(SCALED_LINDHOLM_AIR),
         flow_fine_mesh_hz=flow_modes(fine_mesh, fine, CHORD, 12)[0][:5],
         flow_other_lattices_hz=flow_modes(mesh, dry, CHORD, lattices=(10, 20))[0][:5])
+
+
+def gap_split(heave):
+    """What separates the strip model from the measurements, for each mode in air of the two measured plates.
+
+    ``strip / measured`` is the product of ``spread`` (even mass over exact two-dimensional pressure), ``tip``
+    (that over three-dimensional flow), ``air`` (computed over measured in air) and ``rest``.
+    """
+    rows = []
+    for ratio, air, water in ((1, to_hz(SCALED_LINDHOLM_AIR), LINDHOLM_WATER), (1, LINDHOLM_AIR, LINDHOLM_WATER),
+                              (5, LONG_AIR, LONG_WATER)):
+        length = ratio * CHORD
+        mesh, dry = plate_modes(length)
+        shapes, hz = deflections(mesh, dry, length), dry.frequencies_hz[:5]
+
+        def wet(**kwargs):
+            """Frequency in water of the mode that is mostly mode k in air, for the first five."""
+            squared, vectors = eigh(np.diag(dry.angular_frequencies_rad_s ** 2),
+                                    np.eye(len(dry)) + flow_added_mass(length, CHORD, shapes, **kwargs))
+            made_of = list(np.abs(vectors).argmax(axis=0))
+            return np.sqrt(squared[[made_of.index(k) for k in range(5)]]) / (2.0 * np.pi)
+
+        strip, flat, flow = plate_modes(length, areal_density=heave)[1].frequencies_hz[:5], wet(spanwise_flow=False), wet()
+        rows.append(dict(aspect_ratio=ratio, measured_air_hz=air, measured_water_hz=water, air_hz=hz, strip_hz=strip,
+                         two_dimensional_hz=flat, flow_hz=flow, strip_over_measured=strip / water, spread=strip / flat,
+                         tip=flat / flow, air=hz / air, rest=(flow / water) / (hz / air),
+                         added_mass_missing=((air / water) ** 2 - 1.0) / ((hz / flow) ** 2 - 1.0) - 1.0,
+                         root_wall=wet(root_wall=True) / flow))
+    return rows
 
 
 def aspect_ratio_study(heave, pitch):
@@ -190,7 +237,7 @@ def solve():
     pitch = 12.0 * plate_added_inertia_per_length(RHO_WATER, CHORD) / CHORD ** 3
     results = dict(example="49_vibration_in_water", units="Hz, kg, m", areal_density=heave, areal_density_pitch=pitch,
                    plate_areal_density=RHO * THICKNESS, rigid_plate=rigid_plate_check(),
-                   square_plate=square_plate(heave), aspect_ratio=aspect_ratio_study(heave, pitch), box=closed_box())
+                   square_plate=square_plate(heave), gap=gap_split(heave), aspect_ratio=aspect_ratio_study(heave, pitch), box=closed_box())
     return json.loads(json.dumps(results, default=lambda a: np.asarray(a).tolist()), parse_float=lambda s: round(float(s), 5))
 
 
@@ -201,6 +248,10 @@ def report(r):
               f"pitch over two dimensions {row['pitch']:.4f}")
     for name, values in r["square_plate"].items():
         print(f"{name:<26}" + "".join(f"{v:>9.1f}" for v in values))
+    for row in r["gap"]:
+        print(f"strip over measured, span / chord {row['aspect_ratio']}")
+        for name in ("strip_over_measured", "spread", "tip", "air", "rest", "added_mass_missing", "root_wall"):
+            print(f"  {name:<24}" + "".join(f"{v:>9.3f}" for v in row[name]))
     for row in r["aspect_ratio"]:
         print(f"span / chord {row['aspect_ratio']:>2}: " + "  ".join(
             f"{mode} {row['strip'][mode] / row['flow'][mode] - 1:+.1%}" for mode in ("bending_1", "bending_2", "twist_1"))
