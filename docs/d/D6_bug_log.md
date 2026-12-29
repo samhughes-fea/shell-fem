@@ -9,6 +9,7 @@ deleted. GitHub issues stays the live tracker.
 |---|---|---|---|---|
 | [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Fixed (#206) | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Fixed (#206) | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
+| [PR-003](#pr-003) | pre-processing | `SectionAddedMass` loses added mass when neighbouring normals point to opposite sides of the chord | Fixed (#247) | [#246](https://github.com/samhughes-fea/shell-fem/issues/246) |
 | [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Not a defect (#170) | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
 | [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
@@ -55,6 +56,26 @@ rounding chose the nearest one. The drape lookup itself is right.
 
 **Status:** Fixed (#206). The table's second point moves from (0.1, 0.1) to (0.1, 0), which
 leaves no centroid half-way.
+
+### PR-003
+
+**Symptom:** natural frequencies in water read too high, with no warning, when the normals given
+to `SectionAddedMass` change side between neighbouring points.
+
+**Affected versions:** `main` from da6068b (#243), and the edgewise term from #245. No release has it.
+
+**Effect on results:** with every second normal negated on the box of Example 46 (48 points, bem's
+matrices), flap reads 10.39 Hz instead of 6.69 and edge 20.16 Hz instead of 14.99. No stored result
+is affected: Example 49 gives one normal for all its points.
+
+**Reproduce:** build `SectionAddedMass` on that box with one normal per point, negate every second one and call
+`vibration_modes`.
+
+**Cause:** a section's heave and edgewise motions take their sign from its normal. With opposite signs at
+neighbouring points the terms between them cancel. Twist does not depend on the sign.
+
+**Status:** Fixed (#247). Neighbouring normals more than 90 degrees apart are refused, with the
+two points named (`tests/test_added_mass.py`).
 
 ## Solvers (SO)
 

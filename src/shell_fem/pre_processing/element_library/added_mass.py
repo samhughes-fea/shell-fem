@@ -187,7 +187,8 @@ class SectionAddedMass:
     midchord: np.ndarray
     """Mid-chord points in the mesh's axes (n, 3), along the span; the first to the last give the span direction."""
     normal: np.ndarray
-    """Direction normal to the chord, one (3,) or one per point (n, 3). Its part along the span is dropped."""
+    """Direction normal to the chord, one (3,) or one per point (n, 3). Its part along the span is dropped.
+    Neighbouring points must have it to the same side of the chord. On a twisted blade give one per point."""
     heave_kg: np.ndarray
     """Added mass between points (n, n), symmetric, kg."""
     pitch_kg_m2: Optional[np.ndarray] = None
@@ -216,8 +217,14 @@ class SectionAddedMass:
         size = np.linalg.norm(across, axis=1)
         if np.any(size <= 1e-6 * np.linalg.norm(normal, axis=1)):
             raise ValueError("normal must not be zero or lie along the span")
+        across = across / size[:, None]
+        flipped = np.flatnonzero(np.einsum("ij,ij->i", across[:-1], across[1:]) < 0.0)
+        if flipped.size:
+            k = int(flipped[0])
+            raise ValueError(f"normal points to opposite sides of the chord at midchord points {k} and {k + 1}, "
+                             "which would cancel part of the added mass; keep all normals to one side")
         object.__setattr__(self, "midchord", points)
-        object.__setattr__(self, "normal", across / size[:, None])
+        object.__setattr__(self, "normal", across)
         object.__setattr__(self, "heave_kg", _added_mass_matrix("heave_kg", self.heave_kg, len(points)))
         if self.pitch_kg_m2 is not None:
             object.__setattr__(self, "pitch_kg_m2", _added_mass_matrix("pitch_kg_m2", self.pitch_kg_m2, len(points)))
