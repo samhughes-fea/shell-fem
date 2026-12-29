@@ -269,7 +269,8 @@ bcs.tie((slave, DOF.UX), (master, DOF.UX)) # equal DOFs
 `rigid_link` (RBE2) and `distributing_link` (RBE3) tie a reference node to a set of
 nodes. All constraints are eliminated as U = T q + g. RZT and layerwise DOFs are fixed
 with `EnrichedDOF.X`, `EnrichedDOF.Y` or `EnrichedDOF.ALL`. A free rigid-body mode raises
-`SingularStiffnessError`.
+`SingularStiffnessError`, but not always: up to 0.3.0 a model held at too few points can be solved without a warning
+([SO-007](../d/D6_bug_log.md#so-007)). Hold all six rigid-body motions, and check that the reactions balance the loads.
 
 ## Check a model before solving
 
