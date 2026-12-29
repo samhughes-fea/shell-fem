@@ -194,8 +194,9 @@ measured from that surface ([U4](U4_conventions.md)).
 
 :::{warning}
 In a closed section that twists, do not put the nodes on the outer face and offset the laminates. The section
-comes out too soft where walls meet, by 3 to 7% on sandwich boxes and up to 15% with
-`FSDTModel("equilibrium")`, and **a finer mesh makes it worse**. Put the nodes on the wall mid-planes
+comes out too soft, and **a finer mesh makes it worse**: by 3 to 7% on sandwich boxes and 7 to 27% on a smooth ellipse of
+straight-edged elements, and by up to 29% with `FSDTModel("equilibrium")`, which shows the loss that the default factor 5/6 partly
+hides on a sandwich. Put the nodes on the wall mid-planes. On a smooth skin only, `directors=` with one normal per node is the alternative
 ([U7](U7_limitations.md), [bug log SO-006](../d/D6_bug_log.md#so-006)).
 :::
 

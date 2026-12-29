@@ -73,6 +73,10 @@ finest meshes, so the finest triple and the one before it disagree on the order.
   1.35 × aero, about +11.7 mm, and 1.1 × gravity, about −10.6 mm). The ruled-strip Quad4
   ladder used here before v0.9.9 converged to 7.11 mm instead, because many of its corners
   lay off the partition mid-lines (kernel decision 0021).
+- **Flat Quad4 twists 2.5 % more than the curved mesh** on its finest level (−0.3707° against −0.3617°). That fits
+  a known limit: flat facets are too soft in torsion where laminates are offset from the nodes, as the spar caps are here,
+  and refining does not cure it. It was not isolated on this blade ([bug log
+  SO-006](../../docs/d/D6_bug_log.md#so-006)).
 - **Deflection and twist barely move on the curved mesh.** The tip flap deflection
   changes by 0.05 % over the whole Quad8 ladder and the twist by 0.6 %.
 - **Root loads hardly depend on the mesh.** The root reactions balance the applied

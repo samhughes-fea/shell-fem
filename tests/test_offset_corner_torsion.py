@@ -39,9 +39,14 @@ def solid_gj(x_breaks, y_breaks, shear_modulus):
     cx, cy = 0.5 * (X[i] + X[i + 1]), 0.5 * (Y[j] + Y[j + 1])
     G = shear_modulus(cx, cy)
     i, j, cx, cy, G = (a[G > 0.0] for a in (i, j, cx, cy, G))
-    hx, hy = X[i + 1] - X[i], Y[j + 1] - Y[j]
     columns = 2 * Y.size - 1
     dofs = np.stack([(2 * i + a) * columns + 2 * j + b for a in range(3) for b in range(3)], axis=1)
+    x, y = (np.stack([v[k], 0.5 * (v[k] + v[k + 1]), v[k + 1]], axis=1) for v, k in ((X, i), (Y, j)))
+    return _warping_gj(np.stack([np.repeat(x, 3, axis=1), np.tile(y, 3)], axis=2), dofs, G)
+
+
+def _warping_gj(xy, dofs, G):
+    """Saint-Venant GJ on 9-node elements: node positions ``xy`` (n, 9, 2), node numbers and shear moduli."""
     used, dofs = np.unique(dofs, return_inverse=True)
     dofs = dofs.reshape(-1, 9)
     points, weights = np.polynomial.legendre.leggauss(3)
@@ -50,10 +55,13 @@ def solid_gj(x_breaks, y_breaks, shear_modulus):
         for b, wb in zip(points, weights):
             Na, Nb = (np.array([s * (s - 1) / 2, 1 - s * s, s * (s + 1) / 2]) for s in (a, b))
             Da, Db = (np.array([s - 0.5, -2 * s, s + 0.5]) for s in (a, b))
-            Bx, By = np.outer(2 / hx, np.kron(Da, Nb)), np.outer(2 / hy, np.kron(Na, Db))
-            x, y, c = cx + a * hx / 2, cy + b * hy / 2, G * hx * hy / 4 * wa * wb
-            K += np.einsum("e,ei,ej->eij", c, Bx, Bx) + np.einsum("e,ei,ej->eij", c, By, By)
-            F += (c * y)[:, None] * Bx - (c * x)[:, None] * By
+            dN = np.array([np.kron(Da, Nb), np.kron(Na, Db)])
+            J = np.einsum("kn,end->ekd", dN, xy)
+            B = np.einsum("ekl,ln->ekn", np.linalg.inv(J), dN)
+            x, y = np.einsum("n,end->de", np.kron(Na, Nb), xy)
+            c = G * np.abs(np.linalg.det(J)) * wa * wb
+            K += np.einsum("e,eki,ekj->eij", c, B, B)
+            F += (c * y)[:, None] * B[:, 0] - (c * x)[:, None] * B[:, 1]
             polar += np.sum(c * (x * x + y * y))
     n = used.size
     A = sparse.csc_matrix((K.ravel(), (np.repeat(dofs, 9, axis=1).ravel(), np.tile(dofs, 9).ravel())), shape=(n, n))
@@ -62,8 +70,11 @@ def solid_gj(x_breaks, y_breaks, shear_modulus):
 
 
 # ------------------------------------------------------------------ the shell slice
-def slice_gj(walls, h, element="quad4", kinematics=None, dz=0.05):
-    """GJ of straight ``walls`` (start, end, laminate, normal) under unit twist rate, free to warp."""
+def slice_gj(walls, h, element="quad4", kinematics=None, dz=0.05, directors=None, **options):
+    """GJ of straight ``walls`` (start, end, laminate, normal) under unit twist rate, free to warp.
+
+    ``directors(point)`` gives the shell normal shared by the elements at a node.
+    """
     mesh, ids = FEAMesh(), {}
 
     def node(p, z):
@@ -82,15 +93,21 @@ def slice_gj(walls, h, element="quad4", kinematics=None, dz=0.05):
             if d[1] * normal[0] - d[0] * normal[1] < 0.0:        # the element normal is d x e_z
                 u, v = v, u
             count += 1
-            mesh.add_element(count, [node(u, 0.0), node(v, 0.0), node(v, dz), node(u, dz)], laminate,
-                             kinematics or FSDTModel(), element, material_axis=(0.0, 0.0, 1.0))
+            if directors is not None:
+                options["directors"] = [directors(p) for p in (u, v, v, u)]
+            nodes = [node(u, 0.0), node(v, 0.0), node(v, dz), node(u, dz)]
+            if element.startswith("quad8"):                       # mid-side nodes on straight edges
+                mid = 0.5 * (u + v)
+                nodes += [node(mid, 0.0), node(v, 0.5 * dz), node(mid, dz), node(u, 0.5 * dz)]
+            mesh.add_element(count, nodes, laminate,
+                             kinematics or FSDTModel(), element, material_axis=(0.0, 0.0, 1.0), **options)
     bcs = BoundaryConditions()
     ends = [(x, y, ids[x, y, 0.0], ids[x, y, dz]) for x, y, z in ids if z == 0.0]
     for x, y, low, high in ends:                                  # the far end repeats the near one, turned by dz
         for dof, turn in enumerate((-dz * y, dz * x, 0.0, 0.0, 0.0, dz)):
             bcs.add_constraint((high, dof), [((low, dof), 1.0)], turn)
     x0, y0, first, _ = ends[0]
-    other = next(low for x, y, low, _ in ends if y == y0 and x != x0)
+    other = max(ends, key=lambda end: abs(end[0] - x0))[2]
     bcs.fix([first], [0, 1, 2]).fix([other], [1])
     K = GlobalAssembler().assemble_stiffness(mesh, bcs)
     T, g = ConstraintEliminator().build(mesh, bcs)
@@ -192,3 +209,63 @@ def test_caps_stacked_inside_the_skin_soften_torsion_and_more_so_with_transverse
     kirchhoff = slice_gj(walls, 0.004, "quad4_dkq", CLPTModel(), dz=0.02) / solid - 1.0
     assert fsdt == pytest.approx(-0.019, abs=0.001)
     assert kirchhoff == pytest.approx(-0.013, abs=0.001)
+
+
+# ------------------------------------------------------------------ ellipse: a smooth skin of straight-edged elements
+A, B = WIDTH / 2, HEIGHT / 2
+
+
+def _ellipse(n, depth=0.0):
+    """``n`` points equally spaced along the ellipse, moved ``depth`` inward, and the outward normals there."""
+    t = np.linspace(0.0, 2.0 * np.pi, 20001)
+
+    def at(t):
+        normal = np.column_stack([np.cos(t) / A, np.sin(t) / B])
+        normal /= np.linalg.norm(normal, axis=1)[:, None]
+        return np.column_stack([A * np.cos(t), B * np.sin(t)]) - depth * normal, normal
+
+    s = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(at(t)[0], axis=0), axis=1))])
+    return at(np.interp(np.linspace(0.0, s[-1], n + 1)[:-1], s, t))
+
+
+@pytest.fixture(scope="module")
+def solid_ellipse():
+    core, n = 0.020, 300
+    layers = np.interp(np.arange(13), (0, 4, 8, 12), (0.0, SKIN, SKIN + core, 2 * SKIN + core))
+    points, normals = _ellipse(2 * n)
+    xy = (points[:, None] - layers[None, :, None] * normals[:, None]).reshape(-1, 2)
+    i, j = (a.ravel() for a in np.meshgrid(np.arange(n), np.arange(6), indexing="ij"))
+    dofs = np.stack([((2 * i + a) % (2 * n)) * 13 + 2 * j + b for a in range(3) for b in range(3)], axis=1)
+    Gf, Gc = (E / (2 * (1 + nu)) for E, nu in (FACE, CORE))
+    return _warping_gj(xy[dofs], dofs, np.where((j == 2) | (j == 3), Gc, Gf))
+
+
+def ellipse_error(solid, element, kinematics, outer=True, shared=False, n=64, **options):
+    t = 0.020 + 2 * SKIN
+    points, normals = _ellipse(n, 0.0 if outer else 0.5 * t)
+    wall = _sandwich(SKIN, 0.020, 0.5 * t if outer else 0.0)
+    walls = [(points[i - 1], points[i], wall, -(normals[i - 1] + normals[i])) for i in range(n)]
+
+    def director(p):
+        return (*-normals[np.argmin(np.linalg.norm(points - p, axis=1))], 0.0)
+
+    return slice_gj(walls, 1.0, element, kinematics, directors=director if shared else None, **options) / solid - 1.0
+
+
+@pytest.mark.parametrize("element, shear, drilling, error", [
+    ("quad4", 5.0 / 6.0, 1e-3, -0.090), ("quad4", "equilibrium", 1e-3, -0.163),
+    ("quad4", "equilibrium", 1e-6, -0.483),                       # each fold leans on the drilling stiffness
+    ("quad8_curved", 5.0 / 6.0, 1e-3, -0.146), ("quad8_curved", "equilibrium", 1e-3, -0.250),  # straight edges
+])
+def test_facets_on_a_smooth_offset_skin_are_too_soft_in_torsion(solid_ellipse, element, shear, drilling, error):
+    found = ellipse_error(solid_ellipse, element, FSDTModel(shear), drilling_factor=drilling)
+    assert found == pytest.approx(error, abs=0.002)
+
+
+@pytest.mark.parametrize("shear", [5.0 / 6.0, "equilibrium"])
+def test_mid_plane_nodes_or_shared_normals_cure_a_smooth_offset_skin(solid_ellipse, shear):
+    """The other remedy for SO-006, on smooth skins only: one normal at each node (``directors=``)."""
+    kinematics = FSDTModel(shear)
+    assert -0.007 < ellipse_error(solid_ellipse, "quad4", kinematics, outer=False) < 0.0
+    for drilling in (1e-3, 1e-6):
+        assert -0.007 < ellipse_error(solid_ellipse, "quad4_curved", kinematics, shared=True, drilling_factor=drilling) < 0.0
