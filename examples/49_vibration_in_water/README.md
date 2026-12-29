@@ -4,7 +4,8 @@ How far the strip added mass of `vibration_modes` can be trusted, on cantilever 
 closed box. On a plate ten chords long its bending frequencies are 4 to 5% below a
 potential-flow solution. On a square plate they are 25 to 31% below, and first twist is 30 to
 35% low at any length unless the coefficient is changed. On a closed section the coefficient
-has to be shared between the two skins, and even then the chordwise mode is wrong.
+has to be shared between the two skins, and even then the chordwise mode is wrong. The same flow put on
+whole sections, as matrices along the span, removes all three errors in one run.
 
 ## Repositories used
 
@@ -151,13 +152,36 @@ The 0.4 m × 0.2 m × 8 mm aluminium box of Example 46, 4 m long.
   chord. The beam leaves that out altogether; a real box this deep would
   move some water edgewise, but less than this.
 
+### The flow on whole sections
+
+`SectionAddedMass` takes the water as matrices between points along the span, here from the script's potential
+flow (`flow_on_sections`). They act on each section's heave and pitch, not on each wall:
+
+| Span / chord | First bending | Second bending | First twist |
+|---|---|---|---|
+| 1 | +0.2% | −0.7% | +0.2% |
+| 2 | +0.1% | −0.4% | 0.0% |
+| 3 | 0.0% | −0.2% | 0.0% |
+| 5 | 0.0% | −0.1% | 0.0% |
+| 10 | 0.0% | 0.0% | 0.0% |
+
+The box, in Hz: flap 6.68, against 6.69 for a beam in the same flow, and edge 26.15, as in air. The water is
+counted once and the side walls carry none.
+
+This shows that the matrices are applied as given. It is not a second check of the flow, which both sides share.
+
+- **Use it on smooth outlines at least five chords long.** The square plate's fourth and fifth modes bend across the
+  chord, which heave and pitch do not see: they read 14% and 23% above the potential flow.
+- **The flow is a flat plate's.** Its pitch matrix is too heavy for a thick section, the box included. For a blade, take the
+  matrix from bem's `finite_plate_added_mass` with `thickness_ratio` given (not in a bem release yet).
+
 ## Limits
 
-- **One density for the whole mesh.** A blade whose chord changes along the span, or whose webs should
+- **One density for the whole mesh** with `StripHeaveAddedMass`. A blade whose chord changes along the span, or whose webs should
   carry none, cannot be given its own value per element. That is why a whole tidal
   blade is not run here. The limits of the model are listed in [issue 220](https://github.com/samhughes-fea/shell-fem/issues/220).
 - Still, unbounded, ideal water: no free surface, flow, damping or neighbouring blades.
-- The box is compared with a beam under the same assumed added mass, not with a flow solution.
+- The box is compared with a beam under the same assumed added mass, or the flow of a flat plate, not with a flow round the box.
 
 ## Things to try
 

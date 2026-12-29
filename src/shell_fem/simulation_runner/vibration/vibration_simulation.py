@@ -7,12 +7,13 @@ passes on; nothing here places those modes on a hub or a shaft.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any, Optional, Union
 
 import numpy as np
 
-from shell_fem.pre_processing import BoundaryConditions, StripHeaveAddedMass
+from shell_fem.pre_processing import BoundaryConditions, SectionAddedMass, StripHeaveAddedMass
 from shell_fem.processing import (
+    add_section_added_mass,
     AssembleAddedMassMatrix,
     AssembleGeometricStiffness,
     AssembleGlobalSystem,
@@ -56,7 +57,7 @@ def vibration_modes(
     mesh,
     bcs: BoundaryConditions,
     n_modes: int = 6,
-    added_mass: Optional[StripHeaveAddedMass] = None,
+    added_mass: Optional[Union[StripHeaveAddedMass, SectionAddedMass]] = None,
     mass: str = "consistent",
     prestress: Optional[SolutionResult] = None,
 ) -> VibrationModes:
@@ -71,7 +72,8 @@ def vibration_modes(
 
     ``added_mass`` is off by default (structural ``M`` only). Pass a labelled
     ``StripHeaveAddedMass(areal_density=...)`` (Newman 1977 / Theodorsen 1935 strip-heave) to add
-    consistent ``M_a`` on the local-normal translation of every shell.
+    consistent ``M_a`` on the local-normal translation of every shell, or a ``SectionAddedMass`` with the
+    matrices of a flow solution along the span, which act on each section's heave and pitch.
 
     ``mass`` is ``"consistent"`` (the default) or ``"lumped"``, the diagonal
     HRZ lumping of each element's consistent mass (``hrz_lumped``). Consistent
@@ -93,7 +95,7 @@ def _vibration_modes(
     mesh,
     bcs: BoundaryConditions,
     n_modes: int,
-    added_mass: Optional[StripHeaveAddedMass],
+    added_mass: Optional[Union[StripHeaveAddedMass, SectionAddedMass]],
     mass: str = "consistent",
     prestress: Optional[SolutionResult] = None,
 ) -> VibrationModes:
@@ -107,7 +109,9 @@ def _vibration_modes(
         K = K + AssembleGeometricStiffness(shell).run(prestress).K_g
     mass_stage = AssembleMassMatrix(shell, matrix=mass)
     M = mass_stage.run()
-    if added_mass is not None:
+    if isinstance(added_mass, SectionAddedMass):
+        M = add_section_added_mass(shell, M, added_mass)
+    elif added_mass is not None:
         M = M + AssembleAddedMassMatrix(shell, added_mass, mass_stage.assembler).run()
     with stage("shell_fem", "eigen_solve") as rec:
         omega, modes = SolveVibrationEigenproblem(shell, bcs, n_modes).run(K, M, prestress is not None)

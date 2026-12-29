@@ -18,6 +18,9 @@
   bending in water 4 to 5% low on a plate ten chords long and 25 to 31% low on a square one, and first
   twist 30 to 35% low on any. It cannot follow a chord that changes along the span or
   leave webs out ([V9](../v/V9_vibration.md), [issue 220](https://github.com/samhughes-fea/shell-fem/issues/220)).
+- `SectionAddedMass` puts a flow solution's matrices on the heave and pitch of whole sections. It suits smooth
+  outlines at least five chords long. Plates that bend across the chord and skin panels that vibrate on their
+  own read high, because it gives those motions no water. `rotating_modes` takes no added mass.
 - There is no progressive damage or stiffness degradation: failure criteria report
   first-ply failure only.
 - Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use

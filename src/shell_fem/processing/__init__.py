@@ -105,6 +105,7 @@ from shell_fem.processing.static import (
     scipy_sparse_linalg,
 )
 from shell_fem.processing.vibration import (
+    add_section_added_mass,
     AssembleAddedMassMatrix,
     AssembleMassMatrix,
     AssembleRotatingSystem,
@@ -119,6 +120,7 @@ from shell_fem.processing.vibration import (
 __all__ = [
     "ArcLengthEquilibrium",
     "AssembleAddedMassMatrix",
+    "add_section_added_mass",
     "AssembleFollowerPressure",
     "AssembleGeometricStiffness",
     "AssembleGlobalSystem",

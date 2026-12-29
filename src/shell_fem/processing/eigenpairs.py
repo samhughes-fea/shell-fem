@@ -26,6 +26,30 @@ from shell_fem.processing.static import (
 DENSE_LIMIT = 800
 
 
+class LowRankMass:
+    """A mass matrix plus ``rows.T @ inner @ rows``, kept apart so that the sum stays cheap to apply.
+
+    The rows reach every node of a section, so the product as one matrix would couple
+    every node of the structure with every other.
+    """
+
+    def __init__(self, base, rows, inner: np.ndarray):
+        self.base, self.rows, self.inner = base, rows, inner
+        self.shape = base.shape
+
+    def __matmul__(self, x):
+        return self.base @ x + self.rows.T @ (self.inner @ (self.rows @ x))
+
+    def reduced(self, T) -> "LowRankMass":
+        """The same on the independent DOFs, ``T.T @ M @ T``."""
+        return LowRankMass(T.T @ self.base @ T, self.rows @ T, self.inner)
+
+    def toarray(self) -> np.ndarray:
+        """The sum as one dense matrix."""
+        base, rows = (a.toarray() if hasattr(a, "toarray") else np.asarray(a) for a in (self.base, self.rows))
+        return base + rows.T @ self.inner @ rows
+
+
 def _symmetric(A: np.ndarray) -> np.ndarray:
     return 0.5 * (A + A.T)
 
@@ -44,7 +68,7 @@ def reduce_matrices(mesh: FEAMesh, bcs: BoundaryConditions, *matrices):
     T, g = ConstraintEliminator().build(mesh, bcs)
     if np.max(np.abs(np.asarray(g, dtype=float))) > 1e-12:
         raise ValueError("vibration and buckling need homogeneous constraints (prescribed values of zero)")
-    reduced = [T.T @ M @ T for M in matrices]
+    reduced = [M.reduced(T) if isinstance(M, LowRankMass) else T.T @ M @ T for M in matrices]
     return T, reduced, int(T.shape[1])
 
 
@@ -158,13 +182,15 @@ def _dense_buckling(K: np.ndarray, Kg: np.ndarray, n_modes: int) -> Tuple[np.nda
 def _sparse_vibration(K, M, n_modes: int) -> Tuple[np.ndarray, np.ndarray]:
     from scipy.sparse.linalg import LinearOperator, eigsh
 
-    Ks, Ms = _csr(K), _csr(M)
+    Ks = _csr(K)
+    Ms = LowRankMass(_csr(M.base), M.rows, M.inner) if isinstance(M, LowRankMass) else _csr(M)
+    mass = LinearOperator(Ks.shape, matvec=lambda x: Ms @ x, dtype=float) if isinstance(M, LowRankMass) else Ms
     try:
         # shift-invert about 0 with K factorised as the symmetric matrix it is
         # (splu_stiffness); eigsh's own factorisation orders it as unsymmetric
         factor = splu_stiffness(Ks.tocsc())
         op_inv = LinearOperator(Ks.shape, matvec=factor.solve, dtype=float)
-        evals, modes = eigsh(Ks, k=n_modes, M=Ms, sigma=0.0, which="LM", OPinv=op_inv)
+        evals, modes = eigsh(Ks, k=n_modes, M=mass, sigma=0.0, which="LM", OPinv=op_inv)
     except Exception as exc:
         raise SingularStiffnessError(
             "Vibration eigenproblem could not be solved; check the constraints and the laminate density"

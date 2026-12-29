@@ -4,8 +4,10 @@ from shell_fem.pre_processing.element_library._vectors import cross3
 from shell_fem.pre_processing.element_library.added_mass import (
     STRIP_HEAVE_FORMULA,
     STRIP_HEAVE_SOURCE,
+    SectionAddedMass,
     StripHeaveAddedMass,
     element_added_mass_matrix,
+    section_motion_rows,
     strip_heave_added_mass_per_length,
     strip_heave_areal_density,
 )
@@ -66,6 +68,7 @@ __all__ = [
     "STANDARD_DOFS",
     "STRIP_HEAVE_FORMULA",
     "STRIP_HEAVE_SOURCE",
+    "SectionAddedMass",
     "ShellElement",
     "SolidPoint",
     "SolidRegistry",
@@ -79,6 +82,7 @@ __all__ = [
     "element_added_mass_matrix",
     "merge_coincident_nodes",
     "rigid_link",
+    "section_motion_rows",
     "shape_functions",
     "solid_block",
     "strip_heave_added_mass_per_length",

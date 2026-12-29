@@ -1,4 +1,4 @@
-"""Added mass in water as a labelled strip-heave model on shells.
+"""Added mass in water: a labelled strip-heave model on shells, or matrices on whole sections.
 
 This is a potential-flow model, not a measured frequency in water. No still-water
 frequency, hydrodynamic coefficient, or empirical factor is implied or fitted.
@@ -27,12 +27,17 @@ Source
     and the Mechanism of Flutter*, NACA Report 496: the apparent mass of a thin
     airfoil of semi-chord ``b`` is ``rho * pi * b**2`` per unit span.
 
+On whole sections
+    ``SectionAddedMass`` takes the added mass of a finite plate as matrices between
+    positions along the span, from a flow solution outside shell-fem, and puts them
+    on the motion of the section at each position.
+
 The default is off: ``vibration_modes`` with no ``added_mass`` leaves the
 structural mass unchanged, and no coefficient is filled in.
 
 Public API
 ----------
-STRIP_HEAVE_FORMULA, STRIP_HEAVE_SOURCE, StripHeaveAddedMass,
+STRIP_HEAVE_FORMULA, STRIP_HEAVE_SOURCE, StripHeaveAddedMass, SectionAddedMass,
 strip_heave_added_mass_per_length, strip_heave_areal_density,
 element_added_mass_matrix.
 """
@@ -41,7 +46,7 @@ from __future__ import annotations
 
 import warnings
 from dataclasses import dataclass
-from typing import Optional
+from typing import Optional, Tuple
 
 import numpy as np
 
@@ -157,6 +162,145 @@ class StripHeaveAddedMass:
         if self.rho_fluid is None or self.chord is None:
             return None
         return _plate_mass(self.rho_fluid, self.chord)
+
+
+@dataclass(frozen=True, eq=False)
+class SectionAddedMass:
+    """Added mass that acts on whole sections of a blade, as matrices between positions along its span.
+
+    With ``w`` the mean displacement of the section normal to its chord and ``q`` its rotation
+    about the mid-chord line, both at the ``n`` points ``midchord``, the water's kinetic energy
+    is ``(dw @ heave_kg @ dw + dq @ pitch_kg_m2 @ dq) / 2`` in their rates. The caller's flow solution gives the
+    matrices and their positions; shell-fem computes neither.
+
+    The section at a point is the cut of every shell by the plane there, across the line of the
+    points. ``w`` and ``q`` are the least-squares fit of a rigid motion to the cut's displacement
+    along ``normal``, each part of a wall counting by its width along the chord: a web or side wall along
+    the normal counts nothing, and the two skins of a closed section share the water.
+
+    Limits: a smooth outline at least five chords long, and sections that keep their shape. A
+    plate that bends across its chord moves water that these two motions do not see.
+    """
+
+    midchord: np.ndarray
+    """Mid-chord points in the mesh's axes (n, 3), along the span; the first to the last give the span direction."""
+    normal: np.ndarray
+    """Direction normal to the chord, one (3,) or one per point (n, 3). Its part along the span is dropped."""
+    heave_kg: np.ndarray
+    """Added mass between points (n, n), symmetric, kg."""
+    pitch_kg_m2: Optional[np.ndarray] = None
+    """Added pitch inertia between points about the mid-chord line (n, n), symmetric, kg m**2. ``None``
+    leaves it out, and twisting modes then read high: the water resists no twist."""
+
+    def __post_init__(self) -> None:
+        points = np.array(self.midchord, dtype=float)
+        if points.ndim != 2 or points.shape[1] != 3 or len(points) < 2 or not np.all(np.isfinite(points)):
+            raise ValueError("midchord must hold at least two finite points (n, 3)")
+        span = points[-1] - points[0]
+        length = float(np.linalg.norm(span))
+        if length == 0.0 or np.any(np.diff(points @ span) <= 0.0):
+            raise ValueError("midchord points must advance along the span, from the first to the last")
+        normal = np.array(self.normal, dtype=float)
+        if normal.shape not in ((3,), points.shape) or not np.all(np.isfinite(normal)):
+            raise ValueError(f"normal must be one direction (3,) or one per point {points.shape}")
+        axis = span / length
+        normal = np.broadcast_to(normal, points.shape)
+        across = normal - np.outer(normal @ axis, axis)
+        size = np.linalg.norm(across, axis=1)
+        if np.any(size <= 1e-6 * np.linalg.norm(normal, axis=1)):
+            raise ValueError("normal must not be zero or lie along the span")
+        object.__setattr__(self, "midchord", points)
+        object.__setattr__(self, "normal", across / size[:, None])
+        object.__setattr__(self, "heave_kg", _added_mass_matrix("heave_kg", self.heave_kg, len(points)))
+        if self.pitch_kg_m2 is not None:
+            object.__setattr__(self, "pitch_kg_m2", _added_mass_matrix("pitch_kg_m2", self.pitch_kg_m2, len(points)))
+
+    @property
+    def span_axis(self) -> np.ndarray:
+        """Unit vector along the span."""
+        span = self.midchord[-1] - self.midchord[0]
+        return span / np.linalg.norm(span)
+
+
+def _added_mass_matrix(name: str, values, n: int) -> np.ndarray:
+    matrix = np.array(values, dtype=float)
+    if matrix.shape != (n, n) or not np.all(np.isfinite(matrix)):
+        raise ValueError(f"{name} must be finite with one row and column per midchord point ({n}, {n})")
+    size = np.abs(matrix).max()
+    if np.abs(matrix - matrix.T).max() > 1e-8 * size:
+        raise ValueError(f"{name} must be symmetric")
+    matrix = 0.5 * (matrix + matrix.T)
+    if np.linalg.eigvalsh(matrix)[0] < -1e-8 * size:
+        raise ValueError(f"{name} must not give any motion a negative kinetic energy")
+    return matrix
+
+
+SUBDIVISIONS = 4
+"""Triangles along each side of an element that the cut of a section goes through."""
+
+
+def _triangles(element: ShellElement) -> Tuple[np.ndarray, np.ndarray]:
+    """Shape functions (p, nodes) at a lattice of points on the element, and the triangles (t, 3) between them."""
+    m = SUBDIVISIONS
+    square = len(element.NATURAL_NODES) and element.NATURAL_NODES.min() < 0.0
+    index = {(i, j): k for k, (i, j) in enumerate(
+        (i, j) for i in range(m + 1) for j in range(m + 1) if square or i + j <= m)}
+    scale, shift = (2.0 / m, -1.0) if square else (1.0 / m, 0.0)
+    N = np.array([element.shape_functions(scale * i + shift, scale * j + shift)[0] for i, j in index])
+    corners = [((i, j), (i + 1, j), (i, j + 1)) for i in range(m) for j in range(m)]
+    corners += [((i + 1, j), (i + 1, j + 1), (i, j + 1)) for i in range(m) for j in range(m)]
+    return N, np.array([[index[c] for c in t] for t in corners if all(c in index for c in t)])
+
+
+def section_motion_rows(mesh, model: SectionAddedMass) -> Tuple[np.ndarray, np.ndarray]:
+    """Rows (n, n_dof) that read each section's mean normal displacement and its rotation off the nodes.
+
+    A rigid motion of the section is read exactly, whatever its walls.
+    """
+    axis, points = model.span_axis, model.midchord
+    dofs = mesh.standard_dof_indices()[:, :3]
+    place = {node: i for i, node in enumerate(mesh.node_ids)}
+    heave, pitch = np.zeros((len(points), mesh.n_dof)), np.zeros((len(points), mesh.n_dof))
+    fit = np.zeros((len(points), 2, 2))
+    load = np.zeros((len(points), 2, len(place)))
+    lattices: dict = {}
+    chord = np.cross(model.normal, axis)  # so that a rotation q about the axis moves the wall by q * arm
+    level = (points - points[0]) @ axis
+    for element in mesh.elements:
+        if not isinstance(element, ShellElement):
+            continue
+        kind = type(element)
+        if kind not in lattices:
+            lattices[kind] = _triangles(element)
+        N, triangles = lattices[kind]
+        xyz = N @ element.coordinates
+        height = (xyz - points[0]) @ axis
+        nodes = [place[node] for node in element.node_ids]
+        for k in range(np.searchsorted(level, height.min()), np.searchsorted(level, height.max(), side="right")):
+            above = height[triangles] >= level[k]
+            for triangle in triangles[(above.any(axis=1)) & ~above.all(axis=1)]:
+                ends = []
+                for a, b in ((0, 1), (1, 2), (2, 0)):
+                    p, q = triangle[a], triangle[b]
+                    if (height[p] >= level[k]) != (height[q] >= level[k]):
+                        f = (level[k] - height[p]) / (height[q] - height[p])
+                        ends.append((1.0 - f) * N[p] + f * N[q])
+                first, last = np.array(ends)
+                arms = ((np.array([first, last]) @ element.coordinates) - points[k]) @ chord[k]
+                width = abs(arms[1] - arms[0])
+                for s in (0.5 - 0.5 / np.sqrt(3.0), 0.5 + 0.5 / np.sqrt(3.0)):
+                    basis = np.array([1.0, (1.0 - s) * arms[0] + s * arms[1]])
+                    fit[k] += 0.5 * width * np.outer(basis, basis)
+                    load[k][:, nodes] += 0.5 * width * np.outer(basis, (1.0 - s) * first + s * last)
+    for k in range(len(points)):
+        extent = fit[k, 0, 0]
+        spread = fit[k, 1, 1] * extent - fit[k, 0, 1] ** 2
+        if extent <= 0.0 or spread <= 1e-12 * extent ** 4:
+            raise ValueError(f"no shell crosses the section at midchord point {k}, {points[k]}, or none has any width along its chord")
+        along_normal = np.linalg.solve(fit[k], load[k])
+        for rows, values in ((heave, along_normal[0]), (pitch, along_normal[1])):
+            rows[k, dofs] = np.outer(values, model.normal[k])
+    return heave, pitch
 
 
 def element_added_mass_matrix(element: ShellElement, model: StripHeaveAddedMass) -> np.ndarray:

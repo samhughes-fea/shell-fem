@@ -3121,6 +3121,19 @@
     "whirl"
    ]
   },
+  "shell_fem.SectionAddedMass": {
+   "kind": "class",
+   "signature": "(midchord: 'np.ndarray', normal: 'np.ndarray', heave_kg: 'np.ndarray', pitch_kg_m2: 'Optional[np.ndarray]' = None) -> None",
+   "members": {
+    "span_axis": "property -> np.ndarray"
+   },
+   "attributes": [
+    "heave_kg",
+    "midchord",
+    "normal",
+    "pitch_kg_m2"
+   ]
+  },
   "shell_fem.SectionModel": {
    "kind": "from laminate_constitutive_model",
    "deprecated": true
@@ -4687,7 +4700,7 @@
   },
   "shell_fem.vibration_modes": {
    "kind": "function",
-   "signature": "(mesh, bcs: 'BoundaryConditions', n_modes: 'int' = 6, added_mass: 'Optional[StripHeaveAddedMass]' = None, mass: 'str' = 'consistent', prestress: 'Optional[SolutionResult]' = None) -> 'VibrationModes'"
+   "signature": "(mesh, bcs: 'BoundaryConditions', n_modes: 'int' = 6, added_mass: 'Optional[Union[StripHeaveAddedMass, SectionAddedMass]]' = None, mass: 'str' = 'consistent', prestress: 'Optional[SolutionResult]' = None) -> 'VibrationModes'"
   },
   "shell_fem.write_pvd": {
    "kind": "function",
@@ -4903,6 +4916,9 @@
    "kind": "constant",
    "value": "str of length 300, sha256 47286e879c89"
   },
+  "shell_fem.pre_processing.SectionAddedMass": {
+   "same as": "shell_fem.SectionAddedMass"
+  },
   "shell_fem.pre_processing.SectionSegment": {
    "same as": "shell_fem.SectionSegment"
   },
@@ -5045,6 +5061,9 @@
    "kind": "constant",
    "value": "str of length 300, sha256 47286e879c89"
   },
+  "shell_fem.pre_processing.element_library.SectionAddedMass": {
+   "same as": "shell_fem.SectionAddedMass"
+  },
   "shell_fem.pre_processing.element_library.ShellElement": {
    "same as": "shell_fem.ShellElement"
   },
@@ -5083,6 +5102,9 @@
   },
   "shell_fem.pre_processing.element_library.rigid_link": {
    "same as": "shell_fem.rigid_link"
+  },
+  "shell_fem.pre_processing.element_library.section_motion_rows": {
+   "same as": "shell_fem.pre_processing.section_motion_rows"
   },
   "shell_fem.pre_processing.element_library.shape_functions": {
    "same as": "shell_fem.shape_functions"
@@ -5209,6 +5231,10 @@
   },
   "shell_fem.pre_processing.rigid_link": {
    "same as": "shell_fem.rigid_link"
+  },
+  "shell_fem.pre_processing.section_motion_rows": {
+   "kind": "function",
+   "signature": "(mesh, model: 'SectionAddedMass') -> 'Tuple[np.ndarray, np.ndarray]'"
   },
   "shell_fem.pre_processing.shape_functions": {
    "same as": "shell_fem.shape_functions"
@@ -5636,6 +5662,10 @@
   },
   "shell_fem.processing.ThicknessProfile": {
    "same as": "shell_fem.ThicknessProfile"
+  },
+  "shell_fem.processing.add_section_added_mass": {
+   "kind": "function",
+   "signature": "(mesh: 'FEAMesh', mass, model: 'SectionAddedMass') -> 'LowRankMass'"
   },
   "shell_fem.processing.buckling.AssembleGeometricStiffness": {
    "same as": "shell_fem.processing.AssembleGeometricStiffness"
@@ -6156,6 +6186,9 @@
   },
   "shell_fem.processing.vibration.SolveVibrationEigenproblem": {
    "same as": "shell_fem.processing.SolveVibrationEigenproblem"
+  },
+  "shell_fem.processing.vibration.add_section_added_mass": {
+   "same as": "shell_fem.processing.add_section_added_mass"
   },
   "shell_fem.processing.vibration.gyroscopic_eigenpairs": {
    "same as": "shell_fem.processing.gyroscopic_eigenpairs"

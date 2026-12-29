@@ -197,6 +197,24 @@ $\mathbf L$ that rotation on each of its translation and rotation triplets,
 $\mathbf S$ acts on translations alone and the areal density goes with the material, so it does not
 change.
 
+**Added mass on whole sections.** A flow solution gives the water's kinetic energy for the motion of
+a blade as a whole, as matrices $\mathbf A_w$ and $\mathbf A_q$ between points along its mid-chord line.
+At each point the section is the cut of the shells by the plane across the span. With $\mathbf n$ the normal to the
+chord and $a$ the distance from the point along the chord, its mean displacement $w$ and
+rotation $q$ are the rigid motion closest to the cut's,
+
+\begin{equation*}
+\min_{w,\,q} \int \left( \mathbf n \cdot \mathbf u - w - a\, q \right)^2 |\mathrm d a| ,
+\qquad
+\mathbf M_a = \mathbf B_w^\mathsf{T} \mathbf A_w \mathbf B_w + \mathbf B_q^\mathsf{T} \mathbf A_q \mathbf B_q ,
+\tag{R12.12}
+\end{equation*}
+
+with $\mathbf B_w$ and $\mathbf B_q$ the rows that read $w$ and $q$ off the nodes. Each part of a wall counts by its
+width along the chord, so webs and side walls count nothing and the two skins of a closed section share
+the water. A rigid motion is read exactly. $\mathbf M_a$ couples every node with every other, so it is kept
+as the product in (R12.12) and applied to a vector at a time.
+
 ## 4. Algorithm
 
 Assemble $\mathbf K$ and $\mathbf M$ (consistent or lumped), add the strip-heave added
@@ -224,7 +242,7 @@ solve and an assembly.
 {py:func}`~shell_fem.vibration_modes`, returning {py:class}`~shell_fem.VibrationModes`;
 the stages `AssembleMassMatrix` (with `matrix="lumped"` for (R12.3), `hrz_lumped`) and
 `SolveVibrationEigenproblem` in `processing.vibration`. `vibration_modes(prestress=)` for
-(R12.5). {py:func}`~shell_fem.rotating_modes` and {py:func}`~shell_fem.campbell_diagram` for
+(R12.5) and `vibration_modes(added_mass=)` with {py:class}`~shell_fem.SectionAddedMass` for (R12.12). {py:func}`~shell_fem.rotating_modes` and {py:func}`~shell_fem.campbell_diagram` for
 (R12.6) to (R12.8), returning {py:class}`~shell_fem.RotatingModes`; the stages
 `AssembleRotatingSystem`, `DeformedRotatingSystem` for (R12.10) and (R12.11), and `gyroscopic_eigenpairs` in `processing.vibration.rotating`, on the elements'
 `gyroscopic_matrix` and `spin_softening_matrix`.
@@ -249,6 +267,12 @@ that couples the points of the chord. With the even density, 3/8 of it gives the
 twisting modes only. Every shell carries the density, so a closed section, whose two skins share
 the water, takes half of it on each. A tapered blade would need a value per element. These limits are kept in
 [issue 220](https://github.com/samhughes-fea/shell-fem/issues/220); V9 measures them.
+
+**The added mass on whole sections (R12.12) sees two motions of a section.** It is for smooth outlines at least
+five chords long whose sections keep their shape. A plate that bends across its chord, or a skin panel that
+vibrates on its own, moves water that it leaves out, so those modes read high. It is as good as the
+matrices it is given: a flat plate's pitch inertia is too large for a thick section. An
+ellipse of thickness ratio $\tau$ has $(1 - \tau^2)^2$ of it, and a circle none.
 
 By default the steady state is linear: the structure vibrates about the shape of its mesh. A thin
 plate set at an angle to the plane of rotation untwists enough to matter (V9), and so would a very
