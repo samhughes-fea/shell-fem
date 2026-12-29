@@ -16,7 +16,7 @@ deleted. GitHub issues stays the live tracker.
 | [SO-004](#so-004) | solvers | Curved shell elements give wrong natural frequencies when the laminate is offset | Fixed (#195) | [#194](https://github.com/samhughes-fea/shell-fem/issues/194) |
 | [SO-005](#so-005) | solvers | Reference case R6 leaves the glass wall out under the tape | Fixed (#199) | [#198](https://github.com/samhughes-fea/shell-fem/issues/198) |
 | [SO-006](#so-006) | solvers | Laminates offset from the nodes make closed sections too soft in torsion, at corners and on smooth skins of straight-edged elements, and refining makes it worse | Open: known limit, put the nodes on the mid-planes | [#248](https://github.com/samhughes-fea/shell-fem/issues/248) |
-| [SO-007](#so-007) | solvers | The singularity test solves models that can still move as a rigid body or a mechanism, and can refuse a sound mesh with very short elements | Fixed (#PRNUM) | [#252](https://github.com/samhughes-fea/shell-fem/issues/252) |
+| [SO-007](#so-007) | solvers | The singularity test solves models that can still move as a rigid body or a mechanism, and can refuse a sound mesh with very short elements | Fixed (#254) | [#252](https://github.com/samhughes-fea/shell-fem/issues/252) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -359,7 +359,7 @@ in one search, none in the others.
 The old ratio is about 1e-14 there and moves between 3e-16 and 3e-12 when the coordinates change by round-off, so the
 refusal comes and goes; a known solution is recovered to 1e-6. The pinned tube and three small matrices fail every time without the fix.
 
-**Status:** Fixed (#PRNUM). The test is now the smallest eigenvalue of the stiffness scaled to a unit diagonal, from three
+**Status:** Fixed (#254). The test is now the smallest eigenvalue of the stiffness scaled to a unit diagonal, from three
 inverse iterations with the factors already made ([R6](../r/R6_linear_statics.md)). It does not depend on units or on
 the scale of an unknown. In the sample above it is at most 4e-16 on every mechanism and at least 1.2e-14 on every sound
 panel, and it takes 0.14 s beside 10.6 s of assembly and factorisation on 35,000 unknowns. Both solver classes and the
