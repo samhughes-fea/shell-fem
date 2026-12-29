@@ -263,13 +263,18 @@ of 2.0 by 0.5 m with the same skins and nodes equally spaced on the outer face, 
 | 20 mm core, flat Quad4, `"equilibrium"` | −16.5% | −16.3% | −16.3% |
 | 40 mm core, flat Quad4, factor 5/6 | −12.7% | −15.5% | −17.6% |
 | 40 mm core, flat Quad4, `"equilibrium"` | −20.5% | −19.9% | −19.7% |
+| 20 mm core, 8-node with straight edges, factor 5/6 | −9.8% | −14.6% | −20.3% |
+| 20 mm core, 8-node with straight edges, `"equilibrium"` | −24.4% | −25.0% | −25.3% |
+| 40 mm core, 8-node with straight edges, factor 5/6 | −17.6% | −23.3% | −26.7% |
+| 40 mm core, 8-node with straight edges, `"equilibrium"` | −28.6% | −28.6% | −28.7% |
 | 40 mm core, DKQ (Kirchhoff-Love) | −5.4% | −4.1% | −3.8% |
-| 40 mm core, curved Quad8 with either factor | −4.6 to −10.6% | −3.5 to −7.2% | −1.9 to −2.5% |
+| 40 mm core, curved Quad8 with mid-side nodes on the curve, either factor | −4.6 to −10.6% | −3.5 to −7.2% | −1.9 to −2.5% |
 | 40 mm core, `quad4_curved` with shared `directors=`, either factor | −1.7 to −2.0% | −0.9% | −0.7% |
 | 40 mm core, flat Quad4 on the mid-plane, either factor | −1.8 to −2.1% | −0.7 to −0.8% | −0.5% |
 
 - The factor 5/6 hides part of the loss on a sandwich: it makes the core's shear far too stiff, and a coarse mesh hides more.
-- On folds the drilling factor matters. The 20 mm core with `"equilibrium"` and 64 elements loses 48% at a factor of 1e-6, 28% at 1e-4,
+- 8-node elements with straight edges (`quad8`, or `quad8_curved` with its mid-side nodes on the chord) lose more than Quad4 with as many elements round.
+- On folds the drilling factor matters. On flat Quad4 the 20 mm core with `"equilibrium"` and 64 elements loses 48% at a factor of 1e-6, 28% at 1e-4,
   16% at the default 1e-3 and 8% at 1e-2. On the box it changes under 0.1 points between 1e-6 and 1e-2. No value is right for both.
 - Curved Quad8 depends on how well neighbours agree on the normal at their shared node: 0.2% on the 20 mm core with nodes
   equally spaced in the ellipse's parameter, 1 to 8% with nodes equally spaced along its length.

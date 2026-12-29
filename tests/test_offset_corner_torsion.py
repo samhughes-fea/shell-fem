@@ -95,7 +95,11 @@ def slice_gj(walls, h, element="quad4", kinematics=None, dz=0.05, directors=None
             count += 1
             if directors is not None:
                 options["directors"] = [directors(p) for p in (u, v, v, u)]
-            mesh.add_element(count, [node(u, 0.0), node(v, 0.0), node(v, dz), node(u, dz)], laminate,
+            nodes = [node(u, 0.0), node(v, 0.0), node(v, dz), node(u, dz)]
+            if element.startswith("quad8"):                       # mid-side nodes on straight edges
+                mid = 0.5 * (u + v)
+                nodes += [node(mid, 0.0), node(v, 0.5 * dz), node(mid, dz), node(u, 0.5 * dz)]
+            mesh.add_element(count, nodes, laminate,
                              kinematics or FSDTModel(), element, material_axis=(0.0, 0.0, 1.0), **options)
     bcs = BoundaryConditions()
     ends = [(x, y, ids[x, y, 0.0], ids[x, y, dz]) for x, y, z in ids if z == 0.0]
@@ -248,12 +252,13 @@ def ellipse_error(solid, element, kinematics, outer=True, shared=False, n=64, **
     return slice_gj(walls, 1.0, element, kinematics, directors=director if shared else None, **options) / solid - 1.0
 
 
-@pytest.mark.parametrize("shear, drilling, error", [
-    (5.0 / 6.0, 1e-3, -0.090), ("equilibrium", 1e-3, -0.163),
-    ("equilibrium", 1e-6, -0.483),                                # each fold leans on the drilling stiffness
+@pytest.mark.parametrize("element, shear, drilling, error", [
+    ("quad4", 5.0 / 6.0, 1e-3, -0.090), ("quad4", "equilibrium", 1e-3, -0.163),
+    ("quad4", "equilibrium", 1e-6, -0.483),                       # each fold leans on the drilling stiffness
+    ("quad8_curved", 5.0 / 6.0, 1e-3, -0.146), ("quad8_curved", "equilibrium", 1e-3, -0.250),  # straight edges
 ])
-def test_facets_on_a_smooth_offset_skin_are_too_soft_in_torsion(solid_ellipse, shear, drilling, error):
-    found = ellipse_error(solid_ellipse, "quad4", FSDTModel(shear), drilling_factor=drilling)
+def test_facets_on_a_smooth_offset_skin_are_too_soft_in_torsion(solid_ellipse, element, shear, drilling, error):
+    found = ellipse_error(solid_ellipse, element, FSDTModel(shear), drilling_factor=drilling)
     assert found == pytest.approx(error, abs=0.002)
 
 
