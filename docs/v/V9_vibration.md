@@ -160,6 +160,9 @@ run then gives bending and twist, against the same flow acting on the plate's mo
 
 - **The closed box carries the water once.** Its flap frequency is within 0.1% of a beam in the same flow, and
   its edge frequency is the one in air.
+- **With `edgewise_kg_m` the box's edge frequency falls as a beam's does**, by $\sqrt{m/(m + m_e)}$, within 0.5% on 24 points
+  (`tests/test_added_mass.py`), and its flap frequency does not change. This checks how the value is applied; the value itself
+  comes from the caller.
 - **Modes that bend across the chord read high:** 14% on the square plate's fourth mode and 23% on its fifth.
 
 ## Limits

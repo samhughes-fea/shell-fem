@@ -19,13 +19,14 @@ from shell_fem.processing.static import GlobalAssembler, HAVE_SCIPY, scipy_spars
 
 
 def add_section_added_mass(mesh: FEAMesh, mass, model: SectionAddedMass) -> LowRankMass:
-    """``mass`` with the added mass that acts on the sections' heave and pitch."""
-    rows, pitch_rows = section_motion_rows(mesh, model)
+    """``mass`` with the added mass that acts on the sections' heave, pitch and motion along the chord."""
+    rows, pitch_rows, edge_rows = section_motion_rows(mesh, model)
     inner = model.heave_kg
-    if model.pitch_kg_m2 is not None:
-        n = len(inner)
-        rows = np.vstack([rows, pitch_rows])
-        inner = np.block([[inner, np.zeros((n, n))], [np.zeros((n, n)), model.pitch_kg_m2]])
+    along_chord = None if model.edgewise_kg_m is None else model.edgewise_kg()
+    for more, matrix in ((pitch_rows, model.pitch_kg_m2), (edge_rows, along_chord)):
+        if matrix is not None:
+            beside = np.zeros((len(inner), len(matrix)))
+            rows, inner = np.vstack([rows, more]), np.block([[inner, beside], [beside.T, matrix]])
     return LowRankMass(mass, scipy_sparse.csr_matrix(rows) if HAVE_SCIPY else rows, inner)
 
 

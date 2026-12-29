@@ -20,7 +20,8 @@
   leave webs out ([V9](../v/V9_vibration.md), [issue 220](https://github.com/samhughes-fea/shell-fem/issues/220)).
 - `SectionAddedMass` puts a flow solution's matrices on the heave and pitch of whole sections. It suits smooth
   outlines at least five chords long. Plates that bend across the chord and skin panels that vibrate on their
-  own read high, because it gives those motions no water. `rotating_modes` takes no added mass.
+  own read high, because it gives those motions no water. Edgewise modes of thick sections read high unless
+  `edgewise_kg_m` is given, a strip theory without flow round the tip. `rotating_modes` takes no added mass.
 - There is no progressive damage or stiffness degradation: failure criteria report
   first-ply failure only.
 - Tri3, Quad4 and Quad8 are flat facets (warped elements raise a warning); use

@@ -171,12 +171,14 @@ class SectionAddedMass:
     With ``w`` the mean displacement of the section normal to its chord and ``q`` its rotation
     about the mid-chord line, both at the ``n`` points ``midchord``, the water's kinetic energy
     is ``(dw @ heave_kg @ dw + dq @ pitch_kg_m2 @ dq) / 2`` in their rates. The caller's flow solution gives the
-    matrices and their positions; shell-fem computes neither.
+    matrices and their positions; shell-fem computes neither. ``edgewise_kg_m`` adds the water that a
+    thick section moves along its chord; it is off unless given.
 
     The section at a point is the cut of every shell by the plane there, across the line of the
     points. ``w`` and ``q`` are the least-squares fit of a rigid motion to the cut's displacement
     along ``normal``, each part of a wall counting by its width along the chord: a web or side wall along
-    the normal counts nothing, and the two skins of a closed section share the water.
+    the normal counts nothing, and the two skins of a closed section share the water. The displacement along
+    the chord is the mean over the cut's length, taken to the mid-chord point with ``q``.
 
     Limits: a smooth outline at least five chords long, and sections that keep their shape. A
     plate that bends across its chord moves water that these two motions do not see.
@@ -191,6 +193,11 @@ class SectionAddedMass:
     pitch_kg_m2: Optional[np.ndarray] = None
     """Added pitch inertia between points about the mid-chord line (n, n), symmetric, kg m**2. ``None``
     leaves it out, and twisting modes then read high: the water resists no twist."""
+    edgewise_kg_m: Optional[np.ndarray] = None
+    """Added mass per unit span along the chord, one value or one per point (n,), kg/m, from the section's own
+    shape. It acts on the motion of the mid-chord point along the chord, from the first point to the last,
+    linear between them, by strips: no flow round the tip, and no coupling with heave or pitch. ``None``
+    leaves it out, and edgewise modes of a thick section then read high."""
 
     def __post_init__(self) -> None:
         points = np.array(self.midchord, dtype=float)
@@ -214,12 +221,29 @@ class SectionAddedMass:
         object.__setattr__(self, "heave_kg", _added_mass_matrix("heave_kg", self.heave_kg, len(points)))
         if self.pitch_kg_m2 is not None:
             object.__setattr__(self, "pitch_kg_m2", _added_mass_matrix("pitch_kg_m2", self.pitch_kg_m2, len(points)))
+        if self.edgewise_kg_m is not None:
+            along = np.array(self.edgewise_kg_m, dtype=float)
+            if along.shape not in ((), (len(points),)) or not np.all(np.isfinite(along)) or np.any(along < 0.0):
+                raise ValueError(f"edgewise_kg_m must be finite and >= 0, one value or one per midchord point ({len(points)},)")
+            object.__setattr__(self, "edgewise_kg_m", np.full(len(points), along) if along.ndim == 0 else along)
 
     @property
     def span_axis(self) -> np.ndarray:
         """Unit vector along the span."""
         span = self.midchord[-1] - self.midchord[0]
         return span / np.linalg.norm(span)
+
+    def edgewise_kg(self) -> np.ndarray:
+        """Added mass along the chord between points (n, n), kg: ``edgewise_kg_m`` integrated along the span."""
+        n = len(self.midchord)
+        matrix = np.zeros((n, n))
+        if self.edgewise_kg_m is None:
+            return matrix
+        for k, length in enumerate(np.diff(self.midchord @ self.span_axis)):
+            first, last = self.edgewise_kg_m[k: k + 2]
+            matrix[k: k + 2, k: k + 2] += length / 12.0 * np.array(
+                [[3.0 * first + last, first + last], [first + last, first + 3.0 * last]])
+        return matrix
 
 
 def _added_mass_matrix(name: str, values, n: int) -> np.ndarray:
@@ -252,8 +276,8 @@ def _triangles(element: ShellElement) -> Tuple[np.ndarray, np.ndarray]:
     return N, np.array([[index[c] for c in t] for t in corners if all(c in index for c in t)])
 
 
-def section_motion_rows(mesh, model: SectionAddedMass) -> Tuple[np.ndarray, np.ndarray]:
-    """Rows (n, n_dof) that read each section's mean normal displacement and its rotation off the nodes.
+def section_motion_rows(mesh, model: SectionAddedMass) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Rows (n, n_dof) that read each section's normal displacement, its rotation and its displacement along the chord.
 
     A rigid motion of the section is read exactly, whatever its walls.
     """
@@ -263,6 +287,10 @@ def section_motion_rows(mesh, model: SectionAddedMass) -> Tuple[np.ndarray, np.n
     heave, pitch = np.zeros((len(points), mesh.n_dof)), np.zeros((len(points), mesh.n_dof))
     fit = np.zeros((len(points), 2, 2))
     load = np.zeros((len(points), 2, len(place)))
+    edge = np.zeros((len(points), mesh.n_dof))
+    walls = np.zeros(len(points))                   # length of the cut
+    offset = np.zeros(len(points))                  # its first moment along the normal
+    mean = np.zeros((len(points), len(place)))
     lattices: dict = {}
     chord = np.cross(model.normal, axis)  # so that a rotation q about the axis moves the wall by q * arm
     level = (points - points[0]) @ axis
@@ -286,7 +314,12 @@ def section_motion_rows(mesh, model: SectionAddedMass) -> Tuple[np.ndarray, np.n
                         f = (level[k] - height[p]) / (height[q] - height[p])
                         ends.append((1.0 - f) * N[p] + f * N[q])
                 first, last = np.array(ends)
-                arms = ((np.array([first, last]) @ element.coordinates) - points[k]) @ chord[k]
+                ends_xyz = np.array([first, last]) @ element.coordinates - points[k]
+                arms = ends_xyz @ chord[k]
+                length = np.linalg.norm(ends_xyz[1] - ends_xyz[0])
+                walls[k] += length
+                offset[k] += 0.5 * length * (ends_xyz @ model.normal[k]).sum()
+                mean[k, nodes] += 0.5 * length * (first + last)
                 width = abs(arms[1] - arms[0])
                 for s in (0.5 - 0.5 / np.sqrt(3.0), 0.5 + 0.5 / np.sqrt(3.0)):
                     basis = np.array([1.0, (1.0 - s) * arms[0] + s * arms[1]])
@@ -300,7 +333,10 @@ def section_motion_rows(mesh, model: SectionAddedMass) -> Tuple[np.ndarray, np.n
         along_normal = np.linalg.solve(fit[k], load[k])
         for rows, values in ((heave, along_normal[0]), (pitch, along_normal[1])):
             rows[k, dofs] = np.outer(values, model.normal[k])
-    return heave, pitch
+        # a rotation q moves a wall at height b above the chord line by -q b along the chord
+        edge[k, dofs] = np.outer(mean[k] / walls[k], chord[k])
+        edge[k] += offset[k] / walls[k] * pitch[k]
+    return heave, pitch, edge
 
 
 def element_added_mass_matrix(element: ShellElement, model: StripHeaveAddedMass) -> np.ndarray:

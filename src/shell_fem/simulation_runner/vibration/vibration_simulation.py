@@ -73,7 +73,7 @@ def vibration_modes(
     ``added_mass`` is off by default (structural ``M`` only). Pass a labelled
     ``StripHeaveAddedMass(areal_density=...)`` (Newman 1977 / Theodorsen 1935 strip-heave) to add
     consistent ``M_a`` on the local-normal translation of every shell, or a ``SectionAddedMass`` with the
-    matrices of a flow solution along the span, which act on each section's heave and pitch.
+    matrices of a flow solution along the span, which act on each section's heave and pitch, and optionally on its motion along the chord.
 
     ``mass`` is ``"consistent"`` (the default) or ``"lumped"``, the diagonal
     HRZ lumping of each element's consistent mass (``hrz_lumped``). Consistent
