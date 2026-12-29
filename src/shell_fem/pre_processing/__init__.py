@@ -1,10 +1,10 @@
 """Pre-processing: everything a solve needs, prepared but not solved.
 
 containers/        FEAMesh (nodes, elements, sets, DOF numbering), BoundaryConditions
-element_library/   shell, curved shell and layered solid elements; RBE2 / RBE3 connectors
+element_library/   shell, curved shell and layered solid elements
 property_library/  ply books (Layup) and material orientation on curved shells
 load_library/      LoadCase and LoadCombination
-mesh_library/      plate, panel, Gmsh and blade mesh builders, including the kernel shell mesh
+mesh_library/      plate, panel, Gmsh and blade mesh builders, including the kernel shell mesh; RBE2 / RBE3 connectors
 model_check        pre-solve model checks
 """
 
@@ -38,13 +38,10 @@ from shell_fem.pre_processing.element_library import (
     StripHeaveAddedMass,
     Tri3ShellElement,
     Tri6ShellElement,
-    add_reference_node,
     couple_shell_to_solid,
     cross3,
-    distributing_link,
     element_added_mass_matrix,
     merge_coincident_nodes,
-    rigid_link,
     section_motion_rows,
     shape_functions,
     solid_block,
@@ -79,6 +76,9 @@ from shell_fem.pre_processing.mesh_library import (
     RectangularPlateBuilder,
     SectionSegment,
     UnsupportedMeshError,
+    add_reference_node,
+    distributing_link,
+    rigid_link,
     structured_mesh,
 )
 from shell_fem.pre_processing.model_check import ModelChecker, ModelIssue, ModelReport

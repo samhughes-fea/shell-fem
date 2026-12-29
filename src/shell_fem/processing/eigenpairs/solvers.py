@@ -26,6 +26,11 @@ from shell_fem.processing.static import (
 DENSE_LIMIT = 800
 
 
+def dense_limit() -> int:
+    """The largest number of free DOFs solved dense: ``DENSE_LIMIT`` as it stands now."""
+    return DENSE_LIMIT
+
+
 class LowRankMass:
     """A mass matrix plus ``rows.T @ inner @ rows``, kept apart so that the sum stays cheap to apply.
 
@@ -78,7 +83,7 @@ def expand_modes(T, modes: np.ndarray) -> np.ndarray:
     return np.asarray(full, dtype=float)
 
 
-def _require_modes(n_modes: int, n_free: int) -> int:
+def require_modes(n_modes: int, n_free: int) -> int:
     n_modes = int(n_modes)
     if n_modes < 1:
         raise ValueError("n_modes must be at least 1")
@@ -112,7 +117,7 @@ def vibration_eigenpairs(K, M, n_modes: int, prestressed: bool = False) -> Tuple
     buckled then, and has no free vibration about that state.
     """
     n = int(K.shape[0])
-    n_modes = _require_modes(n_modes, n)
+    n_modes = require_modes(n_modes, n)
     if prestressed:
         negative = negative_eigenvalues(K)
         if negative:
@@ -131,7 +136,7 @@ def buckling_eigenpairs(K, Kg, n_modes: int) -> Tuple[np.ndarray, np.ndarray]:
     Each mode is scaled so its largest absolute component is 1.
     """
     n = int(K.shape[0])
-    n_modes = _require_modes(n_modes, n)
+    n_modes = require_modes(n_modes, n)
     if n <= DENSE_LIMIT or not HAVE_SCIPY:
         if n > DENSE_LIMIT:
             raise ImportError("a shell model of this size needs SciPy for the buckling solve")

@@ -11,7 +11,7 @@ from shell_fem import (
     DOF, BoundaryConditions, ExactStressRecoverer, FEAMesh, LoadCase, StructuralGlobalSolver, deflection_profile,
     linear_buckling, outer_ply_stress_strain, vibration_modes)
 from shell_fem.processing import AssembleGlobalSystem
-from shell_fem.processing import eigenpairs
+from shell_fem.processing.eigenpairs import solvers
 from shell_fem.processing.vibration.operations import AssembleMassMatrix, rigid_body_displacements
 
 
@@ -169,7 +169,7 @@ def test_cantilever_vibration_matches_the_beam(aluminium):
 def test_sparse_vibration_matches_the_dense_plate(aluminium, monkeypatch):
     mesh, bcs, a, h = _supported_plate(aluminium, n=4)
     dense = vibration_modes(mesh, bcs, n_modes=2)
-    monkeypatch.setattr(eigenpairs, "DENSE_LIMIT", 0)
+    monkeypatch.setattr(solvers, "DENSE_LIMIT", 0)
     sparse = vibration_modes(mesh, bcs, n_modes=2)
     assert sparse.angular_frequencies_rad_s == pytest.approx(dense.angular_frequencies_rad_s, rel=1e-6)
 
@@ -200,7 +200,7 @@ def test_sparse_buckling_matches_the_dense_plate(aluminium, monkeypatch):
     bcs.fix(mesh.nodes_on_line(0, 0.0), [DOF.UX])
     load = LoadCase("compression").add_line_load(mesh.nodes_on_line(0, a), (-1.0, 0.0, 0.0))
     dense = linear_buckling(mesh, bcs, load, n_modes=1)
-    monkeypatch.setattr(eigenpairs, "DENSE_LIMIT", 0)
+    monkeypatch.setattr(solvers, "DENSE_LIMIT", 0)
     sparse = linear_buckling(mesh, bcs, load, n_modes=1)
     assert sparse.load_factors == pytest.approx(dense.load_factors, rel=1e-5)
 

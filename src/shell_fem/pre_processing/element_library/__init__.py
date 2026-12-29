@@ -1,4 +1,4 @@
-"""Element library: shells (Tri3, Quad4, Quad8, curved Quad8 / Tri6), layered solids and connectors."""
+"""Element library: shells (Tri3, Quad4, Quad8, curved Quad8 / Tri6), and layered solids."""
 
 from shell_fem.pre_processing.element_library._vectors import cross3
 from shell_fem.pre_processing.element_library.added_mass import (
@@ -11,7 +11,6 @@ from shell_fem.pre_processing.element_library.added_mass import (
     strip_heave_added_mass_per_length,
     strip_heave_areal_density,
 )
-from shell_fem.pre_processing.element_library.connectors import add_reference_node, distributing_link, rigid_link
 from shell_fem.pre_processing.element_library.curved_shell import (
     CurvedQuad4ShellElement,
     CurvedQuad8ShellElement,
@@ -75,13 +74,10 @@ __all__ = [
     "StripHeaveAddedMass",
     "Tri3ShellElement",
     "Tri6ShellElement",
-    "add_reference_node",
     "couple_shell_to_solid",
     "cross3",
-    "distributing_link",
     "element_added_mass_matrix",
     "merge_coincident_nodes",
-    "rigid_link",
     "section_motion_rows",
     "shape_functions",
     "solid_block",

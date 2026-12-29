@@ -5084,26 +5084,17 @@
   "shell_fem.pre_processing.element_library.Tri6ShellElement": {
    "same as": "shell_fem.Tri6ShellElement"
   },
-  "shell_fem.pre_processing.element_library.add_reference_node": {
-   "same as": "shell_fem.add_reference_node"
-  },
   "shell_fem.pre_processing.element_library.couple_shell_to_solid": {
    "same as": "shell_fem.couple_shell_to_solid"
   },
   "shell_fem.pre_processing.element_library.cross3": {
    "same as": "shell_fem.pre_processing.cross3"
   },
-  "shell_fem.pre_processing.element_library.distributing_link": {
-   "same as": "shell_fem.distributing_link"
-  },
   "shell_fem.pre_processing.element_library.element_added_mass_matrix": {
    "same as": "shell_fem.pre_processing.element_added_mass_matrix"
   },
   "shell_fem.pre_processing.element_library.merge_coincident_nodes": {
    "same as": "shell_fem.merge_coincident_nodes"
-  },
-  "shell_fem.pre_processing.element_library.rigid_link": {
-   "same as": "shell_fem.rigid_link"
   },
   "shell_fem.pre_processing.element_library.section_motion_rows": {
    "same as": "shell_fem.pre_processing.section_motion_rows"
@@ -5197,6 +5188,15 @@
   },
   "shell_fem.pre_processing.mesh_library.UnsupportedMeshError": {
    "same as": "shell_fem.UnsupportedMeshError"
+  },
+  "shell_fem.pre_processing.mesh_library.add_reference_node": {
+   "same as": "shell_fem.add_reference_node"
+  },
+  "shell_fem.pre_processing.mesh_library.distributing_link": {
+   "same as": "shell_fem.distributing_link"
+  },
+  "shell_fem.pre_processing.mesh_library.rigid_link": {
+   "same as": "shell_fem.rigid_link"
   },
   "shell_fem.pre_processing.mesh_library.structured_mesh": {
    "same as": "shell_fem.structured_mesh"
@@ -5705,6 +5705,51 @@
   },
   "shell_fem.processing.diagnostics.mesh_size": {
    "same as": "shell_fem.processing.diagnostics.gci.mesh_size"
+  },
+  "shell_fem.processing.eigenpairs.DENSE_LIMIT": {
+   "kind": "constant",
+   "value": "800"
+  },
+  "shell_fem.processing.eigenpairs.LowRankMass": {
+   "kind": "class",
+   "signature": "(base, rows, inner: 'np.ndarray')",
+   "members": {
+    "reduced": "(self, T) -> \"'LowRankMass'\"",
+    "toarray": "(self) -> 'np.ndarray'"
+   },
+   "attributes": [
+    "base",
+    "inner",
+    "rows",
+    "shape"
+   ]
+  },
+  "shell_fem.processing.eigenpairs.buckling_eigenpairs": {
+   "kind": "function",
+   "signature": "(K, Kg, n_modes: 'int') -> 'Tuple[np.ndarray, np.ndarray]'"
+  },
+  "shell_fem.processing.eigenpairs.dense_limit": {
+   "kind": "function",
+   "signature": "() -> 'int'"
+  },
+  "shell_fem.processing.eigenpairs.element_mode_energy": {
+   "same as": "shell_fem.processing.element_mode_energy"
+  },
+  "shell_fem.processing.eigenpairs.expand_modes": {
+   "same as": "shell_fem.processing.expand_modes"
+  },
+  "shell_fem.processing.eigenpairs.negative_eigenvalues": {
+   "same as": "shell_fem.processing.negative_eigenvalues"
+  },
+  "shell_fem.processing.eigenpairs.reduce_matrices": {
+   "same as": "shell_fem.processing.reduce_matrices"
+  },
+  "shell_fem.processing.eigenpairs.require_modes": {
+   "kind": "function",
+   "signature": "(n_modes: 'int', n_free: 'int') -> 'int'"
+  },
+  "shell_fem.processing.eigenpairs.vibration_eigenpairs": {
+   "same as": "shell_fem.processing.vibration_eigenpairs"
   },
   "shell_fem.processing.element_mode_energy": {
    "kind": "function",

@@ -6,10 +6,10 @@ Everything a solve needs, prepared but not solved. Nothing here imports
 | Folder | Holds |
 |---|---|
 | `containers/` | `FEAMesh` (nodes, elements, sets, DOF numbering), `BoundaryConditions` |
-| `element_library/` | shell, curved shell, discrete-Kirchhoff and layered solid elements; RBE2 / RBE3 links |
+| `element_library/` | shell, curved shell, discrete-Kirchhoff and layered solid elements |
 | `property_library/` | ply books (`Layup`) and material orientation on curved shells |
 | `load_library/` | `LoadCase`, `LoadCombination` and blade span loads |
-| `mesh_library/` | plate, panel, Gmsh and blade mesh builders, including the kernel shell mesh |
+| `mesh_library/` | plate, panel, Gmsh and blade mesh builders, including the kernel shell mesh; RBE2 / RBE3 links |
 | `model_check.py` | `ModelChecker`: pre-solve model checks |
 
 Import from the package root: `from shell_fem import FEAMesh, BoundaryConditions, LoadCase`.

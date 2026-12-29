@@ -2,6 +2,3 @@
 long-file pre_processing/element_library/curved_shell.py
 long-file pre_processing/element_library/shell.py
 two-way .: pre_processing <-> processing
-two-way pre_processing: containers <-> element_library
-two-way pre_processing: containers <-> mesh_library
-two-way processing: (modules) <-> static

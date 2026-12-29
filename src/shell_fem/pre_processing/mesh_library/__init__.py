@@ -1,4 +1,4 @@
-"""Mesh builders: flat plates, cylindrical panels, Gmsh meshes and blades.
+"""Mesh builders: flat plates, cylindrical panels, Gmsh meshes and blades; RBE2 / RBE3 connectors.
 
 ``blade_kernel_mesh`` builds on the geometry kernel's own shell mesh.
 """
@@ -12,6 +12,7 @@ from shell_fem.pre_processing.mesh_library.builders import (
     RectangularPlateBuilder,
     structured_mesh,
 )
+from shell_fem.pre_processing.mesh_library.connectors import add_reference_node, distributing_link, rigid_link
 from shell_fem.pre_processing.mesh_library.gmsh import (
     CircularHole,
     GmshMesh,
@@ -39,5 +40,8 @@ __all__ = [
     "RectangularPlateBuilder",
     "SectionSegment",
     "UnsupportedMeshError",
+    "add_reference_node",
+    "distributing_link",
+    "rigid_link",
     "structured_mesh",
 ]

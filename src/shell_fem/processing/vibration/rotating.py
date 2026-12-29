@@ -23,7 +23,7 @@ import numpy as np
 
 from shell_fem.pre_processing import BoundaryConditions, FEAMesh, LoadCase, ShellElement
 from shell_fem.processing.buckling import AssembleGeometricStiffness
-from shell_fem.processing.eigenpairs import DENSE_LIMIT, _require_modes, negative_eigenvalues
+from shell_fem.processing.eigenpairs import DENSE_LIMIT, negative_eigenvalues, require_modes
 from shell_fem.processing.nonlinear import (
     AssembleTangentSystem,
     best_fit_rotation,
@@ -232,7 +232,7 @@ def gyroscopic_eigenpairs(K, M, G, n_modes: int, shift: float = 0.0) -> Tuple[np
     has phi^H M phi = 1 and its largest component real.
     """
     n = int(K.shape[0])
-    n_modes = _require_modes(n_modes, n)
+    n_modes = require_modes(n_modes, n)
     if n > DENSE_LIMIT and not HAVE_SCIPY:
         raise ImportError("a shell model of this size needs SciPy for the vibration solve")
     shift = float(shift)

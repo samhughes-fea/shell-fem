@@ -12,7 +12,7 @@ classes, one engineering step from one system state to the next; the runners in
 | `vibration/` | shell natural frequencies and mode shapes |
 | `isogeometric/` | the Kirchhoff-Love patch, joined patches and the kernel blade shell |
 | `diagnostics/` | the ASME grid convergence index |
-| `eigenpairs.py` | the dense and ARPACK eigen-solves shared by buckling and vibration |
+| `eigenpairs/` | the dense and ARPACK eigen-solves shared by buckling and vibration |
 | `stage_log.py` | wall-clock reports on the `blade.stage` logger |
 
 - Theory: [R6](https://samhughes-fea.github.io/shell-fem/r/R6_linear_statics.html) (statics),
