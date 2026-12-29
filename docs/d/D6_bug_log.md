@@ -16,6 +16,7 @@ deleted. GitHub issues stays the live tracker.
 | [SO-004](#so-004) | solvers | Curved shell elements give wrong natural frequencies when the laminate is offset | Fixed (#195) | [#194](https://github.com/samhughes-fea/shell-fem/issues/194) |
 | [SO-005](#so-005) | solvers | Reference case R6 leaves the glass wall out under the tape | Fixed (#199) | [#198](https://github.com/samhughes-fea/shell-fem/issues/198) |
 | [SO-006](#so-006) | solvers | Laminates offset from the nodes make closed sections too soft in torsion, at corners and on smooth skins of straight-edged elements, and refining makes it worse | Open: known limit, put the nodes on the mid-planes | [#248](https://github.com/samhughes-fea/shell-fem/issues/248) |
+| [SO-007](#so-007) | solvers | The singularity test solves models that can still move as a rigid body or a mechanism, and can refuse a sound mesh with very short elements | Open | [#252](https://github.com/samhughes-fea/shell-fem/issues/252) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -326,6 +327,46 @@ elements (`directors=` of `quad4_curved`, `quad4_mitc4p` and `tri3_mitc3p`) also
 really meet at an angle, and `BladeBuilder.from_shell_mesh` does not offer it. Tying the corner rotations to the edge removes the relief
 (FSDT then gives the Kirchhoff-Love values) but not the overlap, so it is not offered. The geometry
 kernel's blade meshes have their skins on the mid-surface; only stacks thicker than the skin are offset there.
+
+### SO-007
+
+**Symptom:** two faults of one test. `SparseLinearSolver` solves a model that is not held, where it should raise
+`SingularStiffnessError`. On a mesh with very short elements it can raise that error for a sound model.
+
+**Affected versions:** 0.3.0 and `main`, since #164. 0.1.0 and 0.2.0 compared the smallest with the largest pivot;
+that test refuses the tubes below, but it can also refuse a sound model whose stiffnesses are far apart.
+`DenseLinearSolver` and `symmetric=False` still used it in 0.3.0.
+
+**Effect on results:** no result of a sound model changes. A model that can still move gave displacements with no
+warning. A tube 5 m long and 1 m across, under internal pressure and held in translation at one node only, can
+turn about that node: its smallest pivot ratio was 3e-13 to 1.4e-12 on Quad4, Quad8 and curved Quad8, above the limit of
+1e-14, and it was solved. Under a load in balance the strains of such a solution can be right, but its rigid motion is
+arbitrary; under any other load there is no solution. In a sample of curved panels pinned at one node, 92 of 123 regular
+meshes and 33 of 103 with a sliver row were solved. False refusals are rare: 1 of 459 sound panels with a sliver row
+in one search, none in the others.
+
+**Cause:** the test compared each pivot with the entry of K it started from.
+
+- *Missed mechanisms.* The pivot of a mechanism is the round-off that the elimination leaves. It is small beside the
+  largest numbers met on the way, not beside its own entry of K, so the ratio reached 5e-10 on a tube of 35,000
+  unknowns.
+- *False refusals.* Very short elements put stiffnesses of very different size side by side, and SuperLU then takes
+  pivots off the diagonal. Such a pivot often stands where K has a zero, so the test compared it with the largest
+  entry of K, which grows as the element gets shorter. The pivot says nothing about a mechanism there.
+
+**To reproduce:** a tube of 8 curved Quad8 round and 10 along, 5 m long, radius 0.5 m, 10 mm of
+aluminium, with `add_pressure(1000.0)` and one node of one end fixed in its three translations: `StructuralGlobalSolver` returns displacements where it should raise.
+For the false refusal, a curved panel (0.5 m wide, 2 m long, radius 1 m, 0.5 mm skin with a 100 mm edge
+strip) with one row of curved Quad8 elements 0.04 mm long beside 0.5 m ones, and one edge node 6 mm off the surface. The
+ratio is about 1e-14 there and moves between 3e-16 and 3e-12 when the coordinates change by round-off, so the refusal
+comes and goes; a known solution is recovered to 1e-6.
+
+**Proposed fix:** test the smallest eigenvalue of the stiffness scaled to a unit diagonal, which does not depend on units or
+on the scale of an unknown. In the sample above it is at most 4e-16 on every mechanism and at least 1.2e-14 on every
+sound panel. It changes which models are accepted by default, so it waits for the maintainer.
+
+**Status:** Open (#252). Until it is fixed, hold all six rigid-body motions, and check that the reactions balance the
+loads. Merge stations that are closer than the laminate thickness.
 
 ## Packaging (PK)
 
