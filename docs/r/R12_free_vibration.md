@@ -271,7 +271,8 @@ the water, takes half of it on each. A tapered blade would need a value per elem
 **The added mass on whole sections (R12.12) sees two motions of a section.** It is for smooth outlines at least
 five chords long whose sections keep their shape. A plate that bends across its chord, or a skin panel that
 vibrates on its own, moves water that it leaves out, so those modes read high. It is as good as the
-matrices it is given: a flat plate's pitch inertia is too large for a thick section.
+matrices it is given: a flat plate's pitch inertia is too large for a thick section. An
+ellipse of thickness ratio $\tau$ has $(1 - \tau^2)^2$ of it, and a circle none.
 
 By default the steady state is linear: the structure vibrates about the shape of its mesh. A thin
 plate set at an angle to the plane of rotation untwists enough to matter (V9), and so would a very
