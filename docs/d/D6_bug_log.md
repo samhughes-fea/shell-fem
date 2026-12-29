@@ -387,8 +387,8 @@ same function. 0.1.0 and 0.2.0 have no GCI.
 
 The GCI can come out too small, which is the unsafe side. `in_asymptotic_range` is false in both wrong rows, but not
 always. In 30,000 random exact cases (r21 from 1.1 to 2.5, r32 from 1.1 to 4, p from 0.5 to 5) every order was right
-where r32 is below r21². With r32 between r21² and r21³, 64% were wrong, 6% of those without a flag, and above r21³ all
-raised.
+where r32 is below r21². With r32 between r21² and r21³, 61% were wrong, 6% of those without that flag, and 2% raised;
+above r21³ all raised.
 
 No stored result is affected. Every stored GCI has ln r32 / ln r21 of 1.32 or less (the fault needs about 2): Example 30
 0.84 to 1.10, Example 40 1.00 and Example 45 1.32. Examples 35 and 38 have equal ratios and their own formulas.
