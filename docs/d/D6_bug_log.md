@@ -288,7 +288,21 @@ on curved skins (their stored data is not in this repository), and Example 30's 
 Quad8's. Reference cases R1 to R5 and R8 do not twist an offset wall; R6 has a 1 mm offset under its
 tape on a smooth tube, which was not measured.
 
-**Reproduce:** `tests/test_offset_corner_torsion.py`.
+*A stiffer drilling term does not cure offset caps.* Two boxes with their skin nodes at mid-skin and the caps stacked inside
+between the webs, on flat Quad4 with FSDT (factor 5/6), against the solid section:
+
+| Box | Element size | Drilling factor 1e-3 | Drilling factor 0.1 |
+|---|---|---|---|
+| 0.7 by 0.15 m, webs at ±0.105 m, 3 mm skin, 8 mm cap, 2 mm webs | 50 mm | −1.4% | −1.1% |
+| | 4 mm | −1.9% | −1.9% |
+| 2.0 by 0.6 m, webs at ±0.35 m, 3 mm skin, 30 mm cap, 5 mm webs | 50 mm | −3.2% | −3.0% |
+| | 12.5 mm | −3.6% | −3.5% |
+
+The shear moduli are 8.5 GPa (skin), 7 GPa (cap) and 11 GPa (webs). What the factor 0.1 gains is added stiffness that
+fades as the mesh is refined.
+
+**Reproduce:** `tests/test_offset_corner_torsion.py`; the capped boxes are `CAPPED_BOXES` and
+`test_a_stiffer_drilling_term_does_not_cure_offset_caps` there.
 
 **Cause:** two effects, which a closed form reproduces on the single-cell box within 0.5% of GJ.
 

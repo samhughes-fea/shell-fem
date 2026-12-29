@@ -182,9 +182,14 @@ def test_outer_face_nodes_are_too_soft_in_torsion(solid_box, h, element, kinemat
 
 
 # ------------------------------------------------------------------ box spar with caps inside the skin
-def test_caps_stacked_inside_the_skin_soften_torsion_and_more_so_with_transverse_shear():
-    """Nodes on the skin mid-surface: the solid section sides with Kirchhoff-Love, not with FSDT."""
-    width, height, web_x, skin, cap, web = 0.7, 0.15, 0.105, 3e-3, 8e-3, 2e-3
+#: Width, height, web position, skin, cap and web thickness (m) of the two capped boxes of SO-006.
+CAPPED_BOXES = {"8 mm cap": (0.7, 0.15, 0.105, 3e-3, 8e-3, 2e-3), "30 mm cap": (2.0, 0.6, 0.35, 3e-3, 30e-3, 5e-3)}
+
+
+@pytest.fixture(scope="module", params=CAPPED_BOXES)
+def capped_box(request):
+    """(name, walls, solid GJ): skin nodes on the skin's mid-surface, the cap inside it between the webs."""
+    width, height, web_x, skin, cap, web = CAPPED_BOXES[request.param]
     Gs, Gc, Gw, nu = 8.5e9, 7.0e9, 11.0e9, 0.3
 
     def G(x, y):
@@ -205,10 +210,33 @@ def test_caps_stacked_inside_the_skin_soften_torsion_and_more_so_with_transverse
              for p, q, lam in zip(xs[:-1], xs[1:], (plain, capped, plain)) for s in (-1, 1)]
     walls += [((s * a, -b), (s * a, b), plain, (-s, 0)) for s in (-1, 1)]
     walls += [((s * web_x, -b), (s * web_x, b), webs, (1, 0)) for s in (-1, 1)]
-    fsdt = slice_gj(walls, 0.004, dz=0.02) / solid - 1.0
-    kirchhoff = slice_gj(walls, 0.004, "quad4_dkq", CLPTModel(), dz=0.02) / solid - 1.0
-    assert fsdt == pytest.approx(-0.019, abs=0.001)
-    assert kirchhoff == pytest.approx(-0.013, abs=0.001)
+    return request.param, walls, solid
+
+
+def test_caps_stacked_inside_the_skin_soften_torsion_and_more_so_with_transverse_shear(capped_box):
+    """The solid section sides with Kirchhoff-Love, not with FSDT."""
+    name, walls, solid = capped_box
+    h, fsdt, kirchhoff = {"8 mm cap": (0.004, -0.019, -0.013), "30 mm cap": (0.0125, -0.036, -0.026)}[name]
+    assert slice_gj(walls, h) / solid - 1.0 == pytest.approx(fsdt, abs=0.001)
+    assert slice_gj(walls, h, "quad4_dkq", CLPTModel()) / solid - 1.0 == pytest.approx(kirchhoff, abs=0.001)
+
+
+#: GJ error on flat Quad4 with FSDT: element size (m) -> {drilling factor: error}, coarse mesh first.
+CAPPED_BOX_ERRORS = {
+    "8 mm cap": {0.05: {1e-3: -0.0144, 0.1: -0.0113}, 0.004: {1e-3: -0.0192, 0.1: -0.0188}},
+    "30 mm cap": {0.05: {1e-3: -0.0318, 0.1: -0.0303}, 0.0125: {1e-3: -0.0355, 0.1: -0.0349}},
+}
+
+
+def test_a_stiffer_drilling_term_does_not_cure_offset_caps(capped_box):
+    """A factor of 0.1 gains little on a coarse mesh, and refining takes most of that away."""
+    name, walls, solid = capped_box
+    gains = []
+    for h, expected in CAPPED_BOX_ERRORS[name].items():
+        found = {d: slice_gj(walls, h, drilling_factor=d) / solid - 1.0 for d in expected}
+        assert found == pytest.approx(expected, abs=0.001)
+        gains.append(found[0.1] - found[1e-3])
+    assert 0.0 < gains[1] < 0.5 * gains[0] < 0.002
 
 
 # ------------------------------------------------------------------ ellipse: a smooth skin of straight-edged elements
