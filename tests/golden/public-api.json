@@ -3123,11 +3123,13 @@
   },
   "shell_fem.SectionAddedMass": {
    "kind": "class",
-   "signature": "(midchord: 'np.ndarray', normal: 'np.ndarray', heave_kg: 'np.ndarray', pitch_kg_m2: 'Optional[np.ndarray]' = None) -> None",
+   "signature": "(midchord: 'np.ndarray', normal: 'np.ndarray', heave_kg: 'np.ndarray', pitch_kg_m2: 'Optional[np.ndarray]' = None, edgewise_kg_m: 'Optional[np.ndarray]' = None) -> None",
    "members": {
+    "edgewise_kg": "(self) -> 'np.ndarray'",
     "span_axis": "property -> np.ndarray"
    },
    "attributes": [
+    "edgewise_kg_m",
     "heave_kg",
     "midchord",
     "normal",
@@ -5234,7 +5236,7 @@
   },
   "shell_fem.pre_processing.section_motion_rows": {
    "kind": "function",
-   "signature": "(mesh, model: 'SectionAddedMass') -> 'Tuple[np.ndarray, np.ndarray]'"
+   "signature": "(mesh, model: 'SectionAddedMass') -> 'Tuple[np.ndarray, np.ndarray, np.ndarray]'"
   },
   "shell_fem.pre_processing.shape_functions": {
    "same as": "shell_fem.shape_functions"

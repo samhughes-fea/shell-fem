@@ -166,14 +166,15 @@ flow (`flow_on_sections`). They act on each section's heave and pitch, not on ea
 | 10 | 0.0% | 0.0% | 0.0% |
 
 The box, in Hz: flap 6.68, against 6.69 for a beam in the same flow, and edge 26.15, as in air. The water is
-counted once and the side walls carry none.
+counted once and the side walls carry none. The water a box this deep moves along its chord is left out here; the
+option `edgewise_kg_m` adds it.
 
 This shows that the matrices are applied as given. It is not a second check of the flow, which both sides share.
 
 - **Use it on smooth outlines at least five chords long.** The square plate's fourth and fifth modes bend across the
   chord, which heave and pitch do not see: they read 14% and 23% above the potential flow.
 - **The flow is a flat plate's.** Its pitch matrix is too heavy for a thick section, the box included. For a blade, take the
-  matrix from bem's `finite_plate_added_mass` with `thickness_ratio` given (not in a bem release yet).
+  matrix from bem's `finite_plate_added_mass` with the section's `thickness_ratio` (not in a bem release yet).
 
 ## Limits
 

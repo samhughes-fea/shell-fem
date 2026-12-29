@@ -215,6 +215,20 @@ width along the chord, so webs and side walls count nothing and the two skins of
 the water. A rigid motion is read exactly. $\mathbf M_a$ couples every node with every other, so it is kept
 as the product in (R12.12) and applied to a vector at a time.
 
+A thick section also moves water along its chord. With an added mass per unit span $m_e$ for that motion, an option, the
+mass gains
+
+\begin{equation*}
+\mathbf B_v^\mathsf{T} \mathbf A_v \mathbf B_v , \qquad
+(\mathbf A_v)_{ij} = \int m_e N_i N_j \,\mathrm dz , \qquad
+v = \frac{\oint \mathbf c \cdot \mathbf u \,\mathrm ds}{\oint \mathrm ds} + \bar h\, q ,
+\tag{R12.13}
+\end{equation*}
+
+where $\mathbf c$ is the unit vector along the chord, $s$ runs over all walls of the cut, webs included, $\bar h$ is their mean
+height above the chord line and $N_i$ are linear between the points. The term in $q$ takes the mean to the mid-chord point, so a
+rigid motion is again read exactly.
+
 ## 4. Algorithm
 
 Assemble $\mathbf K$ and $\mathbf M$ (consistent or lumped), add the strip-heave added
@@ -242,7 +256,7 @@ solve and an assembly.
 {py:func}`~shell_fem.vibration_modes`, returning {py:class}`~shell_fem.VibrationModes`;
 the stages `AssembleMassMatrix` (with `matrix="lumped"` for (R12.3), `hrz_lumped`) and
 `SolveVibrationEigenproblem` in `processing.vibration`. `vibration_modes(prestress=)` for
-(R12.5) and `vibration_modes(added_mass=)` with {py:class}`~shell_fem.SectionAddedMass` for (R12.12). {py:func}`~shell_fem.rotating_modes` and {py:func}`~shell_fem.campbell_diagram` for
+(R12.5) and `vibration_modes(added_mass=)` with {py:class}`~shell_fem.SectionAddedMass` for (R12.12) and (R12.13). {py:func}`~shell_fem.rotating_modes` and {py:func}`~shell_fem.campbell_diagram` for
 (R12.6) to (R12.8), returning {py:class}`~shell_fem.RotatingModes`; the stages
 `AssembleRotatingSystem`, `DeformedRotatingSystem` for (R12.10) and (R12.11), and `gyroscopic_eigenpairs` in `processing.vibration.rotating`, on the elements'
 `gyroscopic_matrix` and `spin_softening_matrix`.
@@ -273,6 +287,10 @@ five chords long whose sections keep their shape. A plate that bends across its 
 vibrates on its own, moves water that it leaves out, so those modes read high. It is as good as the
 matrices it is given: a flat plate's pitch inertia is too large for a thick section. An
 ellipse of thickness ratio $\tau$ has $(1 - \tau^2)^2$ of it, and a circle none.
+
+**The edgewise term (R12.13) is a strip theory.** It leaves out the flow round the tip and, for a section that is not
+symmetric, the coupling of edgewise motion with heave and pitch. It covers the span from the first point to the last, so points that
+stop short of the tip leave some water out.
 
 By default the steady state is linear: the structure vibrates about the shape of its mesh. A thin
 plate set at an angle to the plane of rotation untwists enough to matter (V9), and so would a very
