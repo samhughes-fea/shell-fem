@@ -57,8 +57,12 @@ The stage classes are internal; `LinearStaticRunner` runs them.
 | `ReconstructGlobalField` | (R6.1) |
 | `ComputePrimaryResults` | (R6.3) |
 
-A free rigid-body mode or mechanism makes $\mathbf K_r$ singular; it is detected from the
-factorisation pivots and raises `SingularStiffnessError`.
+A free rigid-body mode or mechanism makes $\mathbf K_r$ singular and raises
+`SingularStiffnessError`. The test is the smallest eigenvalue of $\mathbf D\mathbf K_r\mathbf D$, with the
+diagonal $\mathbf D$ that scales $\mathbf K_r$ to a unit diagonal, from three inverse iterations with the
+factors. On a mechanism it is round-off, below $5\times10^{-15}$; the solver refuses a value of
+$10^{-14}$ or less (`pivot_tolerance`). The scaling takes out units and element sizes, so a sound model comes
+near the limit only when its solution has only about three digits left.
 
 ## 5. Implementation
 
