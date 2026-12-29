@@ -9,8 +9,7 @@ from laminate_constitutive_model import CLPTModel, FSDTModel
 from shell_fem import DOF, ArcLengthRunner, BoundaryConditions, GeometricNonlinearRunner, LinearBucklingRunner, LoadCase
 from shell_fem.pre_processing.mesh_library.builders import CylindricalPanelBuilder
 from shell_fem.processing.nonlinear import NonlinearState
-from shell_fem.processing import AssembleFollowerPressure
-from shell_fem.processing.nonlinear.operations import without_pressure
+from shell_fem.processing import AssembleFollowerPressure, without_pressure
 from shell_fem.processing.static.operations.assembly import AssembleLoadVector
 from shell_fem.verification.shell_benchmarks import isotropic_laminate
 

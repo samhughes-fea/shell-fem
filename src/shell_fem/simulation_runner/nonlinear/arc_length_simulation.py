@@ -35,8 +35,9 @@ from shell_fem.processing import (
     ModalImperfection,
     NonlinearState,
     TangentFactor,
+    with_follower,
+    without_pressure,
 )
-from shell_fem.processing.nonlinear.operations import _with_follower, without_pressure
 from shell_fem.processing import (
     AssembleLoadVector,
     ConstraintEliminator,
@@ -223,7 +224,7 @@ class ArcLengthRunner:
                     continue
                 state, lam = trial, lam + outcome.d_lambda
                 f, K = system.run(state)
-                applied, K = _with_follower(F, K, follower, state, lam)
+                applied, K = with_follower(F, K, follower, state, lam)
                 try:
                     factor = factor_tangent(T.T @ K @ T)
                 except np.linalg.LinAlgError:
@@ -327,7 +328,7 @@ def _nearest_eigenvalue(system: AssembleTangentSystem, results: ArcLengthResults
         step = results.steps[k - 1]
         state.u, state.R = step.positions - state.X, step.rotations.copy()
     _, K = system.run(state)
-    _, K = _with_follower(np.zeros(K.shape[0]), K, follower, state, lam)
+    _, K = with_follower(np.zeros(K.shape[0]), K, follower, state, lam)
     K_r = T.T @ K @ T
     K_s = 0.5 * (K_r + K_r.T)
     try:

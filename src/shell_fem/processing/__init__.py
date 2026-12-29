@@ -49,6 +49,8 @@ from shell_fem.processing.nonlinear import (
     TangentFactor,
     factor_tangent,
     geometric_nonlinearity_scope,
+    with_follower,
+    without_pressure,
 )
 from shell_fem.processing.stage_log import stage
 from shell_fem.processing.static import (
@@ -216,4 +218,6 @@ __all__ = [
     "stage",
     "vibration_eigenpairs",
     "whirl_ratio",
+    "with_follower",
+    "without_pressure",
 ]

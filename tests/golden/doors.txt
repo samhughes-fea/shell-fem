@@ -1,11 +1,6 @@
 # Door problems still to fix (the development standard, api-stability). This list only shrinks.
 long-file pre_processing/element_library/curved_shell.py
 long-file pre_processing/element_library/shell.py
-past-door __init__.py -> pre_processing.mesh_library.blade
-past-door simulation_runner/nonlinear/arc_length_simulation.py -> processing.nonlinear.operations
-past-door simulation_runner/nonlinear/geometric_nonlinear_simulation.py -> processing.nonlinear.operations
-private simulation_runner/nonlinear/arc_length_simulation.py -> processing.nonlinear.operations:_with_follower
-private simulation_runner/nonlinear/geometric_nonlinear_simulation.py -> processing.nonlinear.operations:_with_follower
 two-way .: pre_processing <-> processing
 two-way pre_processing: containers <-> element_library
 two-way pre_processing: containers <-> mesh_library

@@ -6221,6 +6221,14 @@
    "kind": "function",
    "signature": "(modes: 'np.ndarray', mass, gyroscopic) -> 'np.ndarray'"
   },
+  "shell_fem.processing.with_follower": {
+   "kind": "function",
+   "signature": "(F: 'np.ndarray', K, follower: 'Optional[FollowerLoad]', state: \"'NonlinearState'\", lam: 'float') -> 'Tuple[np.ndarray, Any]'"
+  },
+  "shell_fem.processing.without_pressure": {
+   "kind": "function",
+   "signature": "(load_case: 'LoadCase') -> 'LoadCase'"
+  },
   "shell_fem.simulation_runner.AnalysisModel": {
    "same as": "shell_fem.AnalysisModel"
   },
