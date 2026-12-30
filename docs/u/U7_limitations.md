@@ -45,7 +45,8 @@
   across a panel in shear, or use DKQ, `tri6` or `quad8_curved`.
 - Tri3 is markedly stiffer than Quad4 on the same mesh; use it to fill regions that
   cannot take quads.
-- **Put the nodes on the wall mid-planes wherever walls meet in a closed section that twists.** With the
+- **In a closed section that twists, put the nodes of each wall where its shear flow acts, at z0 = B₆₆/A₆₆.** That is the mid-plane
+  only if the wall is balanced through its thickness ([how to](U3_how_to.md#offset-the-reference-surface)). With the
   nodes on the outer face and the laminates offset inward, a sandwich box with a 40 mm core is 6.9% too
   soft in torsion, and 14.6% with `FSDTModel("equilibrium")`, against 0.5% and 0.6% on the
   mid-planes. **Refining the mesh does not show this: it moves the answer further away** (4.9% at h = 0.5 m, 6.9% at
@@ -55,8 +56,14 @@
 - **Smooth curved skins are not exempt: with straight-edged elements every fold is a small corner.** A sandwich ellipse with
   its nodes on the outer face is 7 to 18% too soft in torsion on flat Quad4 and 10 to 27% on 8-node elements with straight edges, or up to 29% with
   `FSDTModel("equilibrium")`; the default factor 5/6 hides part of the loss. The answer also depends on the drilling factor there.
-  Put the nodes on the mid-plane, or on a smooth skin give `quad4_curved` or `quad4_mitc4p` one normal per node
+  Put the nodes at z0, or on a smooth skin give `quad4_curved` or `quad4_mitc4p` one normal per node
   (`directors=`), which is within 2%. Curved Quad8 with its mid-side nodes on the curve loses 0.2 to 11%, depending on the mesh.
+- **Mid-plane nodes are not enough for a wall with unequal skins.** A round tube with 5 mm and 1 mm glass skins on 20 mm foam is
+  13% too soft in torsion on Quad4 and 26 to 28% on 8-node elements with straight edges with its nodes on the mid-plane, and within 1.2% at z0. At
+  corners the mid-plane costs up to 9%, on curved elements too.
+- **Where the skins of two walls do not line up at a corner, no node plane gives the solid section's torsion.** The shell takes the
+  shear flow round the corner freely; a real one has to pass it through the core. At z0 a sandwich box is 2% too stiff
+  where 5 and 1 mm skins meet 3 and 3 mm, and 12.5% where they meet 1 and 5 mm. Use a solid section for such a corner.
 - With laminates offset from the reference surface, flat facets under-predict the torsional stiffness of thick-walled closed sections: GJ of a tube is about 7% low at t/R = 0.02,
   22% low at 0.04 and 35% low at 0.06 with the skin on its outer surface, and refining
   the mesh does not help. Bending and axial stiffness are not affected, and curved Quad8
