@@ -101,9 +101,9 @@ offsets and ply densities are included directly.
 Thick laminates on narrow elements are CalculiX's limit: it expands each shell into
 a brick its laminate thick. Sector edges closer than 0.3% of the chord to a
 partition end are dropped (`MERGE_CHORD` in `_shared/iea15mw.py`), which removes
-5 mm slivers at the spar-cap edges. And where the geometry kernel folds the two skins
-together at the pinched trailing edge, it leaves a row of curved elements 20 mm wide
-under a 31 mm laminate, whose expanded bricks turn inside out ("nonpositive
+slivers at the spar-cap edges. And where the geometry kernel folds the two skins
+together at the pinched trailing edge, it can leave a row of curved elements narrower
+than their laminate is thick, whose expanded bricks turn inside out ("nonpositive
 jacobian"); `build_segment(straighten_slivers=True)` puts their mid-side nodes on
 the straight edges, for both solvers.
 
