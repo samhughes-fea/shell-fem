@@ -64,6 +64,10 @@
 - **Where the skins of two walls do not line up at a corner, no node plane gives the solid section's torsion.** The shell takes the
   shear flow round the corner freely; a real one has to pass it through the core. At z0 a sandwich box is 2% too stiff
   where 5 and 1 mm skins meet 3 and 3 mm, and 12.5% where they meet 1 and 5 mm. Use a solid section for such a corner.
+- **A web that lands on foam is joined too stiffly in torsion.** Walls that share a node pass the shear flow on directly, but
+  a real web whose foot rests on the core has to pass it through the foam. A box with 20 mm of foam between the web and the cap glass comes out 22% too stiff against
+  its solid section, and within 1% where the web reaches the glass. A finer mesh, another element or another drilling factor does not show
+  it ([bug log SO-009](../d/D6_bug_log.md#so-009)).
 - With laminates offset from the reference surface, flat facets under-predict the torsional stiffness of thick-walled closed sections: GJ of a tube is about 7% low at t/R = 0.02,
   22% low at 0.04 and 35% low at 0.06 with the skin on its outer surface, and refining
   the mesh does not help. Bending and axial stiffness are not affected, and curved Quad8
