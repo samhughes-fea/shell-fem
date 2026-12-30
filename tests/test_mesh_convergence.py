@@ -31,6 +31,26 @@ def test_gci_recovers_the_order_and_limit_of_a_power_law(h, p):
     assert not g.oscillatory and not g.converged and g.in_asymptotic_range()
 
 
+@pytest.mark.parametrize("p", [0.5, 1.0, 2.0, 3.0, 5.0])
+@pytest.mark.parametrize("r21, r32", [(1.1, 4.0), (1.2, 3.0), (1.3, 2.0), (1.5, 1.2), (2.5, 1.1)])
+@pytest.mark.parametrize("sign", [1.0, -1.0])
+def test_gci_recovers_the_order_at_uneven_refinement_ratios(p, r21, r32, sign):
+    """Bug log SO-008: the fixed-point iteration alone runs away when r32 is above about r21^2."""
+    h = (1.0, r21, r21 * r32)
+    values = [1.0 + 0.01 * hk ** p for hk in h]
+    if sign < 0.0:  # differences of opposite sign with |e32 / e21| = r21^p (r32^p + 1) / (r21^p + 1)
+        values = [1.0, 1.01, 1.01 - 0.01 * r21 ** p * (r32 ** p + 1.0) / (r21 ** p + 1.0)]
+    g = grid_convergence_index(h, values)
+    assert g.order == pytest.approx(p, rel=1e-6)
+    assert g.gci == pytest.approx(1.25 * abs(values[1] / values[0] - 1.0) / (r21 ** p - 1.0), rel=1e-6)
+    assert g.oscillatory == (sign < 0.0)
+
+
+def test_gci_gives_no_order_where_none_fits_and_the_iteration_does_not_settle():
+    g = grid_convergence_index([1.0, 1.1, 4.4], [1.0, 1.01, 1.0101])
+    assert not g.in_asymptotic_range()
+
+
 def test_gci_flags_oscillation_and_convergence():
     g = grid_convergence_index([1.0, 2.0, 4.0], [1.0, 1.1, 0.7])
     assert g.oscillatory and g.order > 0.0 and g.gci > 0.0

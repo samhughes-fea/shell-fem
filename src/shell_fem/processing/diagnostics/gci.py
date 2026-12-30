@@ -13,7 +13,8 @@ result on mesh k::
     e_ext     = |(phi_ext - phi1) / phi_ext|
     GCI_fine  = Fs e_a / (r21^p - 1),   Fs = 1.25
 
-p, the observed order, is solved by fixed-point iteration (q = 0 when r21 = r32). s < 0
+p, the observed order, is solved by fixed-point iteration (q = 0 when r21 = r32), and by
+bisection where that does not settle, as at r32 well above r21^2. s < 0
 means the result oscillates between meshes; the estimate is then less reliable and the
 result says so. When e21 and e32 are both within ``max(atol, rtol |phi|)`` the result has
 converged (a quantity fixed by equilibrium, or zero by symmetry) and GCI is zero; when only
@@ -104,16 +105,44 @@ def mesh_size(mesh) -> float:
 
 
 def _observed_order(r21: float, r32: float, e21: float, e32: float, s: float, max_iter: int, tol: float) -> float:
-    ratio = abs(e32 / e21)
-    p = abs(math.log(ratio)) / math.log(r21)
+    """The observed order p: the fixed-point iteration where it settles on it, bisection where it does not.
+
+    The iteration's slope at the root passes 1 when ln r32 / ln r21 is above about 2, and it then
+    runs away from the root. Where no positive order fits the values, the result is what the
+    iteration settles on (``asymptotic_ratio`` is then far from 1), or nan if it does not settle.
+    """
+    log_ratio, log21, log32 = math.log(abs(e32 / e21)), math.log(r21), math.log(r32)
+
+    def excess(p: float) -> float:
+        """ln|e32 / e21| of a power law of order p > 0, less the one given; it grows with p."""
+        return p * log32 + math.log1p(-s * math.exp(-p * log32)) - math.log1p(-s * math.exp(-p * log21)) - log_ratio
+
+    settled = float("nan")
+    p = abs(log_ratio) / log21
     for _ in range(max_iter):
+        if p * max(log21, log32) > 700.0:  # past the range of a float: running away
+            break
         a, b = r21 ** p - s, r32 ** p - s
         q = math.log(a / b) if a > 0.0 and b > 0.0 else 0.0
-        p_new = abs(math.log(ratio) + q) / math.log(r21)
+        p_new = abs(log_ratio + q) / log21
         if abs(p_new - p) <= tol * max(1.0, p):
-            return p_new
+            settled = p_new
+            break
         p = p_new
-    return p
+
+    low, high = 1e-9, 1.0
+    if excess(low) >= 0.0:  # no positive order fits
+        return settled
+    if settled > low and abs(excess(settled)) <= 1e-6:
+        return settled
+    while excess(high) < 0.0:
+        high *= 2.0
+    while high - low > 1e-14 * high:
+        middle = 0.5 * (low + high)
+        if middle in (low, high):
+            break
+        low, high = (middle, high) if excess(middle) < 0.0 else (low, middle)
+    return 0.5 * (low + high)
 
 
 def grid_convergence_index(h: Sequence[float], values: Sequence[float], safety_factor: float = SAFETY_FACTOR,

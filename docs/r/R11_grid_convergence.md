@@ -26,7 +26,8 @@ q(p) = \ln \frac{r_{21}^p - s}{r_{32}^p - s},
 \tag{R11.1}
 \end{equation*}
 
-by fixed-point iteration ($q = 0$ when $r_{21} = r_{32}$). Richardson extrapolation then
+by fixed-point iteration ($q = 0$ when $r_{21} = r_{32}$), and by bisection where that does not
+settle, as it cannot when $\ln r_{32} / \ln r_{21}$ is well above 2. Richardson extrapolation then
 gives
 
 \begin{equation*}
