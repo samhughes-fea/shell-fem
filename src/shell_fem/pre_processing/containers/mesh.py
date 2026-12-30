@@ -343,8 +343,17 @@ class FEAMesh:
         origin: Sequence[float] = (0.0, 0.0, 0.0),
         **element_options,
     ) -> "FEAMesh":
-        """Structured nx-by-ny Quad4 mesh in the xy-plane (see ``RectangularPlateBuilder``)."""
-        from shell_fem.pre_processing.mesh_library import RectangularPlateBuilder
-
-        return RectangularPlateBuilder(length_x, length_y, nx, ny, origin=origin, element="quad4").build(
-            laminate, kinematics, **element_options)
+        """Structured nx-by-ny Quad4 mesh in the xy-plane: the mesh of ``RectangularPlateBuilder`` with ``quad4``."""
+        if nx < 1 or ny < 1:
+            raise ValueError("the number of elements in each direction must be >= 1")
+        x0, y0, z0 = (list(origin) + [0.0, 0.0, 0.0])[:3]
+        mesh = FEAMesh()
+        for j in range(ny + 1):
+            for i in range(nx + 1):
+                mesh.add_node(1 + i + j * (nx + 1), np.array([x0 + i / nx * length_x, y0 + j / ny * length_y, z0]))
+        for j in range(ny):
+            for i in range(nx):
+                a = 1 + i + j * (nx + 1)
+                mesh.add_element(1 + i + j * nx, (a, a + 1, a + nx + 2, a + nx + 1), laminate, kinematics,
+                                 **element_options)
+        return mesh

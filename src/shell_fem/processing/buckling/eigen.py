@@ -9,8 +9,8 @@ from typing import Optional
 
 import numpy as np
 
-from shell_fem.processing import eigenpairs
 from shell_fem.processing.buckling.states import BucklingEigenState, GeometricSystem
+from shell_fem.processing.eigenpairs import dense_limit
 from shell_fem.processing.static import FactorisedSystem, HAVE_SCIPY, scipy_sparse, scipy_sparse_linalg
 
 
@@ -49,7 +49,7 @@ class SolveBucklingEigenproblem:
         n = int(T.shape[1])
         method = self.method
         if method == "auto":
-            limit = eigenpairs.DENSE_LIMIT if self.dense_limit is None else self.dense_limit
+            limit = dense_limit() if self.dense_limit is None else self.dense_limit
             method = "dense" if (n <= limit or not HAVE_SCIPY) else "lanczos"
         if method == "lanczos" and self.n_modes >= n - 1:
             method = "dense"

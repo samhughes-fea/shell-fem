@@ -17,7 +17,8 @@ from shell_fem import (
 from shell_fem.pre_processing import (
     STRIP_HEAVE_FORMULA, STRIP_HEAVE_SOURCE, element_added_mass_matrix, section_motion_rows,
     strip_heave_added_mass_per_length, strip_heave_areal_density)
-from shell_fem.processing import AssembleAddedMassMatrix, add_section_added_mass, eigenpairs
+from shell_fem.processing import AssembleAddedMassMatrix, add_section_added_mass
+from shell_fem.processing.eigenpairs import solvers
 from shell_fem.processing.static import scipy_sparse
 from shell_fem.processing.vibration import AssembleMassMatrix, rigid_body_displacements
 from shell_fem.verification.rotating_benchmarks import BOX_LENGTH, r8_box
@@ -237,7 +238,7 @@ def test_the_sparse_and_the_dense_solve_agree_with_section_added_mass(monkeypatc
     model = _box_sections(200.0 * np.eye(9), 2.0 * np.eye(9))
     found = []
     for limit in (0, 10 ** 6):
-        monkeypatch.setattr(eigenpairs, "DENSE_LIMIT", limit)
+        monkeypatch.setattr(solvers, "DENSE_LIMIT", limit)
         found.append(vibration_modes(blade.mesh, bcs, n_modes=4, added_mass=model).frequencies_hz)
     assert found[0] == pytest.approx(found[1], rel=1e-8)
     air = vibration_modes(blade.mesh, bcs, n_modes=4).frequencies_hz

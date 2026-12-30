@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- Inside the package, no two directories below `pre_processing` or `processing` import each other any more. The rigid and distributing links move to `mesh_library`, `eigenpairs` becomes a directory, and `FEAMesh.rectangular_plate` builds its own mesh, node for node the same. No public name or result changes (#264, closes #263).
 - **Results of local blade runs are out of the current text.** The READMEs of examples 24 and 25 keep the method and how to read the comparison; the results stay on the machine that runs them (G-0026) (#262).
 - The nonlinear runners take the follower-load step through `shell_fem.processing`'s public list, and the deprecated `shell_fem.Airfoil` and `shell_fem.Station` come straight from the geometry kernel. No public name or result changes (#259, closes #255).
 - **Fault logged (SO-008): the grid convergence index is wrong at very uneven refinement ratios.** When the coarse ratio is above about the square of the fine one, `grid_convergence_index` gives a wrong order and GCI (3.71 and 0.52% instead of 2.00 and 1.24% at ratios 1.3 and 2) or raises. Keep the ratios close until it is fixed. No stored GCI rests on such ratios. No code or result changes (#257, refs #256).
