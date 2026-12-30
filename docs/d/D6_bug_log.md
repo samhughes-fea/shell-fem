@@ -345,11 +345,12 @@ so run it on the coarse mesh.
 **Not covered:** the effect of the node plane on bending and on stresses, plies whose shear couples with stretch or bending
 (A₁₆, A₂₆, B₁₆, B₂₆ not zero, where B₆₆/A₆₆ is only an estimate), and spar caps with their nodes moved to z0. All walls here are isotropic layers.
 
-**Stored examples:** none puts mid-plane nodes under an unbalanced wall because of the old advice. Their unbalanced walls are the
-skin-and-cap stacks of Examples 20, 21, 29 to 32, 34 to 36 and 48, whose nodes are at mid-skin and which are listed above, and the
-taped wall of Example 45 (R6), and the thinned wall of Example 44, which is only pulled. The taped tube is smooth and on curved Quad8, and its twist under torque moves by 0.03% between the two
-factors. The sandwich panels of Example 23 are balanced; they are offset, as listed. The panels of Examples 24 and 25 come from
-data outside this repository and were not checked for balance.
+**Stored examples:** none puts mid-plane nodes under an unbalanced wall because of the old advice. Their
+unbalanced walls are the skin-and-cap stacks of Examples 20, 21, 29 to 32, 34 to 36 and 48, whose nodes are at
+mid-skin and which are listed above, and the taped wall of Example 45 (R6), and the thinned wall of Example 44,
+which is only pulled. The taped tube is smooth and on curved Quad8, and its twist under torque moves by 0.03%
+between the two factors. The sandwich panels of Example 23 are balanced; they are offset, as listed. The panels
+of Examples 24 and 25 come from data outside this repository and were not checked for balance.
 
 **Reproduce:** `tests/test_offset_corner_torsion.py`; the unbalanced walls are
 `test_an_unbalanced_tube_needs_its_nodes_at_z0_not_on_the_mid_plane` and `test_corners_of_unbalanced_walls`, on a slice one
