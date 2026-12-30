@@ -9,8 +9,9 @@ functions turn them into surface loads on the blade's shell elements:
   the skin of each span bay as a uniform traction plus the self-balanced traction that
   moves it from the skin centroid to that point.
 - ``add_sectional_torque``: twisting moment per unit span m(z) (N m/m about z), applied
-  as a tangential shear flow about the centroid of the skin in each bay, so it carries
-  no net force.
+  as a traction at right angles to the line from the skin centroid of each bay and
+  proportional to the distance from it, so it carries no net force. Off a circle part of
+  it pushes on the wall.
 - ``add_spanwise_pressure``: pressure p(z) (Pa) along the element normals of a set.
 - ``clamp_root``: every DOF of the root nodes fixed.
 
@@ -20,8 +21,8 @@ A bay is the part of the mesh between consecutive ``BladeMesh.span_positions`` (
 between distinct node z values when the blade has none). A uniform traction round the
 section acts at the skin centroid c of the bay, which on an aerofoil lies well aft of the
 pitch axis. ``add_sectional_force`` therefore adds, in each bay, a traction with no net
-force that carries the moment (a - c) x f of the offset to the application point a: a
-shear flow for the torque about z and an axial traction linear over the section for the
+force that carries the moment (a - c) x f of the offset to the application point a: the
+traction of ``add_sectional_torque`` for the torque about z and an axial traction linear over the section for the
 bending moments of an axial force. The resultant of the bay then matches a beam model
 with the force at a. The local distribution round the section is still a smeared one;
 use a pressure field where the chordwise distribution itself matters.
@@ -141,7 +142,7 @@ def add_sectional_force(load_case: LoadCase, blade, force_per_length: Distributi
     with P the skin area of the bay over its length (the mean perimeter), c the skin
     centroid, J and S its polar and second moments of area over the length, and
     m = (a - c) x f the moment that moves the force from c to the application point a.
-    The shear-flow term carries m_z and the axial term, with S g = (-m_y, m_x), carries
+    The e_z x r term carries m_z, as in ``add_sectional_torque``, and the axial term, with S g = (-m_y, m_x), carries
     the bending moments of an axial force; neither has a net force. So the bay's force
     is the integral of f over it, and its moment is that of f at a, wherever the section
     is uniform along the bay.
@@ -180,11 +181,18 @@ def add_sectional_force(load_case: LoadCase, blade, force_per_length: Distributi
 
 def add_sectional_torque(load_case: LoadCase, blade, torque_per_length: Distribution,
                          element_set: Union[str, Sequence[int]] = "skin") -> LoadCase:
-    """Apply a twisting moment per unit span m(z) (about +z) as a shear flow round the skin.
+    """Apply a twisting moment per unit span m(z) (about +z) as a traction e_z x r on the skin.
 
     In each bay the traction is m(z) e_z x (x - c) / J, with c the centroid of the skin
     of the bay and J its polar moment over its length. Its moment about z is m per unit
     span and, for m uniform along the bay, it has no net force.
+
+    This is not the shear flow of torsion, m / (2 A) along the wall. The traction stands
+    at right angles to the line from c, so it follows the wall only on a circle. Elsewhere
+    part of it acts normal to the wall: on an elliptical tube 21% of the torque at an aspect
+    ratio of 2 and 60% at 4, on a rectangular box 52% at 4. The total torque is right, but the
+    normal part bends the walls and distorts the section wherever the load acts, which
+    adds to the twist read there. Sections without ribs or webs are affected most.
     """
     m = _as_function(torque_per_length)
     for bay in span_bays(blade, element_set):

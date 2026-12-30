@@ -10,6 +10,7 @@ deleted. GitHub issues stays the live tracker.
 | [PR-001](#pr-001) | pre-processing | Kernel-mesh `build()` picks the laminate at the element centroid, not at the station the kernel's thickness and offset come from | Fixed (#206) | [#46](https://github.com/samhughes-fea/shell-fem/issues/46) |
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Fixed (#206) | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
 | [PR-003](#pr-003) | pre-processing | `SectionAddedMass` loses added mass when neighbouring normals point to opposite sides of the chord | Fixed (#247) | [#246](https://github.com/samhughes-fea/shell-fem/issues/246) |
+| [PR-004](#pr-004) | pre-processing | `add_sectional_torque` is described as a shear flow along the wall, but part of it pushes on the wall and distorts the section | Fixed (#268): description only, the load is unchanged | [#266](https://github.com/samhughes-fea/shell-fem/issues/266) |
 | [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Not a defect (#170) | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
 | [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
@@ -18,6 +19,7 @@ deleted. GitHub issues stays the live tracker.
 | [SO-006](#so-006) | solvers | Laminates offset from the nodes make closed sections too soft in torsion, at corners and on smooth skins of straight-edged elements, and refining makes it worse | Open: known limit, put the nodes at z0 = B66/A66 of each wall (the mid-plane if it is balanced) | [#248](https://github.com/samhughes-fea/shell-fem/issues/248) |
 | [SO-007](#so-007) | solvers | The singularity test solves models that can still move as a rigid body or a mechanism, and can refuse a sound mesh with very short elements | Fixed (#254) | [#252](https://github.com/samhughes-fea/shell-fem/issues/252) |
 | [SO-008](#so-008) | solvers | The grid convergence index gives a wrong observed order, or raises, when the coarse refinement ratio is above about the square of the fine one | Open | [#256](https://github.com/samhughes-fea/shell-fem/issues/256) |
+| [SO-009](#so-009) | solvers | A web that lands on foam is joined too stiffly in torsion, and neither the mesh nor the drilling factor shows it | Open: known limit of joining shells at shared nodes | [#267](https://github.com/samhughes-fea/shell-fem/issues/267) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -79,6 +81,33 @@ neighbouring points the terms between them cancel. Twist does not depend on the 
 
 **Status:** Fixed (#247). Neighbouring normals more than 90 degrees apart are refused, with the
 two points named (`tests/test_added_mass.py`).
+
+### PR-004
+
+**Symptom:** the description of `add_sectional_torque` calls the load a shear flow round the skin. The blade twists more under it
+than beam theory gives, inside the loaded stretch.
+
+**Affected versions:** the text of all versions up to 0.3.0. The load itself is as intended and does not change.
+
+**Cause:** the traction is m/J e_z × r, with r from the skin centroid. It follows the wall only on a circle. The part of the torque that
+acts normal to the wall is 21% on a 2 to 1 ellipse, 60% on a 4 to 1 ellipse and 52% on a 4 to 1 box; on the skin of Example 29's blade it is
+59% at the root, 72% at mid-span and 81% at the tip. The total torque is right, with no net force. The normal part bends the walls and distorts the section wherever the load
+acts. `add_sectional_force` uses the same traction to move its force to the application point.
+
+**Effect on results:**
+
+- *Example 29's blade, pitching moment alone:* the spar box turns by 0.040°, 0.092°, 0.188° and 0.165° at 3, 5, 9 and 10 m. Its twist rate under
+  a couple at the tip, integrated over the same moment, gives 0.017°, 0.044°, 0.148° and 0.161°. The tip closure takes the distortion out,
+  so the tip is within 3%, and the twist inboard is about twice the beam's. The stored aero and ULS twist of
+  Examples 29 to 32, 34 to 36 and 48, which share this blade and load, contains it between the clamp and the tip, and most likely at the tip where that is open (34 and 36). Those examples compare models under one load, so their comparisons stand. No stored number is wrong for the load
+  as applied.
+- *An elliptical tube without ribs* twists 53% more than under the wall's own shear flow ([V12](../v/V12_section_reference_cases.md)). Cases R2 and R3
+  therefore use `add_bredt_torque`, and R6 and the tube of Example 30 are circular: none is affected. Nor are the torsion cases of SO-006, which do not use this load.
+
+**Reproduce:** `tests/test_section_reference_cases.py::test_part_of_the_sectional_torque_pushes_on_an_elliptical_wall`. The blade's figures were a
+one-off run on Example 29's mesh at h = 0.2 m.
+
+**Status:** Fixed (#268): the docstrings, U3 and Example 29 say how the load is applied. The load is not changed.
 
 ## Solvers (SO)
 
@@ -467,6 +496,38 @@ from the separate gci package, which finds the root by bisection, once that is r
 stay here. That package also gives no order where no positive one fits the three values, where this function gives one that
 `in_asymptotic_range` rejects. One stored value would change for that reason: Example 45's coupled twist, which does not
 converge monotonically (order 7.0, GCI 0.002%), would have neither.
+
+### SO-009
+
+**Symptom:** a closed section with a web that ends on a foam core is too stiff in torsion. The answer does not move with the mesh or the
+drilling factor, so nothing warns of it.
+
+**Affected versions:** all. It is a limit of joining shells at shared nodes, not a coding error.
+
+**Effect on results:** GJ of a box, 1.0 by 0.3 m between the lines of its cap glass, with a web 0.3 m from the front, against its solid section
+(Saint-Venant warping). Glass has E = 26 GPa, foam 130 MPa, both ν = 0.3. Caps and rear wall are 6 mm glass, the walls ahead of
+x = 0.25 m are 1 mm glass on foam, and the web is 5 mm glass, 20 mm foam, 5 mm glass. Nodes are at z0 = B₆₆/A₆₆ of each wall
+([SO-006](#so-006)), so the node plane is not the cause.
+
+| The web ends on | Solid GJ | Shell / solid, h = 0.1 m | h = 0.02 m | h = 0.1 m, drilling factor 0.1 |
+|---|---|---|---|---|
+| 20 mm of foam inside the cap glass | 5.19 MN m² | 1.223 | 1.223 | 1.225 |
+| the cap glass | 6.30 MN m² | 0.992 | 0.992 | 0.994 |
+
+Curved Quad8 gives the same. The first solid is within 0.1% of a finer mesh, the second closer. The size of the error depends on the core's thickness and shear modulus and on how
+much shear flow the web carries, so 22% is no general figure.
+
+**Cause:** the shear flow of the web has to cross the foam to reach the cap glass. Shells that share a node pass it on directly, as
+if the web's glass ran through to the cap's. With the web's glass carried through the foam in the solid section, its GJ rises to
+6.41 MN m² and the shell is within 1% of it.
+
+**Stored examples:** none is known to have it. The webs of Examples 20, 21, 29 to 32, 34 to 36 and 48 land on solid laminate. In
+Example 23 they stand where the solid cap meets a foam-cored panel, so the cap's glass is there on one side; this was not
+measured. The webs of Examples 24 and 25 follow data outside this repository and were not checked.
+
+**Reproduce:** `tests/test_offset_corner_torsion.py::test_a_web_that_lands_on_foam_is_joined_too_stiffly`.
+
+**Status:** Open (#267): known limit. Compare such a joint with a solid section, or run the web through to the glass if the blade is built that way.
 
 ## Packaging (PK)
 

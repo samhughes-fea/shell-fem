@@ -265,6 +265,12 @@ aeroelastic code into shell loads, per span bay: `add_sectional_force`,
 tabulate a distribution and `clamp_root(blade)` for the root support. See
 [Example 29](../../examples/29_full_blade_loading/).
 
+The torque is not applied as a shear flow along the wall. Each point of the skin is pushed at right angles to the line from the skin
+centroid, in proportion to its distance. The total is right, but on a flat section most of the torque acts normal to the wall
+(60% on a 4 to 1 ellipse), which distorts the section where the load acts and changes the twist read there.
+`add_sectional_force` moves its force to the application point in the same way. To compare with a beam, read the twist away from the loaded
+stretch or at a rib or closed tip ([bug log PR-004](../d/D6_bug_log.md#pr-004)).
+
 ## Apply supports and constraints
 
 ```python

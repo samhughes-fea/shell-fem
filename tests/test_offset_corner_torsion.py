@@ -368,3 +368,44 @@ def test_corners_of_unbalanced_walls(side, mid_plane, z0):
     for drilling, expected in mid_plane.items():
         assert error(False, drilling) == pytest.approx(expected, abs=0.002)
         assert error(True, drilling) == pytest.approx(z0, abs=0.001)
+
+
+# ------------------------------------------------------------------ a web that ends on foam (bug log SO-009)
+@pytest.mark.parametrize("foam, ratio", [(20.0e-3, 1.219), (0.0, 0.992)])
+def test_a_web_that_lands_on_foam_is_joined_too_stiffly(foam, ratio):
+    """Shared nodes pass the web's shear flow straight to the cap glass; the solid passes it through ``foam``.
+
+    The solid's coarse grid is 0.4% too stiff with the foam: SO-009 gives 1.223 on a finer one.
+    """
+    Gg, Gf = (E / (2.0 * (1.0 + nu)) for E, nu in (GLASS, FOAM))
+    top, cap, thin, front, web_x, front_end = 0.153, 6e-3, 1e-3, -3e-3, 0.3, 0.25   # outer faces at front and +-top
+    rear, inner = 1.003, top - cap - foam
+
+    def G(x, y):
+        a, b, w = abs(y), np.minimum(top - abs(y), x - front), abs(x - web_x)
+        ahead = np.select([b < thin, b < cap + foam], [Gg, Gf], 0.0)
+        behind = np.select([(a > top - cap) | (x > rear - cap), a > inner], [Gg, Gf], 0.0)
+        return np.where((w < 15e-3) & (a < inner), np.where(w < 10e-3, Gf, Gg), np.where(x < front_end, ahead, behind))
+
+    solid = solid_gj([front, front + thin, front + cap + foam, front_end, rear - cap, rear]
+                     + [web_x + s * d for s in (-1, 1) for d in (10e-3, 15e-3)],
+                     [s * y for s in (-1, 1) for y in (top, top - thin, top - cap, inner)], G)
+
+    def wall(*layers):
+        """Plies from the outside in, and the depth of its z0 plane below the outer face."""
+        plies = [_ply(*material, t) for material, t in layers if t > 0.0]
+        abd = np.asarray(integrate_abd(Laminate(plies, "wall")))
+        z0 = abd[2, 5] / abd[2, 2]
+        return Laminate(plies, "wall", offset=-z0), 0.5 * sum(t for _, t in layers) + z0
+
+    (thick, d1), (nose, d2), (back, d3) = wall((GLASS, cap), (FOAM, foam)), wall((GLASS, thin), (FOAM, cap + foam - thin)), wall((GLASS, cap))
+    web, _ = wall((GLASS, 5e-3), (FOAM, 20e-3), (GLASS, 5e-3))
+    y, yn, x0, x1 = top - d1, top - d2, front + d2, rear - d3
+    walls = [((x0, -yn), (x0, yn), nose, (1, 0)), ((x1, -y), (x1, y), back, (-1, 0)), ((web_x, -y), (web_x, y), web, (1, 0))]
+    for s in (-1, 1):                                             # a short strip joins the two node planes at the step
+        for p, q, laminate in (((x0, yn), (front_end - 0.02, yn), nose), ((front_end - 0.02, yn), (front_end, y), nose),
+                               ((front_end, y), (web_x, y), thick), ((web_x, y), (x1, y), thick)):
+            walls.append(((p[0], s * p[1]), (q[0], s * q[1]), laminate, (0, -s)))
+    for h, drilling in ((0.1, 1e-3), (0.02, 1e-3), (0.1, 0.1)):
+        found = slice_gj(walls, h, kinematics=FSDTModel("equilibrium"), drilling_factor=drilling) / solid
+        assert found == pytest.approx(ratio, abs=0.003)

@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from shell_fem.pre_processing.load_library.blade_loads import add_sectional_torque
 from shell_fem.pre_processing.load_library.load_case import LoadCase
 from shell_fem.verification import section_reference_cases as rc
 
@@ -94,6 +95,28 @@ def test_bredt_torque_carries_the_torque_and_no_force():
     result = rc._run(blade, rc.add_bredt_torque(LoadCase("mz"), blade, 1000.0))
     assert result.applied_load[5] == pytest.approx(1000.0 * rc.TUBE["length"], rel=0.01)
     assert np.all(np.abs(result.applied_load[:3]) < 1.0)
+
+
+def test_part_of_the_sectional_torque_pushes_on_an_elliptical_wall():
+    """PR-004: ``add_sectional_torque`` is m/J e_z x r, so this ellipse takes 22% of it normal to the wall and ovalises."""
+    pytest.importorskip("implicit_geometry_kernel")
+    blade = rc.tube_blade("straight", "aluminium", 0.1)
+    load = add_sectional_torque(LoadCase("r"), blade, lambda z: 1000.0)
+    pushed = total = 0.0
+    for part in load.tractions:
+        for e in part.element_ids:
+            element = blade.mesh.element(e)
+            for xi, eta, w in element.load_rule():
+                x, n = np.asarray(element.global_coordinates(xi, eta)), element.point_frame(xi, eta)[2]
+                t, dA = np.asarray(part.traction(x)), element.jacobian(xi, eta)[1] * w
+                along_normal = (t @ n) * n
+                pushed += dA * (x[0] * along_normal[1] - x[1] * along_normal[0])
+                total += dA * (x[0] * t[1] - x[1] * t[0])
+    assert total == pytest.approx(1000.0 * rc.TUBE["length"], rel=1e-6)
+    assert pushed / total == pytest.approx(0.224, abs=0.005)
+    result, flow = rc._run(blade, load), rc._run(blade, rc.add_bredt_torque(LoadCase("mz"), blade, 1000.0))
+    assert result.applied_load[5] == pytest.approx(flow.applied_load[5], rel=0.01)
+    assert result.tip_twist / flow.tip_twist == pytest.approx(1.53, abs=0.03)
 
 
 def test_pretwist_softens_the_elliptical_tube_in_torsion_and_couples_extension(straight_tube):

@@ -54,12 +54,14 @@ consecutive `BladeMesh.span_positions`:
   axis (x = y = 0) by default or any `point=(x, y)` or function of z. On the bay's skin it
   becomes a uniform traction f/P, where P is the bay's skin perimeter (skin area / bay
   length), plus a traction with no net force that carries the moment (a − c) × f of
-  moving the force from the skin centroid c to a: a shear flow for the torque about z and
+  moving the force from the skin centroid c to a: the traction below for the torque about z and
   an axial traction linear over the section for the bending moments of an axial force.
   The bay's resultant is then f times the bay length, acting at a.
-- **Moment per unit span m(z)** about z becomes the shear flow of a thin closed section,
-  a traction m/J · ẑ × (x − c) about the bay's skin centroid c, with J = ∮ r² ds over
-  the skin. It adds no net force and a moment of exactly m per unit length.
+- **Moment per unit span m(z)** about z becomes a traction
+  m/J · ẑ × (x − c) about the bay's skin centroid c, with J = ∮ r² ds over
+  the skin. It adds no net force and a moment of exactly m per unit length. It is not a
+  shear flow along the wall: it stands at right angles to the line from c, so part of it pushes on the skin
+  and distorts the section.
 
 In this blade the skin centroid lies about 0.17 m aft of the pitch axis at the root
 (near 47 % chord). Before the application point was added, the force acted there, and
@@ -93,6 +95,11 @@ position. The aero twist grows nose-down along the span and levels off over the 
 half metre, where the tip closure keeps the section from warping. The small nose-up
 twist near the root is most likely local to the clamp, which stops the root section
 warping; this is not checked.
+
+Between the clamp and the tip closure the twist includes distortion of the section by the sectional torque, which pushes on the skin
+as well as along it. Under the pitching moment alone the spar box turns by 0.040° at 3 m, 0.092° at 5 m and 0.165° at the tip,
+where beam theory with this blade's own torsional stiffness gives 0.017°, 0.044° and 0.161°. So the tip twist is within 3% of the
+beam's for that moment, and the twist inboard is about twice it ([bug log PR-004](../../docs/d/D6_bug_log.md#pr-004)).
 
 The ULS combination buckles at a load factor of 1.58. The mode sits in the suction-side
 skin and spar cap over the first 2 m, where the flapwise bending compression is
