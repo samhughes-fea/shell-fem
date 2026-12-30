@@ -99,7 +99,7 @@ class ModelChecker:
         return report
 
     def soft_core_issue(self, mesh) -> Optional[ModelIssue]:
-        """The ``soft_core_shear`` warning of :meth:`check` alone, or None.
+        """The ``soft_core_shear`` warning of ``check`` alone, or None.
 
         It names the shell elements whose fixed FSDT shear factor (5/6 by default) is more
         than ``soft_core_ratio`` times the energy-consistent one,
