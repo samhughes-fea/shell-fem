@@ -18,7 +18,7 @@ deleted. GitHub issues stays the live tracker.
 | [SO-005](#so-005) | solvers | Reference case R6 leaves the glass wall out under the tape | Fixed (#199) | [#198](https://github.com/samhughes-fea/shell-fem/issues/198) |
 | [SO-006](#so-006) | solvers | Laminates offset from the nodes make closed sections too soft in torsion, at corners and on smooth skins of straight-edged elements, and refining makes it worse | Open: known limit, put the nodes at z0 = B66/A66 of each wall (the mid-plane if it is balanced) | [#248](https://github.com/samhughes-fea/shell-fem/issues/248) |
 | [SO-007](#so-007) | solvers | The singularity test solves models that can still move as a rigid body or a mechanism, and can refuse a sound mesh with very short elements | Fixed (#254) | [#252](https://github.com/samhughes-fea/shell-fem/issues/252) |
-| [SO-008](#so-008) | solvers | The grid convergence index gives a wrong observed order, or raises, when the coarse refinement ratio is above about the square of the fine one | Open | [#256](https://github.com/samhughes-fea/shell-fem/issues/256) |
+| [SO-008](#so-008) | solvers | The grid convergence index gives a wrong observed order, or raises, when the coarse refinement ratio is above about the square of the fine one | Fixed (#271) | [#256](https://github.com/samhughes-fea/shell-fem/issues/256) |
 | [SO-009](#so-009) | solvers | A web that lands on foam is joined too stiffly in torsion, and neither the mesh nor the drilling factor shows it | Open: known limit of joining shells at shared nodes | [#267](https://github.com/samhughes-fea/shell-fem/issues/267) |
 | [SO-010](#so-010) | solvers | The default FSDT shear factor of 5/6 makes foam-cored sandwich walls too stiff in shear, so they bend too little and buckle too late | Open: warned of (#270); the default is unchanged, use `FSDTModel("equilibrium")` | [#269](https://github.com/samhughes-fea/shell-fem/issues/269) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
@@ -461,7 +461,7 @@ balance, now raises: hold its six rigid-body motions.
 **Symptom:** `grid_convergence_index` gives a wrong observed order, extrapolated value and GCI, or raises
 `ValueError: math domain error`, when the coarse refinement ratio r32 is above about the square of the fine one, r21².
 
-**Affected versions:** 0.3.0 and `main`, since #29. `MeshConvergenceStudy` and `blade_convergence_study` use the
+**Affected versions:** 0.3.0, since #29. `MeshConvergenceStudy` and `blade_convergence_study` use the
 same function. 0.1.0 and 0.2.0 have no GCI.
 
 **Effect on results:** on exact data φ = 1 + 0.01 hᵖ:
@@ -486,19 +486,30 @@ No stored result is affected. Every stored GCI has ln r32 / ln r21 of 1.32 or le
 from shell_fem.processing.diagnostics import grid_convergence_index
 
 h = [1.0, 1.3, 2.6]
-grid_convergence_index(h, [1.0 + 0.01 * x**2 for x in h]).order  # 3.71, not 2.00
+grid_convergence_index(h, [1.0 + 0.01 * x**2 for x in h]).order  # 3.71 in 0.3.0; 2.00
 ```
 
-**Cause:** p is found by the fixed-point iteration that {cite:t}`celik2008` suggest ([R11](../r/R11_grid_convergence.md)).
+**Root cause:** p was found by the fixed-point iteration that {cite:t}`celik2008` suggest ([R11](../r/R11_grid_convergence.md)).
 Its slope at the root grows with ln r32 / ln r21 and passes 1 at a value between 2 and 3 that depends on p. Above that the
-iteration moves away from the root. After 200 steps the function returns the last value without checking that it settled,
+iteration moves away from the root. After 200 steps the function returned the last value without checking that it settled,
 or the order has grown until a power overflows.
 
-**Status:** Open. Until it is fixed, keep the two ratios close, with r32 below r21². The planned fix takes the calculation
-from the separate gci package, which finds the root by bisection, once that is released; `mesh_size` and the public names
-stay here. That package also gives no order where no positive one fits the three values, where this function gives one that
-`in_asymptotic_range` rejects. One stored value would change for that reason: Example 45's coupled twist, which does not
-converge monotonically (order 7.0, GCI 0.002%), would have neither.
+**Fix:** `_observed_order` in `processing/diagnostics/gci.py` keeps the iteration where it settles on a root of the equation, so
+those results do not change by a digit. Where it does not and a positive order fits, that order is found by bisection. Where it does
+not settle and no positive order fits, the order and the GCI are nan instead of a last value or an error.
+
+**Verification:** `tests/test_mesh_convergence.py::test_gci_recovers_the_order_at_uneven_refinement_ratios` (five orders, five pairs of ratios,
+both signs; 29 of its 50 cases failed before the fix). All of 30,000 random exact cases (r21 from 1.1 to 2.5, r32 from 1.1 to 4, p from 0.5 to 5) now give the
+right order. The stored orders, GCIs and extrapolated values of Examples 40 and 45 come out identical from their stored inputs.
+
+**Why the tests missed it:** they had three pairs of ratios, none with r32 above r21².
+
+**Similar code:** the separate gci package has the same iteration in its 0.2.0. No other copy is in this repository.
+
+**Check that now catches it:** the test above.
+
+**Status:** Fixed (#271). Taking the calculation from the gci package, once that is released with its own fix, stays possible. That package gives no order wherever no
+positive one fits, which would remove Example 45's coupled twist order (7.0, GCI 0.002%); this fix keeps it.
 
 ### SO-009
 

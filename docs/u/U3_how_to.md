@@ -446,8 +446,8 @@ convergence index (Celik et al. 2008) of every result through
 [Example 30](../../examples/30_mesh_convergence/) and
 [verification](../v/V8_mesh_convergence.md).
 
-Keep the refinement ratios close to each other. If the coarse ratio is above about the square of the fine one, such as 2 and
-1.3, the order and the GCI can be wrong or the function raises ([SO-008](../d/D6_bug_log.md#so-008)).
+Keep the refinement ratios close to each other. In version 0.3.0, if the coarse ratio is above about the square of the fine one,
+such as 2 and 1.3, the order and the GCI can be wrong or the function raises ([SO-008](../d/D6_bug_log.md#so-008)).
 
 ## Run a geometrically nonlinear analysis
 
