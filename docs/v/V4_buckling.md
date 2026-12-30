@@ -83,6 +83,17 @@ buckling pressure in MPa:
 At 4 m the dead load twists the tube off, (R7.5) gives 4.15; a long tube under fluid pressure flattens at
 E' h³ / (4 R³) = 19.2.
 
+Box under outside pressure, 0.2 by 0.05 m, 2 mm skin, 4 m long, clamped at one end, Quad4. Springs straight across the short side stand for a
+130 MPa foam and carry 76% of the pressure. First factor in kPa:
+
+| Box | Dead | Follower |
+|---|---|---|
+| Empty | 333.5 | 457.8 |
+| Springs in K only | 464.8 | 513.1 |
+| Springs in K and in K_g (`extra_geometric_stiffness`) | 333.4 | 457.6 |
+
+The first mode moves the section as a whole, so the springs must not change it.
+
 ## Findings
 
 - **Fluid pressure needs `pressure="follower"`.** As a dead load it reads up to a third too high on short tubes and far too low on long ones
