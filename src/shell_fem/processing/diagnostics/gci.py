@@ -18,7 +18,8 @@ bisection where that does not settle, as at r32 well above r21^2. s < 0
 means the result oscillates between meshes; the estimate is then less reliable and the
 result says so. When e21 and e32 are both within ``max(atol, rtol |phi|)`` the result has
 converged (a quantity fixed by equilibrium, or zero by symmetry) and GCI is zero; when only
-one of them is, the order is undefined and the result holds nan.
+one of them is, the order is undefined and the result holds nan. It also does when no
+positive order fits the three values and the iteration does not settle.
 
 ``asymptotic_ratio`` is GCI32 / (r21^p GCI21) on absolute differences. It is exactly 1
 when the three values follow phi_0 + C h^p, so with an observed order it is 1 whenever a

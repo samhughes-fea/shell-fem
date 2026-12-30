@@ -45,7 +45,8 @@ of the fine mesh is
 
 $s < 0$ means the result oscillates between meshes. The asymptotic ratio
 $\mathrm{GCI}_{32} / (r_{21}^p\,\mathrm{GCI}_{21})$ on absolute differences is exactly 1
-when the three values follow $\phi_0 + C h^p$; far from 1, no positive order fits.
+when the three values follow $\phi_0 + C h^p$; far from 1, no positive order fits. The order
+and the GCI are then what the iteration settles on, or nan if it does not settle.
 
 ## 4. Algorithm
 
