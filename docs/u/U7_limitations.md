@@ -45,6 +45,10 @@
   across a panel in shear, or use DKQ, `tri6` or `quad8_curved`.
 - Tri3 is markedly stiffer than Quad4 on the same mesh; use it to fill regions that
   cannot take quads.
+- **On a sandwich wall use `FSDTModel("equilibrium")`, not the default shear factor of 5/6.** The default lets the stiff faces hide the soft
+  core: a 0.5 m panel with 3 mm glass faces buckles at 1.35 times the right load with 5 mm of foam and at 4.9 times with 40 mm.
+  `LinearBucklingRunner` and `ModelChecker` warn of it, a static solve does not ([bug log SO-010](../d/D6_bug_log.md#so-010)). Face wrinkling, shorter than the
+  wall is thick, is in no shell model.
 - **In a closed section that twists, put the nodes of each wall where its shear flow acts, at z0 = B₆₆/A₆₆.** That is the mid-plane
   only if the wall is balanced through its thickness ([how to](U3_how_to.md#offset-the-reference-surface)). With the
   nodes on the outer face and the laminates offset inward, a sandwich box with a 40 mm core is 6.9% too
