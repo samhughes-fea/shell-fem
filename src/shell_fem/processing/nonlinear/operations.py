@@ -260,18 +260,23 @@ class AssembleFollowerPressure:
     the material. Its sign follows the element normal, as for the dead pressure: on
     the undeformed mesh a flat or isoparametric element gets the dead pressure's load.
 
+    The mesh may hold layered solids, as long as the pressure is on shells.
+
     ``run(state)`` returns ``(f_p, K_p)`` for unit load factor; ``active`` is False
     when the load case has no pressure.
     """
 
     def __init__(self, mesh: FEAMesh, load_case: LoadCase):
-        check_nonlinear_mesh(mesh)
         self.n_dof = mesh.n_dof
         self.sparse = HAVE_SCIPY
         row = {n: i for i, n in enumerate(mesh.node_ids)}
         by_type: dict = {}
         for element in mesh.elements:
             if load_case.has_pressure(element.element_id):
+                if getattr(element, "IS_SOLID", False):
+                    raise GeometricNonlinearityNotImplemented(
+                        f"element {element.element_id} is a layered solid; a follower pressure acts on shells only "
+                        "(give add_pressure their element_ids)")
                 by_type.setdefault(type(element), []).append(element)
         self._groups = []
         rows, cols = [], []
@@ -317,11 +322,10 @@ class AssembleFollowerPressure:
                 S1, S2 = batch_skew(g1), batch_skew(g2)  # (E, g, 3, 3)
                 K_e = (np.einsum("eg,ga,gb,egij->eaibj", P, N, dN[:, 1], S1)
                        - np.einsum("eg,ga,gb,egij->eaibj", P, N, dN[:, 0], S2))
-                vals.append(K_e.reshape(len(dofs), -1))
+                vals.append(K_e.ravel())  # flat: element types differ in size
         if not tangent:
             return f, None
         v = np.concatenate(vals) if vals else np.zeros(0)
-        v = v.ravel()
         if self.sparse:
             return f, _sp.csr_matrix((v, (self._rows, self._cols)), shape=(self.n_dof, self.n_dof))
         K = np.zeros((self.n_dof, self.n_dof))

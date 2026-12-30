@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import warnings
 from dataclasses import dataclass
-from typing import Dict, Iterator, Optional, Sequence
+from typing import Any, Callable, Dict, Iterator, Optional, Sequence
 
 import numpy as np
 
@@ -108,7 +108,9 @@ class BladeStaticRunner:
     optionally, ``span_positions``). ``root_point`` defaults to the pitch axis at the
     root, (0, 0, z_root). ``buckling_modes`` > 0 also runs linear buckling of every case
     and combination named in ``buckling_cases`` (all of them by default); each one
-    scales its own reference load. ``failure_criterion`` (a laminate-constitutive-model
+    scales its own reference load. ``buckling_pressure`` and
+    ``buckling_extra_geometric_stiffness`` go to ``LinearBucklingRunner`` as its ``pressure``
+    ("dead" by default, or "follower") and ``extra_geometric_stiffness``. ``failure_criterion`` (a laminate-constitutive-model
     ``FailureCriterion``) adds the ply failure field of every case and combination.
     """
 
@@ -123,7 +125,11 @@ class BladeStaticRunner:
         buckling_cases: Optional[Sequence[str]] = None,
         linear_solver: Optional[LinearSystemSolver] = None,
         failure_criterion=None,
+        buckling_pressure: str = "dead",
+        buckling_extra_geometric_stiffness: Optional[Callable[[SolutionResult], Any]] = None,
     ):
+        if buckling_pressure not in ("dead", "follower"):
+            raise ValueError("buckling_pressure must be 'dead' or 'follower'")
         if isinstance(load_cases, LoadCase):
             load_cases = [load_cases]
         self.blade = blade
@@ -142,6 +148,8 @@ class BladeStaticRunner:
             raise KeyError(f"buckling_cases names unknown load cases or combinations {unknown}")
         self.linear_solver = linear_solver
         self.failure_criterion = failure_criterion
+        self.buckling_pressure = buckling_pressure
+        self.buckling_extra_geometric_stiffness = buckling_extra_geometric_stiffness
         self._results: Optional[BladeStaticResults] = None
 
     def _stations(self) -> Optional[np.ndarray]:
@@ -181,7 +189,9 @@ class BladeStaticRunner:
             buckling = None
             if self.buckling_modes > 0 and (self.buckling_cases is None or name in self.buckling_cases):
                 buckling = LinearBucklingRunner(mesh, self.bcs, by_name[name], n_modes=self.buckling_modes,
-                                                linear_solver=self.linear_solver).execute().get_results()
+                                                linear_solver=self.linear_solver, pressure=self.buckling_pressure,
+                                                extra_geometric_stiffness=self.buckling_extra_geometric_stiffness,
+                                                ).execute().get_results()
             sections = None if cuts is None else cuts.integrate(solution, by_name[name])
             failure = None
             if self.failure_criterion is not None:

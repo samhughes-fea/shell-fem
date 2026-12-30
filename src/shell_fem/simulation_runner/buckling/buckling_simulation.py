@@ -42,22 +42,25 @@ class BucklingResult:
         return int(self.load_factors.size)
 
 
-def linear_buckling(mesh, bcs: BoundaryConditions, load_case: LoadCase, n_modes: int = 1) -> BucklingResult:
+def linear_buckling(mesh, bcs: BoundaryConditions, load_case: LoadCase, n_modes: int = 1,
+                    pressure: str = "dead") -> BucklingResult:
     """Buckling load factors of a shell mesh under ``load_case``.
 
     ``mesh`` is an ``FEAMesh`` or a blade mesh (its ``.mesh`` is used). The
     reference load is solved linearly, its membrane forces form the geometric
     stiffness, and (K + λ Kg) φ = 0 supplies the factors. ``n_modes`` is how
-    many positive factors to return, lowest first.
+    many positive factors to return, lowest first. ``pressure="follower"`` lets the
+    pressure turn with the surface (``LinearBucklingRunner``); by default it is dead.
     """
     with stage("shell_fem", "shell_buckling"):
-        return _linear_buckling(mesh, bcs, load_case, n_modes)
+        return _linear_buckling(mesh, bcs, load_case, n_modes, pressure)
 
 
-def _linear_buckling(mesh, bcs: BoundaryConditions, load_case: LoadCase, n_modes: int) -> BucklingResult:
+def _linear_buckling(mesh, bcs: BoundaryConditions, load_case: LoadCase, n_modes: int,
+                     pressure: str) -> BucklingResult:
     shell = as_shell_mesh(mesh)
     eigen = SolveBucklingEigenproblem(n_modes)
-    results = LinearBucklingRunner(shell, bcs, load_case, eigensolver=eigen).execute().get_results()
+    results = LinearBucklingRunner(shell, bcs, load_case, eigensolver=eigen, pressure=pressure).execute().get_results()
     if len(results) < n_modes:
         raise ValueError(f"only {len(results)} positive buckling factors; requested {n_modes}")
     modes = np.column_stack([m.displacements for m in results]) if len(results) else np.zeros((shell.n_dof, 0))
