@@ -269,7 +269,7 @@ The torque is not applied as a shear flow along the wall. Each point of the skin
 centroid, in proportion to its distance. The total is right, but on a flat section most of the torque acts normal to the wall
 (60% on a 4 to 1 ellipse), which distorts the section where the load acts and changes the twist read there.
 `add_sectional_force` moves its force to the application point in the same way. To compare with a beam, read the twist away from the loaded
-stretch or at a rib or closed tip ([bug log PR-004](../d/D6_bug_log.md#pr-004)).
+stretch or at a rib or closed tip. Reading it at the web feet rather than over the whole skin reduces the effect, but does not remove it ([bug log PR-004](../d/D6_bug_log.md#pr-004)).
 
 ## Apply supports and constraints
 

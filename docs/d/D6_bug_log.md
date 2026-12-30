@@ -98,7 +98,9 @@ acts. `add_sectional_force` uses the same traction to move its force to the appl
 
 - *Example 29's blade, pitching moment alone:* the spar box turns by 0.040°, 0.092°, 0.188° and 0.165° at 3, 5, 9 and 10 m. Its twist rate under
   a couple at the tip, integrated over the same moment, gives 0.017°, 0.044°, 0.148° and 0.161°. The tip closure takes the distortion out,
-  so the tip is within 3%, and the twist inboard is about twice the beam's. The stored aero and ULS twist of
+  so the tip is within 3%, and the twist inboard is about twice the beam's.
+  A rigid fit to the whole section, as `tip_twist` and the example's figure use, reads more: 0.067° and 0.127° at 3 and 5 m, about three times the beam's or more.
+  Reading at the web feet reduces the effect but does not remove it. The stored aero and ULS twist of
   Examples 29 to 32, 34 to 36 and 48, which share this blade and load, contains it between the clamp and the tip, and most likely at the tip where that is open (34 and 36). Those examples compare models under one load, so their comparisons stand. No stored number is wrong for the load
   as applied.
 - *An elliptical tube without ribs* twists 53% more than under the wall's own shear flow ([V12](../v/V12_section_reference_cases.md)). Cases R2 and R3
