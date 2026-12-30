@@ -8,7 +8,7 @@ Saint-Venant warping problem of the solid cross-section on quadratic elements, w
 import numpy as np
 import pytest
 
-from laminate_constitutive_model import CLPTModel, FSDTModel, Laminate
+from laminate_constitutive_model import CLPTModel, FSDTModel, Laminate, integrate_abd
 
 from shell_fem import BoundaryConditions, FEAMesh
 from shell_fem.processing.static import ConstraintEliminator, GlobalAssembler
@@ -161,7 +161,7 @@ def test_the_solid_section_has_the_gj_of_a_square_bar():
 
 
 def test_mid_plane_nodes_give_the_solid_sections_torsion_stiffness(solid_box):
-    """The remedy for SO-006: within 0.7%, on a coarse or a fine mesh, with either shear stiffness."""
+    """The remedy for SO-006 on balanced walls: within 0.7%, on a coarse or a fine mesh, with either shear stiffness."""
     for h in (0.25, 0.025):
         for shear in (5.0 / 6.0, "equilibrium"):
             ratio = slice_gj(sandwich_box(0.040, 0.5), h, kinematics=FSDTModel(shear)) / solid_box
@@ -297,3 +297,74 @@ def test_mid_plane_nodes_or_shared_normals_cure_a_smooth_offset_skin(solid_ellip
     assert -0.007 < ellipse_error(solid_ellipse, "quad4", kinematics, outer=False) < 0.0
     for drilling in (1e-3, 1e-6):
         assert -0.007 < ellipse_error(solid_ellipse, "quad4_curved", kinematics, shared=True, drilling_factor=drilling) < 0.0
+
+
+# ------------------------------------------------------------------ unbalanced walls: nodes on the plane of the shear flow
+GLASS, FOAM, FOAM_CORE, WALL = (26.0e9, 0.3), (130.0e6, 0.3), 20.0e-3, 26.0e-3
+THICK_OUTSIDE, BALANCED, THICK_INSIDE = (5e-3, 1e-3), (3e-3, 3e-3), (1e-3, 5e-3)   # outer and inner skin
+
+
+def _wall(skins, on_z0):
+    """The sandwich, plies from the outside in (inward normal), and the node plane's height above its mid-plane."""
+    plies = [_ply(*GLASS, skins[0]), _ply(*FOAM, FOAM_CORE), _ply(*GLASS, skins[1])]
+    abd = np.asarray(integrate_abd(Laminate(plies, "wall")))
+    z0 = abd[2, 5] / abd[2, 2] if on_z0 else 0.0
+    return Laminate(plies, "wall", offset=-z0), z0
+
+
+def _layer_moduli(depth, skins):
+    Gg, Gf = (E / (2.0 * (1.0 + nu)) for E, nu in (GLASS, FOAM))
+    return np.select([depth < d for d in (skins[0], skins[0] + FOAM_CORE, WALL)], [Gg, Gf, Gg], 0.0)
+
+
+def tube_error(skins, on_z0, element, drilling, shared=False, n=32, radius=0.5):
+    laminate, z0 = _wall(skins, on_z0)
+    angle = 2.0 * np.pi * np.arange(n) / n
+    normals = np.column_stack([np.cos(angle), np.sin(angle)])
+    points = (radius - z0) * normals
+    walls = [(points[i - 1], points[i], laminate, -(normals[i - 1] + normals[i])) for i in range(n)]
+    r = radius + WALL / 2 - np.array([0.0, skins[0], skins[0] + FOAM_CORE, WALL])
+    exact = np.pi / 2 * np.sum(_layer_moduli(radius + WALL / 2 - 0.5 * (r[1:] + r[:-1]), skins) * (r[:-1] ** 4 - r[1:] ** 4))
+    return slice_gj(walls, 1.0, element, FSDTModel("equilibrium"), drilling_factor=drilling,
+                    directors=(lambda p: (*-p / np.linalg.norm(p), 0.0)) if shared else None) / exact - 1.0
+
+
+@pytest.mark.parametrize("element, drilling, error", [
+    ("quad4", 1e-3, -0.128), ("quad4", 0.1, -0.013), ("quad8", 1e-3, -0.263), ("quad8", 0.1, -0.022)])
+def test_an_unbalanced_tube_needs_its_nodes_at_z0_not_on_the_mid_plane(element, drilling, error):
+    """Straight edges, 32 round: the last 1.2% is the polygon's smaller area."""
+    assert tube_error(THICK_OUTSIDE, False, element, drilling) == pytest.approx(error, abs=0.002)
+    assert tube_error(THICK_OUTSIDE, True, element, drilling) == pytest.approx(-0.0115, abs=0.001)
+
+
+def test_shared_normals_cure_an_unbalanced_tube_on_either_plane():
+    for on_z0 in (False, True):
+        assert tube_error(THICK_OUTSIDE, on_z0, "quad4_curved", 1e-3, shared=True) == pytest.approx(-0.0115, abs=0.001)
+
+
+@pytest.mark.parametrize("side, mid_plane, z0", [
+    (THICK_OUTSIDE, {1e-3: -0.090, 0.1: -0.068}, -0.006),         # the same wall all round: cured
+    (BALANCED, {1e-3: -0.023, 0.1: -0.010}, 0.022),               # the skins do not line up at the corner,
+    (THICK_INSIDE, {1e-3: 0.028, 0.1: 0.055}, 0.125),             # which no shell model sees
+])
+def test_corners_of_unbalanced_walls(side, mid_plane, z0):
+    """A 1.0 x 0.4 m box, top and bottom with the thick skin outside, against the solid section."""
+    top, (W, H) = THICK_OUTSIDE, (1.0, 0.4)
+
+    def G(x, y):
+        dx, dy = W / 2 - abs(x), H / 2 - abs(y)
+        return np.where(dy <= dx, _layer_moduli(dy, top), _layer_moduli(dx, side))   # mitred corner
+
+    depths = sorted({d for s in (top, side) for d in (0.0, s[0], s[0] + FOAM_CORE, WALL)})
+    solid = solid_gj([s * (W / 2 - d) for s in (-1, 1) for d in depths], [s * (H / 2 - d) for s in (-1, 1) for d in depths], G)
+
+    def error(on_z0, drilling):
+        (flat, zt), (upright, zs) = _wall(top, on_z0), _wall(side, on_z0)
+        a, b = (W - WALL) / 2 - zs, (H - WALL) / 2 - zt                              # nodes where the planes cross
+        walls = [((-a, s * b), (a, s * b), flat, (0, -s)) for s in (-1, 1)]
+        walls += [((s * a, -b), (s * a, b), upright, (-s, 0)) for s in (-1, 1)]
+        return slice_gj(walls, 0.02, kinematics=FSDTModel("equilibrium"), drilling_factor=drilling) / solid - 1.0
+
+    for drilling, expected in mid_plane.items():
+        assert error(False, drilling) == pytest.approx(expected, abs=0.002)
+        assert error(True, drilling) == pytest.approx(z0, abs=0.001)

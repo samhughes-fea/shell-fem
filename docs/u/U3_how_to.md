@@ -196,9 +196,22 @@ measured from that surface ([U4](U4_conventions.md)).
 In a closed section that twists, do not put the nodes on the outer face and offset the laminates. The section
 comes out too soft, and **a finer mesh makes it worse**: by 3 to 7% on sandwich boxes and 7 to 27% on a smooth ellipse of
 straight-edged elements, and by up to 29% with `FSDTModel("equilibrium")`, which shows the loss that the default factor 5/6 partly
-hides on a sandwich. Put the nodes on the wall mid-planes. On a smooth skin only, `directors=` with one normal per node is the alternative
+hides on a sandwich. Put the nodes of each wall at z0 (below). On a smooth skin only, `directors=` with one normal per node is the alternative
 ([U7](U7_limitations.md), [bug log SO-006](../d/D6_bug_log.md#so-006)).
 :::
+
+The right node plane for torsion is where the wall's shear flow acts, z0 = B₆₆/A₆₆. It is the mid-plane if the wall is balanced through its
+thickness, and 6.5 mm away in a 26 mm sandwich with skins of 5 and 1 mm. With the matrix taken about the mid-plane:
+
+```python
+abd = integrate_abd(laminate)          # laminate.offset == 0, from laminate_constitutive_model
+z0 = abd[2, 5] / abd[2, 2]             # height above the mid-plane, along the element normal
+laminate = laminate.with_offset(-z0)   # and move the nodes by +z0 along the normal
+```
+
+Where two walls meet at an angle, put the node where their z0 planes cross. To look for a wrong node plane, solve a torsion load on a coarse mesh with
+`drilling_factor` 1e-3 and 0.1: a twist that moves by more than about 1% means the nodes are off z0. A twist that does not move does
+not prove they are right. It misses offset spar caps, for example.
 
 ## Apply loads
 

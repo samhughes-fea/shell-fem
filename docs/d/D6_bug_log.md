@@ -15,7 +15,7 @@ deleted. GitHub issues stays the live tracker.
 | [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
 | [SO-004](#so-004) | solvers | Curved shell elements give wrong natural frequencies when the laminate is offset | Fixed (#195) | [#194](https://github.com/samhughes-fea/shell-fem/issues/194) |
 | [SO-005](#so-005) | solvers | Reference case R6 leaves the glass wall out under the tape | Fixed (#199) | [#198](https://github.com/samhughes-fea/shell-fem/issues/198) |
-| [SO-006](#so-006) | solvers | Laminates offset from the nodes make closed sections too soft in torsion, at corners and on smooth skins of straight-edged elements, and refining makes it worse | Open: known limit, put the nodes on the mid-planes | [#248](https://github.com/samhughes-fea/shell-fem/issues/248) |
+| [SO-006](#so-006) | solvers | Laminates offset from the nodes make closed sections too soft in torsion, at corners and on smooth skins of straight-edged elements, and refining makes it worse | Open: known limit, put the nodes at z0 = B66/A66 of each wall (the mid-plane if it is balanced) | [#248](https://github.com/samhughes-fea/shell-fem/issues/248) |
 | [SO-007](#so-007) | solvers | The singularity test solves models that can still move as a rigid body or a mechanism, and can refuse a sound mesh with very short elements | Fixed (#254) | [#252](https://github.com/samhughes-fea/shell-fem/issues/252) |
 | [SO-008](#so-008) | solvers | The grid convergence index gives a wrong observed order, or raises, when the coarse refinement ratio is above about the square of the fine one | Open | [#256](https://github.com/samhughes-fea/shell-fem/issues/256) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
@@ -237,8 +237,8 @@ and figure are regenerated: the cone extends 284.1 µm (301.9 before) and its co
 
 ### SO-006
 
-**Symptom:** a closed section with its nodes on the outer face and its laminates offset inward is too
-soft in torsion. Refining the mesh makes it softer, so a mesh study settles on the wrong answer.
+**Symptom:** a closed section whose nodes are off the plane of its walls' shear flow is too soft in torsion: nodes on
+the outer face with the laminates offset inward, or nodes on the mid-plane of a wall with unequal skins. Refining the mesh makes it softer, so a mesh study settles on the wrong answer.
 
 **Affected versions:** all, up to 0.3.0 and `main`. It comes from the shell model, not from a coding
 error, so every shell element has it at a corner.
@@ -303,14 +303,64 @@ between the webs, on flat Quad4 with FSDT (factor 5/6), against the solid sectio
 The shear moduli are 8.5 GPa (skin), 7 GPa (cap) and 11 GPa (webs). What the factor 0.1 gains is added stiffness that
 fades as the mesh is refined.
 
-**Reproduce:** `tests/test_offset_corner_torsion.py`; the capped boxes are `CAPPED_BOXES` and
+*Unbalanced walls, nodes on the mid-plane.* Until #265 this entry gave the mid-plane as the remedy. That holds only for
+walls that are balanced through the thickness. The shear flow acts at z0 = B₆₆/A₆₆, and with glass skins (26 GPa) of 5 mm
+outside and 1 mm inside a 20 mm foam core (130 MPa) that is 6.5 mm from the mid-plane. A round tube of mid-plane radius 0.5 m,
+4 m long and clamped at one end, all walls with `FSDTModel("equilibrium")`, against the exact GJ:
+
+| Skins and node plane | Elements round | Quad4, drilling 1e-3 | Quad4, 0.1 | Straight Quad8, 1e-3 | Straight Quad8, 0.1 |
+|---|---|---|---|---|---|
+| 3 and 3 mm, mid-plane | 32 | −1.2% | −1.2% | −1.2% | −1.2% |
+| | 64 | −0.4% | −0.3% | −0.4% | −0.3% |
+| 5 and 1 mm, mid-plane | 32 | −12.8% | −1.3% | −26.3% | −2.2% |
+| | 64 | −12.5% | −0.5% | −27.9% | −1.4% |
+| 5 and 1 mm, at z0 | 32 | −1.2% | −1.1% | −1.2% | −1.1% |
+| | 64 | −0.3% | −0.3% | −0.3% | −0.3% |
+
+Curved Quad8 is within 0.1% on either plane, at either factor, and `quad4_curved` with shared `directors=` equals the z0 rows.
+Neither helps at a corner. A box of 1.0 by 0.4 m with the 5 and 1 mm wall on top and bottom, h = 20 mm, Quad4
+(curved Quad8 is within 0.1 points at z0, and as low on the mid-plane), against its solid section and against
+closed-cell (Bredt) theory with the shear flow at z0:
+
+| Side walls, outer and inner skin | Mid-plane, 1e-3 / 0.1, to solid | At z0, either factor, to solid | At z0, to closed-cell theory |
+|---|---|---|---|
+| 5 and 1 mm | −9.0 / −6.8% | −0.6% | −0.1% |
+| 3 and 3 mm | −2.3 / −1.0% | +2.2% | −0.1% |
+| 1 and 5 mm | +2.8 / +5.5% | +12.5% | −0.1% |
+
+- Where walls with different z0 meet at an angle, the node goes where their z0 planes cross. The shell then agrees with closed-cell theory.
+- That is not the solid section when the skins do not line up. The shear flow must cross the foam at the corner
+  to change skins, which softens the solid and which neither the shell nor the theory contains. The mid-plane's smaller
+  error there is two errors that partly cancel. The numbers depend on how the corner is built (mitred here).
+- Where z0 jumps along a flat skin, at a web foot, one node cannot lie on both planes. With the foot half-way between them and the 5 mm
+  skin changing from outside to inside there, GJ is 0.7 to 1.5% below closed-cell theory (mid-plane nodes: 11 to 13%), but 4 to 5% above the solid.
+- At a sharp edge (two 1 m walls 0.2 m apart at the base) GJ is 0.3 to 0.7% below closed-cell theory at z0 and 3 to 6% below on the mid-plane at 1e-3. No solid was run.
+
+**Quick test:** solve the same torsion load with drilling factors 1e-3 and 0.1. If the twist moves by more than about 1%, the nodes are off
+the shear-flow plane. **A twist that does not move proves nothing.** The capped boxes above move by 0.04 to 0.3% and are 1.4 to
+3.6% low; the three-cell box with outer-face nodes and factor 5/6 moves by 0.4 to 0.9% and is up to 6.9% low; the box with
+swapped skins does not move at all at z0 and is 12.5% high. The change fades as the mesh is refined where walls meet at a corner,
+so run it on the coarse mesh.
+
+**Not covered:** the effect of the node plane on bending and on stresses, plies whose shear couples with stretch or bending
+(A₁₆, A₂₆, B₁₆, B₂₆ not zero, where B₆₆/A₆₆ is only an estimate), and spar caps with their nodes moved to z0. All walls here are isotropic layers.
+
+**Stored examples:** none puts mid-plane nodes under an unbalanced wall because of the old advice. Their unbalanced walls are the
+skin-and-cap stacks of Examples 20, 21, 29 to 32, 34 to 36 and 48, whose nodes are at mid-skin and which are listed above, and the
+taped wall of Example 45 (R6), and the thinned wall of Example 44, which is only pulled. The taped tube is smooth and on curved Quad8, and its twist under torque moves by 0.03% between the two
+factors. The sandwich panels of Example 23 are balanced; they are offset, as listed. The panels of Examples 24 and 25 come from
+data outside this repository and were not checked for balance.
+
+**Reproduce:** `tests/test_offset_corner_torsion.py`; the unbalanced walls are
+`test_an_unbalanced_tube_needs_its_nodes_at_z0_not_on_the_mid_plane` and `test_corners_of_unbalanced_walls`, on a slice one
+element long, within 0.1 points of the 4 m tube on Quad4. The web foot, the sharp edge and the tube of finite length were one-off runs. The capped boxes are `CAPPED_BOXES` and
 `test_a_stiffer_drilling_term_does_not_cure_offset_caps` there.
 
 **Cause:** two effects, which a closed form reproduces on the single-cell box within 0.5% of GJ.
 
 - *Overlap.* Each laminate runs on to the corner node, past the point where the mid-planes meet. With the offset e the
   shear flow goes 2e too far at each right-angled corner. All elements have this, on any mesh.
-- *Relief.* The shear flow q acts at e from the nodes and carries the twisting moment q e. At a corner this moment
+- *Relief.* The shear flow q acts at e from the nodes (at z0, so an unbalanced wall has e ≠ 0 even with its nodes on the mid-plane) and carries the twisting moment q e. At a corner this moment
   points along another axis in each wall, and the node has only the drilling stiffness to balance it. A
   Mindlin-Reissner wall can then turn beside the corner, over a length √(D₆₆/S) (S the transverse shear stiffness),
   which adds e²/√(D₆₆ S) of flexibility per wall end. That length is 7 to 23 mm here, so only a fine mesh shows
@@ -323,7 +373,11 @@ fades as the mesh is refined.
 with offset nodes, so quadratic elements are no cure by themselves. {cite:t}`noevercastelos2022` find deviations of about 20% in
 the twist of a tested 20 m blade, mostly overestimated, and name the offset nodes as a possible cause.
 
-**Status:** Open. The remedy is to put the nodes on the wall mid-planes. On a smooth skin, one normal per node shared by the
+**Status:** Open. The remedy is to put the nodes of each wall at z0 = B₆₆/A₆₆, where its shear flow acts. For a wall that is balanced
+through the thickness this is the mid-plane. *Sign:* z is measured from the nodes along the element normal, as
+in the laminate's ABD matrix, so with B₆₆ and A₆₆ taken about the mid-plane (`offset=0`), z0 is the height of the new node plane above
+the mid-plane, towards the last ply. Move the nodes by z0 along the normal and pass `offset=-z0`; B₆₆ about the nodes is then zero.
+The wall itself does not move. On a smooth skin, one normal per node shared by the
 elements (`directors=` of `quad4_curved`, `quad4_mitc4p` and `tri3_mitc3p`) also cures it. It does not help where walls
 really meet at an angle, and `BladeBuilder.from_shell_mesh` does not offer it. Tying the corner rotations to the edge removes the relief
 (FSDT then gives the Kirchhoff-Love values) but not the overlap, so it is not offered. The geometry

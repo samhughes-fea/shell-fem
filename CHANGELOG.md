@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- **SO-006's advice is corrected: nodes on the wall mid-planes cure the torsion loss only for walls that are balanced through the thickness.** The nodes belong at z0 = B66/A66 of each wall. A round tube with 5 and 1 mm skins on foam is 13% (Quad4) to 28% (straight 8-node) too soft with mid-plane nodes and within 1.2% at z0. U3 and U7 say so, with the sign convention, a quick test and its limits, and corners where even z0 misses the solid section. No code or result changes (#265, refs #248).
 - Inside the package, no two directories below `pre_processing` or `processing` import each other any more. The rigid and distributing links move to `mesh_library`, `eigenpairs` becomes a directory, and `FEAMesh.rectangular_plate` builds its own mesh, node for node the same. No public name or result changes (#264, closes #263).
 - **Results of local blade runs are out of the current text.** The READMEs of examples 24 and 25 keep the method and how to read the comparison; the results stay on the machine that runs them (G-0026) (#262).
 - The nonlinear runners take the follower-load step through `shell_fem.processing`'s public list, and the deprecated `shell_fem.Airfoil` and `shell_fem.Station` come straight from the geometry kernel. No public name or result changes (#259, closes #255).
