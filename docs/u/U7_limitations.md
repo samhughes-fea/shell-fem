@@ -62,7 +62,7 @@
   soft in torsion, and 14.6% with `FSDTModel("equilibrium")`, against 0.5% and 0.6% on the
   mid-planes. **Refining the mesh does not show this: it moves the answer further away** (4.9% at h = 0.5 m, 6.9% at
   12.5 mm). No element avoids it: Kirchhoff-Love elements are still 4.1% low. A spar cap stacked inside the skin
-  costs 1 to 4% ([bug log SO-006](../d/D6_bug_log.md#so-006)). Published blade models with offset nodes
+  costs 1 to 4%, and with the capped wall's nodes at its own z0 still 1 to 2% ([bug log SO-006](../d/D6_bug_log.md#so-006)). Published blade models with offset nodes
   show errors of 36% in torsional stiffness {cite:p}`forcier2022` and about 20% in twist {cite:p}`noevercastelos2022`.
 - **Smooth curved skins are not exempt: with straight-edged elements every fold is a small corner.** A sandwich ellipse with
   its nodes on the outer face is 7 to 18% too soft in torsion on flat Quad4 and 10 to 27% on 8-node elements with straight edges, or up to 29% with
