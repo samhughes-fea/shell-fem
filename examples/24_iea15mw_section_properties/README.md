@@ -86,30 +86,20 @@ It takes about 15 minutes on four cores (six curved-Quad8 and six Quad4 models).
 
 ## Results
 
-What the comparison shows, in words:
+The comparison itself stays on your machine, with the numbers. Four differences between the
+methods matter when you read it:
 
-- **Axial, flap bending, mass: slightly below PreComp, for a known reason.** PreComp
-  takes each laminate's area as its mould-line length × thickness. The shell model,
-  on the mid-surface, takes the mid-wall length, which is shorter by about π t
-  around a closed section: a factor of 1 − t/2R on a tube.
-- **Edge bending: on PreComp's outboard, below it on the flatbacks, where PreComp counts
-  the trailing-edge web twice.** On the flatbacks PreComp runs its trailing-edge web over
-  the whole height of the aft face while both skins already fill most or all of that face,
-  so it counts the same material twice at the largest distance from the tension centre.
-  An area integral that counts each piece of material once lies between the shell model
-  and PreComp there, close to the shell model (anisotropic-section-model#436). Before the
-  medial trailing edge, this example also closed the outboard trailing edges by bringing
-  both surfaces together over the last 10% of the chord, which took most of the edgewise
-  gap there (bug log EX-004).
-- **Shear centre: follows the published data, not PreComp.** PreComp puts the shear centre
-  on top of the tension centre at every station; the shell model puts it further forward,
-  between the webs, as the published data does.
-- **GJ: between PreComp and the published data, closer to the published.** PreComp's torsion
-  comes from a simplified thin-wall shear-flow model, and published comparisons with
-  finite-element section tools (VABS, BECAS) report its torsional stiffness and shear centre
-  as its least reliable outputs.
-- **The published data is not PreComp on this layup.** It was made with another tool or an
-  earlier layup. It is a second reference here, not the like-for-like one.
+- **Mould line or mid-wall.** PreComp takes each laminate's area as its mould-line length ×
+  thickness. The shell model, on the mid-surface, takes the mid-wall length, which is
+  shorter by about π t around a closed section: a factor of 1 − t/2R on a tube.
+- **Overlapping plies at the trailing edge.** PreComp runs its trailing-edge web over the
+  whole height of a flatback's aft face and stacks each skin at its full thickness, so
+  material that overlaps there counts twice (anisotropic-section-model#436).
+- **Torsion and shear centre.** PreComp's come from a simplified thin-wall shear-flow model.
+  Published comparisons with finite-element section tools (VABS, BECAS) report them as its
+  least reliable outputs.
+- **The published data** was made with another tool or an earlier layup. It is a second
+  reference here, not the like-for-like one.
 
 ### Torsion on the mid-surface mesh
 
