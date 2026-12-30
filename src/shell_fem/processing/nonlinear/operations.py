@@ -271,18 +271,23 @@ class AssembleFollowerPressure:
     the material. Its sign follows the element normal, as for the dead pressure: on
     the undeformed mesh a flat or isoparametric element gets the dead pressure's load.
 
+    The mesh may hold layered solids, as long as the pressure is on shells.
+
     ``run(state)`` returns ``(f_p, K_p)`` for unit load factor; ``active`` is False
     when the load case has no pressure.
     """
 
     def __init__(self, mesh: FEAMesh, load_case: LoadCase):
-        check_nonlinear_mesh(mesh)
         self.n_dof = mesh.n_dof
         self.sparse = HAVE_SCIPY
         row = {n: i for i, n in enumerate(mesh.node_ids)}
         by_type: dict = {}
         for element in mesh.elements:
             if load_case.has_pressure(element.element_id):
+                if getattr(element, "IS_SOLID", False):
+                    raise GeometricNonlinearityNotImplemented(
+                        f"element {element.element_id} is a layered solid; a follower pressure acts on shells only "
+                        "(give add_pressure their element_ids)")
                 by_type.setdefault(type(element), []).append(element)
         self._groups = []
         rows, cols = [], []

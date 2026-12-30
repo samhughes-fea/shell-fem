@@ -340,6 +340,29 @@ results = LinearBucklingRunner(mesh, bcs, load, n_modes=4).execute().get_results
 results.critical_load_factor, results[0].displacement_array()   # lowest factor, first mode shape
 ```
 
+**Water or air pressure on a closed section:** pass `pressure="follower"` to either. By default the pressure
+keeps its direction as the wall turns, and a long closed section then twists off at a load that real
+pressure does not cause, or a short one buckles too late ([bug log SO-011](../d/D6_bug_log.md#so-011)):
+
+```python
+results = LinearBucklingRunner(mesh, bcs, load, n_modes=4, pressure="follower").execute().get_results()
+```
+
+**Springs or other members that your own `assembler` adds to K** need their geometric stiffness too, or the load factors
+can come out far too high. Pass a function of the static solution that returns it as a matrix over all DOFs:
+
+```python
+def spring_geometric_stiffness(reference):
+    u = reference.displacements
+    ...  # N/L between the ends of each spring, on the two directions across it; N is its tension
+    return K_g_springs
+
+LinearBucklingRunner(mesh, bcs, load, assembler=with_springs, pressure="follower",
+                     extra_geometric_stiffness=spring_geometric_stiffness)
+```
+
+`tests/test_follower_pressure.py` has a full example, a box with springs across it.
+
 Give sandwich walls `FSDTModel("equilibrium")`: with the default factor their buckling load comes out far too high, and
 the runner warns ([U7](U7_limitations.md)).
 
@@ -465,7 +488,8 @@ lam, w = results.node_path(tip, DOF.UZ)     # load factor and deflection along t
 
 Loads are dead (they keep their undeformed direction). Prescribed values in the
 boundary conditions scale with the load factor, which gives displacement control
-through a limit point. Follower pressure and arc-length are not implemented yet
+through a limit point. `pressure="follower"` makes a pressure turn with the surface, and
+`ArcLengthRunner` follows a path through limit points
 ([U7](U7_limitations.md)). See [Example 33](../../examples/33_geometric_nonlinearity/)
 and [V5](../v/V5_nonlinear.md).
 

@@ -32,8 +32,9 @@ results.bifurcations[0].load_factor              # the buckling pressure over p
 ```
 
 `pressure="follower"` keeps the load along the current normal and adds its load stiffness
-to the tangent; the default, `"dead"`, keeps the undeformed normal. `LinearBucklingRunner`
-has only dead loads, so the follower value comes from the arc-length runner's bifurcation.
+to the tangent; the default, `"dead"`, keeps the undeformed normal. The follower value here comes
+from the arc-length runner's bifurcation; `LinearBucklingRunner(..., pressure="follower")` gives
+it without a path, and the linear buckling columns below are for its default, a dead pressure.
 
 | Supports | Follower | Dead |
 |---|---|---|
@@ -91,7 +92,7 @@ What the numbers show:
 
 - **Dead pressure is unsafe here.** Real fluid pressure follows the wall. Modelled as dead,
   it overstates this ring's strength by 9 % or 33 %, depending on supports that carry no load.
-  Linear buckling has the same error, because its pressure is dead.
+  Linear buckling has the same error unless it is given `pressure="follower"`.
 - **The dead buckling point agrees with linear buckling** on every mesh of 4 or more
   elements within 0.1 %, as it should with almost no deflection before buckling.
 - **The linear and Kirchhoff-Love elements converge at order 2**; the quadratic ones are

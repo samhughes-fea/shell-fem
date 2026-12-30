@@ -108,9 +108,11 @@ class ModelChecker:
         """
         found, seen = [], {}
         for element in getattr(mesh, "shell_elements", mesh.elements):
-            factor = getattr(element.kinematics, "shear_correction", None)
-            plies = element.laminate.plies
-            if not isinstance(element.kinematics, FSDTModel) or not isinstance(factor, float) or len(plies) < 2:
+            kinematics = getattr(element, "kinematics", None)
+            if not isinstance(kinematics, FSDTModel):
+                continue
+            factor, plies = kinematics.shear_correction, element.laminate.plies
+            if not isinstance(factor, float) or len(plies) < 2:
                 continue
             key = (factor, tuple((id(p.material), p.thickness, p.angle) for p in plies))
             if key not in seen:

@@ -45,6 +45,10 @@
   across a panel in shear, or use DKQ, `tri6` or `quad8_curved`.
 - Tri3 is markedly stiffer than Quad4 on the same mesh; use it to fill regions that
   cannot take quads.
+- **Linear buckling takes pressure as a dead load by default.** For fluid pressure on a closed section pass
+  `pressure="follower"` to `LinearBucklingRunner` or `linear_buckling` ([bug log SO-011](../d/D6_bug_log.md#so-011)): a tube of 0.1 m radius
+  and 4 m length, clamped at one end, reads 0.22 times the follower load as dead, and one of 1 m reads 1.33 times. `BladeStaticRunner` and the
+  `AnalysisModel` backends have no such option, so their buckling factors are for dead pressure.
 - **On a sandwich wall use `FSDTModel("equilibrium")`, not the default shear factor of 5/6.** The default lets the stiff faces hide the soft
   core: a 0.5 m panel with 3 mm glass faces buckles at 1.35 times the right load with 5 mm of foam and at 4.9 times with 40 mm.
   `LinearBucklingRunner` and `ModelChecker` warn of it, a static solve does not ([bug log SO-010](../d/D6_bug_log.md#so-010)). Face wrinkling, shorter than the

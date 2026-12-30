@@ -1879,7 +1879,7 @@
   },
   "shell_fem.LinearBucklingRunner": {
    "kind": "class",
-   "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', load_case: 'LoadCase', n_modes: 'int' = 5, eigensolver: 'Optional[SolveBucklingEigenproblem]' = None, linear_solver: 'Optional[LinearSystemSolver]' = None, assembler: 'Optional[GlobalAssembler]' = None, eliminator: 'Optional[ConstraintEliminator]' = None)",
+   "signature": "(mesh: 'FEAMesh', bcs: 'BoundaryConditions', load_case: 'LoadCase', n_modes: 'int' = 5, eigensolver: 'Optional[SolveBucklingEigenproblem]' = None, linear_solver: 'Optional[LinearSystemSolver]' = None, assembler: 'Optional[GlobalAssembler]' = None, eliminator: 'Optional[ConstraintEliminator]' = None, pressure: 'str' = 'dead', extra_geometric_stiffness: 'Optional[Callable[[SolutionResult], Any]]' = None)",
    "members": {
     "execute": "(self) -> \"'LinearBucklingRunner'\"",
     "get_results": "(self) -> 'LinearBucklingResults'"
@@ -1889,9 +1889,11 @@
     "bcs",
     "eigensolver",
     "eliminator",
+    "extra_geometric_stiffness",
     "linear_solver",
     "load_case",
-    "mesh"
+    "mesh",
+    "pressure"
    ]
   },
   "shell_fem.LinearConstraint": {
@@ -3864,7 +3866,7 @@
   },
   "shell_fem.linear_buckling": {
    "kind": "function",
-   "signature": "(mesh, bcs: 'BoundaryConditions', load_case: 'LoadCase', n_modes: 'int' = 1) -> 'BucklingResult'"
+   "signature": "(mesh, bcs: 'BoundaryConditions', load_case: 'LoadCase', n_modes: 'int' = 1, pressure: 'str' = 'dead') -> 'BucklingResult'"
   },
   "shell_fem.max_stress_exposure": {
    "kind": "from laminate_constitutive_model",

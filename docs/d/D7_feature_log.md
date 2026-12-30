@@ -55,6 +55,7 @@ pull request.
 | FD-045 | Stresses, ply failure and load combinations with a temperature, moisture or eigenstrain per ply (`ThroughThicknessProfile`) | [R9](../r/R9_stress_recovery.md) | [V2](../v/V2_plates.md) | #229 | 0.3.0 |
 | FD-046 | Added mass in water as matrices along the span, on the heave and pitch of whole sections (`SectionAddedMass`) | [R12](../r/R12_free_vibration.md) | [V9](../v/V9_vibration.md) | #243 | Unreleased |
 | FD-047 | Edgewise added mass per unit span on whole sections, an option (`SectionAddedMass(edgewise_kg_m=)`) | [R12](../r/R12_free_vibration.md) | [V9](../v/V9_vibration.md) | #245 | Unreleased |
+| FD-048 | Pressure that turns with the wall in linear buckling, and the geometric stiffness of members outside the mesh, both options (`pressure="follower"`, `extra_geometric_stiffness`) | [R7](../r/R7_linear_buckling.md) | [V4](../v/V4_buckling.md) | #273 | Unreleased |
 
 Earlier features are in the
 [changelog](https://github.com/samhughes-fea/shell-fem/blob/main/CHANGELOG.md) under
