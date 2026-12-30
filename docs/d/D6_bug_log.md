@@ -337,6 +337,29 @@ between the webs, on flat Quad4 with FSDT (factor 5/6), against the solid sectio
 The shear moduli are 8.5 GPa (skin), 7 GPa (cap) and 11 GPa (webs). What the factor 0.1 gains is added stiffness that
 fades as the mesh is refined.
 
+*Caps with their nodes at z0.* The same two boxes with the capped wall on nodes at its own z0 (3.8 and 13.2 mm inside the mid-skin), the skin still on
+its mid-surface, and a 10 mm strip of skin that joins the two planes outside each web:
+
+| Box | Mid-skin, h = 50 mm | Mid-skin, fine mesh | z0, any mesh |
+|---|---|---|---|
+| 8 mm cap | −1.4% | −1.9% | −1.2% |
+| 30 mm cap | −3.2% | −3.6% | −1.8% |
+
+`FSDTModel("equilibrium")` and Kirchhoff-Love elements give the same at z0. So z0 stops the growth with refining and removes 40 to 50% of the error on a fine mesh. It is no full
+cure: 1 to 2% stays, and moves by up to 0.3 points with the strip's width (4 to 40 mm).
+
+*A foam filling is a separate gap.* Foam of 50 MPa shear modulus in all three cells adds 7.9% (8 mm cap) and 23.8% (30 mm cap) to the solid
+section's GJ, because it has to follow the warping of the skins. A shell without that foam is short of it by as much, and no node plane helps:
+
+| Shell, nodes at mid-skin, against the filled solid section | 8 mm cap | 30 mm cap |
+|---|---|---|
+| No foam, h = 10 and 12.5 mm | −9.0% | −22.1% |
+| Springs across the box that only stretch | −9.0% | −22.1% |
+| The foam as Hex8 on the skins' nodes, h = 50 mm | −1.0% | −2.7% |
+| The same, h = 10 and 12.5 mm | −1.4% | −3.1% |
+
+The share grows with the foam's shear modulus and falls with the walls' thickness, so take it from the section at hand.
+
 *Unbalanced walls, nodes on the mid-plane.* Until #265 this entry gave the mid-plane as the remedy. That holds only for
 walls that are balanced through the thickness. The shear flow acts at z0 = B₆₆/A₆₆, and with glass skins (26 GPa) of 5 mm
 outside and 1 mm inside a 20 mm foam core (130 MPa) that is 6.5 mm from the mid-plane. A round tube of mid-plane radius 0.5 m,
@@ -377,7 +400,7 @@ swapped skins does not move at all at z0 and is 12.5% high. The change fades as 
 so run it on the coarse mesh.
 
 **Not covered:** the effect of the node plane on bending and on stresses, plies whose shear couples with stretch or bending
-(A₁₆, A₂₆, B₁₆, B₂₆ not zero, where B₆₆/A₆₆ is only an estimate), and spar caps with their nodes moved to z0. All walls here are isotropic layers.
+(A₁₆, A₂₆, B₁₆, B₂₆ not zero, where B₆₆/A₆₆ is only an estimate), and capped walls on curved skin. All walls here are isotropic layers.
 
 **Stored examples:** none puts mid-plane nodes under an unbalanced wall because of the old advice. Their
 unbalanced walls are the skin-and-cap stacks of Examples 20, 21, 29 to 32, 34 to 36 and 48, whose nodes are at
@@ -389,7 +412,8 @@ of Examples 24 and 25 come from data outside this repository and were not checke
 **Reproduce:** `tests/test_offset_corner_torsion.py`; the unbalanced walls are
 `test_an_unbalanced_tube_needs_its_nodes_at_z0_not_on_the_mid_plane` and `test_corners_of_unbalanced_walls`, on a slice one
 element long, within 0.1 points of the 4 m tube on Quad4. The web foot, the sharp edge and the tube of finite length were one-off runs. The capped boxes are `CAPPED_BOXES` and
-`test_a_stiffer_drilling_term_does_not_cure_offset_caps` there.
+`test_a_stiffer_drilling_term_does_not_cure_offset_caps` there, with
+`test_caps_with_their_nodes_at_z0_lose_less_on_any_mesh` and `test_a_foam_filling_carries_torsion_that_stretching_springs_leave_out`.
 
 **Cause:** two effects, which a closed form reproduces on the single-cell box within 0.5% of GJ.
 

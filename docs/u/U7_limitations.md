@@ -53,6 +53,9 @@
   core: a 0.5 m panel with 3 mm glass faces buckles at 1.35 times the right load with 5 mm of foam and at 4.9 times with 40 mm.
   `LinearBucklingRunner` and `ModelChecker` warn of it, a static solve does not ([bug log SO-010](../d/D6_bug_log.md#so-010)). Face wrinkling, shorter than the
   wall is thick, is in no shell model.
+- **A foam filling between the skins adds torsional stiffness that skins alone, or springs across the section, leave out.** Foam of 50 MPa
+  shear modulus adds 7.9% to the GJ of a 0.7 by 0.15 m capped box and 23.8% to that of a 2.0 by 0.6 m one. Model it with solid elements on the skins'
+  nodes, or leave it out of the section model too before you compare the two ([bug log SO-006](../d/D6_bug_log.md#so-006)).
 - **In a closed section that twists, put the nodes of each wall where its shear flow acts, at z0 = B₆₆/A₆₆.** That is the mid-plane
   only if the wall is balanced through its thickness ([how to](U3_how_to.md#offset-the-reference-surface)). With the
   nodes on the outer face and the laminates offset inward, a sandwich box with a 40 mm core is 6.9% too

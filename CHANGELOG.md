@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+- **SO-006 covers caps with their nodes at z0, and foam-filled boxes.** On two three-cell boxes z0 cuts the torsion loss of offset caps from 1.9 and 3.6% to 1.2 and 1.8%, on any mesh. A foam filling adds 7.9 and 23.8% to the solid section's GJ, which skins alone, or springs across the box, leave out. Tests and docs only; no result changes (#276, refs #248).
 - **Linear buckling can let pressure turn with the wall (SO-011).** `LinearBucklingRunner` and `linear_buckling` take `pressure="follower"`, for water or air on closed sections. As a dead load, the default, a 4 m tube of 0.1 m radius reads 0.22 times the right load and a 1 m tube 1.33 times. `LinearBucklingRunner` also takes `extra_geometric_stiffness`, for springs that your own assembler adds. `BladeStaticRunner` hands both on (`buckling_pressure`, `buckling_extra_geometric_stiffness`). No default or stored result changes (#273, refs #272).
 - **Follower pressure works on meshes that mix quads and triangles (SO-012).** It raised an error there, in the nonlinear runners too (#273, closes #274).
 - **Linear buckling warns when the default shear factor hides a soft core (SO-010).** With `FSDTModel()`'s factor of 5/6 a foam-cored panel buckles at 1.35 to 4.9 times the right load (5 to 40 mm of foam between 3 mm glass faces, 0.5 m wide). Use `FSDTModel("equilibrium")`, which is within 3%. `ModelChecker` reports the same as `soft_core_shear` (`soft_core_issue` alone). No default or result changes (#270, refs #269).
