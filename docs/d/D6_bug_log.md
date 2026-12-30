@@ -20,6 +20,7 @@ deleted. GitHub issues stays the live tracker.
 | [SO-007](#so-007) | solvers | The singularity test solves models that can still move as a rigid body or a mechanism, and can refuse a sound mesh with very short elements | Fixed (#254) | [#252](https://github.com/samhughes-fea/shell-fem/issues/252) |
 | [SO-008](#so-008) | solvers | The grid convergence index gives a wrong observed order, or raises, when the coarse refinement ratio is above about the square of the fine one | Open | [#256](https://github.com/samhughes-fea/shell-fem/issues/256) |
 | [SO-009](#so-009) | solvers | A web that lands on foam is joined too stiffly in torsion, and neither the mesh nor the drilling factor shows it | Open: known limit of joining shells at shared nodes | [#267](https://github.com/samhughes-fea/shell-fem/issues/267) |
+| [SO-010](#so-010) | solvers | The default FSDT shear factor of 5/6 makes foam-cored sandwich walls too stiff in shear, so they bend too little and buckle too late | Open: warned of (#270); the default is unchanged, use `FSDTModel("equilibrium")` | [#269](https://github.com/samhughes-fea/shell-fem/issues/269) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -530,6 +531,43 @@ measured. The webs of Examples 24 and 25 follow data outside this repository and
 **Reproduce:** `tests/test_offset_corner_torsion.py::test_a_web_that_lands_on_foam_is_joined_too_stiffly`.
 
 **Status:** Open (#267): known limit. Compare such a joint with a solid section, or run the web through to the glass if the blade is built that way.
+
+### SO-010
+
+**Symptom:** a sandwich wall on `FSDTModel()` deflects too little and buckles at too high a load. Refining the mesh does not show it.
+
+**Evidence:** a simply supported square plate, 0.5 m wide, with 3 mm glass faces (26 GPa) on foam (130 MPa), under compression along x. The
+reference is sandwich theory: bending, and shear of the core with S = G d² / c, d the distance between the faces' middles. Quad8, 6 by 6:
+
+| Core | Factor 5/6 (default) | `FSDTModel("equilibrium")` |
+|---|---|---|
+| 5 mm | 1.35 | 1.02 |
+| 10 mm | 1.72 | 1.02 |
+| 20 mm | 2.73 | 1.01 |
+| 40 mm | 4.88 | 1.00 |
+
+Quad4, 12 by 12, is within 0.05 of these. Quad4 faces on a solid Hex8 foam block, 8 by 8 by 2, read 1.00 for the 20 mm core.
+
+**Affected versions:** all in deflection, and 0.3.0 and `main` in buckling, which is new in 0.3.0. `FSDTModel("equilibrium")` works in 0.3.0.
+
+**Effect on results:** buckling loads of sandwich panels too high, on the unsafe side, and more so for a thicker core and a narrower panel. Kirchhoff-Love
+elements and `CLPTModel()` have no transverse shear and are at least as far out. Walls of solid laminate are not affected.
+
+- *Example 23's segment* has panels with 10 and 15 mm of foam. With the energy-consistent factor its tip deflection grows by 0.1% and its tip twist
+  falls by 0.3%. Its lowest buckling factor under the example's load, which the example does not report, falls by 2.8%, from 1.467 to 1.426.
+- Examples 24 and 25 have foam-cored panels too; their data is not in this repository and they were not rerun. They do no buckling.
+- *Example 42's sandwich tubes (R3)* have 6 mm of foam. With the energy-consistent factor the tip moves 0.1 and 0.3% further under the
+  transverse forces and twists 0.9% more (straight), and 0.02, 0.06 and 0.3% more (tapered). Example 43's sandwich tube (R4) has the same wall and was not rerun.
+- Example 09 compares the kinematic models and says that FSDT is wrong there.
+
+**Root cause:** the shear stiffness is k Σ Q̄ₛ h. The faces' shear stiffness swamps the core's in that sum, and 5/6 is right only for one material. In a sandwich
+the core carries the shear, with S close to G d² / c.
+
+**Reproduce:** `tests/test_buckling.py::test_sandwich_plate_needs_the_energy_consistent_shear_factor`.
+
+**Status:** Open (#269). Since #270 `LinearBucklingRunner` and `ModelChecker` (`soft_core_shear`) warn when the factor in use is more than twice the
+energy-consistent one; a linear static solve does not warn. The default stays 5/6, because a change moves results and the factor belongs to the
+constitutive model. With `"equilibrium"` the node plane matters more in torsion: put the nodes at z0 ([SO-006](#so-006)).
 
 ## Packaging (PK)
 

@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from laminate_constitutive_model import Laminate
+from laminate_constitutive_model import FSDTModel, Laminate
 from shell_fem import BoundaryConditions, DOF, FEAMesh, LinearBucklingRunner, LoadCase, solid_block, vibration_modes
 
 
@@ -93,3 +93,32 @@ def test_solid_block_buckling_matches_the_euler_cantilever(aluminium):
         load.add_nodal_load(node, DOF.UX, share)
     results = LinearBucklingRunner(named.mesh, bcs, load, n_modes=1).execute().get_results()
     assert results.critical_load_factor == pytest.approx(P_euler, rel=0.12)
+
+
+def test_shell_skins_on_a_solid_foam_core_buckle_as_the_sandwich_plate():
+    """Quad4 skins on the faces of a Hex8 foam block share its nodes; the skins' laminates are offset outward."""
+    from shell_fem.verification.shell_benchmarks import isotropic_laminate
+    from test_buckling import CORE, FACE, FACE_T, sandwich_load
+
+    b, core, n = 0.5, 0.020, 8
+    mesh = FEAMesh()
+    solid_block(mesh, isotropic_laminate(*CORE, core), b, b, n, n, elements_per_ply=2)
+    xyz = {i: np.asarray(mesh.node_coordinates(i)) for i in mesh.node_ids}
+    at = {(round(x / b * n), round(y / b * n), round(2.0 * z / core)): i for i, (x, y, z) in xyz.items()}
+    bottom, top = min(k[2] for k in at), max(k[2] for k in at)
+    element = max(e.element_id for e in mesh.elements)
+    for level, side in ((bottom, -0.5), (top, 0.5)):
+        skin = isotropic_laminate(*FACE, FACE_T)
+        skin = Laminate(skin.plies, "skin", offset=side * FACE_T)
+        for i in range(n):
+            for j in range(n):
+                element += 1
+                nodes = [at[i + a, j + c, level] for a, c in ((0, 0), (1, 0), (1, 1), (0, 1))]
+                mesh.add_element(element, nodes, skin, FSDTModel(), "quad4")
+    bcs = (BoundaryConditions().fix([v for (i, j, _), v in at.items() if i in (0, n) or j in (0, n)], [DOF.UZ])
+           .fix([v for (i, _, _), v in at.items() if i == 0], [DOF.UX]).fix([at[0, 0, bottom], at[0, 0, top]], [DOF.UY]))
+    load = LoadCase()
+    for level in (bottom, top):
+        load.add_line_load([at[n, j, level] for j in range(n + 1)], (-0.5, 0.0, 0.0))
+    results = LinearBucklingRunner(mesh, bcs, load, n_modes=1).execute().get_results()
+    assert results.critical_load_factor == pytest.approx(sandwich_load(core), rel=0.02)

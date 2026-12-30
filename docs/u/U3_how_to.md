@@ -294,7 +294,7 @@ models that are held at too few points without a warning ([SO-007](../d/D6_bug_l
 ## Check a model before solving
 
 `ModelChecker().check(mesh, bcs)` reports distorted or warped elements, CLPT on thick
-plates, an untied Tri6 (`tying="none"`) on a shell thinner than span/100, likely unit
+plates, the default shear factor on a wall with a soft core, an untied Tri6 (`tying="none"`) on a shell thinner than span/100, likely unit
 mix-ups and missing supports before a solve.
 
 ## Run a linear static analysis
@@ -339,6 +339,9 @@ factors = linear_buckling(mesh, bcs, load, n_modes=1).load_factors
 results = LinearBucklingRunner(mesh, bcs, load, n_modes=4).execute().get_results()
 results.critical_load_factor, results[0].displacement_array()   # lowest factor, first mode shape
 ```
+
+Give sandwich walls `FSDTModel("equilibrium")`: with the default factor their buckling load comes out far too high, and
+the runner warns ([U7](U7_limitations.md)).
 
 It returns positive load factors by default, or both signs. Every shell element is
 checked against classical buckling loads in

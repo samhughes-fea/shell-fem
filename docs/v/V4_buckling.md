@@ -64,8 +64,18 @@ The cylinder, n along the quarter arc and the half length:
 | Quad8 (flat) | 0.971 | 0.976 | 0.965 |
 | DKQ / DKT | 1.015 / 1.248 | 1.031 / 1.096 | 1.033 / 1.048 |
 
+Sandwich plate in compression, b = 0.5 m, 3 mm glass faces on foam, computed over sandwich theory with the core's shear
+(Quad8, n = 6):
+
+| Core | 5 mm | 10 mm | 20 mm | 40 mm |
+|---|---|---|---|---|
+| `FSDTModel("equilibrium")` | 1.02 | 1.02 | 1.01 | 1.00 |
+| `FSDTModel()`, factor 5/6 | 1.35 | 1.72 | 2.73 | 4.88 |
+
 ## Findings
 
+- **A sandwich needs the energy-consistent shear factor.** With 5/6 the faces hide the core's shear and the buckling load is
+  too high ([bug log SO-010](../d/D6_bug_log.md#so-010)). Quad4 faces on a solid Hex8 foam core agree with the theory within 1%.
 - **The quadratic elements converge to the closed forms.** The aluminium limit is
   0.9994: the closed forms are Kirchhoff results, and transverse shear takes 0.06% off
   at b/t = 100, which is the gap. DKT and DKQ, which have no shear, converge to 1.

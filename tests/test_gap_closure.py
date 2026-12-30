@@ -394,6 +394,25 @@ def test_model_checker_flags_common_mistakes(cfrp):
     assert not report.ok and "error" in str(report)
 
 
+def test_model_checker_warns_of_a_fixed_shear_factor_on_a_soft_core(cfrp):
+    """Bug log SO-010: only the wall with a foam core is named, and the energy-consistent factor passes."""
+    from shell_fem.verification.shell_benchmarks import isotropic_laminate
+
+    glass, foam = isotropic_laminate(26.0e9, 0.3, 3.0e-3).plies[0], isotropic_laminate(130.0e6, 0.3, 0.020).plies[0]
+    walls = {"sandwich": Laminate([glass, foam, glass], "sandwich"), "solid": Laminate.from_angles(cfrp, [0, 90, 90, 0], 1.0e-3)}
+
+    def soft(kinematics, wall="sandwich", **options):
+        mesh = RectangularPlateBuilder(1.0, 1.0, 2, 2).build(walls[wall], kinematics)
+        return [i for i in ModelChecker(**options).check(mesh).issues if i.code == "soft_core_shear"]
+
+    issue, = soft(FSDTModel())
+    assert len(issue.element_ids) == 4 and "equilibrium" in issue.message
+    assert not soft(FSDTModel("equilibrium"))
+    assert not soft(FSDTModel(), "solid")
+    assert not soft(CLPTModel())
+    assert not soft(FSDTModel(), soft_core_ratio=1000.0)
+
+
 def test_model_checker_warns_of_an_untied_tri6_on_a_thin_shell():
     """The untied Tri6 locks in shear past a/t = 100 (V11); the tied one, and a thick plate, pass."""
     from shell_fem.verification.shell_benchmarks import isotropic_laminate

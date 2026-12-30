@@ -139,6 +139,43 @@ def test_cross_ply_plate_in_compression(cfrp, angles, aspect):
     assert plate_compression("quad8", 16, lam, aspect).ratio == pytest.approx(1.0, abs=0.002)
 
 
+FACE, CORE = (26.0e9, 0.3), (130.0e6, 0.3)
+FACE_T = 3.0e-3
+
+
+def sandwich(core):
+    face = isotropic_laminate(*FACE, FACE_T).plies[0]
+    return Laminate([face, isotropic_laminate(*CORE, core).plies[0], face], "sandwich")
+
+
+def sandwich_load(core, b=0.5):
+    """N_x of a simply supported square sandwich plate: bending, and shear of the core with S = G d^2 / c."""
+    t = core + 2.0 * FACE_T
+    D = (FACE[0] / (1.0 - FACE[1] ** 2) * (t ** 3 - core ** 3) + CORE[0] / (1.0 - CORE[1] ** 2) * core ** 3) / 12.0
+    S = CORE[0] / (2.0 * (1.0 + CORE[1])) * (core + FACE_T) ** 2 / core
+    m = np.arange(1, 60)
+    q = (np.pi / b) ** 2 * (m ** 2 + 1.0)
+    return np.min(D * q ** 2 / (1.0 + D * q / S) / (np.pi * m / b) ** 2)
+
+
+@pytest.mark.parametrize("core, default", [(0.005, 1.35), (0.010, 1.72), (0.020, 2.73), (0.040, 4.88)])
+def test_sandwich_plate_needs_the_energy_consistent_shear_factor(core, default):
+    """Bug log SO-010: the default factor 5/6 lets the faces hide the soft core; the energy-consistent one does not."""
+    reference = sandwich_load(core)
+    right = plate_compression("quad8", 6, sandwich(core), kinematics=FSDTModel("equilibrium"))
+    assert right.value / reference == pytest.approx(1.0, abs=0.03)
+    with pytest.warns(UserWarning, match="soft core"):
+        wrong = plate_compression("quad8", 6, sandwich(core))
+    assert wrong.value / reference == pytest.approx(default, abs=0.02)
+
+
+def test_no_soft_core_warning_without_a_soft_core(cfrp):
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        plate_compression("quad4", 2, Laminate.from_angles(cfrp, [0, 90, 90, 0], 0.25e-3))
+        plate_compression("quad4", 2, sandwich(0.020), kinematics=FSDTModel("equilibrium"))
+
+
 def test_plate_in_shear():
     assert plate_shear("tri6", 8).ratio == pytest.approx(1.0, abs=0.003)
     assert plate_shear("quad8", 16).ratio == pytest.approx(1.0, abs=0.003)

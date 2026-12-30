@@ -8,11 +8,11 @@ it is given. Thresholds are the usual rules of thumb and can be changed.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List, Sequence
+from typing import List, Optional, Sequence
 
 import numpy as np
 
-from laminate_constitutive_model import CLPTModel
+from laminate_constitutive_model import CLPTModel, equilibrium_shear_correction, FSDTModel
 
 
 @dataclass(frozen=True)
@@ -64,6 +64,8 @@ class ModelChecker:
     * ``untied_slenderness``: span / thickness above which an element with its strain
       tying switched off (the Tri6 with ``tying="none"``) locks in transverse shear
       (V11: 0.64 on the plate at a/t = 1000, 0.12 on the hemisphere).
+    * ``soft_core_ratio``: FSDT's fixed shear factor over the laminate's energy-consistent
+      one, above which a soft core is made too stiff (bug log SO-010).
     """
 
     def __init__(
@@ -74,6 +76,7 @@ class ModelChecker:
         element_to_thickness: float = 0.5,
         clpt_slenderness: float = 20.0,
         untied_slenderness: float = 100.0,
+        soft_core_ratio: float = 2.0,
     ):
         self.aspect_ratio = aspect_ratio
         self.warping = warping
@@ -81,6 +84,7 @@ class ModelChecker:
         self.element_to_thickness = element_to_thickness
         self.clpt_slenderness = clpt_slenderness
         self.untied_slenderness = untied_slenderness
+        self.soft_core_ratio = soft_core_ratio
 
     def check(self, mesh, bcs=None) -> ModelReport:
         report = ModelReport()
@@ -93,6 +97,32 @@ class ModelChecker:
         if bcs is not None:
             self._supports(mesh, bcs, report)
         return report
+
+    def soft_core_issue(self, mesh) -> Optional[ModelIssue]:
+        """The ``soft_core_shear`` warning of :meth:`check` alone, or None.
+
+        It names the shell elements whose fixed FSDT shear factor (5/6 by default) is more
+        than ``soft_core_ratio`` times the energy-consistent one,
+        ``equilibrium_shear_correction``, in either direction. ``LinearBucklingRunner``
+        calls it before every solve.
+        """
+        found, seen = [], {}
+        for element in getattr(mesh, "shell_elements", mesh.elements):
+            factor = getattr(element.kinematics, "shear_correction", None)
+            plies = element.laminate.plies
+            if not isinstance(element.kinematics, FSDTModel) or not isinstance(factor, float) or len(plies) < 2:
+                continue
+            key = (factor, tuple((id(p.material), p.thickness, p.angle) for p in plies))
+            if key not in seen:
+                consistent = float(np.min(equilibrium_shear_correction(element.laminate)))
+                seen[key] = factor > self.soft_core_ratio * consistent
+            if seen[key]:
+                found.append(element.element_id)
+        if not found:
+            return None
+        return ModelIssue("warning", "soft_core_shear",
+                          "FSDT with a fixed shear factor makes a soft core far too stiff in transverse shear, so "
+                          "sandwich walls bend too little and buckle too late; use FSDTModel('equilibrium')", found)
 
     # ---------------------------------------------------------------- checks
     def _quality(self, mesh, report: ModelReport) -> None:
@@ -143,6 +173,9 @@ class ModelChecker:
                                             f"Elements without strain tying on a shell with span/thickness above "
                                             f"{self.untied_slenderness:g} lock in transverse shear; use the default "
                                             "tying (tying='mitc')", untied))
+        soft = self.soft_core_issue(mesh)
+        if soft is not None:
+            report.issues.append(soft)
         if thick:
             report.issues.append(ModelIssue("warning", "thick_element",
                                             "Elements smaller than the laminate thickness; shell results "

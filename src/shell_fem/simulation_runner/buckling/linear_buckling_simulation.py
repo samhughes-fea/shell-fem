@@ -25,12 +25,13 @@ pressure are still missing; ``K_g`` here is the linear-buckling matrix only).
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from typing import Iterator, List, Optional
 
 import numpy as np
 
-from shell_fem.pre_processing import BoundaryConditions, FEAMesh, LoadCase
+from shell_fem.pre_processing import BoundaryConditions, FEAMesh, LoadCase, ModelChecker
 from shell_fem.processing import (
     AssembleGeometricStiffness,
     AssembleGlobalSystem,
@@ -96,7 +97,8 @@ class LinearBucklingRunner:
 
     The prestress is the field of the linear static solution of ``load_case``
     (membrane resultants on shells, Cauchy stress on layered solids); the
-    buckling problem uses the same constraints.
+    buckling problem uses the same constraints. ``execute`` warns when shell elements use a
+    fixed FSDT shear factor on a wall with a soft core, whose buckling load it overstates.
     """
 
     def __init__(
@@ -119,6 +121,10 @@ class LinearBucklingRunner:
 
     def execute(self) -> "LinearBucklingRunner":
         mesh, bcs, d = self.mesh, self.bcs, StaticDiagnostics()
+        soft = ModelChecker().soft_core_issue(mesh)
+        if soft is not None:
+            warnings.warn(f"{soft.message} ({len(soft.element_ids)} elements, first {soft.element_ids[0]})",
+                          UserWarning, stacklevel=2)
         with PhaseTimer(d, "assemble"):
             system = AssembleGlobalSystem(mesh, bcs, self.assembler).run()
         with PhaseTimer(d, "constrain"):
