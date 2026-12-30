@@ -354,14 +354,16 @@ can come out far too high. Pass a function of the static solution that returns i
 ```python
 def spring_geometric_stiffness(reference):
     u = reference.displacements
-    ...  # N/L between the ends of each spring, on the two directions across it; N is its tension
+    ...  # for each spring, from node p to node q along the unit vector d, with stiffness k and length L:
+         # N = k * d @ (u_q - u_p), and N / L * (I - d d^T) times [[1, -1], [-1, 1]] on the translations of p and q
     return K_g_springs
 
 LinearBucklingRunner(mesh, bcs, load, assembler=with_springs, pressure="follower",
                      extra_geometric_stiffness=spring_geometric_stiffness)
 ```
 
-`tests/test_follower_pressure.py` has a full example, a box with springs across it.
+`tests/test_follower_pressure.py` has a full example, a box with springs across it. `BladeStaticRunner` hands both options on
+as `buckling_pressure` and `buckling_extra_geometric_stiffness`.
 
 Give sandwich walls `FSDTModel("equilibrium")`: with the default factor their buckling load comes out far too high, and
 the runner warns ([U7](U7_limitations.md)).

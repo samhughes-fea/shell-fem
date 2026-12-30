@@ -257,15 +257,17 @@ def test_the_symmetric_part_is_a_close_lower_bound_on_an_open_tube(element):
     assert results.critical_load_factor == pytest.approx(full, rel=2e-3)
 
 
-def _box_on_springs(springs, length=4.0, a=0.2, b=0.05, skin=2.0e-3, n_span=16, ny=8, nz=2):
-    """An a x b box of Quad4 skins clamped at x = 0; with springs, a 130 MPa foam as springs straight across b.
+def _box_on_springs(springs, triangles=False, slant=0, length=4.0, a=0.2, b=0.05, skin=2.0e-3, n_span=16, ny=8, nz=2):
+    """An a x b box of Quad4 skins clamped at x = 0; with springs, a 130 MPa foam as springs across b.
 
-    Returns the mesh, the supports, an assembler that adds the springs to K and their geometric stiffness.
+    ``triangles`` splits every third quad into two Tri3. ``slant`` ties each node to one that many elements along the
+    width on the opposite face, so the springs run at an angle. Returns the mesh, the supports, an assembler that adds
+    the springs to K, and their geometric stiffness.
     """
     from scipy.sparse import coo_matrix
     from shell_fem.processing import GlobalAssembler
 
-    mesh, at = FEAMesh(), {}
+    mesh, at, laminate = FEAMesh(), {}, isotropic_laminate(TUBE["E"], TUBE["nu"], skin)
     ring = ([(j, 0) for j in range(ny)] + [(ny, k) for k in range(nz)] + [(j, nz) for j in range(ny, 0, -1)]
             + [(0, k) for k in range(nz, 0, -1)])
     for i in range(n_span + 1):
@@ -273,48 +275,111 @@ def _box_on_springs(springs, length=4.0, a=0.2, b=0.05, skin=2.0e-3, n_span=16, 
             at[i, j, k] = len(at) + 1
             mesh.add_node(at[i, j, k], (length * i / n_span, a * (j / ny - 0.5), b * (k / nz - 0.5)))
     for i in range(n_span):
-        for p, q in zip(ring, ring[1:] + ring[:1]):
-            mesh.add_element(len(mesh.elements) + 1, [at[(i, *p)], at[(i, *q)], at[(i + 1, *q)], at[(i + 1, *p)]],
-                             isotropic_laminate(TUBE["E"], TUBE["nu"], skin), FSDTModel(), "quad4")
-    pairs = [(at[i, j, 0], at[i, j, nz], (0.5 if i in (0, n_span) else 1.0) * length / n_span * a / ny * 130.0e6 / b)
-             for i in range(n_span + 1) for j in range(1, ny)] if springs else []
+        for s, (p, q) in enumerate(zip(ring, ring[1:] + ring[:1])):
+            quad = [at[(i, *p)], at[(i, *q)], at[(i + 1, *q)], at[(i + 1, *p)]]
+            for nodes in ([quad[:3], quad[:1] + quad[2:]] if triangles and (i + s) % 3 == 0 else [quad]):
+                mesh.add_element(len(mesh.elements) + 1, nodes, laminate, FSDTModel(), "quad4" if len(nodes) == 4 else "tri3")
+    pairs = []  # (end p, end q, unit vector from p to q, length, stiffness)
+    for i in range(n_span + 1):
+        for j in range(1, ny) if springs else ():
+            for step in {slant, -slant}:
+                if 0 < j + step < ny:
+                    p, q = at[i, j, 0], at[i, j + step, nz]
+                    d = np.subtract(mesh.node_coordinates(q), mesh.node_coordinates(p))
+                    size, area = np.linalg.norm(d), (0.5 if i in (0, n_span) else 1.0) * length / n_span * a / ny
+                    pairs.append((p, q, d / size, size, area * 130.0e6 / size))
 
-    def between_ends(values, dofs):
+    def between_ends(blocks):
         rows, cols, data = [], [], []
-        for (p, q, _), value in zip(pairs, values):
-            for dof in dofs:
-                i, j = mesh.dof_index(p, dof), mesh.dof_index(q, dof)
-                rows += [i, j, i, j]
-                cols += [i, j, j, i]
-                data += [value, value, -value, -value]
+        for (p, q, *_), block in zip(pairs, blocks):
+            ends = [mesh.dof_index(n, k) for n in (p, q) for k in range(3)]
+            rows += np.repeat(ends, 6).tolist()
+            cols += np.tile(ends, 6).tolist()
+            data += np.kron([[1.0, -1.0], [-1.0, 1.0]], block).ravel().tolist()
         return coo_matrix((data, (rows, cols)), shape=(mesh.n_dof, mesh.n_dof)).tocsr()
 
     class WithSprings(GlobalAssembler):
         def assemble_stiffness(self, mesh, bcs=None):
-            return super().assemble_stiffness(mesh, bcs) + between_ends([k for *_, k in pairs], [DOF.UZ])
+            return super().assemble_stiffness(mesh, bcs) + between_ends([k * np.outer(d, d) for *_, d, _, k in pairs])
 
     def geometric(reference):
-        u = reference.displacements
-        tension = [k * (u[mesh.dof_index(q, DOF.UZ)] - u[mesh.dof_index(p, DOF.UZ)]) for p, q, k in pairs]
-        return between_ends([n / b for n in tension], [DOF.UX, DOF.UY])
+        """N/L (I - d d^T) between the ends of each spring, N = k d . (u_q - u_p) its tension."""
+        u = {n: reference.node_displacement(n)[:3] for pair in pairs for n in pair[:2]}
+        return between_ends([k * (d @ (u[q] - u[p])) / size * (np.eye(3) - np.outer(d, d)) for p, q, d, size, k in pairs])
 
     return mesh, BoundaryConditions().fix([v for k, v in at.items() if k[0] == 0], range(6)), WithSprings(), geometric
 
 
+@pytest.mark.parametrize("triangles", [False, True], ids=["quads", "mixed"])
 @pytest.mark.parametrize("pressure", ["dead", "follower"])
-def test_springs_across_a_box_need_their_geometric_stiffness(pressure):
+def test_springs_across_a_box_need_their_geometric_stiffness(pressure, triangles):
     """The first mode moves the box as a whole, so springs across it must not change its factor.
 
     They carry about three quarters of the pressure. With their N/L in K_g the factor is the empty box's; without it,
     the prestress is out of balance and the factor is far too high.
     """
     load = LoadCase().add_pressure(-1.0)
-    mesh, bcs, _, _ = _box_on_springs(False)
+    mesh, bcs, _, _ = _box_on_springs(False, triangles)
     empty = _factor(mesh, bcs, load, pressure=pressure)
-    mesh, bcs, assembler, geometric = _box_on_springs(True)
+    mesh, bcs, assembler, geometric = _box_on_springs(True, triangles)
     sprung = _factor(mesh, bcs, load, pressure=pressure, assembler=assembler, extra_geometric_stiffness=geometric)
     assert sprung == pytest.approx(empty, rel=2e-3)
     assert _factor(mesh, bcs, load, pressure=pressure, assembler=assembler) > 1.1 * sprung
+
+
+def test_springs_at_an_angle_need_their_geometric_stiffness():
+    """The same under the dead load, with crossed springs that also stretch across the width."""
+    load = LoadCase().add_pressure(-1.0)
+    mesh, bcs, _, _ = _box_on_springs(False)
+    empty = _factor(mesh, bcs, load)
+    mesh, bcs, assembler, geometric = _box_on_springs(True, slant=1)
+    assert _factor(mesh, bcs, load, assembler=assembler, extra_geometric_stiffness=geometric) == pytest.approx(empty, rel=0.01)
+    assert _factor(mesh, bcs, load, assembler=assembler) > 1.1 * empty
+
+
+def test_load_stiffness_on_a_mesh_of_quads_and_triangles():
+    """SO-012: element types with different numbers of nodes in one mesh; force and stiffness against differences."""
+    mesh, _, _, _ = _box_on_springs(False, True, n_span=3, ny=2)
+    assert {len(e.node_ids) for e in mesh.elements} == {3, 4}
+    load = LoadCase().add_pressure(lambda x: 1.0 + 0.3 * x[0])
+    follower, state = AssembleFollowerPressure(mesh, load), NonlinearState.undeformed(mesh)
+    f, K_p = follower.run(state)
+    assert np.allclose(f, AssembleLoadVector(mesh).run(load), atol=1e-12)
+    du = np.zeros(mesh.n_dof)
+    du[mesh.standard_dof_indices()[:, :3].ravel()] = 1e-6 * np.random.default_rng(0).normal(size=3 * len(mesh.node_ids))
+    plus, minus = state.copy(), state.copy()
+    plus.apply(du)
+    minus.apply(-du)
+    change = 0.5 * (follower.run(plus, tangent=False)[0] - follower.run(minus, tangent=False)[0])
+    assert np.allclose(K_p @ du, change, atol=1e-6 * np.abs(change).max())
+
+
+def test_blade_runner_passes_the_buckling_options_on():
+    from types import SimpleNamespace
+    from shell_fem.simulation_runner import BladeStaticRunner
+
+    mesh, bcs, load = _tube(1.0, 4)
+    blade = SimpleNamespace(mesh=mesh, nodes=lambda name: bcs_nodes)
+    bcs_nodes = [n for n in mesh.node_ids if abs(mesh.node_coordinates(n)[0]) < 1e-9]
+    load.name = "sea"
+
+    def factor(**options):
+        results = BladeStaticRunner(blade, load, bcs=bcs, buckling_modes=1, **options).execute().get_results()
+        return results["sea"].buckling.critical_load_factor
+
+    assert factor() == pytest.approx(_factor(mesh, bcs, load), rel=1e-9)
+    follower = _factor(mesh, bcs, load, pressure="follower")
+    assert factor(buckling_pressure="follower") == pytest.approx(follower, rel=1e-9)
+    seen = []
+
+    def nothing(reference):
+        seen.append(reference)
+        return np.zeros((mesh.n_dof, mesh.n_dof))
+
+    assert factor(buckling_pressure="follower", buckling_extra_geometric_stiffness=nothing) == pytest.approx(follower, rel=1e-9)
+    assert len(seen) == 1
+    with pytest.raises(ValueError, match="buckling_pressure"):
+        factor(buckling_pressure="live")
 
 
 def test_extra_geometric_stiffness_must_fit_the_mesh():

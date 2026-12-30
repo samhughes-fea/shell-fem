@@ -113,8 +113,8 @@ class LinearBucklingRunner:
     ``extra_geometric_stiffness`` adds the geometric stiffness of members the mesh does not
     hold, such as springs a custom ``assembler`` puts into K. It is called with the reference
     ``SolutionResult`` and returns an (n_dof, n_dof) matrix, in the sign of K_g (tension
-    stiffens): for a spring of length L and tension N, N/L between its ends on the two
-    directions across it. Members that carry load and leave it out unbalance the prestress,
+    stiffens): for a spring of length L and tension N along the unit vector d, N/L (I - d d^T) between
+    the translations of its ends. Members that carry load and leave it out unbalance the prestress,
     and the load factors can come out far too high (R7.4).
 
     ``execute`` warns when shell elements use a

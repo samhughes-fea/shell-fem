@@ -333,11 +333,10 @@ class AssembleFollowerPressure:
                 S1, S2 = batch_skew(g1), batch_skew(g2)  # (E, g, 3, 3)
                 K_e = (np.einsum("eg,ga,gb,egij->eaibj", P, N, dN[:, 1], S1)
                        - np.einsum("eg,ga,gb,egij->eaibj", P, N, dN[:, 0], S2))
-                vals.append(K_e.reshape(len(dofs), -1))
+                vals.append(K_e.ravel())  # flat: element types differ in size
         if not tangent:
             return f, None
         v = np.concatenate(vals) if vals else np.zeros(0)
-        v = v.ravel()
         if self.sparse:
             return f, scipy_sparse.csr_matrix((v, (self._rows, self._cols)), shape=(self.n_dof, self.n_dof))
         K = np.zeros((self.n_dof, self.n_dof))

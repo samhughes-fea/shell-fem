@@ -4327,7 +4327,7 @@
   },
   "shell_fem.simulation_runner.blade.blade_static_simulation.BladeStaticRunner": {
    "kind": "class",
-   "signature": "(blade, load_cases: 'Sequence[LoadCase]', combinations: 'Sequence[LoadCombination]' = (), bcs: 'Optional[BoundaryConditions]' = None, root_point: 'Optional[Sequence[float]]' = None, buckling_modes: 'int' = 0, buckling_cases: 'Optional[Sequence[str]]' = None, linear_solver: 'Optional[LinearSystemSolver]' = None, failure_criterion=None)",
+   "signature": "(blade, load_cases: 'Sequence[LoadCase]', combinations: 'Sequence[LoadCombination]' = (), bcs: 'Optional[BoundaryConditions]' = None, root_point: 'Optional[Sequence[float]]' = None, buckling_modes: 'int' = 0, buckling_cases: 'Optional[Sequence[str]]' = None, linear_solver: 'Optional[LinearSystemSolver]' = None, failure_criterion=None, buckling_pressure: 'str' = 'dead', buckling_extra_geometric_stiffness: 'Optional[Callable[[SolutionResult], Any]]' = None)",
    "members": {
     "execute": "(self) -> \"'BladeStaticRunner'\"",
     "get_results": "(self) -> 'BladeStaticResults'"
@@ -4336,7 +4336,9 @@
     "bcs",
     "blade",
     "buckling_cases",
+    "buckling_extra_geometric_stiffness",
     "buckling_modes",
+    "buckling_pressure",
     "combinations",
     "failure_criterion",
     "linear_solver",

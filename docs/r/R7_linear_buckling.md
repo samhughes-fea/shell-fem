@@ -67,7 +67,8 @@ a mode that fluid pressure does not have.
 **Members outside the mesh.** The work $p A \theta^2$ comes out right only if every member that
 carries the prestress is in $\mathbf K_g$, because the prestress must balance the load. Springs added to
 $\mathbf K$ alone take load off the walls and out of $\mathbf K_g$. A spring of length $\ell$ and tension
-$N$ needs $N/\ell$ between its ends on the two directions across it.
+$N$ along the unit vector $\mathbf d$ needs $(N/\ell)(\mathbf I - \mathbf d\mathbf d^\mathsf{T})$ between the
+translations of its ends: $N/\ell$ on the two directions across it, whichever way it runs.
 
 ## 4. Algorithm
 
