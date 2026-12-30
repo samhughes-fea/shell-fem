@@ -70,10 +70,12 @@ def _warping_gj(xy, dofs, G):
 
 
 # ------------------------------------------------------------------ the shell slice
-def slice_gj(walls, h, element="quad4", kinematics=None, dz=0.05, directors=None, **options):
+def slice_gj(walls, h, element="quad4", kinematics=None, dz=0.05, directors=None, foam=None, springs=0.0, **options):
     """GJ of straight ``walls`` (start, end, laminate, normal) under unit twist rate, free to warp.
 
-    ``directors(point)`` gives the shell normal shared by the elements at a node.
+    ``directors(point)`` gives the shell normal shared by the elements at a node. ``foam`` = (x lines, half height,
+    shear modulus) fills the section with Hex8 between those lines, on the walls' nodes. ``springs`` is the stiffness
+    of a spring in y, stretching only, between each pair of nodes at (x, y) and (x, -y).
     """
     mesh, ids = FEAMesh(), {}
 
@@ -101,15 +103,36 @@ def slice_gj(walls, h, element="quad4", kinematics=None, dz=0.05, directors=None
                 nodes += [node(mid, 0.0), node(v, 0.5 * dz), node(mid, dz), node(u, 0.5 * dz)]
             mesh.add_element(count, nodes, laminate,
                              kinematics or FSDTModel(), element, material_axis=(0.0, 0.0, 1.0), **options)
+    on_walls = set(ids)
+    if foam is not None:
+        lines, half, modulus = foam
+        x = np.unique(np.round(np.concatenate([np.linspace(p, q, int(np.ceil((q - p) / h - 1e-9)) + 1)
+                                               for p, q in zip(lines[:-1], lines[1:])]), 9))
+        y = np.linspace(-half, half, int(np.ceil(2.0 * half / h - 1e-9)) + 1)
+        block = isotropic_laminate(2.6 * modulus, 0.3, dz)
+        for p, q in zip(x[:-1], x[1:]):
+            for u, v in zip(y[:-1], y[1:]):
+                count += 1
+                mesh.add_solid(count, [node(c, z) for z in (0.0, dz) for c in ((p, u), (q, u), (q, v), (p, v))], block)
     bcs = BoundaryConditions()
     ends = [(x, y, ids[x, y, 0.0], ids[x, y, dz]) for x, y, z in ids if z == 0.0]
     for x, y, low, high in ends:                                  # the far end repeats the near one, turned by dz
         for dof, turn in enumerate((-dz * y, dz * x, 0.0, 0.0, 0.0, dz)):
-            bcs.add_constraint((high, dof), [((low, dof), 1.0)], turn)
+            if dof < 3 or (x, y, 0.0) in on_walls:
+                bcs.add_constraint((high, dof), [((low, dof), 1.0)], turn)
+        if (x, y, 0.0) not in on_walls:                           # the foam's own nodes do not rotate
+            bcs.fix([low, high], [3, 4, 5])
     x0, y0, first, _ = ends[0]
     other = max(ends, key=lambda end: abs(end[0] - x0))[2]
     bcs.fix([first], [0, 1, 2]).fix([other], [1])
     K = GlobalAssembler().assemble_stiffness(mesh, bcs)
+    if springs:
+        pairs = np.array([(mesh.dof_index(i, 1), mesh.dof_index(ids[x, -y, z], 1)) for (x, y, z), i in ids.items()
+                          if y > 0.0 and (x, -y, z) in ids])
+        low, high = pairs.T
+        one = np.full(len(pairs), springs)
+        K = K + sparse.coo_matrix((np.concatenate([one, one, -one, -one]),
+                                   (np.concatenate([low, high, low, high]), np.concatenate([low, high, high, low]))), K.shape).tocsr()
     T, g = ConstraintEliminator().build(mesh, bcs)
     U = T @ splu((T.T @ K @ T).tocsc()).solve(-(T.T @ (K @ g))) + g
     return float(U @ (K @ U)) / dz
@@ -186,31 +209,49 @@ def test_outer_face_nodes_are_too_soft_in_torsion(solid_box, h, element, kinemat
 CAPPED_BOXES = {"8 mm cap": (0.7, 0.15, 0.105, 3e-3, 8e-3, 2e-3), "30 mm cap": (2.0, 0.6, 0.35, 3e-3, 30e-3, 5e-3)}
 
 
-@pytest.fixture(scope="module", params=CAPPED_BOXES)
-def capped_box(request):
-    """(name, walls, solid GJ): skin nodes on the skin's mid-surface, the cap inside it between the webs."""
-    width, height, web_x, skin, cap, web = CAPPED_BOXES[request.param]
-    Gs, Gc, Gw, nu = 8.5e9, 7.0e9, 11.0e9, 0.3
+CAPPED_SHEAR = (8.5e9, 7.0e9, 11.0e9)                              # skin, cap, web
+
+
+def capped_solid(name, foam=0.0):
+    """GJ of the solid section; ``foam`` is the shear modulus of what fills its three cells."""
+    (width, height, web_x, skin, cap, web), (Gs, Gc, Gw) = CAPPED_BOXES[name], CAPPED_SHEAR
 
     def G(x, y):
         d, dy, ax = np.minimum(width / 2 - abs(x), height / 2 - abs(y)), height / 2 - abs(y), abs(x)
-        return np.select([d < skin, abs(ax - web_x) < web / 2, (ax < web_x) & (dy < skin + cap)], [Gs, Gw, Gc], 0.0)
+        return np.select([d < skin, abs(ax - web_x) < web / 2, (ax < web_x) & (dy < skin + cap)], [Gs, Gw, Gc], foam)
 
-    solid = solid_gj([s * v for s in (-1, 1) for v in (width / 2 - skin, width / 2, web_x - web / 2, web_x + web / 2)],
-                     [s * (height / 2 - d) for s in (-1, 1) for d in (0.0, skin, skin + cap)], G)
+    return solid_gj([s * v for s in (-1, 1) for v in (width / 2 - skin, width / 2, web_x - web / 2, web_x + web / 2)],
+                    [s * (height / 2 - d) for s in (-1, 1) for d in (0.0, skin, skin + cap)], G)
+
+
+def capped_walls(name, on_z0=False, step=0.01):
+    """Skin nodes on the skin's mid-surface, the cap inside it between the webs, on the same nodes or at its own z0.
+
+    A strip of skin ``step`` wide then joins the two node planes outside the web.
+    """
+    (width, height, web_x, skin, cap, web), (Gs, Gc, Gw) = CAPPED_BOXES[name], CAPPED_SHEAR
 
     def ply(modulus, t):
-        return _ply(2 * modulus * (1 + nu), nu, t)
+        return _ply(2.6 * modulus, 0.3, t)
 
     a, b = (width - skin) / 2, (height - skin) / 2
+    z0 = Gc * cap * (skin + cap) / 2 / (Gs * skin + Gc * cap) if on_z0 else 0.0
     plain, webs = Laminate([ply(Gs, skin)], "skin"), Laminate([ply(Gw, web)], "web")
-    capped = Laminate([ply(Gs, skin), ply(Gc, cap)], "capped", offset=cap / 2)   # inward normals
-    xs = (-a, -web_x, web_x, a)
-    walls = [((p, s * b), (q, s * b), lam, (0, -s))
-             for p, q, lam in zip(xs[:-1], xs[1:], (plain, capped, plain)) for s in (-1, 1)]
+    capped = Laminate([ply(Gs, skin), ply(Gc, cap)], "capped", offset=cap / 2 - z0)   # inward normals
+    walls = [((-web_x, s * (b - z0)), (web_x, s * (b - z0)), capped, (0, -s)) for s in (-1, 1)]
+    for s in (-1, 1):
+        for side in (-1, 1):
+            foot, start = (side * web_x, s * (b - z0)), (side * (web_x + (step if on_z0 else 0.0)), s * b)
+            walls += [(foot, start, plain, (0, -s))] if on_z0 else []
+            walls.append((start, (side * a, s * b), plain, (0, -s)))
     walls += [((s * a, -b), (s * a, b), plain, (-s, 0)) for s in (-1, 1)]
-    walls += [((s * web_x, -b), (s * web_x, b), webs, (1, 0)) for s in (-1, 1)]
-    return request.param, walls, solid
+    return walls + [((s * web_x, z0 - b), (s * web_x, b - z0), webs, (1, 0)) for s in (-1, 1)]
+
+
+@pytest.fixture(scope="module", params=CAPPED_BOXES)
+def capped_box(request):
+    """(name, walls, solid GJ) of the empty box with its nodes at mid-skin."""
+    return request.param, capped_walls(request.param), capped_solid(request.param)
 
 
 def test_caps_stacked_inside_the_skin_soften_torsion_and_more_so_with_transverse_shear(capped_box):
@@ -237,6 +278,32 @@ def test_a_stiffer_drilling_term_does_not_cure_offset_caps(capped_box):
         assert found == pytest.approx(expected, abs=0.001)
         gains.append(found[0.1] - found[1e-3])
     assert 0.0 < gains[1] < 0.5 * gains[0] < 0.002
+
+
+def test_caps_with_their_nodes_at_z0_lose_less_on_any_mesh(capped_box):
+    """z0 takes away the growth with refining and 40 to 50% of the error on a fine mesh, with either shear factor. The rest stays."""
+    name, walls, solid = capped_box
+    error = {"8 mm cap": -0.0115, "30 mm cap": -0.0178}[name]
+    for h, shear in ((0.05, 5.0 / 6.0), (0.05, "equilibrium"), (0.025, 5.0 / 6.0)):
+        found = slice_gj(capped_walls(name, True), h, kinematics=FSDTModel(shear)) / solid - 1.0
+        assert found == pytest.approx(error, abs=0.001)
+        assert found > slice_gj(walls, h, kinematics=FSDTModel(shear)) / solid - 1.0 + 0.002
+
+
+#: Foam of G = 50 MPa in all three cells: its share of the solid GJ, and the shell's error with it as Hex8 (h = 50 mm).
+FILLED_BOXES = {"8 mm cap": (0.079, -0.010), "30 mm cap": (0.238, -0.027)}
+
+
+def test_a_foam_filling_carries_torsion_that_stretching_springs_leave_out(capped_box):
+    """Solid foam between the skins gives the filled section's GJ but for SO-006; springs across the box give the empty one's."""
+    name, walls, empty = capped_box
+    width, height, web_x, skin, *_ = CAPPED_BOXES[name]
+    a, foam = (width - skin) / 2, 50.0e6
+    filled, (share, error) = capped_solid(name, foam), FILLED_BOXES[name]
+    assert filled / empty - 1.0 == pytest.approx(share, abs=0.002)
+    with_foam = slice_gj(walls, 0.05, dz=0.02, foam=((-a, -web_x, web_x, a), (height - skin) / 2, foam))
+    assert with_foam / filled - 1.0 == pytest.approx(error, abs=0.002)
+    assert slice_gj(walls, 0.05, springs=1.0e7) == pytest.approx(slice_gj(walls, 0.05), rel=1e-4)
 
 
 # ------------------------------------------------------------------ ellipse: a smooth skin of straight-edged elements
