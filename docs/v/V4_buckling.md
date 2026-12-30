@@ -72,7 +72,32 @@ Sandwich plate in compression, b = 0.5 m, 3 mm glass faces on foam, computed ove
 | `FSDTModel("equilibrium")` | 1.02 | 1.02 | 1.01 | 1.00 |
 | `FSDTModel()`, factor 5/6 | 1.35 | 1.72 | 2.73 | 4.88 |
 
+Tube under outside pressure, radius 0.1 m, wall 10 mm, E = 70 GPa, clamped at one end and open at the other, curved Quad8;
+buckling pressure in MPa:
+
+| Length | 0.5 m | 1 m | 2 m | 4 m |
+|---|---|---|---|---|
+| Dead (default) | 29.5 | 25.7 | 16.6 | 4.16 |
+| `pressure="follower"` | 22.5 | 19.3 | 19.0 | 19.0 |
+
+At 4 m the dead load twists the tube off, (R7.5) gives 4.15; a long tube under fluid pressure flattens at
+E' h³ / (4 R³) = 19.2.
+
+Box under outside pressure, 0.2 by 0.05 m, 2 mm skin, 4 m long, clamped at one end, Quad4. Springs straight across the short side stand for a
+130 MPa foam and carry 76% of the pressure. First factor in kPa:
+
+| Box | Dead | Follower |
+|---|---|---|
+| Empty | 333.5 | 457.8 |
+| Springs in K only | 464.8 | 513.1 |
+| Springs in K and in K_g (`extra_geometric_stiffness`) | 333.4 | 457.6 |
+
+The first mode moves the section as a whole, so the springs must not change it.
+
 ## Findings
+
+- **Fluid pressure needs `pressure="follower"`.** As a dead load it reads up to a third too high on short tubes and far too low on long ones
+  ([bug log SO-011](../d/D6_bug_log.md#so-011)).
 
 - **A sandwich needs the energy-consistent shear factor.** With 5/6 the faces hide the core's shear and the buckling load is
   too high ([bug log SO-010](../d/D6_bug_log.md#so-010)). Quad4 faces on a solid Hex8 foam core agree with the theory within 1%.

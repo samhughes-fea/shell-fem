@@ -21,6 +21,8 @@ deleted. GitHub issues stays the live tracker.
 | [SO-008](#so-008) | solvers | The grid convergence index gives a wrong observed order, or raises, when the coarse refinement ratio is above about the square of the fine one | Fixed (#271) | [#256](https://github.com/samhughes-fea/shell-fem/issues/256) |
 | [SO-009](#so-009) | solvers | A web that lands on foam is joined too stiffly in torsion, and neither the mesh nor the drilling factor shows it | Open: known limit of joining shells at shared nodes | [#267](https://github.com/samhughes-fea/shell-fem/issues/267) |
 | [SO-010](#so-010) | solvers | The default FSDT shear factor of 5/6 makes foam-cored sandwich walls too stiff in shear, so they bend too little and buckle too late | Open: warned of (#270); the default is unchanged, use `FSDTModel("equilibrium")` | [#269](https://github.com/samhughes-fea/shell-fem/issues/269) |
+| [SO-011](#so-011) | solvers | Linear buckling takes pressure as a dead load, so closed sections under fluid pressure buckle in a twist that is not real, or too late | Open: option `pressure="follower"` added (#273); the default stays dead | [#272](https://github.com/samhughes-fea/shell-fem/issues/272) |
+| [SO-012](#so-012) | solvers | Follower pressure raises an error on a mesh that mixes quads and triangles | Fixed (#273) | [#274](https://github.com/samhughes-fea/shell-fem/issues/274) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -579,6 +581,68 @@ the core carries the shear, with S close to G d² / c.
 **Status:** Open (#269). Since #270 `LinearBucklingRunner` and `ModelChecker` (`soft_core_shear`) warn when the factor in use is more than twice the
 energy-consistent one; a linear static solve does not warn. The default stays 5/6, because a change moves results and the factor belongs to the
 constitutive model. With `"equilibrium"` the node plane matters more in torsion: put the nodes at z0 ([SO-006](#so-006)).
+
+### SO-011
+
+**Symptom:** under outside pressure a long closed section buckles by twisting as a whole, at a load that falls with the square of its length. A
+short one buckles later than it should. Refining the mesh does not show either.
+
+**Evidence:** a tube of 0.1 m radius with a 10 mm wall, E = 70 GPa, clamped at one end and open at the other. Buckling pressure in MPa:
+
+| Length | Dead (default) | Follower | Dead / follower |
+|---|---|---|---|
+| 0.5 m | 29.5 | 22.5 | 1.31 |
+| 1 m | 25.7 | 19.3 | 1.33 |
+| 2 m | 16.6 | 19.0 | 0.88 |
+| 4 m | 4.16 | 19.0 | 0.22 |
+
+The closed forms are 4.15 for the twist of the dead load at 4 m (R7.5) and 19.2 for a long tube that flattens under fluid pressure.
+
+**Affected versions:** 0.3.0 and `main`. Releases before 0.3.0 have no linear buckling. The arc-length and nonlinear runners have
+`pressure="follower"` already.
+
+**Effect on results:** buckling factors of closed sections under fluid pressure, too low (safe) where the twist is the first mode and up to
+a third too high (unsafe) where the wall flattens first. Open panels held all round, and loads other than pressure, are not affected. Example 47 is
+the only example that buckles under pressure; it gives both loads and says which is which, so no stored result changes.
+
+**Root cause:** the runner solves with K_g alone. A pressure that turns with the wall adds a load stiffness K_p, which takes back the work p A θ²
+that a dead pressure does when the section turns by θ ([R7](../r/R7_linear_buckling.md)).
+
+**Reproduce:** `tests/test_follower_pressure.py::test_dead_pressure_twists_a_long_tube_and_follower_pressure_does_not`.
+
+**Similar code:** members that a caller's own assembler adds to K are missing from K_g in the same way. On a 0.2 by 0.05 m box with springs across it
+that carry three quarters of the pressure, the first factor reads 39% (dead) and 12% (follower) too high. Since #273
+`extra_geometric_stiffness` takes their matrix; `test_springs_across_a_box_need_their_geometric_stiffness` checks it.
+
+**Status:** Open (#272). Since #273 `LinearBucklingRunner` and `linear_buckling` take `pressure="follower"`, and `BladeStaticRunner` takes
+`buckling_pressure="follower"`. The default stays dead, because a change moves results, and the `AnalysisModel` backends still have only the dead load.
+
+### SO-012
+
+**Symptom:** `AssembleFollowerPressure.run` raises `ValueError: all the input array dimensions except for the concatenation axis must match exactly`
+on a mesh whose loaded elements have different numbers of nodes, such as Quad4 with Tri3.
+
+**Evidence:** one Quad4 and one Tri3 under pressure are enough (sizes 144 and 81, the squares of 12 and 9 DOFs).
+
+**Affected versions:** 0.3.0 and unreleased commits before #273. 0.1.0 and 0.2.0 have no follower pressure.
+
+**Effect on results:** none wrong; `GeometricNonlinearRunner` and `ArcLengthRunner` with `pressure="follower"` stop on such a mesh. A dead pressure and
+meshes of one element type are not affected.
+
+**Root cause:** the element matrices were kept as one row per element, and rows of different lengths cannot be joined.
+
+**Fix:** they are flattened before they are joined, in the order of the row and column indices, which were flat already.
+
+**Verification:** on a box of both elements the force is the dead load's on the undeformed shape and the stiffness is the force's derivative. The buckling
+factors of a mixed box with springs across it are the empty box's, as on quads.
+
+**Why the tests missed it:** every follower-pressure test used one element type per mesh.
+
+**Similar code:** the element-type groups of the static assembler and of the corotational stage flatten before they join.
+
+**Check that now catches it:** `tests/test_follower_pressure.py::test_load_stiffness_on_a_mesh_of_quads_and_triangles`.
+
+**Status:** Fixed (#273).
 
 ## Packaging (PK)
 
