@@ -125,8 +125,8 @@ class LoadCase:
 
         Applies to all elements when ``element_ids`` is omitted. The linear
         solvers keep this as a dead load (the mesh is not updated). The nonlinear
-        runners take it as dead too, or along the current normal with
-        ``pressure="follower"`` (``AssembleFollowerPressure``).
+        runners and linear buckling take it as dead too, or along the current normal
+        with ``pressure="follower"`` (``AssembleFollowerPressure``).
         """
         if element_ids is None:
             self.global_pressure = _sum_pressures([self.global_pressure, pressure])
