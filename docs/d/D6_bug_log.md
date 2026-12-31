@@ -11,6 +11,8 @@ deleted. GitHub issues stays the live tracker.
 | [PR-002](#pr-002) | pre-processing | A drape-field test fails when two element centroids tie between drape table points | Fixed (#206) | [#47](https://github.com/samhughes-fea/shell-fem/issues/47) |
 | [PR-003](#pr-003) | pre-processing | `SectionAddedMass` loses added mass when neighbouring normals point to opposite sides of the chord | Fixed (#247) | [#246](https://github.com/samhughes-fea/shell-fem/issues/246) |
 | [PR-004](#pr-004) | pre-processing | `add_sectional_torque` is described as a shear flow along the wall, but part of it pushes on the wall and distorts the section | Fixed (#268): description only, the load is unchanged | [#266](https://github.com/samhughes-fea/shell-fem/issues/266) |
+| [PR-005](#pr-005) | pre-processing | `add_sectional_force` and `add_sectional_torque` apply too little on a blade without `span_positions` whose elements cross node stations | Fixed (#284) | [#282](https://github.com/samhughes-fea/shell-fem/issues/282) |
+| [PR-006](#pr-006) | pre-processing | Gravity acts at the mid-plane of the wall, not at its mass centre, where the plies differ in density | Open: the fix changes default results and waits for a decision | [#283](https://github.com/samhughes-fea/shell-fem/issues/283) |
 | [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Not a defect (#170) | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
 | [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
@@ -118,6 +120,51 @@ acts. `add_sectional_force` uses the same traction to move its force to the appl
 one-off run on Example 29's mesh at h = 0.2 m.
 
 **Status:** Fixed (#268): the docstrings, U3 and Example 29 say how the load is applied. The load is not changed.
+
+### PR-005
+
+**Symptom:** the sectional loads add up to less than was asked for when the blade has no `span_positions` and its mesh is second-order or unstructured.
+
+**Evidence:** on a tube of 12 by 6 `quad8_curved` elements both loads come to 58% of what was asked. With `span_positions` they are exact.
+
+**Affected versions:** 0.3.0 and `main` before #284.
+
+**Effect on results:** hand-made blades only. Blades on the kernel's mesh and the tubes of the verification cases have span positions, and
+linear structured meshes are right without, so no stored result is affected.
+
+**Root cause:** the bays then ended at every node station. Mid-side nodes put some of those inside elements, and a bay got the area of its whole elements over a part of their length.
+
+**Fix:** bays end only at stations that no element crosses. Node positions of one station may differ by a millionth of the element's length.
+
+**Limit:** an unstructured mesh may have no such station between root and tip. The blade is then one bay, which is right only for a section that does not
+change along it. On a tube tapering by 80%, with its rows of elements waved along the span and a load falling to zero at the tip, the force comes to 1.22 and the torque to 1.50 times what was asked
+(0.79 and 0.80 before the fix, on `quad4`). Such a mesh now gives a warning; it needs element edges at stations of constant z.
+
+**Verification:** `test_sectional_loads_are_whole_without_span_positions` and
+`test_bays_tolerate_rounded_node_positions_and_warn_where_elements_overlap` in `tests/test_blade_loads.py`.
+
+**Status:** Fixed (#284).
+
+### PR-006
+
+**Symptom:** a wall whose plies differ in density does not bend under gravity along it as it should.
+
+**Evidence:** a 1 m cantilever of two 5 mm plies, 2700 and 27000 kg/m³, with 1000 g along its length. The tip bends out by 170.27 mm in CalculiX 2.21
+and by nothing in the native solver. With the moment taken from the first moment of the density, the native solver gives 170.27 mm as well.
+
+**Affected versions:** 0.1.0 to 0.3.0 and `main`.
+
+**Effect on results:** the moment per area is wrong by the areal density times the distance from the mid-plane to the mass centre, times the acceleration along
+the wall. That is 0.13 mm at most on Example 29's blade, where correcting it moves the tip deflection under gravity by less than 1e-7 of itself.
+Walls of one density are right, offset or not.
+
+**Root cause:** `body_load_vector` uses the laminate offset as the height of the mass centre. The mass matrix integrates the density ply by ply and is right.
+
+**Similar code:** the centrifugal load acts at the reference surface and leaves out the moment of an offset altogether, as its docstring and
+[R12](../r/R12_free_vibration.md) say (0.3.0 and `main`). A flat strip with its laminate 30 mm off its nodes, 1 m long, 10 mm thick and spinning in its plane, bends out by 11.6 mm
+where CalculiX gives nothing. On Example 29's closed blade putting it in moves the small twist under rotation by 0.2% and the ULS twist by under 0.001%.
+
+**Status:** Open (#283). The fix changes default results.
 
 ## Solvers (SO)
 

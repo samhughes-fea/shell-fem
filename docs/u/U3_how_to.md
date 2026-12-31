@@ -265,6 +265,9 @@ aeroelastic code into shell loads, per span bay: `add_sectional_force`,
 tabulate a distribution and `clamp_root(blade)` for the root support. See
 [Example 29](../../examples/29_full_blade_loading/).
 
+A blade meshed by hand needs element edges at stations of constant z. Without them the loads are spread over bays longer than an element, and on a
+tapered or swept blade their total is wrong; shell-fem warns about it ([bug log PR-005](../d/D6_bug_log.md#pr-005)).
+
 The torque is not applied as a shear flow along the wall. Each point of the skin is pushed at right angles to the line from the skin
 centroid, in proportion to its distance. The total is right, but on a flat section most of the torque acts normal to the wall
 (60% on a 4 to 1 ellipse), which distorts the section where the load acts and changes the twist read there.
