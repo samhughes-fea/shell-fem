@@ -662,6 +662,11 @@ Tested against ccx 2.21.
 - Moisture loads become an equivalent expansion coefficient α + β·ΔC/ΔT, exact for
   uniform states.
 - `AnalysisModel(buckling_modes=...)` runs a `*BUCKLE` step as well.
+- Refused, because CalculiX would solve something else: a temperature on some elements only,
+  a centrifugal load with a negative factor, and constraints on the rotations of shell nodes
+  (a `rigid_link` with `rotations=True`; use a `distributing_link`).
+- A moment about the wall normal is lost in CalculiX on a flat wall and misapplied on a curved
+  one. The writer warns; give it as in-plane forces instead ([bug log SO-017](../d/D6_bug_log.md#so-017)).
 
 !!! warning "CalculiX 2.21"
     Run `ccx` single-threaded on large models: multithreaded runs of the 54k-DOF blade
