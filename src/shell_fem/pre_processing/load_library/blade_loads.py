@@ -18,8 +18,8 @@ functions turn them into surface loads on the blade's shell elements:
 Gravity is ``LoadCase.add_body_load`` and rotation ``LoadCase.add_centrifugal``.
 
 A bay is the part of the mesh between consecutive ``BladeMesh.span_positions`` (or
-between distinct node z values when the blade has none). A uniform traction round the
-section acts at the skin centroid c of the bay, which on an aerofoil lies well aft of the
+between the node z values that no element crosses, when the blade has none). A uniform
+traction round the section acts at the skin centroid c of the bay, which on an aerofoil lies well aft of the
 pitch axis. ``add_sectional_force`` therefore adds, in each bay, a traction with no net
 force that carries the moment (a - c) x f of the offset to the application point a: the
 traction of ``add_sectional_torque`` for the torque about z and an axial traction linear over the section for the
@@ -33,6 +33,7 @@ linearly and held at its end values beyond the table.
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional, Sequence, Union
 
@@ -92,12 +93,33 @@ def _element_ids(blade, element_set: Union[str, Sequence[int]]) -> List[int]:
     return [int(e) for e in element_set]
 
 
+def _uncrossed_edges(mesh, element_ids: Sequence[int]) -> np.ndarray:
+    """The node z values that none of the elements crosses, so that every element lies in one bay.
+
+    Warns where elements overlap along z, so that a bay is longer than any of its elements.
+    """
+    edges = np.unique(np.round(mesh.coordinates_array()[:, 2], 12))
+    crossed = np.zeros(edges.size, dtype=bool)
+    longest = 0.0
+    for eid in element_ids:
+        z = [mesh.node_coordinates(n)[2] for n in mesh.element(eid).node_ids]
+        longest = max(longest, max(z) - min(z))
+        tol = 1e-6 * (max(z) - min(z))  # nodes of one station may differ by rounding
+        crossed[np.searchsorted(edges, min(z) + tol):np.searchsorted(edges, max(z) - tol)] = True
+    edges = edges[~crossed]
+    if longest > 0.0 and float(np.diff(edges).max(initial=0.0)) > 1.01 * longest:
+        warnings.warn("the elements have no common edges at some span stations, so sectional loads there are spread "
+                      "over bays longer than an element; on a tapered or swept blade the total load is then wrong. "
+                      "Mesh the blade with element edges at stations of constant z.", UserWarning, stacklevel=3)
+    return edges
+
+
 def span_bays(blade, element_set: Union[str, Sequence[int]] = "skin") -> List[SpanBay]:
     """The span bays of ``blade`` with the elements of ``element_set`` in each (by element centroid)."""
     mesh = blade.mesh
     edges = np.asarray(getattr(blade, "span_positions", ()), dtype=float)
     if edges.size < 2:
-        edges = np.unique(np.round(mesh.coordinates_array()[:, 2], 12))
+        edges = _uncrossed_edges(mesh, _element_ids(blade, element_set))
     if edges.size < 2:
         raise ValueError("the blade has no extent along z")
     sums: Dict[int, np.ndarray] = {}

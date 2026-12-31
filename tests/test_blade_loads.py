@@ -4,6 +4,7 @@ The tube checks compare against beam theory; examples/29_full_blade_loading has 
 figures and a kernel-built blade.
 """
 
+import dataclasses
 import warnings
 
 import numpy as np
@@ -123,6 +124,39 @@ def test_sectional_force_acts_at_its_application_point(point):
     moment = sum(w * np.cross([*at(z), z], f) for z, w in zip(zs, ws))
     np.testing.assert_allclose(total[:3], f * L, rtol=1e-9)
     np.testing.assert_allclose(total[3:], moment, rtol=1e-6, atol=1e-9 * np.abs(f).max() * L ** 2)
+
+
+@pytest.mark.parametrize("element", ["quad4", "quad8_curved", "tri6"])
+def test_sectional_loads_are_whole_without_span_positions(element):
+    """Bays end only where no element crosses, so second-order meshes keep the whole load (PR-005)."""
+    blade = tube_blade(element, 12, 6)
+    blade = dataclasses.replace(blade, span_positions=np.zeros(0))
+    assert len(span_bays(blade)) == 6
+    loads = AssembleLoadVector(blade.mesh, GlobalAssembler())
+    force = add_sectional_force(LoadCase(), blade, lambda z: (0.0, 100.0, 0.0))
+    torque = add_sectional_torque(LoadCase(), blade, lambda z: 10.0)
+    assert resultant_about(blade.mesh, loads.run(force), (0, 0, 0))[1] == pytest.approx(100.0 * L, rel=1e-9)
+    assert resultant_about(blade.mesh, loads.run(torque), (0, 0, 0))[5] == pytest.approx(10.0 * L, rel=1e-9)
+
+
+def test_bays_tolerate_rounded_node_positions_and_warn_where_elements_overlap():
+    """Rounding of the node positions merges no bays; a mesh without common edges along the span warns (PR-005)."""
+    def moved(shift):
+        mesh = FEAMesh()
+        tube = tube_blade("quad8_curved", 12, 6)
+        for n in tube.mesh.node_ids:
+            x, y, z = tube.mesh.node_coordinates(n)
+            mesh.add_node(n, (x, y, z + shift(n, x, z)))
+        for e in tube.mesh.elements:
+            mesh.add_element(e.element_id, e.node_ids, e.laminate, FSDTModel(), element_type="quad8_curved")
+        return dataclasses.replace(tube, mesh=mesh, span_positions=np.zeros(0))
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        bays = span_bays(moved(lambda n, x, z: 1e-8 * np.sin(n)))
+    assert len(bays) == 6
+    with pytest.warns(UserWarning, match="longer than an element"):
+        assert len(span_bays(moved(lambda n, x, z: x * np.sin(np.pi * z / L)))) == 1
 
 
 def test_sectional_force_at_the_skin_centroid_with_no_point():
