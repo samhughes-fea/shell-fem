@@ -9,7 +9,9 @@ reference node then reach the section, and its displacements report the section'
 mean translation and rotation.
 
 Both are linear multi-point constraints in ``BoundaryConditions``, so they work with
-every element type and with the CalculiX and Nastran decks (as *EQUATION / MPC).
+every element type and with the CalculiX and Nastran decks (as *EQUATION / MPC). CalculiX
+ignores the rotations of shell nodes there, so its decks refuse a ``rigid_link`` that ties
+them: use ``rotations=False`` (a hinge line) or a ``distributing_link``.
 """
 
 from __future__ import annotations

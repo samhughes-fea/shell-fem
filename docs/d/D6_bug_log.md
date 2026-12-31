@@ -23,6 +23,11 @@ deleted. GitHub issues stays the live tracker.
 | [SO-010](#so-010) | solvers | The default FSDT shear factor of 5/6 makes foam-cored sandwich walls too stiff in shear, so they bend too little and buckle too late | Open: warned of (#270); the default is unchanged, use `FSDTModel("equilibrium")` | [#269](https://github.com/samhughes-fea/shell-fem/issues/269) |
 | [SO-011](#so-011) | solvers | Linear buckling takes pressure as a dead load, so closed sections under fluid pressure buckle in a twist that is not real, or too late | Open: option `pressure="follower"` added (#273); the default stays dead | [#272](https://github.com/samhughes-fea/shell-fem/issues/272) |
 | [SO-012](#so-012) | solvers | Follower pressure raises an error on a mesh that mixes quads and triangles | Fixed (#273) | [#274](https://github.com/samhughes-fea/shell-fem/issues/274) |
+| [SO-013](#so-013) | solvers | CalculiX and Nastran decks put a temperature or moisture change given for some elements on the whole mesh | Fixed (#281) | [#279](https://github.com/samhughes-fea/shell-fem/issues/279) |
+| [SO-014](#so-014) | solvers | CalculiX decks drop the rotations of reference nodes and the ties to rotations of shell nodes, and long link equations stop ccx | Fixed (#281) | [#279](https://github.com/samhughes-fea/shell-fem/issues/279) |
+| [SO-015](#so-015) | solvers | ccx solves a centrifugal load with a negative factor as no load | Fixed (#281) | [#279](https://github.com/samhughes-fea/shell-fem/issues/279) |
+| [SO-016](#so-016) | solvers | ccx stops on a spring with a whole-number stiffness | Fixed (#281) | [#279](https://github.com/samhughes-fea/shell-fem/issues/279) |
+| [SO-017](#so-017) | solvers | CalculiX does not carry a moment about the wall normal of a shell | Open: known limit of CalculiX, warned of (#281) | [#280](https://github.com/samhughes-fea/shell-fem/issues/280) |
 | [PK-001](#pk-001) | packaging | `apply_operating_temperature` is imported from the constitutive model instead of owned here | Fixed (#81) | [#57](https://github.com/samhughes-fea/shell-fem/issues/57) |
 | [PK-002](#pk-002) | packaging | Tests fail on Windows: text files are read and written without an encoding, so the locale code page (cp1252) is used | Fixed (#97) | [#96](https://github.com/samhughes-fea/shell-fem/issues/96) |
 | [EX-001](#ex-001) | examples | Example 35's mesh ladder refines the shear webs 2, 3 and 4 elements deep, not at the ladder's ratio, so the collapse convergence check (roadmap D9) misreads | Fixed (#107) | [#100](https://github.com/samhughes-fea/shell-fem/issues/100) |
@@ -667,6 +672,107 @@ factors of a mixed box with springs across it are the empty box's, as on quads.
 **Check that now catches it:** `tests/test_follower_pressure.py::test_load_stiffness_on_a_mesh_of_quads_and_triangles`.
 
 **Status:** Fixed (#273).
+
+### SO-013
+
+**Symptom:** a temperature or moisture change set with `element_ids` heats every element of a CalculiX or Nastran deck. No message says so.
+
+**Evidence:** a 1 m aluminium cantilever heated by 50 K on its outer half: the tip moves 500 µm natively and 1000 µm in ccx 2.21.
+
+**Affected versions:** 0.1.0 to 0.3.0 and `main` before #281.
+
+**Effect on results:** decks with a single state on part of the mesh. The native solver is right. No example or recorded reference uses one, so
+no stored result is affected.
+
+**Root cause:** `equivalent_thermal_load` left the elements without a state out before it checked that all states are the same.
+
+**Fix:** they count as a state of zero. The CalculiX deck then refuses the load, as it does two different states, and the Nastran deck writes the
+temperatures element by element (`TEMPP1`). Moisture on part of the mesh is refused in both.
+
+**Verification:** `tests/test_deck_loads.py::test_a_temperature_on_part_of_the_mesh_does_not_reach_the_rest`, on some elements and on all but some.
+
+**Status:** Fixed (#281).
+
+### SO-014
+
+**Symptom:** in CalculiX a moment on a reference node does nothing, and a `rigid_link` does not turn with its reference node. A `distributing_link`
+of more than about five terms stops ccx with "there should not be more than 16 entries in a line".
+
+**Evidence:** a 1.0 by 0.4 m plate, clamped at one end and linked rigidly at the other to a node 0.2 m beyond it. A moment on that node moves nothing in ccx, and a
+sideways force on it moves the plate about a quarter as far as in the native solver.
+
+**Affected versions:** 0.1.0 to 0.3.0 and `main` before #281.
+
+**Effect on results:** CalculiX decks with links or with moments on reference nodes. Nastran decks and the native solver are not affected. No stored
+CalculiX result uses a link.
+
+**Root cause:** CalculiX gives rotations only to nodes of shells and beams, and ignores the rotations of shell nodes in `*EQUATION`. Neither gives an error.
+
+**Fix:** each reference node gets a second node whose translations are its rotations, in the equations, supports and loads. Equations are written
+four terms to a line. A constraint on the rotation of a shell node is refused, with the alternative named.
+
+**Verification:** forces and moments on a node held by a `distributing_link` agree with the native solver within 1%
+(`tests/test_deck_loads.py::test_loads_on_a_reference_node_agree_with_the_native_solver`).
+
+**Why the tests missed it:** no test ran a deck with a link through ccx.
+
+**Status:** Fixed (#281).
+
+### SO-015
+
+**Symptom:** a load combination with a negative factor on a centrifugal load has no centrifugal load in CalculiX.
+
+**Evidence:** every displacement of a spinning plate is zero in ccx 2.21 when its load case is scaled by -1.
+
+**Affected versions:** 0.3.0 and `main` before #281. Earlier releases have no centrifugal load.
+
+**Effect on results:** only such decks. The native solver is right and no stored result has a negative factor.
+
+**Root cause:** the `CENTRIF` card takes the square of the speed, and ccx does nothing with a negative one.
+
+**Fix:** the writer refuses it (`tests/test_deck_loads.py::test_a_negative_centrifugal_factor_is_refused`).
+
+**Status:** Fixed (#281).
+
+### SO-016
+
+**Symptom:** ccx stops with "*SPRING card without data" on a model with `add_spring(..., 1000)`.
+
+**Affected versions:** 0.1.0 to 0.3.0 and `main` before #281.
+
+**Effect on results:** none wrong, since ccx does not run.
+
+**Root cause:** the stiffness was written without a decimal point when it is a whole number, and ccx does not take that as the stiffness.
+
+**Fix:** it is always written with one. A plate on springs agrees with the native solver within 1%
+(`tests/test_deck_loads.py::test_springs_agree_with_the_native_solver`).
+
+**Why the tests missed it:** the tests read the card but did not run it.
+
+**Status:** Fixed (#281).
+
+### SO-017
+
+**Symptom:** a nodal moment, or the moment of a line load, about the normal of a shell wall is lost in CalculiX or bends the wall by the wrong amount.
+
+**Evidence:** ccx 2.21 against the native solver:
+
+- *Flat plate*, 1.0 by 0.4 m, clamped at one end, in-plane moment along the free edge: the edge moves 2.82 mm natively and not at all in ccx, on two meshes. One moment at a single node is lost too.
+- *Curved edge* of a 120° panel, moment about the local normal: 6.7 to 7 times the native deflection, on two meshes. The same moment as in-plane
+  forces agrees within 0.1% between ccx and the native solver, and with the native solver's moment within 1%. So the native solver is right.
+
+Moments about axes in the wall agree within 0.1%.
+
+**Affected versions:** every CalculiX deck, 0.1.0 to 0.3.0 and `main`.
+
+**Effect on results:** decks with such moments only. Gravity, spin and tractions put no moments in the deck. No stored CalculiX result has one.
+
+**Cause:** CalculiX's shells are expanded into bricks, whose nodes have no rotation about the normal.
+
+**Remedy:** give the moment as in-plane forces. The writer warns when more than 1% of the nodal moments act about the normal
+(`tests/test_deck_loads.py::test_a_moment_about_the_wall_normal_warns`).
+
+**Status:** Open (#280): a limit of CalculiX, warned of since #281.
 
 ## Packaging (PK)
 

@@ -7,6 +7,7 @@ import re
 import shutil
 import tempfile
 import time
+import warnings
 from dataclasses import dataclass, field
 from itertools import cycle
 from pathlib import Path
@@ -81,6 +82,10 @@ class CalculiXDeckWriter:
     deflects about half as much as it should); with zero the bricks are in plane stress
     whether or not a node is a knot.
 
+    The rotations of a reference node (a node without an element) are the translations of a
+    second node at the same place, because CalculiX gives rotations to shell nodes only. It
+    ignores the rotations of shell nodes in ``*EQUATION``, so a constraint on them is refused.
+
     ``buckling_modes`` > 0 writes a ``*BUCKLE`` step for that many load factors in
     place of the ``*STATIC`` step: CalculiX solves the load case linearly, builds the
     stress stiffness of the expanded bricks from it and prints the factors (which
@@ -100,7 +105,7 @@ class CalculiXDeckWriter:
         if state is not None:
             lines += ["*INITIAL CONDITIONS, TYPE=TEMPERATURE", "NALL, 0."]
         lines += ["*STEP", "*STATIC"] if buckling_modes <= 0 else ["*STEP", "*BUCKLE", str(int(buckling_modes))]
-        lines += self._loads(mesh, loads)
+        lines += self._loads(mesh, loads, self._rotation_nodes(mesh, midside))
         if state is not None:
             lines += ["*TEMPERATURE", f"NALL, {temperature_load:.12g}"]
         lines += ["*NODE PRINT, NSET=NALL", "U"]
@@ -129,13 +134,14 @@ class CalculiXDeckWriter:
         for name, ids in (("PRINTN", print_nodes), ("MODEN", mode_print_nodes)):
             if len(ids):
                 lines += [f"*NSET, NSET={name}", *self._chunk(ids)]
+        rotation = self._rotation_nodes(mesh, midside)
         supports = sorted({node for node, _ in self._expand_prescribed(bcs, midside)})
         if supports:
             lines += ["*NSET, NSET=SUPPORT", *self._chunk(supports)]
         for i, case in enumerate(load_cases):
             lines += [f"** load case {case.name}", "*STEP"]
             lines += ["*STATIC"] if buckling_modes <= 0 else ["*BUCKLE", str(int(buckling_modes))]
-            lines += ["*CLOAD, OP=NEW", "*DLOAD, OP=NEW", *self._loads(mesh, case)]
+            lines += ["*CLOAD, OP=NEW", "*DLOAD, OP=NEW", *self._loads(mesh, case, rotation)]
             if buckling_modes <= 0 and supports:
                 lines += ["*NODE PRINT, NSET=SUPPORT, TOTALS=ONLY", "RF"]
             if len(print_nodes):
@@ -189,6 +195,10 @@ class CalculiXDeckWriter:
         lines: List[str] = [f"** {title} - written by shell_fem", "*HEADING", title]
         lines.append("*NODE, NSET=NALL")
         lines += [f"{nid}, {xyz[0]:.12g}, {xyz[1]:.12g}, {xyz[2]:.12g}" for nid, xyz in coords.items()]
+        rotation = self._rotation_nodes(mesh, midside)
+        if rotation:
+            lines += ["** translations 1 to 3 of these nodes are the rotations of the reference nodes", "*NODE, NSET=NROT"]
+            lines += [f"{twin}, " + ", ".join(f"{v:.12g}" for v in coords[node]) for node, twin in rotation.items()]
         for ccx_type, conn in connectivity.items():
             if conn:
                 lines.append(f"*ELEMENT, TYPE={ccx_type}, ELSET=EALL")
@@ -242,21 +252,69 @@ class CalculiXDeckWriter:
         if prescribed:
             lines.append("*BOUNDARY")
             for (node, dof), value in sorted(prescribed.items()):
+                node, dof = self._deck_dof(node, dof, rotation)
                 lines.append(f"{node}, {dof + 1}, {dof + 1}, {value:.12g}")
         for c in bcs.constraints:
             if c.constant != 0.0:
                 raise UnsupportedFeatureError("CalculiX *EQUATION constraints must be homogeneous")
+            turned = [k for k in (c.slave, *(k for k, _ in c.masters)) if k[1] > 2 and k[0] not in rotation]
+            if turned:
+                raise UnsupportedFeatureError(
+                    f"CalculiX ignores the rotations of shell nodes in *EQUATION constraints (node {turned[0][0]}); "
+                    "tie translations only, as distributing_link and rigid_link(rotations=False) do")
             lines += ["*EQUATION", str(1 + len(c.masters))]
-            terms = [(c.slave, 1.0)] + [(k, -coef) for k, coef in c.masters]
-            lines.append(", ".join(f"{k[0]}, {k[1] + 1}, {coef:.12g}" for k, coef in terms))
+            terms = [(self._deck_dof(*k, rotation), coef)
+                     for k, coef in [(c.slave, 1.0)] + [(k, -coef) for k, coef in c.masters]]
+            fields = [f"{node}, {dof + 1}, {coef:.12g}" for (node, dof), coef in terms]
+            lines += [", ".join(fields[k:k + 4]) for k in range(0, len(fields), 4)]  # ccx reads 16 entries a line
 
         return lines, midside, layer_heights
 
-    def _loads(self, mesh: FEAMesh, loads: LoadCase) -> List[str]:
+    @staticmethod
+    def _rotation_nodes(mesh: FEAMesh, midside: Dict[Tuple[int, int], int]) -> Dict[int, int]:
+        """A second node for each node without an element, to carry its rotations.
+
+        CalculiX gives rotations to the nodes of shells and beams only. On a reference node
+        it drops a moment, and the rotation terms of a link, without a word.
+        """
+        first = max([*mesh.node_ids, *midside.values()]) + 1
+        return {node: first + k for k, node in enumerate(mesh.element_free_nodes())}
+
+    @staticmethod
+    def _deck_dof(node: int, dof: int, rotation: Dict[int, int]) -> Tuple[int, int]:
+        """The deck's node and DOF for a DOF of the model (``_rotation_nodes``)."""
+        return (rotation[node], dof - 3) if dof > 2 and node in rotation else (node, dof)
+
+    @staticmethod
+    def _warn_of_drilling_moments(mesh: FEAMesh, forces: Dict[int, np.ndarray]) -> None:
+        """Warn when over 1% of the nodal moments acts about the wall normal, which ccx does not carry.
+
+        Where walls meet at an angle the smallest normal part counts, since another wall can carry it.
+        """
+        moments = {n: vec[3:] for n, vec in forces.items() if np.any(vec[3:])}
+        if not moments:
+            return
+        normal_part: Dict[int, float] = {}
+        for element in mesh.elements:
+            for (xi, eta), n in zip(element.NATURAL_NODES, element.node_ids):
+                if n in moments:
+                    part = abs(float(moments[n] @ element.point_frame(xi, eta)[2]))
+                    normal_part[n] = min(part, normal_part.get(n, np.inf))
+        total = sum(float(np.linalg.norm(m)) for m in moments.values())
+        lost = sum(normal_part.values())
+        if lost > 0.01 * total:
+            warnings.warn(
+                f"{100 * lost / total:.0f}% of the nodal moments act about the wall normal. CalculiX drops such a "
+                "moment on a flat wall and misapplies it on a curved one; apply it as in-plane forces instead "
+                "(bug log SO-017)", stacklevel=2)
+
+    def _loads(self, mesh: FEAMesh, loads: LoadCase, rotation: Dict[int, int]) -> List[str]:
         """The load cards of one step, without temperatures."""
         lines: List[str] = []
         forces = equivalent_nodal_forces(mesh, loads, body_loads=False)
-        cloads = [(n, d, v) for n, vec in sorted(forces.items()) for d, v in enumerate(vec) if v != 0.0]
+        self._warn_of_drilling_moments(mesh, forces)
+        cloads = [(*self._deck_dof(n, d, rotation), v)
+                  for n, vec in sorted(forces.items()) for d, v in enumerate(vec) if v != 0.0]
         if cloads:
             lines.append("*CLOAD")
             lines += [f"{n}, {d + 1}, {v:.12g}" for n, d, v in cloads]
@@ -338,7 +396,7 @@ class CalculiXDeckWriter:
                 raise UnsupportedFeatureError("CalculiX SPRING1 elements support translational DOFs only")
             name = f"SPR{k + 1}"
             lines += [f"*ELEMENT, TYPE=SPRING1, ELSET={name}", f"{first_id + k}, {node}",
-                      f"*SPRING, ELSET={name}", str(dof + 1), f"{stiffness:.12g}"]
+                      f"*SPRING, ELSET={name}", str(dof + 1), f"{stiffness:.12e}"]
         return lines
 
     @staticmethod
@@ -371,6 +429,9 @@ class CalculiXDeckWriter:
             raise UnsupportedFeatureError("CalculiX decks take one centrifugal load per load case")
         lines: List[str] = []
         for load in loads.centrifugal_loads:
+            if load.factor < 0.0:
+                raise UnsupportedFeatureError("CalculiX decks take no centrifugal load with a negative factor: "
+                                              "ccx solves it as no load")
             axis = np.asarray(load.axis, dtype=float) / np.linalg.norm(load.axis)
             numbers = (load.factor * load.omega**2, *load.origin, *axis)
             card = "CENTRIF, " + ", ".join(f"{v:.12g}" for v in numbers)

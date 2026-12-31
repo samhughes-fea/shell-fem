@@ -33,9 +33,10 @@ def equivalent_thermal_load(load_case: LoadCase, mesh: FEAMesh) -> Tuple[float, 
     Moisture is folded into an equivalent expansion coefficient
     alpha_eq = alpha + beta dC / dT (or alpha_eq = beta dC with a unit temperature
     load when dT = 0), which reproduces the free strain exactly for uniform states.
+    The load covers the whole mesh, so a state on some elements only is refused.
     """
-    states = {s for s in _linear_states(load_case, mesh).values() if s != HygrothermalState()}
-    if not states:
+    states = set(_linear_states(load_case, mesh).values())
+    if all(s.is_null for s in states):
         return 0.0, None
     if len(states) > 1:
         raise UnsupportedFeatureError("This deck supports a single uniform hygrothermal state for all elements")
