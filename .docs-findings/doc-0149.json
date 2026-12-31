@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0149",
+  "module": "src/shell_fem/processing/vibration/rotating.py",
+  "domain": "documentation",
+  "subclass": "summary_unavailable",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "summary_source(nodes)",
+      "result": {
+        "nodes": [
+          "shell_fem.processing.vibration.rotating.RotatingSystem.gyroscopic_at",
+          "shell_fem.processing.vibration.rotating.RotatingSystem.stiffness_at"
+        ],
+        "summary_source": "inferred",
+        "minimum": "derived"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/vibration/rotating.py, max_tokens=8000)",
+    "bundle_hash": "sha256:64767a0831bdd882fc944cd365624df8f8e73fa1d95c398b252940507671370c",
+    "tokens": 3079,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

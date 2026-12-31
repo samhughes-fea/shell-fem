@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0106",
+  "module": "docs/r/R9_stress_recovery.md",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/r/R9_stress_recovery.md)",
+      "result": {
+        "doc": "docs/r/R9_stress_recovery.md",
+        "broken": [
+          {
+            "ref": "processing.static.results.stress_recovery",
+            "line": 66
+          },
+          {
+            "ref": "processing.static.results.equilibrium",
+            "line": 67
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/r/R9_stress_recovery.md#L66"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src, max_tokens=8000)",
+    "bundle_hash": "sha256:0fdfded63dfe44d4411fdd9af719c5f2d27c4279a4b3a24db14cb9cd7f4a975b",
+    "tokens": 6520
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

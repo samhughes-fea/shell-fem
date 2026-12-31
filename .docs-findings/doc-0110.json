@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0110",
+  "module": "src/shell_fem/verification/buckling_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:xref@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "xref(docs/v/V4_buckling.md)",
+      "result": {
+        "doc": "docs/v/V4_buckling.md",
+        "broken": [
+          {
+            "ref": "FSDTModel()",
+            "line": 73
+          }
+        ]
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    },
+    "artifact_ref": "docs/v/V4_buckling.md#L73"
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/buckling_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:a7053c280feb03044203e13a32ad176f1a9e94c99e8839c53898d3f9a89dbc36",
+    "tokens": 2355,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

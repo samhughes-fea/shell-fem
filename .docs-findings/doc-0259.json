@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0259",
+  "module": "src/shell_fem",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem)",
+      "result": {
+        "cohesion": 0.059,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/post_processing",
+            "b": "src/shell_fem/pre_processing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/post_processing",
+            "b": "src/shell_fem/processing",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/post_processing",
+            "b": "src/shell_fem/simulation_runner",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/post_processing",
+            "b": "src/shell_fem/verification",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing",
+            "b": "src/shell_fem/processing",
+            "jaccard": 0.08108108108108109
+          },
+          {
+            "a": "src/shell_fem/pre_processing",
+            "b": "src/shell_fem/simulation_runner",
+            "jaccard": 0.09375
+          },
+          {
+            "a": "src/shell_fem/pre_processing",
+            "b": "src/shell_fem/verification",
+            "jaccard": 0.058823529411764705
+          },
+          {
+            "a": "src/shell_fem/processing",
+            "b": "src/shell_fem/simulation_runner",
+            "jaccard": 0.21428571428571427
+          },
+          {
+            "a": "src/shell_fem/processing",
+            "b": "src/shell_fem/verification",
+            "jaccard": 0.058823529411764705
+          },
+          {
+            "a": "src/shell_fem/simulation_runner",
+            "b": "src/shell_fem/verification",
+            "jaccard": 0.08333333333333333
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem, max_tokens=8000)",
+    "bundle_hash": "sha256:7dd4f81782970b3268393e0edf7a1044d059869fd3dbb9f8ca9c102fa83c113d",
+    "tokens": 6627
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

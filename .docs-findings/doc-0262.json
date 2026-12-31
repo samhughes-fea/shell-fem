@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0262",
+  "module": "src/shell_fem/pre_processing",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "pre_processing",
+        "dependency_components": [
+          [
+            "src/shell_fem/pre_processing/containers",
+            "src/shell_fem/pre_processing/element_library",
+            "src/shell_fem/pre_processing/load_library",
+            "src/shell_fem/pre_processing/mesh_library"
+          ],
+          [
+            "src/shell_fem/pre_processing/model_check.py"
+          ],
+          [
+            "src/shell_fem/pre_processing/property_library"
+          ]
+        ],
+        "cohesion": 0.02
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing, max_tokens=8000)",
+    "bundle_hash": "sha256:541266928708398ee60f767e4433a8492c3f0f4220db1d5ff8b1c074cb4dca68",
+    "tokens": 5657
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

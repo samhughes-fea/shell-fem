@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0077",
+  "module": "src/shell_fem/simulation_runner/vibration/rotating_simulation.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.simulation_runner.vibration.rotating_simulation",
+          "shell_fem.simulation_runner.vibration.rotating_simulation.CampbellDiagram",
+          "shell_fem.simulation_runner.vibration.rotating_simulation.CampbellDiagram.angular_frequencies_rad_s",
+          "shell_fem.simulation_runner.vibration.rotating_simulation.CampbellDiagram.frequencies_hz",
+          "shell_fem.simulation_runner.vibration.rotating_simulation.CampbellDiagram.growth_rates",
+          "shell_fem.simulation_runner.vibration.rotating_simulation.CampbellDiagram.spin_rates",
+          "shell_fem.simulation_runner.vibration.rotating_simulation.CampbellDiagram.whirl",
+          "shell_fem.simulation_runner.vibration.rotating_simulation.RotatingModes",
+          "shell_fem.simulation_runner.vibration.rotating_simulation.RotatingModes.stable"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/vibration/rotating_simulation.py, max_tokens=8000)",
+    "bundle_hash": "sha256:4793dbf07512a21933c212a7da1b1d7e22e6e5dbe261b9d9f408507cb9938746",
+    "tokens": 3316,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

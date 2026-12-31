@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0256",
+  "module": "src/shell_fem/verification/vibration_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/shell_fem/verification/test_vibration_benchmarks.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/vibration_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:e60e2713e6b9e8302c45d8ed42ca7cd2b1eb70b030b76af3bb529b45d9c9a2c6",
+    "tokens": 2995,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0050",
+  "module": "src/shell_fem/processing/static/results/containers.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.results.containers",
+          "shell_fem.processing.static.results.containers.ElementField",
+          "shell_fem.processing.static.results.containers.FormulationField",
+          "shell_fem.processing.static.results.containers.GaussPointField",
+          "shell_fem.processing.static.results.containers.GlobalTotals",
+          "shell_fem.processing.static.results.containers.NodalField",
+          "shell_fem.processing.static.results.containers.PlyPointField",
+          "shell_fem.processing.static.results.containers.SolidPointField",
+          "shell_fem.processing.static.results.containers.SolutionResult.displacement_array",
+          "shell_fem.processing.static.results.containers.SolutionResult.displacement_map",
+          "shell_fem.processing.static.results.containers.SolutionResult.element_displacements",
+          "shell_fem.processing.static.results.containers.SolutionResult.external_work",
+          "shell_fem.processing.static.results.containers.SolutionResult.load_array",
+          "shell_fem.processing.static.results.containers.SolutionResult.max_abs",
+          "shell_fem.processing.static.results.containers.SolutionResult.node_displacement",
+          "shell_fem.processing.static.results.containers.SolutionResult.node_enrichment",
+          "shell_fem.processing.static.results.containers.SolutionResult.node_reaction",
+          "shell_fem.processing.static.results.containers.SolutionResult.reaction_array",
+          "shell_fem.processing.static.results.containers.ThicknessProfile",
+          "shell_fem.processing.static.results.containers.ThicknessProfile.component"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/results/containers.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ca9585afd1d36e153875e9f624875dc6ed48f932f865eb262c434d419f763b4c",
+    "tokens": 5719,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0276",
+  "module": "src/shell_fem/processing/buckling",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/processing/buckling)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/processing/buckling/eigen.py",
+            "b": "src/shell_fem/processing/buckling/geometric.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/buckling/eigen.py",
+            "b": "src/shell_fem/processing/buckling/results",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/buckling/eigen.py",
+            "b": "src/shell_fem/processing/buckling/states.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/buckling/geometric.py",
+            "b": "src/shell_fem/processing/buckling/results",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/buckling/geometric.py",
+            "b": "src/shell_fem/processing/buckling/states.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/buckling/results",
+            "b": "src/shell_fem/processing/buckling/states.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/buckling, max_tokens=8000)",
+    "bundle_hash": "sha256:153932e5b983c6125c104426aff38a93f11e4d1e7cf33d06ed0d4c71682203f0",
+    "tokens": 2535
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

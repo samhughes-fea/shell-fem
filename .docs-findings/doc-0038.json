@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0038",
+  "module": "src/shell_fem/processing/nonlinear/operations.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.nonlinear.operations.AssembleTangentSystem.run",
+          "shell_fem.processing.nonlinear.operations.FollowerLoad",
+          "shell_fem.processing.nonlinear.operations.FollowerLoad.run",
+          "shell_fem.processing.nonlinear.operations.NewtonEquilibrium",
+          "shell_fem.processing.nonlinear.operations.NewtonEquilibrium.run",
+          "shell_fem.processing.nonlinear.operations.NewtonIncrement",
+          "shell_fem.processing.nonlinear.operations.NonlinearState",
+          "shell_fem.processing.nonlinear.operations.NonlinearState.apply",
+          "shell_fem.processing.nonlinear.operations.NonlinearState.copy",
+          "shell_fem.processing.nonlinear.operations.NonlinearState.displacements",
+          "shell_fem.processing.nonlinear.operations.NonlinearState.undeformed",
+          "shell_fem.processing.nonlinear.operations.NonlinearState.x",
+          "shell_fem.processing.nonlinear.operations.check_nonlinear_mesh",
+          "shell_fem.processing.nonlinear.operations.with_follower",
+          "shell_fem.processing.nonlinear.operations.without_pressure"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/nonlinear/operations.py, max_tokens=8000)",
+    "bundle_hash": "sha256:6b1b2ccd659a5407ba805274dcd998550f25a93233c087e2123984abe5082af4",
+    "tokens": 4726,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

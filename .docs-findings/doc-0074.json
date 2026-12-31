@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0074",
+  "module": "src/shell_fem/simulation_runner/shell_mesh.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.simulation_runner.shell_mesh.as_shell_mesh"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/shell_mesh.py, max_tokens=8000)",
+    "bundle_hash": "sha256:3ecd9d57c10e0bacccbdd9c562b656c814124508d5474ab4b4e02f0cd15f61fb",
+    "tokens": 974,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

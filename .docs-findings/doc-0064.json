@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0064",
+  "module": "src/shell_fem/simulation_runner/backends/decks.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.simulation_runner.backends.decks",
+          "shell_fem.simulation_runner.backends.decks.DeckCatalogue",
+          "shell_fem.simulation_runner.backends.decks.DeckCatalogue.material_name",
+          "shell_fem.simulation_runner.backends.decks.axis_key",
+          "shell_fem.simulation_runner.backends.decks.element_temperature_field",
+          "shell_fem.simulation_runner.backends.decks.equivalent_alphas",
+          "shell_fem.simulation_runner.backends.decks.equivalent_nodal_forces",
+          "shell_fem.simulation_runner.backends.decks.laminate_key",
+          "shell_fem.simulation_runner.backends.decks.material_key"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/backends/decks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:8e04e2ea23dbde47f930bef5365f8210650a3b7d33c289073c2592c1884eb2b7",
+    "tokens": 3480,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

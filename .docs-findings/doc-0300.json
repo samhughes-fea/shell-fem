@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0300",
+  "module": "src/shell_fem/simulation_runner/vibration",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "vibration",
+        "dependency_components": [
+          [
+            "src/shell_fem/simulation_runner/vibration/rotating_simulation.py"
+          ],
+          [
+            "src/shell_fem/simulation_runner/vibration/vibration_simulation.py"
+          ]
+        ],
+        "cohesion": 0
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/vibration, max_tokens=8000)",
+    "bundle_hash": "sha256:bd82ec4d04cd962e7e9e9b577e2b034ef45287b76032f28061487351623a3298",
+    "tokens": 4255
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

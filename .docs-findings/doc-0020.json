@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0020",
+  "module": "src/shell_fem/pre_processing/model_check.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.pre_processing.model_check",
+          "shell_fem.pre_processing.model_check.ModelChecker.check",
+          "shell_fem.pre_processing.model_check.ModelChecker.soft_core_issue",
+          "shell_fem.pre_processing.model_check.ModelIssue",
+          "shell_fem.pre_processing.model_check.ModelReport",
+          "shell_fem.pre_processing.model_check.ModelReport.codes",
+          "shell_fem.pre_processing.model_check.ModelReport.errors",
+          "shell_fem.pre_processing.model_check.ModelReport.ok",
+          "shell_fem.pre_processing.model_check.ModelReport.warnings"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/model_check.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d68717d73659847021823ddad2481c5202255b91f50281f665d4952bb78d1530",
+    "tokens": 1856,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

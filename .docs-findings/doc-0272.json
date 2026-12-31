@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0272",
+  "module": "src/shell_fem/pre_processing/property_library",
+  "domain": "documentation",
+  "subclass": "flat_namespace",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "units and dependency components of the directory",
+      "result": {
+        "files": 3,
+        "dependency_components": 3,
+        "units": [
+          "src/shell_fem/pre_processing/property_library/layup.py",
+          "src/shell_fem/pre_processing/property_library/orientation.py",
+          "src/shell_fem/pre_processing/property_library/temperature.py"
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/property_library, max_tokens=8000)",
+    "bundle_hash": "sha256:c6c39d572b89df2dce6aab2b01362eeb632aad0ba3c941c2065d674618c60858",
+    "tokens": 3804
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "medium"
+}

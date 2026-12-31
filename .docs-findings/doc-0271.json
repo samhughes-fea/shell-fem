@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0271",
+  "module": "src/shell_fem/pre_processing/mesh_library",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/pre_processing/mesh_library)",
+      "result": {
+        "cohesion": 0.019,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "jaccard": 0.3076923076923077
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/blade_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/blade_trailing_edge.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/connectors.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/blade_section.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/blade_trailing_edge.py",
+            "jaccard": 0.08333333333333333
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/connectors.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_section.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/blade_trailing_edge.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_section.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_section.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/connectors.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_section.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_trailing_edge.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_trailing_edge.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/connectors.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/blade_trailing_edge.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/connectors.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/builders.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/pre_processing/mesh_library/connectors.py",
+            "b": "src/shell_fem/pre_processing/mesh_library/gmsh.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/mesh_library, max_tokens=8000)",
+    "bundle_hash": "sha256:93fa606266820f6f79ddbec99f363cdd89e0f6a02311f019b197a1b427d39406",
+    "tokens": 6997
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0117",
+  "module": "src/shell_fem/verification/shell_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "generic_bucket",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "symbol_count(public top-level symbols, call components)",
+      "result": {
+        "symbols": 12,
+        "limit": 10,
+        "components": 3
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/shell_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:f89561cef217252dda1c87cf3b708cf8c358c89e4026675fb7f1f0e9f712d681",
+    "tokens": 7523,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

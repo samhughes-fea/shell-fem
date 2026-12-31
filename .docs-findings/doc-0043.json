@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0043",
+  "module": "src/shell_fem/processing/static/operations/constraints.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.operations.constraints",
+          "shell_fem.processing.static.operations.constraints.ConstrainGlobalSystem.run",
+          "shell_fem.processing.static.operations.constraints.ConstraintEliminator.build"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/operations/constraints.py, max_tokens=8000)",
+    "bundle_hash": "sha256:fb18f00dadbcff762612e3b88378ce1dbcdb7ca5ab803d9d21b08405d7d74d17",
+    "tokens": 1370,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

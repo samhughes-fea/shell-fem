@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0291",
+  "module": "src/shell_fem/simulation_runner/blade",
+  "domain": "documentation",
+  "subclass": "over_partitioning",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "contains(directory)",
+      "result": {
+        "children": 1,
+        "module": "src/shell_fem/simulation_runner/blade/blade_static_simulation.py"
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/blade, max_tokens=8000)",
+    "bundle_hash": "sha256:5028af46c74aa743a0ac97157ffe1c92ca699c6393ac924947c662bef3bb64c0",
+    "tokens": 2618
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

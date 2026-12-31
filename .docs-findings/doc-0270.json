@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0270",
+  "module": "src/shell_fem/pre_processing/mesh_library",
+  "domain": "documentation",
+  "subclass": "decorative_hierarchy",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "dependency components of a descriptively named directory",
+      "result": {
+        "name": "mesh_library",
+        "dependency_components": [
+          [
+            "src/shell_fem/pre_processing/mesh_library/blade.py"
+          ],
+          [
+            "src/shell_fem/pre_processing/mesh_library/blade_kernel_mesh.py",
+            "src/shell_fem/pre_processing/mesh_library/blade_trailing_edge.py"
+          ],
+          [
+            "src/shell_fem/pre_processing/mesh_library/blade_section.py"
+          ],
+          [
+            "src/shell_fem/pre_processing/mesh_library/builders.py"
+          ],
+          [
+            "src/shell_fem/pre_processing/mesh_library/connectors.py"
+          ],
+          [
+            "src/shell_fem/pre_processing/mesh_library/gmsh.py"
+          ]
+        ],
+        "cohesion": 0.019
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/mesh_library, max_tokens=8000)",
+    "bundle_hash": "sha256:93fa606266820f6f79ddbec99f363cdd89e0f6a02311f019b197a1b427d39406",
+    "tokens": 6997
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "high"
+}

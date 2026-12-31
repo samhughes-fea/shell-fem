@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0287",
+  "module": "src/shell_fem/processing/vibration",
+  "domain": "documentation",
+  "subclass": "directory_cohesion",
+  "detected_by": "detector:layout@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "cohesion(src/shell_fem/processing/vibration)",
+      "result": {
+        "cohesion": 0,
+        "threshold": 0.2,
+        "pairs": [
+          {
+            "a": "src/shell_fem/processing/vibration/added_mass.py",
+            "b": "src/shell_fem/processing/vibration/operations.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/vibration/added_mass.py",
+            "b": "src/shell_fem/processing/vibration/rotating.py",
+            "jaccard": 0
+          },
+          {
+            "a": "src/shell_fem/processing/vibration/operations.py",
+            "b": "src/shell_fem/processing/vibration/rotating.py",
+            "jaccard": 0
+          }
+        ]
+      },
+      "extractor": "python-deps@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/vibration, max_tokens=8000)",
+    "bundle_hash": "sha256:c483f1d544eeecc5fccd960a903a8d302609d1bdcd87c203a97a5b4c18aed682",
+    "tokens": 4690
+  },
+  "proposed_resolution": "design_note",
+  "status": "open",
+  "severity": "low"
+}

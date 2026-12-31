@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0048",
+  "module": "src/shell_fem/processing/static/operations/solve_states.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.static.operations.solve_states",
+          "shell_fem.processing.static.operations.solve_states.ConstrainedSystem",
+          "shell_fem.processing.static.operations.solve_states.ConstrainedSystem.n_dof",
+          "shell_fem.processing.static.operations.solve_states.ConstrainedSystem.n_free",
+          "shell_fem.processing.static.operations.solve_states.FactorisedSystem",
+          "shell_fem.processing.static.operations.solve_states.GlobalSystem",
+          "shell_fem.processing.static.operations.solve_states.ReducedSystem",
+          "shell_fem.processing.static.operations.solve_states.ReducedSystem.reduce_load"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/static/operations/solve_states.py, max_tokens=8000)",
+    "bundle_hash": "sha256:30e2b4abfafe474a282f66e4756ec59336684c2cd57838babcd016c6e73402c2",
+    "tokens": 2209,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0033",
+  "module": "src/shell_fem/processing/isogeometric/reissner_mindlin.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinPatch.add_point_moment",
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinPatch.clamp",
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinPatch.drilling_modulus",
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinPatch.membrane_strains",
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinPatch.shear_strains",
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinPatch.solve",
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinPatch.stiffness_matrix",
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinPatch.strain_operators",
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinPatch.symmetry",
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinSolution",
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinSolution.displacement",
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinSolution.resultants",
+          "shell_fem.processing.isogeometric.reissner_mindlin.ReissnerMindlinSolution.rotation"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/isogeometric/reissner_mindlin.py, max_tokens=8000)",
+    "bundle_hash": "sha256:d706d76693fe569cdda8da64a7c37804ffcb3b1a84579934a7d5cb065759bc90",
+    "tokens": 3817,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

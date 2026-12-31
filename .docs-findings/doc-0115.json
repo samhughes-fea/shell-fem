@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0115",
+  "module": "src/shell_fem/verification/rotating_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "generic_bucket",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "symbol_count(public top-level symbols, call components)",
+      "result": {
+        "symbols": 17,
+        "limit": 10,
+        "components": 8
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/rotating_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:54eda0dda15da005a4bd6fc792be119921dc9d4a57df43a3b2c735e995df143d",
+    "tokens": 3154,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "code_fix",
+  "status": "open",
+  "severity": "low"
+}

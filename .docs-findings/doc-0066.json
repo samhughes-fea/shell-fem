@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0066",
+  "module": "src/shell_fem/simulation_runner/backends/native.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.simulation_runner.backends.native",
+          "shell_fem.simulation_runner.backends.native.NativePythonKernelAdapter"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/simulation_runner/backends/native.py, max_tokens=8000)",
+    "bundle_hash": "sha256:afc2b9ba028760adf9160a50552653627d7222f10e4bc4c9afacdb368a3506cd",
+    "tokens": 1820,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

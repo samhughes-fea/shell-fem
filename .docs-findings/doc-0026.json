@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0026",
+  "module": "src/shell_fem/processing/buckling/results/modes.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.buckling.results.modes",
+          "shell_fem.processing.buckling.results.modes.BucklingMode",
+          "shell_fem.processing.buckling.results.modes.BucklingMode.as_solution",
+          "shell_fem.processing.buckling.results.modes.BucklingMode.displacement_array",
+          "shell_fem.processing.buckling.results.modes.BucklingMode.node_displacement",
+          "shell_fem.processing.buckling.results.modes.ComputeBucklingModes.run"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/buckling/results/modes.py, max_tokens=8000)",
+    "bundle_hash": "sha256:3633b56e836db7ad857b9bff0d45d0b8c6fe39e8b4397fca3f63bdcce1b3faf3",
+    "tokens": 1289,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

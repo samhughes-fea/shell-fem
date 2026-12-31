@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0089",
+  "module": "src/shell_fem/verification/rotating_benchmarks.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.verification.rotating_benchmarks.bryan_frequencies",
+          "shell_fem.verification.rotating_benchmarks.coned_beam_parameters",
+          "shell_fem.verification.rotating_benchmarks.coned_strip",
+          "shell_fem.verification.rotating_benchmarks.plate_axis",
+          "shell_fem.verification.rotating_benchmarks.plate_model",
+          "shell_fem.verification.rotating_benchmarks.plate_time_scale",
+          "shell_fem.verification.rotating_benchmarks.ring_frequencies",
+          "shell_fem.verification.rotating_benchmarks.ring_model",
+          "shell_fem.verification.rotating_benchmarks.rotating_beam_parameters",
+          "shell_fem.verification.rotating_benchmarks.rotating_plate",
+          "shell_fem.verification.rotating_benchmarks.rotating_strip",
+          "shell_fem.verification.rotating_benchmarks.spinning_ring",
+          "shell_fem.verification.rotating_benchmarks.whirl_frequencies"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/verification/rotating_benchmarks.py, max_tokens=8000)",
+    "bundle_hash": "sha256:54eda0dda15da005a4bd6fc792be119921dc9d4a57df43a3b2c735e995df143d",
+    "tokens": 3154,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}

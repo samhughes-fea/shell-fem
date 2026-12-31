@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0168",
+  "module": "src/shell_fem/pre_processing/element_library/added_mass.py",
+  "domain": "documentation",
+  "subclass": "test_mirror_missing",
+  "detected_by": "detector:naming@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "test_mirror(module)",
+      "result": {
+        "expected": "tests/shell_fem/pre_processing/element_library/test_added_mass.py"
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/pre_processing/element_library/added_mass.py, max_tokens=8000)",
+    "bundle_hash": "sha256:ed2a6a4ab36c1d149a7e1a57c39554b43d123fab7b034a63e809ab5932c646c0",
+    "tokens": 2492,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "test_fix",
+  "status": "open",
+  "severity": "low"
+}

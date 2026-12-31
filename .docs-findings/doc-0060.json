@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "finding_id": "doc-0060",
+  "module": "src/shell_fem/processing/vibration/rotating.py",
+  "domain": "documentation",
+  "subclass": "doc_stale",
+  "detected_by": "detector:coverage@0.5.0",
+  "evidence": {
+    "graph_evidence": {
+      "query": "unmapped()",
+      "result": {
+        "undocumented": [
+          "shell_fem.processing.vibration.rotating",
+          "shell_fem.processing.vibration.rotating.AssembleRotatingSystem.run",
+          "shell_fem.processing.vibration.rotating.DeformedRotatingSystem.advance",
+          "shell_fem.processing.vibration.rotating.DeformedRotatingSystem.system",
+          "shell_fem.processing.vibration.rotating.RotatingSystem",
+          "shell_fem.processing.vibration.rotating.RotatingSystem.gyroscopic_at",
+          "shell_fem.processing.vibration.rotating.RotatingSystem.stiffness_at",
+          "shell_fem.processing.vibration.rotating.whirl_ratio"
+        ],
+        "coverage": 0.165,
+        "threshold": 1
+      },
+      "extractor": "python-symbols@0.1.0",
+      "authoritative": true
+    }
+  },
+  "context_acquired": {
+    "query": "graphify(scope=src/shell_fem/processing/vibration/rotating.py, max_tokens=8000)",
+    "bundle_hash": "sha256:64767a0831bdd882fc944cd365624df8f8e73fa1d95c398b252940507671370c",
+    "tokens": 3079,
+    "summary_source": "name_only"
+  },
+  "proposed_resolution": "doc_fix",
+  "status": "open",
+  "severity": "low"
+}
