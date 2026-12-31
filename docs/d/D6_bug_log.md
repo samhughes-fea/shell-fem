@@ -12,7 +12,7 @@ deleted. GitHub issues stays the live tracker.
 | [PR-003](#pr-003) | pre-processing | `SectionAddedMass` loses added mass when neighbouring normals point to opposite sides of the chord | Fixed (#247) | [#246](https://github.com/samhughes-fea/shell-fem/issues/246) |
 | [PR-004](#pr-004) | pre-processing | `add_sectional_torque` is described as a shear flow along the wall, but part of it pushes on the wall and distorts the section | Fixed (#268): description only, the load is unchanged | [#266](https://github.com/samhughes-fea/shell-fem/issues/266) |
 | [PR-005](#pr-005) | pre-processing | `add_sectional_force` and `add_sectional_torque` apply too little on a blade without `span_positions` whose elements cross node stations | Fixed (#284) | [#282](https://github.com/samhughes-fea/shell-fem/issues/282) |
-| [PR-006](#pr-006) | pre-processing | Gravity acts at the mid-plane of the wall, not at its mass centre, where the plies differ in density | Fixed (#PRC) | [#283](https://github.com/samhughes-fea/shell-fem/issues/283) |
+| [PR-006](#pr-006) | pre-processing | Gravity acts at the mid-plane of the wall, not at its mass centre, where the plies differ in density | Fixed (#285) | [#283](https://github.com/samhughes-fea/shell-fem/issues/283) |
 | [SO-001](#so-001) | solvers | `tri3_mitc3p` reads 1 to 6% below the published MITC3+ on the pinched cylinder at R/t = 100 | Not a defect (#170) | [#149](https://github.com/samhughes-fea/shell-fem/issues/149) |
 | [SO-002](#so-002) | solvers | A uniformly heated tube on the curved shell elements changes shape where its curvature varies round the section | Fixed (#171) | [#155](https://github.com/samhughes-fea/shell-fem/issues/155) |
 | [SO-003](#so-003) | solvers | CalculiX decks bend too stiffly where neighbouring elements differ in thickness or offset | Fixed (#193) | [#192](https://github.com/samhughes-fea/shell-fem/issues/192) |
@@ -152,7 +152,7 @@ change along it. On a tube tapering by 80%, with its rows of elements waved alon
 **Evidence:** a 1 m cantilever of two 5 mm plies, 2700 and 27000 kg/m³, with 1000 g along its length. The tip bends out by 170.27 mm in CalculiX 2.21
 and by nothing in the native solver. With the moment taken from the first moment of the density, the native solver gives 170.27 mm as well.
 
-**Affected versions:** 0.1.0 to 0.3.0 and `main` before #PRC.
+**Affected versions:** 0.1.0 to 0.3.0 and `main` before #285.
 
 **Effect on results:** the moment per area is wrong by the areal density times the distance from the mid-plane to the mass centre, times the acceleration along
 the wall. That is 0.13 mm at most on Example 29's blade, where correcting it moves the tip deflection under gravity by less than 1e-7 of itself.
@@ -166,7 +166,7 @@ Walls of one density are right, offset or not.
 [R12](../r/R12_free_vibration.md) say (0.3.0 and `main`). A flat strip with its laminate 30 mm off its nodes, 1 m long, 10 mm thick and spinning in its plane, bends out by 11.6 mm
 where CalculiX gives nothing. On Example 29's closed blade putting it in moves the small twist under rotation by 0.2% and the ULS twist by under 0.001%.
 
-**Status:** Fixed (#PRC); the centrifugal load is unchanged.
+**Status:** Fixed (#285); the centrifugal load is unchanged.
 
 ## Solvers (SO)
 
