@@ -354,12 +354,12 @@ class CurvedShellElement(ShellElement):
 
     def body_load_vector(self, acceleration) -> np.ndarray:
         a = np.asarray(acceleration, dtype=float)
-        f = self._laminate.areal_density() * a
+        f, moment = self._laminate.areal_density() * a, self._density_first_moment()
         F = np.zeros(self.n_dof)
         d = self.dofs_per_node
         for xi, eta, w in self.load_rule():
             p_ = self._point(xi, eta)
-            m = self._laminate.offset * cross3(p_["frame"][2], f)
+            m = moment * cross3(p_["frame"][2], a)
             dA = p_["detJ"] * w
             for i in range(self.N_NODES):
                 F[d * i : d * i + 3] += p_["N"][i] * f * dA

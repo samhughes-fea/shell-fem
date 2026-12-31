@@ -10,7 +10,7 @@ import warnings
 import numpy as np
 import pytest
 
-from laminate_constitutive_model import FSDTModel
+from laminate_constitutive_model import FSDTModel, Laminate
 from shell_fem import FEAMesh, LoadCase, LoadCombination
 from shell_fem.pre_processing.load_library.blade_loads import (add_sectional_force, add_sectional_torque,
                                                                add_spanwise_pressure, clamp_root, span_bays, spanwise)
@@ -242,3 +242,18 @@ def test_section_cuts_must_not_cross_elements():
     with pytest.raises(ValueError, match="crosses"):
         SectionLoadIntegrator(blade.mesh, [0.5 * L / 4])    # through the midside nodes of the first bay
     SectionLoadIntegrator(blade.mesh, blade.span_positions)
+
+
+@pytest.mark.parametrize("name, X", ELEMENTS, ids=[e[0] for e in ELEMENTS])
+def test_gravity_acts_at_the_mass_centre_of_the_wall(name, X):
+    """A light and a heavy ply: gravity is the consistent mass times the acceleration (PR-006)."""
+    light, heavy = (isotropic_laminate(70e9, 0.3, 0.005, density=d).plies[0] for d in (2700.0, 27000.0))
+    planar = X.copy()
+    planar[:, 2] = 0.0
+    _, element = single(name, planar)
+    a = np.array([3.0, -2.0, 5.0])
+    for offset in (0.0, 0.01):
+        wall = element.with_laminate(Laminate([light, heavy], offset=offset))
+        rigid = np.tile(np.concatenate([a, np.zeros(3)]), wall.N_NODES)
+        F = wall.body_load_vector(a)
+        np.testing.assert_allclose(F, wall.mass_matrix() @ rigid, atol=1e-9 * np.abs(F).max())

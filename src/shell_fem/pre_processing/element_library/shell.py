@@ -517,6 +517,10 @@ class ShellElement(ABC):
         self._inertia = T
         return T
 
+    def _density_first_moment(self) -> float:
+        """∫ ρ z dz from the reference surface: the areal density times the height of the mass centre."""
+        return float(self._section_inertia()[0, 0, 0, 3])
+
     def _drilling_inertia(self) -> float:
         """Inertia per area of the drilling rotation, the sum of the two rotary inertias.
 
@@ -684,13 +688,13 @@ class ShellElement(ABC):
     def body_load_vector(self, acceleration: Sequence[float]) -> np.ndarray:
         """Consistent load of a uniform acceleration field (e.g. gravity, in length/time^2).
 
-        The force per unit area is rho_A a, with rho_A the laminate areal density. When
-        the laminate is offset from the reference surface the in-plane part also gives
-        a distributed moment about the reference surface.
+        The force per unit area is rho_A a, with rho_A the laminate areal density. It
+        acts at the wall's mass centre, so the in-plane part also gives a distributed moment
+        when the laminate is offset from the reference surface or its plies differ in density.
         """
         a_local = self.frame @ np.asarray(acceleration, dtype=float)
         f = self._laminate.areal_density() * a_local
-        m = self._laminate.offset * np.array([-f[1], f[0], 0.0])  # r x f with r = offset e3
+        m = self._density_first_moment() * np.array([-a_local[1], a_local[0], 0.0])  # e3 x a
         F = np.zeros(self.n_dof)
         d = self.dofs_per_node
         for xi, eta, w in self.load_rule():
